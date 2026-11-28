@@ -143,3 +143,11 @@ Request: Đọc lại toàn bộ yêu cầu/quy tắc, làm đúng nhánh và l�
 Kept: Phân công T05/T06/T13/T14 và thứ tự Contract → Mock → FE → QA, merge commit không squash.
 Changed: Đọc lại bốn tab Google Sheets, fetch remote, xác minh T04/T07 chưa có; người dùng xác nhận chỉ làm phần đã có contract và chờ T04. Bổ sung kế hoạch chi tiết vào tasks/plan.md; chưa sửa contract T05 hoặc mock tại mốc này.
 Rejected: Không suy diễn schema T04, không viết FE vượt Gate 2, không nhận full QA PASS từ code PA#2; không báo đã push/PR khi gh auth hiện không hợp lệ.
+
+
+### 2026-11-28 — T06: kế hoạch và test RED
+Tool: Codex.
+Request: Triển khai phần T06 đã có contract trên đúng nhánh, chờ T04 của Việt.
+Kept: T03/T05, bốn mock modes, seed GS-1023/1024 và gate Contract → Mock → FE.
+Changed: Tạo feat/truong-mock-server từ pa3, merge dependency T05 bằng merge commit; viết kế hoạch T06 và 13 test hành vi HTTP. node --test báo RED vì server.mjs chưa có, đúng tiền đề trước triển khai.
+Rejected: Không skip test hoặc tạo handler T04 theo phỏng đoán; không coi nhánh phụ thuộc đã merge vào pa3.
