@@ -175,3 +175,11 @@ Request: Mỗi task đúng nhánh và tuân thủ quy tắc push/PR vào pa3, kh
 Kept: T05/T06 code và bằng chứng kiểm thử, T13/T14 chỉ kế hoạch do các gate chưa đạt.
 Changed: Push bốn nhánh, mở PR #2 T05 thường, #3 T06 draft, #4 T13 draft, #5 T14 draft, tất cả base pa3. Xác minh trạng thái PR và remote main=a8d7717, pa3=dd57d34 không đổi; lưu tasks/truong-status.md. Đính chính: gh auth kiểm tra trong sandbox ban đầu báo không hợp lệ do giới hạn mạng; khi kiểm tra với quyền mạng đầy đủ, keyring hợp lệ. Không đổi credential/in token.
 Rejected: Không tự merge, không ghi Gate 2/T13/T14 hoàn tất, không sửa trạng thái Google Sheets hoặc nhận QA PA#3 từ kết quả PA#2.
+
+
+### 2026-11-28 — Xác minh và push phần đã hoàn thành đúng nhánh
+Tool: Codex.
+Request: Push phần đã hoàn thành lên Git đúng nhánh và đúng kỹ thuật theo quy tắc nhóm.
+Kept: T05 trên docs/truong-contract-staff, mock hiện có trên feat/truong-mock-server; T13/T14 chỉ kế hoạch trên nhánh riêng. PR #2 thường, #3/#4/#5 draft, tất cả base pa3.
+Changed: Fetch origin, đối chiếu ls-remote xác nhận cả bốn nhánh đã đồng bộ commit; kiểm tra working tree sạch và PR metadata. Chỉ bổ sung mục nhật ký này trước lượt push xác minh, không sửa code hoặc chạy lại kiểm thử không đổi.
+Rejected: Không force-push, squash, rebase/rewrite; không tự merge pa3/main hoặc chuyển task chưa hoàn tất sang ready.
