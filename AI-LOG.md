@@ -135,3 +135,11 @@ Kept: Quyền Customer theo T03, error shape chung và yêu cầu reminder trư�
 Changed: Đặc tả schema reminder/emailStatus/nullable, lọc booking trong phạm vi tài khoản, mặc định nhắc trước 24 giờ, cập nhật reminder chưa gửi khi đổi cấu hình/lịch và các mock modes. 6 ví dụ notifications cùng 25 Staff (31/4 endpoint) qua parser/schema/state/boundary checks tĩnh. Mutation test cố ý đổi size response ở bản sao /tmp bị từ chối; phép trừ mốc makeup 24 giờ đúng. Helper kiểm tra tạm ban đầu gặp SyntaxError do import.meta trong VM; đã xử lý URL chỉ trong helper, không sửa checker gốc. Review và git diff xác nhận chỉ T05/kế hoạch/log thay đổi, chưa có mock/server.mjs hoặc FRONTEND.md để kiểm chứng HTTP.
 Rejected: Không thêm endpoint gửi email/đánh dấu đã đọc; không giả định cấu hình ở file 08 bất biến; không ghi runtime/full checker PASS từ kết quả kiểm tra tĩnh; không chạy build/UI cho thay đổi Markdown.
 By hand: Không quan sát thấy sửa contract thủ công của người dùng.
+
+
+### 2026-11-28 — Đối chiếu lại bốn tab và kế hoạch phần việc Trường
+Tool: Codex.
+Request: Đọc lại toàn bộ yêu cầu/quy tắc, làm đúng nhánh và lập kế hoạch rồi thực hiện từng task.
+Kept: Phân công T05/T06/T13/T14 và thứ tự Contract → Mock → FE → QA, merge commit không squash.
+Changed: Đọc lại bốn tab Google Sheets, fetch remote, xác minh T04/T07 chưa có; người dùng xác nhận chỉ làm phần đã có contract và chờ T04. Bổ sung kế hoạch chi tiết vào tasks/plan.md; chưa sửa contract T05 hoặc mock tại mốc này.
+Rejected: Không suy diễn schema T04, không viết FE vượt Gate 2, không nhận full QA PASS từ code PA#2; không báo đã push/PR khi gh auth hiện không hợp lệ.

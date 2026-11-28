@@ -63,3 +63,72 @@ Theo dõi tiến độ và kết quả trong `tasks/todo.md`.
 ## Kết quả thực hiện
 
 Đã hoàn tất các bước T05 theo checklist: hai contract đã viết, 31 cặp ví dụ qua kiểm tra tĩnh bằng parser gốc và review phạm vi. Kế hoạch và Staff được commit riêng trước notifications. Full HTTP contract-check cùng mock modes vẫn là điều kiện bàn giao T06 chưa chạy; không được diễn giải kết quả tĩnh thành mock PASS. Chi tiết tại tasks/todo.md.
+
+## Kế hoạch phần việc Trường sau khi đọc lại bảng phân công
+
+Ngày đối chiếu: 2026-11-28. Nguồn: Google Sheets GradStudio, đủ bốn tab
+PA#3, tổng hợp theo người, rubric 100 điểm, Git Workflow & Quy tac.
+Người dùng xác nhận: **làm phần đã có contract, chờ T04 của Việt**.
+
+### Phạm vi và nhánh bắt buộc
+
+| Task | Nhánh | Sản phẩm / điều kiện hoàn thành |
+|---|---|---|
+| T05 | docs/truong-contract-staff | 07-staff.md, 09-notifications.md; limits upload và curl parse được |
+| T06 | feat/truong-mock-server | Node built-in, mock/data/, 4 modes, token qua restart, tools/contract-check.mjs PASS toàn bộ khi T04 có |
+| T13 | feat/truong-g8-staff | G8 Staff, form/status/upload, API only, validation client, loading/error/Retry/empty; chờ gate T06 và lõi T07 |
+| T14 | fix/qa-integration | build+preview, G1–G11, 4 modes, URL trực tiếp, 360/768/1280px, tap 44px, rendered Nu HTML 0 lỗi, console 0 lỗi |
+
+### Quy tắc Git áp dụng xuyên suốt
+
+1. main giữ mốc PA#2; không sửa/merge vào main trong công việc này.
+2. Mỗi task đúng nhánh trên; không code task khác vào nhánh T05.
+3. Contract commit trước mock, mock trước FE gọi endpoint. Không viết schema T04 thay Việt.
+4. Nhánh mới khởi tạo từ pa3. Nếu pa3 chưa có T05, merge dependency T05 vào nhánh T06 bằng merge commit để làm cục bộ; ghi rõ PR phụ thuộc T05, không tự merge vào pa3.
+5. Commit riêng cho kế hoạch, test, từng lát triển khai và bằng chứng. Không squash, rebase hoặc rewrite history.
+6. Kiểm tra git diff -- docs/api mock sau mỗi lát; mọi contract change phải có Changes trước mock/FE.
+7. AI-LOG dưới PA#3, Changed/Rejected trung thực. Giữ nguyên đóng góp trước đó.
+8. Đẩy nhánh cá nhân và PR vào pa3 theo bảng khi xác thực GitHub cho phép; merge cuối là Create a merge commit, không squash. Không vượt qua lỗi xác thực hoặc tự công bố đã tạo PR.
+
+### T06: các lát được phép triển khai ngay
+
+| Lát | Tiêu chí chấp nhận | Xác minh |
+|---|---|---|
+| 1. Test/seed | Accounts giả theo auth, catalogue, Linh/Thảo/Mai/Tuấn/Phòng B, GS-1023/1024, settings; test HTTP thất bại trước code | node --test mock/tests/*.test.mjs (RED) |
+| 2. Server/auth/catalogue | PORT, normal 150 ms, lỗi chuẩn, role/owner checks, token tĩnh whitelist sau restart; không package install | Test HTTP và ví dụ auth/catalogue |
+| 3. Payments/staff | State trong RAM, cọc rồi assignment/reminder, status, full response, scope quyền | Test trạng thái và contract examples |
+| 4. Multipart | Một file JPEG/PNG 1–5242880 byte, sai type/size/name bị 400; không lưu file tên do client cấp | Test biên/biên+1, MIME mismatch, field errors, gallery nội bộ |
+| 5. Mode và checker | normal/slow/error/empty, empty mọi array kể cả nested, error trừ login; wrapper tools chạy checker gốc | Test timing, token qua restart, full checker ghi rõ endpoints T04 thiếu |
+
+Không thêm HTTP handler cho 20 endpoint chỉ có tên trong README mà chưa có schema T04.
+Danh sách giao dịch/booking/assignment/gallery nội bộ là seed phục vụ API đã có, không phải contract T04 tự phát.
+Tạo FRONTEND.md tối thiểu chỉ bảng Demo accounts phục vụ checker; không đánh dấu T15 hoàn tất.
+
+### T13: kế hoạch khi gate cho phép
+
+1. Đồng bộ T05/T06 được duyệt và lõi T07; xác định useAuth/apiClient/Layout có thật, không viết lõi của Quân thay.
+2. Screen StaffJobs.jsx lấy GET jobs từ API; lọc ngày, hiển thị khi nào/ở đâu/làm gì, trạng thái.
+3. Form PATCH và upload dùng react-hook-form của stack đã được cài/cho phép; label, lỗi từng field, giữ input, disable khi submit.
+4. Kiểm tra JPEG/PNG và 5 MiB ở client trước request; FormData tự đặt boundary; cập nhật từ response không F5.
+5. Build/preview, bốn modes, retry không reload, role scope Mai/Tuấn, responsive, keyboard và console.
+
+### T14: kế hoạch QA khi đủ app
+
+Ma trận: G1–G11 × bốn roles phù hợp × normal/slow/error/empty × ba viewport;
+direct URL/F5, login-return, forbidden, NotFound; payment success/failure; booking agreement/clash;
+Staff upload invalid/boundary; lựa chọn tối đa 30 ảnh, thanh toán 70%, final-link/receive;
+Nu kiểm tra DOM sau React render, không dùng index.html rỗng. Ghi bằng chứng thật vào checks/.
+Lỗi màn của thành viên khác được ghi giao lại, không tự nhận đã sửa/kiểm thử.
+
+### Phụ thuộc hiện tại và cách báo tiến độ
+
+- T04 chưa có 03-chat.md, 04-schedule.md, 05-bookings.md, 08-admin.md trên remote đã fetch.
+- T06 chỉ có thể hoàn tất phần 13 endpoint có đặc tả. Full checker có thể PASS mọi ví dụ hiện có nhưng FAIL coverage T04; vẫn **chưa đạt Gate 2**.
+- T07 chưa có AuthContext/apiClient/ProtectedRoute. T13 chỉ chuẩn bị kế hoạch, chưa gọi API trước Gate 2.
+- T14 toàn hệ thống phải chờ các màn và mock đầy đủ; không dùng bằng chứng PA#2 để thay kết quả PA#3.
+- GitHub CLI hiện xác thực không hợp lệ; hoàn thiện nhánh/commit và nội dung PR, báo chính xác bước publish chưa làm được.
+
+### Mốc trên bảng
+
+T05 trưa 27/11, T06 tối 28/11, T13 tối 30/11, T14 tối 01/12.
+T15 của Quân là mốc nội bộ trước 20:00 ngày 02/12; tab tổng hợp và rubric ghi hạn chính thức 22:00 ngày 02/12/2026.
