@@ -117,3 +117,12 @@ Kept: Merge T03 dd57d34; endpoint, role, status, error shape và công cụ cont
 Changed: Fetch origin, fast-forward docs/truong-contract-staff lên pa3; ghi tasks/plan.md và tasks/todo.md. Chuyển hai heading log cục bộ từ cấp 2 sang cấp 3 để nằm dưới PA#3. Đối chiếu đề gốc xác nhận nhắc trước mốc sớm nhất (makeup 13:00), mặc định 24 giờ. Chưa tạo contract tại mốc này.
 Rejected: Không thêm mock/FE/dependency trong T05; không lấy giờ chụp 14:00 làm mốc nhắc sớm nhất; không ghi full checker PASS khi mock và FRONTEND.md chưa có.
 By hand: Không quan sát thấy chỉnh sửa thủ công của người dùng trong tác vụ này.
+
+
+### 2026-11-28 — T05: Staff jobs và upload preview
+Tool: Codex.
+Request: Thực hiện phần 07-staff.md theo kế hoạch T05.
+Kept: Ba endpoint/roles và enum Staff đã có trong README T03; dữ kiện GS-1024, Linh, Mai, Tuấn và Phòng B.
+Changed: Đặc tả schema job/preview, lọc ngày và phạm vi assignment, chuyển status/no-op, lỗi 400/401/403/404/409, JPEG/PNG 1–5242880 byte và cập nhật gallery. Kiểm tra parser thật của contract-check, 25 cặp ví dụ/3 endpoint, trạng thái tích lũy và biên file đúng 5 MiB/vượt 1 byte. Lượt kiểm tra đầu bắt dấu + thừa trong các dòng curl do builder tạo; đã sửa builder, tạo lại tài liệu và chạy lại PASS kiểm tra tĩnh.
+Rejected: Bản curl có dấu + thừa; không dùng object/list wildcard để che schema; không sửa T03, checker hoặc dựng mock ngoài phạm vi T05 để tuyên bố runtime PASS.
+By hand: Không quan sát thấy sửa contract thủ công của người dùng.

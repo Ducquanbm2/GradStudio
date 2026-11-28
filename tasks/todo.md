@@ -11,9 +11,9 @@
 - [x] Commit kế hoạch và nhật ký làm mốc trước khi viết contract.
 
 ## 3. Staff — nhỏ, sau bước 2
-- [ ] Đặc tả GET jobs và PATCH job: schema, quyền, trạng thái, idempotency và lỗi.
-- [ ] Đặc tả upload: JPEG/PNG, đúng một file, 1–5 MiB, metadata và cập nhật gallery.
-- [ ] Thêm ví dụ http/sh có response và Changes; kiểm tra parser, biên upload và trình tự trạng thái.
+- [x] Đặc tả GET jobs và PATCH job: schema, quyền, trạng thái, idempotency và lỗi.
+- [x] Đặc tả upload: JPEG/PNG, đúng một file, 1–5 MiB, metadata và cập nhật gallery.
+- [x] Thêm ví dụ http/sh có response và Changes; kiểm tra parser, biên upload và trình tự trạng thái.
 
 ## 4. Notifications — nhỏ, sau bước 3
 - [ ] Đặc tả dữ liệu reminder, email status, quyền Customer và danh sách trống.
