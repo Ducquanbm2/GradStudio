@@ -151,3 +151,11 @@ Request: Triển khai phần T06 đã có contract trên đúng nhánh, chờ T0
 Kept: T03/T05, bốn mock modes, seed GS-1023/1024 và gate Contract → Mock → FE.
 Changed: Tạo feat/truong-mock-server từ pa3, merge dependency T05 bằng merge commit; viết kế hoạch T06 và 13 test hành vi HTTP. node --test báo RED vì server.mjs chưa có, đúng tiền đề trước triển khai.
 Rejected: Không skip test hoặc tạo handler T04 theo phỏng đoán; không coi nhánh phụ thuộc đã merge vào pa3.
+
+
+### 2026-11-28 — T06: triển khai mock cho contract hiện có
+Tool: Codex.
+Request: Thực hiện mock phần T03/T05 đã có đặc tả, chờ T04 của Việt.
+Kept: 13 endpoint đã đặc tả, checker gốc, status/error schema và dữ kiện GS-1024; không đổi docs/api/.
+Changed: Thêm seed, Node built-in HTTP server, auth/catalogue/payments/staff/notifications, multipart bounded body, bốn modes và token tĩnh whitelist. 16/16 test HTTP đạt, gồm timing normal/slow, ownership, deposit/resources/reminder, upload biên và restart. Lần chạy strict checker bắt sai error.code khi sai mật khẩu (UNAUTHORIZED thay INVALID_CREDENTIALS); thêm test RED rồi sửa mock theo contract. Test biên bắt query __proto__ bị bỏ qua và body vượt giới hạn làm đóng kết nối; sửa map query/own lookup và tiếp tục drain body với bộ nhớ có giới hạn. Mutation experiment vô hiệu hóa ownership ở bản sao /tmp bị test bắt (200 thay 403).
+Rejected: Không sửa contract để khớp code, không viết handler 20 endpoint T04 thiếu schema, không ghi Gate 2 PASS từ 58 ví dụ hiện có; không ghi token/password vào request log.

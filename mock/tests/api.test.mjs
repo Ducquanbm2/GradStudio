@@ -70,11 +70,34 @@ test('catalogue comes from seed, filters services and validates paths', async t 
   assert.equal((await request(app, 'GET', '/api/packages/pkg-khong-ton-tai')).status, 404);
 });
 
+test('incorrect demo password uses the exact auth contract error code', async t => {
+  const app=await start();t.after(()=>stop(app));
+  const wrong=await request(app,'POST','/api/auth/login',{body:{email:'linh@gradstudio.test',password:'sai-mat-khau'}});
+  assert.equal(wrong.status,401);
+  assert.equal(wrong.body.error.code,'INVALID_CREDENTIALS');
+});
+
+test('prototype-like query keys and booking IDs cannot bypass validation or lookup', async t => {
+  const app=await start();t.after(()=>stop(app));
+  const token=await login(app,'thao');
+  assert.equal((await request(app,'GET','/api/staff/jobs?__proto__=x',{token})).status,400);
+  assert.equal((await request(app,'POST','/api/bookings/constructor/previews',{token,form:fileForm(10)})).status,404);
+});
+
+test('oversized multipart bodies return field errors rather than reset the connection', async t => {
+  const app=await start();t.after(()=>stop(app));
+  const token=await finishShoot(app);
+  const result=await request(app,'POST','/api/bookings/GS-1024/previews',{token,form:fileForm(8*1024*1024)});
+  assert.equal(result.status,400);
+  assert.ok(result.body.error.fields.file);
+});
+
 test('deposit creates jobs, resource assignments and reminder only after success', async t => {
   const app = await start(); t.after(() => stop(app));
   const staff = await login(app, 'tuan');
   assert.deepEqual((await request(app, 'GET', '/api/staff/jobs?date=2026-10-24', { token: staff })).body.jobs, []);
   assert.equal(app.state.assignments.filter(a => a.bookingId === 'GS-1024').length, 0);
+  assert.ok(app.state.busyIntervals.some(slot=>slot.date==='2026-10-24'&&slot.start==='08:00'&&slot.end==='12:00'&&slot.resourceIds.includes('u-mai')));
   const token = await deposit(app);
   assert.equal(app.state.bookings['GS-1024'].status, 'Đã đặt lịch');
   assert.equal(app.state.jobs.filter(j => j.bookingId === 'GS-1024').length, 2);
