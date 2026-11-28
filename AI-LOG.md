@@ -159,3 +159,11 @@ Request: Thực hiện mock phần T03/T05 đã có đặc tả, chờ T04 của
 Kept: 13 endpoint đã đặc tả, checker gốc, status/error schema và dữ kiện GS-1024; không đổi docs/api/.
 Changed: Thêm seed, Node built-in HTTP server, auth/catalogue/payments/staff/notifications, multipart bounded body, bốn modes và token tĩnh whitelist. 16/16 test HTTP đạt, gồm timing normal/slow, ownership, deposit/resources/reminder, upload biên và restart. Lần chạy strict checker bắt sai error.code khi sai mật khẩu (UNAUTHORIZED thay INVALID_CREDENTIALS); thêm test RED rồi sửa mock theo contract. Test biên bắt query __proto__ bị bỏ qua và body vượt giới hạn làm đóng kết nối; sửa map query/own lookup và tiếp tục drain body với bộ nhớ có giới hạn. Mutation experiment vô hiệu hóa ownership ở bản sao /tmp bị test bắt (200 thay 403).
 Rejected: Không sửa contract để khớp code, không viết handler 20 endpoint T04 thiếu schema, không ghi Gate 2 PASS từ 58 ví dụ hiện có; không ghi token/password vào request log.
+
+
+### 2026-11-28 — T06: ghi bằng chứng checker và bàn giao gate
+Tool: Codex.
+Request: Kiểm tra và ghi kết quả phần mock đã có contract, không vượt gate khi T04 thiếu.
+Kept: Checker gốc và toàn bộ bảng 33 endpoint.
+Changed: Chạy lại mock sạch từ code cuối; lưu JSON/log nguyên bản: 58/58 ví dụ strict-values trả đúng, coverage 13/33, exit 1 duy nhất vì 20 endpoint T04 thiếu. Lưu review 16 test HTTP PASS, mutation ownership và cập nhật tiến độ T06.
+Rejected: Không đổi exit code checker, không xóa endpoint hoặc viết contract T04 để ép PASS; không nhận T06/Gate 2 hoàn tất.

@@ -30,7 +30,9 @@ T13 API integration và QA G1–G11 không bắt đầu trước gate; chỉ l�
 
 - [x] Đọc đủ bốn tab, contract và quyết định chờ T04.
 - [x] Viết 13 test hành vi HTTP; RED do chưa có mock/server.mjs.
-- [ ] Seed và các handler đã có contract.
-- [ ] Các test hành vi PASS và review bảo mật.
-- [ ] Toàn bộ ví dụ hiện có trả đúng; báo riêng coverage T04 thiếu.
+- [x] Seed và các handler đã có contract.
+- [x] Các test hành vi PASS và review bảo mật.
+- [x] Toàn bộ ví dụ hiện có trả đúng; báo riêng coverage T04 thiếu.
 - [ ] Full T06 PASS 100% sau T04 (chờ).
+
+Kết quả: 16 test PASS, 58/58 ví dụ strict-values PASS, coverage 13/33, checker exit 1. Chi tiết ở checks/t06-review.md.
