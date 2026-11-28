@@ -98,3 +98,11 @@ Request: Lập kế hoạch từng task của Trường và thực hiện theo n
 Kept: Nhánh feat/truong-g8-staff từ pa3, thứ tự Contract → Mock → FE → QA và lựa chọn chờ T04 của người dùng.
 Changed: Tạo kế hoạch/checklist T13 với điều kiện bắt đầu, acceptance criteria và test cases. Ghi rõ API Staff, form/upload, các trạng thái UI và yêu cầu accessibility. Chưa triển khai FE/chưa chạy QA app PA#3 vì T04/Gate 2 và lõi T07 chưa có.
 Rejected: Không viết schema/lõi của thành viên khác, không gọi API trước gate, không ghi PA#3 PASS từ bằng chứng PA#2; không sửa main hoặc merge task vào pa3.
+
+
+### 2026-11-28 — T13: chuẩn bị draft PR và tách kế hoạch task
+Tool: Codex.
+Request: Giữ đúng nhánh/task và quy tắc Git khi chuẩn bị PR vào pa3.
+Kept: Nội dung kế hoạch chi tiết và các trạng thái chờ gate của T13.
+Changed: Đặt kế hoạch/checklist riêng ở tasks/t13-plan.md và tasks/t13-todo.md; giữ tasks/plan.md, tasks/todo.md giống bản tổng hợp trên nhánh T05 để tránh các PR cùng thêm file root với nội dung khác nhau. Chưa có code FE/QA runtime.
+Rejected: Không dùng squash/rewrite để dọn lịch sử; không đánh dấu task hoàn tất từ kế hoạch.
