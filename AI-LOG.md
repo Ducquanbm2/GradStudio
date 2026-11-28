@@ -126,3 +126,12 @@ Kept: Ba endpoint/roles và enum Staff đã có trong README T03; dữ kiện GS
 Changed: Đặc tả schema job/preview, lọc ngày và phạm vi assignment, chuyển status/no-op, lỗi 400/401/403/404/409, JPEG/PNG 1–5242880 byte và cập nhật gallery. Kiểm tra parser thật của contract-check, 25 cặp ví dụ/3 endpoint, trạng thái tích lũy và biên file đúng 5 MiB/vượt 1 byte. Lượt kiểm tra đầu bắt dấu + thừa trong các dòng curl do builder tạo; đã sửa builder, tạo lại tài liệu và chạy lại PASS kiểm tra tĩnh.
 Rejected: Bản curl có dấu + thừa; không dùng object/list wildcard để che schema; không sửa T03, checker hoặc dựng mock ngoài phạm vi T05 để tuyên bố runtime PASS.
 By hand: Không quan sát thấy sửa contract thủ công của người dùng.
+
+
+### 2026-11-28 — T05: notifications và review bốn endpoint
+Tool: Codex.
+Request: Hoàn thiện 09-notifications.md, kiểm tra và hoàn tất kế hoạch T05.
+Kept: Quyền Customer theo T03, error shape chung và yêu cầu reminder trước mốc sớm nhất của đề; giữ nguyên toàn bộ contract T03, frontend, mock và checker.
+Changed: Đặc tả schema reminder/emailStatus/nullable, lọc booking trong phạm vi tài khoản, mặc định nhắc trước 24 giờ, cập nhật reminder chưa gửi khi đổi cấu hình/lịch và các mock modes. 6 ví dụ notifications cùng 25 Staff (31/4 endpoint) qua parser/schema/state/boundary checks tĩnh. Mutation test cố ý đổi size response ở bản sao /tmp bị từ chối; phép trừ mốc makeup 24 giờ đúng. Helper kiểm tra tạm ban đầu gặp SyntaxError do import.meta trong VM; đã xử lý URL chỉ trong helper, không sửa checker gốc. Review và git diff xác nhận chỉ T05/kế hoạch/log thay đổi, chưa có mock/server.mjs hoặc FRONTEND.md để kiểm chứng HTTP.
+Rejected: Không thêm endpoint gửi email/đánh dấu đã đọc; không giả định cấu hình ở file 08 bất biến; không ghi runtime/full checker PASS từ kết quả kiểm tra tĩnh; không chạy build/UI cho thay đổi Markdown.
+By hand: Không quan sát thấy sửa contract thủ công của người dùng.

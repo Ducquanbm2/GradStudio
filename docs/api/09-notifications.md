@@ -1,0 +1,192 @@
+# 09 · Notifications và Reminders API
+
+Phục vụ G7: Customer xem danh sách nhắc lịch và trạng thái email trong tài khoản.
+Base `/api`, Bearer token và error shape theo [README.md](README.md); không thêm endpoint gửi email hay đánh dấu đã đọc trong T05.
+
+## 0. Quy tắc nhắc lịch và fixture
+
+- Chỉ tạo reminder cho booking đã cọc thành công và giữ lịch chính thức; booking đang Chờ cọc 30% không có reminder xác nhận lịch.
+- **Một reminder/booking** lấy `milestoneAt` là mốc bắt đầu sớm nhất trong các mốc khách cần có mặt (make-up nếu có, nếu không là giờ chụp).
+- `remindAt = milestoneAt - số giờ nhắc trước của system settings`. Mặc định đề là **24 giờ**; lấy cấu hình có hiệu lực khi tạo/cập nhật lịch, không hardcode 24 ở FE. Khi đổi cấu hình nhắc trước, mock tính lại remindAt cho các reminder chưa gửi; không sửa lịch sử reminder đã sent.
+- Với GS-1024: makeup 2026-10-24 13:00, chụp 14:00 tại Phòng B; `milestoneAt = 2026-10-24T13:00:00+07:00`, mặc định `remindAt = 2026-10-23T13:00:00+07:00`.
+- Đổi lịch: cập nhật cùng reminder theo mốc mới nếu chưa gửi; hủy booking: loại reminder chưa gửi khỏi danh sách chờ gửi. Reminder đã gửi có thể giữ trong lịch sử với thời gian/nội dung đã gửi; không tự gửi lại qua GET. Cách điều phối này thuộc mock/bookings/settings, không được frontend tự suy diễn thời gian.
+- `emailStatus`: `pending` (chưa gửi), `sent` (đã gửi), `failed` (gửi lỗi). `emailSentAt` chỉ khác null khi sent; `emailError` chỉ khác null khi failed. Mọi response có đủ ba field này, dùng null tường minh.
+- PA#3 chỉ mô phỏng trạng thái email; không cần dịch vụ email thật. GET không gửi email, không chuyển pending thành sent và không tính lại trạng thái theo đồng hồ máy. Fixture ngày 24/10/2026 vẫn đọc được khi chấm bài sau ngày đó.
+- T06 tạo reminder `N-GS-1024-REMINDER` cho `u-linh` sau ví dụ cọc thành công ở file 06; mặc định pending, title `Nhắc lịch chụp GS-1024`, message `Bạn có lịch make-up với Mai lúc 13:00, chụp với Tuấn lúc 14:00 tại Phòng B.`.
+- Contract 08 có thể đổi số giờ nhắc trước trước khi file 09 chạy. Ví dụ response giữ đầy đủ schema nhưng để wildcard ở `remindAt` vì phải dùng cấu hình mới; công thức và giá trị mặc định trên vẫn bắt buộc. Không giả định file 08 giữ nguyên một con số.
+
+## 1. `GET /api/notifications`
+
+- **Roles:** chỉ `customer`. Chỉ trả bản ghi có customerId bằng user.id từ token. Không nhận customerId để chọn tài khoản khác.
+- **Body:** không có. Danh sách PA#3 không phân trang, sắp xếp bookingId giảm dần, id tăng dần để fixture ổn định.
+- **Query:** `bookingId` không bắt buộc, chuỗi ASCII `[A-Za-z0-9-]{1,40}`. Có query thì lọc sau khi giới hạn quyền; không tìm thấy/booking của người khác trả 200 với mảng rỗng, không tiết lộ chủ sở hữu. Query khác hoặc lặp bookingId → 400 với tên field tương ứng.
+- **Response 200:** `{ "notifications": Notification[] }`; không có bản ghi trả `{ "notifications": [] }`.
+
+### Schema Notification
+
+| Field | Type | Giới hạn / Ý nghĩa |
+|---|---|---|
+| `id`, `bookingId`, `customerId` | `string` | ID 1–40 ký tự theo quy tắc trên |
+| `title` | `string` | 1–120 ký tự |
+| `message` | `string` | 1–500 ký tự, có các mốc khách cần đến |
+| `milestoneAt` | `string` | ISO 8601 có timezone; mốc sớm nhất |
+| `remindAt` | `string` | ISO 8601 có timezone; thời điểm dự kiến nhắc |
+| `emailStatus` | `string` | `pending`, `sent`, `failed` |
+| `emailSentAt` | `string \| null` | ISO 8601 khi sent, các status khác là null |
+| `emailError` | `string \| null` | 1–500 ký tự khi failed, các status khác là null; không chứa thông tin nội bộ server |
+
+Tất cả field đều bắt buộc; chỉ hai field được ghi `null` là nullable.
+
+### Lỗi
+
+| HTTP | error.code | Trường hợp / error.fields |
+|---|---|---|
+| 400 | VALIDATION_ERROR | Query không hợp lệ; ví dụ `fields.bookingId` |
+| 401 | UNAUTHORIZED | Token thiếu/sai; fields `{}` |
+| 403 | FORBIDDEN | Staff/Admin/Superadmin không phải Customer; fields `{}` |
+
+404 và 409 không áp dụng cho endpoint danh sách chỉ đọc này. 500 theo error mode ở mục 2.
+
+### Thành công — nhắc lịch GS-1024 của Linh
+
+```http
+GET /api/notifications?bookingId=GS-1024
+Authorization: Bearer {{token:linh}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "notifications": [
+    {
+      "id": "N-GS-1024-REMINDER",
+      "bookingId": "GS-1024",
+      "customerId": "u-linh",
+      "title": "Nhắc lịch chụp GS-1024",
+      "message": "Bạn có lịch make-up với Mai lúc 13:00, chụp với Tuấn lúc 14:00 tại Phòng B.",
+      "milestoneAt": "2026-10-24T13:00:00+07:00",
+      "remindAt": "…",
+      "emailStatus": "pending",
+      "emailSentAt": null,
+      "emailError": null
+    }
+  ]
+}
+```
+
+### Danh sách trống — không có reminder trong phạm vi tài khoản
+
+```http
+GET /api/notifications?bookingId=GS-9999
+Authorization: Bearer {{token:linh}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "notifications": []
+}
+```
+
+### Booking ID rỗng — 400
+
+```http
+GET /api/notifications?bookingId=
+Authorization: Bearer {{token:linh}}
+```
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Bộ lọc nhắc lịch không hợp lệ.",
+    "fields": {
+      "bookingId": "Mã booking phải gồm 1–40 ký tự chữ, số hoặc dấu gạch ngang."
+    }
+  }
+}
+```
+
+### Chưa đăng nhập — 401
+
+```http
+GET /api/notifications
+```
+
+```http
+HTTP/1.1 401 Unauthorized
+Content-Type: application/json
+
+{
+  "error": {
+    "code": "UNAUTHORIZED",
+    "message": "Bạn cần đăng nhập để xem nhắc lịch.",
+    "fields": {}
+  }
+}
+```
+
+### Staff không được xem nhắc lịch Customer — 403
+
+```http
+GET /api/notifications
+Authorization: Bearer {{token:tuan}}
+```
+
+```http
+HTTP/1.1 403 Forbidden
+Content-Type: application/json
+
+{
+  "error": {
+    "code": "FORBIDDEN",
+    "message": "Chỉ khách hàng được xem nhắc lịch trong tài khoản.",
+    "fields": {}
+  }
+}
+```
+
+### Admin cũng không được xem thay tài khoản khách — 403
+
+```http
+GET /api/notifications
+Authorization: Bearer {{token:thao}}
+```
+
+```http
+HTTP/1.1 403 Forbidden
+Content-Type: application/json
+
+{
+  "error": {
+    "code": "FORBIDDEN",
+    "message": "Chỉ khách hàng được xem nhắc lịch trong tài khoản.",
+    "fields": {}
+  }
+}
+```
+
+## 2. Bốn MOCK_MODE và kiểm chứng
+
+| Mode | Kết quả |
+|---|---|
+| normal | Ví dụ phía trên, khoảng 150 ms; GET không có tác dụng phụ |
+| slow | Cùng schema/status/quyền, chậm khoảng 2000 ms để G7 hiện loading |
+| error | 500, `error.code = INTERNAL_ERROR`, message tiếng Việt, `error.fields = {}` |
+| empty | 200 `{ "notifications": [] }` cho request hợp lệ sau xác thực/phân quyền |
+
+Trong normal/slow/empty, lỗi auth/query vẫn theo mục 1; error mode theo README trả 500 cho endpoint này.
+Email failed phải được hiển thị khác lỗi HTTP tải danh sách: failed nằm trong response 200 và vẫn cho xem reminder.
+G7 hiển thị message/mốc thời gian/emailStatus từ API; lỗi HTTP có Retry không reload, empty có thông báo rõ.
+T06 cần test thêm đủ ba emailStatus và nullable tương ứng, công thức nhắc trước khi thay cấu hình/đổi lịch, hủy lịch và ranh giới tài khoản.
+
+## Changes
+
+- `2026-11-28`: Khởi tạo contract T05 cho danh sách nhắc lịch theo README T03 và G7; đặc tả quyền Customer, mốc sớm nhất trừ thời gian cấu hình (mặc định 24 giờ), schema email status/null và ví dụ checker không phụ thuộc đồng hồ hoặc cấu hình file 08.

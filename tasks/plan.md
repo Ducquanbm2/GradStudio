@@ -58,3 +58,8 @@ mock server hoặc frontend trong T05. Kế hoạch, checklist và AI-LOG đi k�
 | File 08 làm thay đổi settings trước file 09 | Ví dụ 09 dùng wildcard cho giá trị cấu hình/thời gian dẫn xuất; schema và quy tắc vẫn bắt buộc. |
 
 Theo dõi tiến độ và kết quả trong `tasks/todo.md`.
+
+
+## Kết quả thực hiện
+
+Đã hoàn tất các bước T05 theo checklist: hai contract đã viết, 31 cặp ví dụ qua kiểm tra tĩnh bằng parser gốc và review phạm vi. Kế hoạch và Staff được commit riêng trước notifications. Full HTTP contract-check cùng mock modes vẫn là điều kiện bàn giao T06 chưa chạy; không được diễn giải kết quả tĩnh thành mock PASS. Chi tiết tại tasks/todo.md.
