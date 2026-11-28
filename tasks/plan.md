@@ -132,3 +132,8 @@ Lỗi màn của thành viên khác được ghi giao lại, không tự nhận 
 
 T05 trưa 27/11, T06 tối 28/11, T13 tối 30/11, T14 tối 01/12.
 T15 của Quân là mốc nội bộ trước 20:00 ngày 02/12; tab tổng hợp và rubric ghi hạn chính thức 22:00 ngày 02/12/2026.
+
+
+## Cập nhật công bố và bàn giao
+
+Đã push đủ bốn nhánh cá nhân và tạo PR #2 (T05), #3 draft (T06), #4 draft (T13), #5 draft (T14), tất cả base pa3; chưa merge. Kiểm tra lại gh auth với quyền mạng đầy đủ xác nhận hợp lệ; kết luận không hợp lệ ở lượt sandbox trước là sai do giới hạn mạng. T06 đạt 16 test/58 ví dụ có sẵn, coverage 13/33 và checker exit 1; Gate 2 chưa đạt. Chi tiết và nơi lưu kế hoạch từng nhánh tại tasks/truong-status.md.

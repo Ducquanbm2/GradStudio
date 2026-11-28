@@ -167,3 +167,11 @@ Request: Kiểm tra và ghi kết quả phần mock đã có contract, không v�
 Kept: Checker gốc và toàn bộ bảng 33 endpoint.
 Changed: Chạy lại mock sạch từ code cuối; lưu JSON/log nguyên bản: 58/58 ví dụ strict-values trả đúng, coverage 13/33, exit 1 duy nhất vì 20 endpoint T04 thiếu. Lưu review 16 test HTTP PASS, mutation ownership và cập nhật tiến độ T06.
 Rejected: Không đổi exit code checker, không xóa endpoint hoặc viết contract T04 để ép PASS; không nhận T06/Gate 2 hoàn tất.
+
+
+### 2026-11-28 — Công bố bốn nhánh và PR theo quy trình nhóm
+Tool: Codex.
+Request: Mỗi task đúng nhánh và tuân thủ quy tắc push/PR vào pa3, không squash.
+Kept: T05/T06 code và bằng chứng kiểm thử, T13/T14 chỉ kế hoạch do các gate chưa đạt.
+Changed: Push bốn nhánh, mở PR #2 T05 thường, #3 T06 draft, #4 T13 draft, #5 T14 draft, tất cả base pa3. Xác minh trạng thái PR và remote main=a8d7717, pa3=dd57d34 không đổi; lưu tasks/truong-status.md. Đính chính: gh auth kiểm tra trong sandbox ban đầu báo không hợp lệ do giới hạn mạng; khi kiểm tra với quyền mạng đầy đủ, keyring hợp lệ. Không đổi credential/in token.
+Rejected: Không tự merge, không ghi Gate 2/T13/T14 hoàn tất, không sửa trạng thái Google Sheets hoặc nhận QA PA#3 từ kết quả PA#2.

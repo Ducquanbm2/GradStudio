@@ -35,3 +35,8 @@ chạy mặc định cổng 3001. Server chỉ dùng Node built-in, không cần
 triển khai phần handler còn lại đúng contract và chạy lại từ seed sạch cho tới khi checker exit 0.
 Sau đó mới tích hợp G8 với AuthContext/apiClient/ProtectedRoute/Layout từ T07.
 Chưa push/PR nếu xác thực GitHub chưa được khôi phục; không merge T06 vào pa3 hoặc main trong tác vụ này.
+
+
+## Công bố nhánh
+
+Đã push nhánh feat/truong-mock-server và tạo draft PR #3 vào pa3: https://github.com/Ducquanbm2/GradStudio/pull/3. T05 là PR #2; T13/T14 chỉ là draft kế hoạch #4/#5. Chưa merge. Lượt gh auth ban đầu trong sandbox báo sai do giới hạn mạng; kiểm tra có quyền mạng xác nhận keyring hợp lệ.
