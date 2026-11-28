@@ -90,3 +90,11 @@ Kept: All PA#2 fixtures (`GS-1024`, `Linh`, `Admin Thảo`, `Mai`, `Tuấn`, `Ph
 Changed: Created `docs/api/README.md` (with 33-endpoint index covering T03/T04/T05), `docs/api/01-auth.md`, `docs/api/02-catalogue.md`, and `docs/api/06-payments.md` with field types/limits, `400`/`401`/`403`/`404`/`409` error cases, runnable fenced `http` examples using `{{token:<name>}}`, and `## Changes` sections. During authoring, fixed array placeholder `"includes": ["…"]` in `02-catalogue.md` to `"includes": […]` after reviewing `tool/contract-check.mjs` array-open parsing rules (`OPEN` vs `ANY`), and verified all 27 request/answer pairs and 33 table entries via Node syntax/JSON/table-coverage check against `tool/contract-check.mjs` rules (all passed).
 Rejected: Splitting `02-catalogue.md` into separate per-section requests for G1 (`services`, `extras`, `reviews`) in favor of a unified `GET /api/catalogue` + `GET /api/packages/:id` contract so G1 handles a single loading/retry state cleanly and stays aligned with `MOCK_MODE=empty`.
 
+
+
+### 2026-11-28 — T13: kế hoạch trên đúng nhánh và giữ gate
+Tool: Codex.
+Request: Lập kế hoạch từng task của Trường và thực hiện theo nhánh/quy tắc Git trong bảng phân công.
+Kept: Nhánh feat/truong-g8-staff từ pa3, thứ tự Contract → Mock → FE → QA và lựa chọn chờ T04 của người dùng.
+Changed: Tạo kế hoạch/checklist T13 với điều kiện bắt đầu, acceptance criteria và test cases. Ghi rõ API Staff, form/upload, các trạng thái UI và yêu cầu accessibility. Chưa triển khai FE/chưa chạy QA app PA#3 vì T04/Gate 2 và lõi T07 chưa có.
+Rejected: Không viết schema/lõi của thành viên khác, không gọi API trước gate, không ghi PA#3 PASS từ bằng chứng PA#2; không sửa main hoặc merge task vào pa3.
