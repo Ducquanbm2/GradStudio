@@ -137,3 +137,8 @@ T15 của Quân là mốc nội bộ trước 20:00 ngày 02/12; tab tổng hợ
 ## Cập nhật công bố và bàn giao
 
 Đã push đủ bốn nhánh cá nhân và tạo PR #2 (T05), #3 draft (T06), #4 draft (T13), #5 draft (T14), tất cả base pa3; chưa merge. Kiểm tra lại gh auth với quyền mạng đầy đủ xác nhận hợp lệ; kết luận không hợp lệ ở lượt sandbox trước là sai do giới hạn mạng. T06 đạt 16 test/58 ví dụ có sẵn, coverage 13/33 và checker exit 1; Gate 2 chưa đạt. Chi tiết và nơi lưu kế hoạch từng nhánh tại tasks/truong-status.md.
+
+
+## T05 đã tích hợp
+
+PR #2 đã merge vào pa3 theo yêu cầu người dùng, merge commit 14fe609 (không squash). T06 đã sync dependency bằng merge commit và giữ toàn bộ log. T06/Gate 2, T13 và T14 vẫn chưa hoàn tất, giữ draft.
