@@ -36,3 +36,14 @@ T13 API integration và QA G1–G11 không bắt đầu trước gate; chỉ l�
 - [ ] Full T06 PASS 100% sau T04 (chờ).
 
 Kết quả: 16 test PASS, 58/58 ví dụ strict-values PASS, coverage 13/33, checker exit 1. Chi tiết ở checks/t06-review.md.
+
+
+## Tiếp tục sau T04 — 2026-11-29
+
+T04 đã merge PR #6 vào pa3 (320b0b9), đồng bộ bằng merge commit 911cc52.
+1. Test RED theo schema thật cho chat/proposal, lịch/overlap, booking/gallery, Admin/settings.
+2. Triển khai chat + schedule; gợi ý tính theo giờ mở cửa và toàn bộ tài nguyên, không giữ lịch khi đồng ý.
+3. Triển khai booking từ proposal accepted, gallery/selection/final-link/receive; cập nhật assignment/jobs/reminder khi đổi/hủy. Đồng bộ seed đúng T04: GS-1024 chưa tồn tại, GS-1023 ngày 18/10, GS-1021/1022 độc lập. Điều chỉnh helper test cũ tạo booking qua API thay seed sẵn.
+4. Admin accounts không trả password; email unique case-insensitive, settings và reminder pending tính lại theo milestone sớm nhất.
+5. Chạy toàn bộ test, mock mới + checker gốc và strict-values; kiểm tra 33 endpoint, không sửa checker/contract để xanh. Review diff, commit từng lát, push T06, cập nhật PR #3. Task hoàn thiện mới merge bằng merge commit.
+6. Fetch kiểm tra T07 lần nữa. G8 trên feat/truong-g8-staff chỉ tích hợp khi có lõi Auth/API/Router; T14 trên fix/qa-integration chỉ nghiệm thu toàn app khi G1–G11 có thật. Giữ PR draft và ghi blocker cụ thể nếu phụ thuộc chưa có.

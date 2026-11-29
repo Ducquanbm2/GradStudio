@@ -206,3 +206,12 @@ Request: Execute task T04 on branch `docs/viet-contract-flow`: write `docs/api/0
 Kept: All 20 endpoint signatures, roles, status enums, unified error shape, and GradStudio fixtures (`GS-1024`, `GS-1023`, `Linh`, `Admin Thảo`, `Mai`, `Tuấn`, `Phòng B`, `Gói Tốt nghiệp Premium`, `1.800.000đ` / `540.000đ` / `1.260.000đ`) defined in `docs/api/README.md`, plus the `Preview` schema from `07-staff.md` and `remindAt` recalculation rule from `09-notifications.md`.
 Changed: Created `03-chat.md` (18 examples), `04-schedule.md` (8 examples), `05-bookings.md` (25 examples), and `08-admin.md` (12 examples) with full field types/limits, `400`/`401`/`403`/`404`/`409` cases, and `## Changes` sections. Isolated reschedule/cancel examples onto `GS-1021` and final-link/receive examples onto `GS-1022` so `GS-1024` (`Chờ cọc 30%`) and `GS-1023` (`Đã đặt lịch` / `Đã cọc 30%`) remain intact for `06-payments.md`, `07-staff.md`, and `09-notifications.md` during sequential `contract-check.mjs` runs. Verified all 121 examples across `docs/api/*.md` with a Node static parser matching `tool/contract-check.mjs` rules: 33/33 `README.md` endpoints covered, 0 syntax/JSON/pairing errors. Did not claim runtime HTTP `contract-check.mjs` PASS yet because `mock/server.mjs` (T06) is pending.
 Rejected: Reusing `GS-1023` for `PATCH /api/bookings/:id` (cancel) or `POST /api/bookings/:id/receive` because that would break the `remaining` payment preconditions in `06-payments.md`; did not modify any T03/T05 contract files or `mock/`.
+
+
+### 2026-11-29 — Tiếp tục T06 sau khi T04 được merge
+Tool: Codex.
+Asked for: Lấy T04 mới, hoàn thiện các phần tiếp theo, push và PR theo bảng phân công.
+Kept: 20 endpoint/schema T04 đã merge PR #6, nhánh T06 hiện hữu, quy tắc Git đọc lại trực tiếp từ tab Git Workflow & Quy tac (CSV).
+Changed: Fetch origin; merge pa3 vào T06 bằng 911cc52, xung đột chỉ AI-LOG được giữ cả hai phần. Lập kế hoạch RED→triển khai từng lát→full checker→review/push. Kiểm tra remote hiện chưa có T07 và client chỉ có frontend PA#2; chưa bắt đầu G8/QA toàn app.
+Rejected: Không viết schema thay T04, không sửa contract/checker để làm xanh; không triển khai lõi T07 thay Quân hoặc đánh dấu QA hoàn thiện khi màn chưa có.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng trong tác vụ này.
