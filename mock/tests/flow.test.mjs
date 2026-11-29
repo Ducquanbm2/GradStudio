@@ -115,3 +115,29 @@ test('all T04 collections honor empty mode; new routes honor error mode',async t
   const error=await start(t,'error');
   for(const path of ['/api/conversations','/api/bookings','/api/admin/settings'])assert.equal((await call(error,'GET',path)).status,500);
 });
+
+test('cancelling a booking invalidates its already-created payment session',async t=>{
+  const app=await start(t);
+  await createBooking(app);
+  const payment=await call(app,'POST','/api/payments','linh',{bookingId:'GS-1024',type:'deposit'});
+  assert.equal(payment.status,201);
+  await call(app,'PATCH','/api/bookings/GS-1024','thao',{action:'cancel',cancelReason:'Khách hủy trước khi thanh toán.'});
+  const confirmed=await call(app,'POST',`/api/payments/${payment.body.payment.id}/confirm`,'linh',{outcome:'success'});
+  assert.equal(confirmed.status,409);
+  assert.equal(app.state.bookings['GS-1024'].status,'Đã hủy');
+  assert.equal(app.state.assignments.some(a=>a.bookingId==='GS-1024'),false);
+});
+
+test('new pending reminders use current settings and the actual first milestone after rescheduling',async t=>{
+  const app=await start(t);
+  await createBooking(app);
+  await call(app,'PUT','/api/admin/settings','superadmin',{openingHours:{start:'08:00',end:'20:00'},reminderHoursBefore:6});
+  await call(app,'PATCH','/api/bookings/GS-1024','thao',{action:'reschedule',...afternoon,date:'2026-10-25',makeupStart:null,makeupEnd:null,makeupStaffId:null,shootStart:'10:00',shootEnd:'12:00'});
+  assert.equal(app.state.assignments.some(a=>a.bookingId==='GS-1024'),false);
+  const created=await call(app,'POST','/api/payments','linh',{bookingId:'GS-1024',type:'deposit'});
+  assert.equal((await call(app,'POST',`/api/payments/${created.body.payment.id}/confirm`,'linh',{outcome:'success'})).status,200);
+  const reminder=app.state.notifications.find(n=>n.bookingId==='GS-1024');
+  assert.equal(reminder.milestoneAt,'2026-10-25T10:00:00+07:00');
+  assert.equal(reminder.remindAt,'2026-10-25T04:00:00+07:00');
+  assert.equal(app.state.jobs.filter(j=>j.bookingId==='GS-1024').length,1);
+});

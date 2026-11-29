@@ -25,8 +25,8 @@ export function createMockServer({mode=process.env.MOCK_MODE||'normal',delayMs,l
     };
     try {
       const url=new URL(req.url,'http://localhost');pathname=url.pathname;
-      if(req.method==='GET'&&pathname==='/mock-assets/preview.svg')return send(200,previewSvg,'image/svg+xml');
-      if(req.method==='GET'&&pathname==='/mock-assets/studio.webp')return send(200,await readFile(new URL('../client/src/assets/studio-still-life.webp',import.meta.url)),'image/webp');
+      if(req.method==='GET'&&pathname==='/api/mock-assets/preview.svg')return send(200,previewSvg,'image/svg+xml');
+      if(req.method==='GET'&&pathname==='/api/mock-assets/studio.webp')return send(200,await readFile(new URL('../client/src/assets/studio-still-life.webp',import.meta.url)),'image/webp');
       await new Promise(resolve=>setTimeout(resolve,wait));
       if(mode==='error'&&!(req.method==='POST'&&pathname==='/api/auth/login'))throw new ApiError(500,'INTERNAL_ERROR','Mock đang mô phỏng lỗi hệ thống.');
       const result=await coreRoute(req,url,state)||await staffRoute(req,url,state)||await chatRoute(req,url,state)||await scheduleRoute(req,url,state)||await bookingsRoute(req,url,state)||await adminRoute(req,url,state);

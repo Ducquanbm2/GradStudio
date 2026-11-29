@@ -37,7 +37,7 @@ export async function staffRoute(req,url,state) {
     const shot=state.jobs.some(job=>job.bookingId===id&&job.taskType==='shoot'&&job.status==='Hoàn thành');
     if(booking.status!=='Đã đặt lịch'||!['Đã cọc 30%','Đã thanh toán đủ'].includes(booking.paymentStatus)||!shot)fail(409,'CONFLICT','Booking chưa đủ điều kiện upload preview.');
     const file=await previewFile(req);
-    const preview={id:`PHOTO-${++state.previewSequence}`,bookingId:id,...file,imageUrl:'/mock-assets/preview.svg',uploadedBy:user.id,uploadedAt:new Date().toISOString()};
+    const preview={id:`PHOTO-${++state.previewSequence}`,bookingId:id,...file,imageUrl:'/api/mock-assets/preview.svg',uploadedBy:user.id,uploadedAt:new Date().toISOString()};
     state.galleries[id]??=[];state.galleries[id].push(preview);
     return [201,{preview}];
   }

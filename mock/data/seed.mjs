@@ -22,7 +22,7 @@ export const catalogue = {
   ],
   packages:[premium],
   extras:[{id:'ext-makeup',name:'Make-up chuyên nghiệp',price:350000,unit:'/lần',description:'Trang điểm và làm tóc trước buổi chụp 60 phút.'}],
-  samplePhotos:[{id:'photo-sample-01',serviceId:'graduation',title:'Góc chụp tốt nghiệp tối giản',imageUrl:'/mock-assets/studio.webp',alt:'Mũ tốt nghiệp xanh coban và cuộn bằng trên bục trắng tại phòng studio ánh sáng tự nhiên'}],
+  samplePhotos:[{id:'photo-sample-01',serviceId:'graduation',title:'Góc chụp tốt nghiệp tối giản',imageUrl:'/api/mock-assets/studio.webp',alt:'Mũ tốt nghiệp xanh coban và cuộn bằng trên bục trắng tại phòng studio ánh sáng tự nhiên'}],
   reviews:[{id:'rev-01',author:'Khách hàng M.H.',packageName:premium.name,rating:5,comment:'Tư vấn giờ chụp và make-up rõ ràng, chọn ảnh online rất tiện.',date:'2026-10-12'}],
 };
 
@@ -50,7 +50,7 @@ export function createState() {
     'GS-1021':{...common,id:'GS-1021',date:'2026-10-28',makeupStart:null,makeupEnd:null,makeupStaffId:null,makeupStaffName:null,shootStart:'10:00',shootEnd:'12:00'},
   };
   const conversations=[1024,1023].map(n=>({id:`CONV-${n}`,customerId:'u-linh',customerName:'Linh',packageId:premium.id,packageName:premium.name,extraIds:['ext-makeup'],preferredDate:`2026-10-${n===1024?'24':'18'}`,preferredTime:'09:00',status:n===1024?'Chưa trả lời':'Hoàn thành',bookingId:n===1024?null:'GS-1023',proposal:null,lastMessage:'Mình muốn hỏi lịch chụp tốt nghiệp.',updatedAt:timestamp}));
-  const galleries=Object.fromEntries(Object.keys(bookings).map(id=>[id,id==='GS-1021'?[]:[1,2].map(n=>({id:`PREV-${id.slice(3)}-0${n}`,bookingId:id,fileName:`gs${id.slice(3)}-preview-0${n}.jpg`,mimeType:'image/jpeg',size:245760,imageUrl:'/mock-assets/preview.svg',uploadedBy:'u-tuan',uploadedAt:timestamp}))]));
+  const galleries=Object.fromEntries(Object.keys(bookings).map(id=>[id,id==='GS-1021'?[]:[1,2].map(n=>({id:`PREV-${id.slice(3)}-0${n}`,bookingId:id,fileName:`gs${id.slice(3)}-preview-0${n}.jpg`,mimeType:'image/jpeg',size:245760,imageUrl:'/api/mock-assets/preview.svg',uploadedBy:'u-tuan',uploadedAt:timestamp}))]));
   return {
     accounts:structuredClone(accounts),catalogue:structuredClone(catalogue),resources:[{id:'room-b',name:'Phòng B',type:'room'}],
     busyIntervals:[{date:'2026-10-24',start:'08:00',end:'12:00',resourceIds:['u-mai'],reason:'Lịch make-up nhóm sáng'}],

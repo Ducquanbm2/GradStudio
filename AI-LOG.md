@@ -247,3 +247,12 @@ Kept: Admin accounts chỉ Superadmin, password không xuất trong response; em
 Changed: 22/22 test HTTP PASS. Full strict checker trên mock mới đạt coverage 33/33 và 120/121 ví dụ; bắt lỗi thông báo 404 gallery dùng câu của booking. Sửa thông báo tại lookup gallery, giữ nguyên contract/checker. Kết quả full cuối cùng được chạy lại sau review.
 Rejected: Không coi 120/121 là PASS, không trả createdAt vào schema auth/user hoặc password vào response Admin.
 By hand: Không quan sát thấy thay đổi thủ công của người dùng.
+
+
+### 2026-11-29 — T06 review hồi quy trạng thái thanh toán
+Tool: Codex.
+Asked for: Kiểm chứng mock hoàn thiện trước push/PR/merge.
+Kept: Test hủy booking sau khi tạo phiên thanh toán và test reminder theo settings mới/mốc chụp thực tế sau đổi lịch không make-up.
+Changed: Test RED bắt confirm payment trả 200 và hồi sinh booking đã hủy thay vì 409; bổ sung kiểm tra trạng thái booking hiện tại trước confirm. Review proxy phát hiện ảnh /mock-assets không đi qua proxy /api sẵn có; chuyển URL ảnh và static handler sang /api/mock-assets. Full 24/24 test HTTP PASS sau sửa, có fetch ảnh preview trả 200, không skip.
+Rejected: Không dùng payment pending để bỏ qua trạng thái booking, không thêm proxy/frontend dependency hoặc sửa contract để chữa lỗi mock.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng.

@@ -90,6 +90,8 @@ export async function coreRoute(req,url,state) {
       return [200,{payment,booking:{id,packageName,status,paymentStatus,price,depositAmount,remainingAmount}}];
     }
     if(payment.status!=='pending')fail(409,'CONFLICT','Giao dịch thanh toán này đã được xử lý trước đó.');
+    const payable=payment.type==='deposit'?booking.status==='Chờ cọc 30%'&&booking.paymentStatus==='Chờ cọc 30%':booking.status==='Đã đặt lịch'&&booking.paymentStatus==='Đã cọc 30%';
+    if(!payable)fail(409,'CONFLICT','Booking không còn ở trạng thái cho phép thanh toán giao dịch này.');
     if(body.outcome==='success'&&payment.type==='deposit') {
       const proposed=assignmentsFor(booking);
       const occupied=[...state.assignments,...state.busyIntervals];
