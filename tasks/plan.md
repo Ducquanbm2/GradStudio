@@ -142,3 +142,11 @@ T15 của Quân là mốc nội bộ trước 20:00 ngày 02/12; tab tổng hợ
 ## T05 đã tích hợp
 
 PR #2 đã merge vào pa3 theo yêu cầu người dùng, merge commit 14fe609 (không squash). T06 đã sync dependency bằng merge commit và giữ toàn bộ log. T06/Gate 2, T13 và T14 vẫn chưa hoàn tất, giữ draft.
+
+
+## Cập nhật 2026-11-29 — T04 đã có và T06 hoàn thiện
+
+T04/PR #6 đã merge pa3. T06 triển khai đủ 20 endpoint còn lại theo schema thật,
+24/24 test HTTP PASS, 121/121 strict examples, coverage 33/33, checker exit 0.
+Báo cáo partial trước đây là lịch sử; xem checks/t06-review.md và tasks/truong-status.md
+cho trạng thái hiện tại. T13 cần T07 chưa có trên remote, T14 cần G1–G11 tích hợp.

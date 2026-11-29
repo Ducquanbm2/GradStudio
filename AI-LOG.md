@@ -256,3 +256,20 @@ Kept: Test hủy booking sau khi tạo phiên thanh toán và test reminder theo
 Changed: Test RED bắt confirm payment trả 200 và hồi sinh booking đã hủy thay vì 409; bổ sung kiểm tra trạng thái booking hiện tại trước confirm. Review proxy phát hiện ảnh /mock-assets không đi qua proxy /api sẵn có; chuyển URL ảnh và static handler sang /api/mock-assets. Full 24/24 test HTTP PASS sau sửa, có fetch ảnh preview trả 200, không skip.
 Rejected: Không dùng payment pending để bỏ qua trạng thái booking, không thêm proxy/frontend dependency hoặc sửa contract để chữa lỗi mock.
 By hand: Không quan sát thấy thay đổi thủ công của người dùng.
+
+
+### 2026-11-29 — T06 nghiệm thu Gate 2 và chuẩn bị PR
+Tool: Codex.
+Asked for: Lấy T04, làm tiếp, push và PR theo quy tắc trong bảng.
+Kept: 33 endpoint đúng contract, 4 modes, built-in Node, token restart, 24 test HTTP; phân công T13/T14 và main giữ PA#2.
+Changed: Full checker strict trên mock normal mới trả 121/121, covered 33/33, fails 0 và exit 0; lưu JSON/output/request log thật. Mutation đảo payable ở bản sao /tmp bị test cancellation bắt 200 thay 409; repo không bị mutation. Review 5 trục và diff xác nhận không sửa docs/api, checker gốc hoặc client. Cập nhật README/plan/status/review theo kết quả mới; fetch lại vẫn chưa có T07 hoặc các màn PA#3.
+Rejected: Không tuyên bố UI/build/Nu/console/viewport đã PASS khi chưa chạy, không coi T13/T14 hoàn thiện hoặc merge main.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng.
+
+### 2026-11-29 — Sửa kiểm tra metadata khi lưu bằng chứng T06
+Tool: Codex.
+Asked for: Lưu bằng chứng và push T06 hoàn thiện.
+Kept: JSON/output checker gốc với fails 0; toàn bộ source đã kiểm chứng.
+Changed: Helper tài liệu ở /tmp ban đầu so sánh examples/endpoints/covered như số, trong khi JSON chứa array; assertion chặn trước mọi sửa file. Kiểm tra kiểu dữ liệu, đổi sang len(array), chạy lại lưu bằng chứng. Push trước đó chỉ đưa các commit code đã kiểm chứng lên đúng nhánh; commit bằng chứng được push tiếp sau.
+Rejected: Không sửa JSON/checker gốc hoặc bỏ assertion để tiếp tục.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng.
