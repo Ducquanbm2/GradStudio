@@ -282,3 +282,12 @@ Kept: T06 Gate 2, 24/24 HTTP tests và 121/121 strict examples với 33/33 endpo
 Changed: Push feat/truong-mock-server, cập nhật PR #3 base pa3 và ready for review. gh pr edit bị lỗi Projects classic deprecated của CLI; dùng REST PATCH cập nhật title/body thành công, không đổi auth. GitHub CLEAN/MERGEABLE, không status check thất bại. Diff docs/api, client và checker gốc không đổi; working tree sạch trước ghi mốc review này.
 Rejected: Không bypass branch protection, không squash/rebase/force-push; không chuyển T13/T14 thành ready khi chưa đủ phụ thuộc.
 By hand: Không quan sát thấy thay đổi thủ công của người dùng.
+
+
+### 2026-11-29 — Kiểm tra diff cuối và trạng thái GitHub
+Tool: Codex.
+Asked for: Merge T06 hoàn thiện theo đúng Git workflow.
+Kept: Head guard, PR base pa3, merge commit và toàn bộ kết quả kiểm chứng source không đổi.
+Changed: Guard dừng khi GraphQL tạm báo UNKNOWN sau push; REST sau đó xác nhận mergeable true/clean. Diff toàn PR phát hiện khoảng trắng cuối dòng trong log lỗi mutation gốc; chỉ bỏ trailing whitespace ở log đó, giữ nguyên nội dung lỗi và JSON checker. Không đổi code/test/contract.
+Rejected: Không bỏ kiểm tra head hoặc merge trong lúc chưa biết trạng thái; không sửa bằng chứng kết quả để làm xanh.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng.

@@ -8,9 +8,9 @@ not ok 1 - cancelling a booking invalidates its already-created payment session
   failureType: 'testCodeFailure'
   error: |-
     Expected values to be strictly equal:
-    
+
     200 !== 409
-    
+
   code: 'ERR_ASSERTION'
   name: 'AssertionError'
   expected: 409
