@@ -223,3 +223,11 @@ Kept: Test HTTP thật cho chat/đề xuất, lịch/giờ/tài nguyên, booking
 Changed: Thêm helper tạo GS-1024 qua proposal accepted và POST booking; điều chỉnh test cũ theo seed T04 (GS-1024 chưa tồn tại khi restart). Chạy flow.test.mjs: 6/6 RED đúng nguyên nhân seed cũ và 404 endpoint chưa có, không phải lỗi hạ tầng.
 Rejected: Không seed sẵn GS-1024 để né flow G3–G6, không skip test cũ hoặc dùng mock response thay HTTP.
 By hand: Không quan sát thấy thay đổi thủ công của người dùng.
+
+### 2026-11-29 — T06 chat, schedule và seed T04
+Tool: Codex.
+Asked for: Triển khai tiếp các endpoint có contract T04.
+Kept: Chat/messages/proposal/respond với role và owner checks; schedule theo giờ mở cửa, overlap và excludeBookingId; seed GS-1021/1022/1023, GS-1024 chỉ tạo qua API.
+Changed: Test lịch bắt lỗi so sánh bookingId undefined khiến gợi ý đầu thành 12:00 thay vì 13:00 theo fixture; sửa điều kiện loại trừ interval không có bookingId. Strict checker bắt khác câu error.fields.message; sửa thông báo mock đúng contract. Kết quả lát: test schedule PASS, 18/18 chat và 8/8 schedule strict-values PASS trên mock mới riêng từng lượt. Booking/Admin vẫn RED chờ lát sau; không coi full suite đạt.
+Rejected: Không sửa contract để khớp thông báo mock, không giữ tài nguyên lúc gửi/đồng ý proposal.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng.

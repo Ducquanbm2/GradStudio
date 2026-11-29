@@ -1,3 +1,4 @@
+import {scheduleSlots} from '../schedule.mjs';
 // Public demo fixtures only. No real accounts, credentials or personal photos.
 const names = {linh:'Linh',thao:'Thảo',mai:'Mai',tuan:'Tuấn',superadmin:'Quản trị viên cấp cao'};
 const roles = {linh:'customer',thao:'admin',mai:'staff',tuan:'staff',superadmin:'superadmin'};
@@ -25,41 +26,40 @@ export const catalogue = {
   reviews:[{id:'rev-01',author:'Khách hàng M.H.',packageName:premium.name,rating:5,comment:'Tư vấn giờ chụp và make-up rõ ràng, chọn ảnh online rất tiện.',date:'2026-10-12'}],
 };
 
-export function jobsFor(bookingId, date) {
-  const number=bookingId.slice(3);
-  const common={bookingId,customerName:'Linh',date,location:'Phòng B'};
+export function jobsFor(booking) {
+  const common={bookingId:booking.id,customerName:booking.customerName,date:booking.date,location:booking.roomName,status:'Chưa thực hiện'};
+  const number=booking.id.slice(3);
   return [
-    {...common,id:`JOB-${number}-MAKEUP`,staffId:'u-mai',staffName:'Mai',taskType:'makeup',title:'Make-up tốt nghiệp',start:'13:00',end:'14:00',status:'Chưa thực hiện'},
-    {...common,id:`JOB-${number}-SHOOT`,staffId:'u-tuan',staffName:'Tuấn',taskType:'shoot',title:'Chụp ảnh tốt nghiệp',start:'14:00',end:'16:00',status:'Chưa thực hiện'},
+    ...(booking.makeupStaffId?[{...common,id:`JOB-${number}-MAKEUP`,staffId:booking.makeupStaffId,staffName:booking.makeupStaffName,taskType:'makeup',title:'Make-up tốt nghiệp',start:booking.makeupStart,end:booking.makeupEnd}]:[]),
+    {...common,id:`JOB-${number}-SHOOT`,staffId:booking.photographerId,staffName:booking.photographerName,taskType:'shoot',title:'Chụp ảnh tốt nghiệp',start:booking.shootStart,end:booking.shootEnd},
   ];
 }
-export function assignmentsFor(booking) {
-  return [
-    {bookingId:booking.id,date:booking.date,start:'13:00',end:'14:00',resourceIds:['u-mai']},
-    {bookingId:booking.id,date:booking.date,start:'14:00',end:'16:00',resourceIds:['u-tuan','room-b']},
-  ];
-}
-export function reminderFor(booking, leadHours=24) {
-  const milestoneAt=`${booking.date}T13:00:00+07:00`;
-  const remindAt=new Date(Date.parse(milestoneAt)-leadHours*3600000);
-  // Render the fixture in the same +07:00 offset as its schedule.
-  const local=new Date(remindAt.getTime()+7*3600000).toISOString().slice(0,19)+'+07:00';
-  return {id:`N-${booking.id}-REMINDER`,bookingId:booking.id,customerId:booking.customerId,title:`Nhắc lịch chụp ${booking.id}`,message:'Bạn có lịch make-up với Mai lúc 13:00, chụp với Tuấn lúc 14:00 tại Phòng B.',milestoneAt,remindAt:local,emailStatus:'pending',emailSentAt:null,emailError:null};
+export const assignmentsFor=scheduleSlots;
+export function reminderFor(booking,leadHours=24) {
+  const earliest=booking.makeupStart&&booking.makeupStart<booking.shootStart?booking.makeupStart:booking.shootStart;
+  const milestoneAt=`${booking.date}T${earliest}:00+07:00`;
+  const local=new Date(Date.parse(milestoneAt)-leadHours*3600000+7*3600000).toISOString().slice(0,19)+'+07:00';
+  return {id:`N-${booking.id}-REMINDER`,bookingId:booking.id,customerId:booking.customerId,title:`Nhắc lịch chụp ${booking.id}`,message:`Bạn có lịch ${booking.makeupStaffId?`make-up với ${booking.makeupStaffName} lúc ${booking.makeupStart}, `:''}chụp với ${booking.photographerName} lúc ${booking.shootStart} tại ${booking.roomName}.`,milestoneAt,remindAt:local,emailStatus:'pending',emailSentAt:null,emailError:null};
 }
 export function createState() {
-  const common={customerId:'u-linh',packageName:premium.name,price:1800000,depositAmount:540000,remainingAmount:1260000};
-  const old={...common,id:'GS-1023',date:'2026-10-23',status:'Đã đặt lịch',paymentStatus:'Đã cọc 30%'};
-  const current={...common,id:'GS-1024',date:'2026-10-24',status:'Chờ cọc 30%',paymentStatus:'Chờ cọc 30%'};
+  const timestamp='2026-10-01T09:00:00+07:00';
+  const common={conversationId:null,customerId:'u-linh',customerName:'Linh',packageId:premium.id,packageName:premium.name,shootType:premium.shootType,editedPhotosLimit:premium.editedPhotosLimit,price:1800000,depositAmount:540000,remainingAmount:1260000,makeupStart:'13:00',makeupEnd:'14:00',makeupStaffId:'u-mai',makeupStaffName:'Mai',shootStart:'14:00',shootEnd:'16:00',photographerId:'u-tuan',photographerName:'Tuấn',roomId:'room-b',roomName:'Phòng B',status:'Đã đặt lịch',paymentStatus:'Đã cọc 30%',holdPolicy:catalogue.studio.holdPolicy,finalLink:null,cancelReason:null,createdAt:timestamp,updatedAt:timestamp};
+  const bookings={
+    'GS-1023':{...common,id:'GS-1023',conversationId:'CONV-1023',date:'2026-10-18'},
+    'GS-1022':{...common,id:'GS-1022',date:'2026-10-10',paymentStatus:'Đã thanh toán đủ'},
+    'GS-1021':{...common,id:'GS-1021',date:'2026-10-28',makeupStart:null,makeupEnd:null,makeupStaffId:null,makeupStaffName:null,shootStart:'10:00',shootEnd:'12:00'},
+  };
+  const conversations=[1024,1023].map(n=>({id:`CONV-${n}`,customerId:'u-linh',customerName:'Linh',packageId:premium.id,packageName:premium.name,extraIds:['ext-makeup'],preferredDate:`2026-10-${n===1024?'24':'18'}`,preferredTime:'09:00',status:n===1024?'Chưa trả lời':'Hoàn thành',bookingId:n===1024?null:'GS-1023',proposal:null,lastMessage:'Mình muốn hỏi lịch chụp tốt nghiệp.',updatedAt:timestamp}));
+  const galleries=Object.fromEntries(Object.keys(bookings).map(id=>[id,id==='GS-1021'?[]:[1,2].map(n=>({id:`PREV-${id.slice(3)}-0${n}`,bookingId:id,fileName:`gs${id.slice(3)}-preview-0${n}.jpg`,mimeType:'image/jpeg',size:245760,imageUrl:'/mock-assets/preview.svg',uploadedBy:'u-tuan',uploadedAt:timestamp}))]));
   return {
-    accounts:structuredClone(accounts),catalogue:structuredClone(catalogue),
-    resources:[{id:'room-b',name:'Phòng B',type:'room'}],
-    busyIntervals:[{date:'2026-10-24',start:'08:00',end:'12:00',resourceIds:['u-mai'],reason:'Mai đã có lịch make-up.'}],
-    settings:{openingHours:'08:00–20:00',reminderLeadHours:24},
-    bookings:{'GS-1023':old,'GS-1024':current},
-    payments:[{id:'PAY-1023-DEP',bookingId:'GS-1023',customerId:'u-linh',packageName:premium.name,type:'deposit',amount:540000,status:'succeeded',checkoutUrl:'/test-payment/PAY-1023-DEP',redirectUrl:'/my-bookings?bookingId=GS-1023',failureReason:null,createdAt:'2026-10-20T10:00:00+07:00',paidAt:'2026-10-20T10:05:00+07:00'}],
-    jobs:jobsFor('GS-1023','2026-10-23').map(job=>({...job,status:'Hoàn thành'})),
-    assignments:assignmentsFor(old),notifications:[reminderFor(old)],
-    galleries:{'GS-1023':[{id:'PHOTO-1023-01',bookingId:'GS-1023',fileName:'seed-preview.png',mimeType:'image/png',size:1024,imageUrl:'/mock-assets/preview.svg',uploadedBy:'u-tuan',uploadedAt:'2026-10-23T16:30:00+07:00'}],'GS-1024':[]},
-    previewSequence:0,
+    accounts:structuredClone(accounts),catalogue:structuredClone(catalogue),resources:[{id:'room-b',name:'Phòng B',type:'room'}],
+    busyIntervals:[{date:'2026-10-24',start:'08:00',end:'12:00',resourceIds:['u-mai'],reason:'Lịch make-up nhóm sáng'}],
+    settings:{openingHours:{start:'08:00',end:'20:00'},reminderHoursBefore:24,updatedAt:timestamp},
+    bookings,conversations,messages:conversations.map((c,i)=>({id:`MSG-SEED-${i}`,conversationId:c.id,senderId:'u-linh',senderName:'Linh',senderRole:'customer',content:c.lastMessage,createdAt:timestamp})),
+    payments:[{id:'PAY-1023-DEP',bookingId:'GS-1023',customerId:'u-linh',packageName:premium.name,type:'deposit',amount:540000,status:'succeeded',checkoutUrl:'/test-payment/PAY-1023-DEP',redirectUrl:'/my-bookings?bookingId=GS-1023',failureReason:null,createdAt:'2026-10-15T10:00:00+07:00',paidAt:'2026-10-15T10:05:00+07:00'}],
+    jobs:Object.values(bookings).flatMap(b=>jobsFor(b).map(j=>({...j,status:b.id==='GS-1021'?'Chưa thực hiện':'Hoàn thành'}))),
+    assignments:Object.values(bookings).flatMap(assignmentsFor),notifications:Object.values(bookings).map(b=>reminderFor(b)),galleries,
+    selections:{'GS-1023':[],'GS-1022':['PREV-1022-01'],'GS-1021':[]},
+    previewSequence:0,conversationSequence:1024,bookingSequence:1023,messageSequence:0,proposalSequences:{},adminSequence:0,
   };
 }

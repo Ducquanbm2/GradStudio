@@ -97,8 +97,8 @@ export async function coreRoute(req,url,state) {
       if(conflict)fail(409,'CONFLICT','Tài nguyên đã bị chiếm; booking chưa được xác nhận.');
       booking.status='Đã đặt lịch';booking.paymentStatus='Đã cọc 30%';
       state.assignments.push(...proposed);
-      state.jobs.push(...jobsFor(booking.id,booking.date));
-      state.notifications.push(reminderFor(booking,state.settings.reminderLeadHours));
+      state.jobs.push(...jobsFor(booking));
+      state.notifications.push(reminderFor(booking,state.settings.reminderHoursBefore));
     } else if(body.outcome==='success')booking.paymentStatus='Đã thanh toán đủ';
     payment.status=body.outcome==='success'?'succeeded':'failed';
     payment.failureReason=body.outcome==='failed'?(body.failureReason||'Giao dịch thất bại tại cổng thanh toán thử nghiệm.'):null;
