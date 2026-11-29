@@ -7,7 +7,7 @@ Ngày lập: 2026-11-28. Trạng thái: **đã lập kế hoạch, chưa QA app 
 
 T04/T06 đủ contract/mock và full checker exit 0; T07–T13 được tích hợp vào pa3;
 FRONTEND.md có bảng routes thực tế cùng tài khoản demo; không đoán path/import/interface.
-Người dùng đã chọn chờ T04 của Việt. Không viết lại màn của thành viên khác để vượt gate.
+T04 và T06 đã merge pa3; Gate 2 API đã đạt. T07–T13 còn thiếu nên không viết lại màn/lõi của thành viên khác để vượt gate.
 
 ## Quy trình
 
@@ -44,10 +44,25 @@ Không chạy npm install cho mock. Giữ file dist theo quy định bài; loạ
 
 Ảnh full-page theo screen-width-mode; console/network/request log không có token/password;
 HTML đã render và kết quả Nu; JSON/log contract-check; bảng vấn đề với owner và trạng thái tái kiểm tra.
-T06 có bằng chứng API riêng trên feat/truong-mock-server; không dùng nó để kết luận UI hoặc Gate 2 đạt.
+T06/PR #3 đã merge, bằng chứng API đủ Gate 2 nhưng không chứng minh QA UI đã đạt.
 
 ## Hiện trạng
 
 Nhánh này chỉ chuẩn bị kế hoạch và ma trận. Các file checks/production-qa.txt,
 validator-* và screenshots/ đang có từ PA#2 không chứng minh T14 đã đạt.
 Chưa chạy G1–G11/viewport/browser/Nu cho PA#3 vì app chưa tích hợp; không ghi số lỗi bằng 0.
+
+
+## Tiến độ 2026-11-29
+
+- [x] Merge pa3 vào fix/qa-integration bằng da1715c, giữ log và plan/todo đầy đủ.
+- [x] Kiểm tra source mock/docs/api/checker không đổi từ bản T06 đã nghiệm thu.
+- [x] Build baseline sau npm ci đúng lock, ignore-scripts; không thêm dependency.
+- [x] Preview HTTP smoke cho proxy catalogue/asset normal, server đã tắt sau test.
+- [x] Audit hiện hữu, ghi issue/reachability và bàn giao owner, không chạy fix --force.
+- [ ] T07 và toàn bộ màn PA#3 có thật; FRONTEND.md có routes thực tế.
+- [ ] G1–G11 qua browser, bốn modes, ba viewport, direct/F5/auth/Retry.
+- [ ] Console/geometry/accessibility/Nu rendered HTML có bằng chứng PASS.
+
+Build baseline PASS không thay thế acceptance toàn app. PR #5 vẫn draft.
+Các blocker cụ thể và lịch kiểm tra lại tại checks/t14-blockers.md.

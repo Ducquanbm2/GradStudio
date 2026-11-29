@@ -306,3 +306,12 @@ Kept: Head guard, PR base pa3, merge commit và toàn bộ kết quả kiểm ch
 Changed: Guard dừng khi GraphQL tạm báo UNKNOWN sau push; REST sau đó xác nhận mergeable true/clean. Diff toàn PR phát hiện khoảng trắng cuối dòng trong log lỗi mutation gốc; chỉ bỏ trailing whitespace ở log đó, giữ nguyên nội dung lỗi và JSON checker. Không đổi code/test/contract.
 Rejected: Không bỏ kiểm tra head hoặc merge trong lúc chưa biết trạng thái; không sửa bằng chứng kết quả để làm xanh.
 By hand: Không quan sát thấy thay đổi thủ công của người dùng.
+
+
+### 2026-11-29 — T14 đồng bộ và kiểm tra nền build/proxy
+Tool: Codex.
+Asked for: Tiếp tục các phần sau T04, push và PR đúng nhánh/quy tắc.
+Kept: T04 và T06 đã merge pa3, nhánh fix/qa-integration/PR #5, Gate 2 API PASS và ma trận chưa nghiệm thu UI.
+Changed: Merge pa3 bằng da1715c; xử lý AI-LOG giữ hai phía, plan/todo add/add được so sánh xác nhận pa3 chứa nguyên bản cũ rồi giữ bản đầy đủ. Build đầu lỗi vite not found do thiếu node_modules; npm ci --ignore-scripts đúng lock rồi build PASS, manifest/lock/dist không đổi. Preview thật + mock normal: catalogue và ảnh /api/mock-assets qua proxy trả 200; đã tắt server. Audit exit 1 có 4 high/1 low, lưu JSON gốc, đối chiếu advisory và ghi reachability/owner/mốc kiểm tra lại trong blocker. Chưa nâng version.
+Rejected: Không coi build/proxy hoặc API PASS là nghiệm thu UI G1–G11/role/viewport/console/Nu; không chạy audit fix --force, thêm dependency, sửa contract/mock để chữa FE hoặc chuyển PR #5 khỏi draft.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng.
