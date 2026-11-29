@@ -231,3 +231,11 @@ Kept: Chat/messages/proposal/respond với role và owner checks; schedule theo 
 Changed: Test lịch bắt lỗi so sánh bookingId undefined khiến gợi ý đầu thành 12:00 thay vì 13:00 theo fixture; sửa điều kiện loại trừ interval không có bookingId. Strict checker bắt khác câu error.fields.message; sửa thông báo mock đúng contract. Kết quả lát: test schedule PASS, 18/18 chat và 8/8 schedule strict-values PASS trên mock mới riêng từng lượt. Booking/Admin vẫn RED chờ lát sau; không coi full suite đạt.
 Rejected: Không sửa contract để khớp thông báo mock, không giữ tài nguyên lúc gửi/đồng ý proposal.
 By hand: Không quan sát thấy thay đổi thủ công của người dùng.
+
+### 2026-11-29 — T06 booking và gallery
+Tool: Codex.
+Asked for: Hoàn thiện các flow sau T04 theo contract-first.
+Kept: Booking từ proposal accepted, scope customer/staff/admin, đổi/hủy lịch, gallery/selection/final-link/receive; giữ dữ liệu vận hành trong mock.
+Changed: Chỉ cọc mới tạo assignment/jobs; đổi lịch cập nhật assignment/jobs và reminder pending, hủy giải phóng tài nguyên và bỏ reminder pending; nhận ảnh cập nhật conversation. Chạy 3 test flow chat/booking/gallery PASS và 16 regression HTTP cũ PASS, không skip. Contract và checker giữ nguyên.
+Rejected: Không trả booking full schema ở endpoint chỉ đặc tả response compact, không chấp nhận ảnh ngoài gallery hoặc link javascript, không cho nhận ảnh khi chưa đủ tiền/link.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng.
