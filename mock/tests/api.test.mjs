@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {createBooking} from './flow-helper.mjs';
 import assert from 'node:assert/strict';
 import { createMockServer } from '../server.mjs';
 
@@ -23,6 +24,7 @@ async function login(app, name = 'linh') {
   return result.body.token;
 }
 async function deposit(app) {
+  await createBooking(app);
   const token = await login(app);
   const created = await request(app, 'POST', '/api/payments', { token, body: { bookingId: 'GS-1024', type: 'deposit' } });
   assert.equal(created.status, 201);
@@ -119,6 +121,7 @@ test('failed payment preserves booking; duplicate confirmation is rejected', asy
 
 test('deposit rechecks resource overlap before confirming', async t => {
   const app = await start(); t.after(() => stop(app));
+  await createBooking(app);
   const token = await login(app);
   app.state.assignments.push({ bookingId: 'OTHER', date: '2026-10-24', start: '14:00', end: '15:00', resourceIds: ['u-tuan', 'room-b'] });
   await request(app, 'POST', '/api/payments', { token, body: { bookingId: 'GS-1024', type: 'deposit' } });
@@ -204,7 +207,7 @@ test('the same token works after server restart and state resets', async t => {
   await stop(first);
   const restarted=await start(); t.after(()=>stop(restarted));
   assert.equal((await request(restarted,'GET','/api/auth/me',{token})).body.user.id,'u-linh');
-  assert.equal(restarted.state.bookings['GS-1024'].status,'Chờ cọc 30%');
+  assert.equal(restarted.state.bookings['GS-1024'],undefined);
 });
 
 test('normal and slow use documented default delays', async t => {

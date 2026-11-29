@@ -215,3 +215,11 @@ Kept: 20 endpoint/schema T04 đã merge PR #6, nhánh T06 hiện hữu, quy tắ
 Changed: Fetch origin; merge pa3 vào T06 bằng 911cc52, xung đột chỉ AI-LOG được giữ cả hai phần. Lập kế hoạch RED→triển khai từng lát→full checker→review/push. Kiểm tra remote hiện chưa có T07 và client chỉ có frontend PA#2; chưa bắt đầu G8/QA toàn app.
 Rejected: Không viết schema thay T04, không sửa contract/checker để làm xanh; không triển khai lõi T07 thay Quân hoặc đánh dấu QA hoàn thiện khi màn chưa có.
 By hand: Không quan sát thấy thay đổi thủ công của người dùng trong tác vụ này.
+
+### 2026-11-29 — T06 test RED cho T04
+Tool: Codex.
+Asked for: Tiếp tục mock sau khi contract T04 hoàn thiện.
+Kept: Test HTTP thật cho chat/đề xuất, lịch/giờ/tài nguyên, booking/gallery/nhận ảnh, Admin/settings và modes.
+Changed: Thêm helper tạo GS-1024 qua proposal accepted và POST booking; điều chỉnh test cũ theo seed T04 (GS-1024 chưa tồn tại khi restart). Chạy flow.test.mjs: 6/6 RED đúng nguyên nhân seed cũ và 404 endpoint chưa có, không phải lỗi hạ tầng.
+Rejected: Không seed sẵn GS-1024 để né flow G3–G6, không skip test cũ hoặc dùng mock response thay HTTP.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng.
