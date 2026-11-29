@@ -315,3 +315,12 @@ Kept: T04 và T06 đã merge pa3, nhánh fix/qa-integration/PR #5, Gate 2 API PA
 Changed: Merge pa3 bằng da1715c; xử lý AI-LOG giữ hai phía, plan/todo add/add được so sánh xác nhận pa3 chứa nguyên bản cũ rồi giữ bản đầy đủ. Build đầu lỗi vite not found do thiếu node_modules; npm ci --ignore-scripts đúng lock rồi build PASS, manifest/lock/dist không đổi. Preview thật + mock normal: catalogue và ảnh /api/mock-assets qua proxy trả 200; đã tắt server. Audit exit 1 có 4 high/1 low, lưu JSON gốc, đối chiếu advisory và ghi reachability/owner/mốc kiểm tra lại trong blocker. Chưa nâng version.
 Rejected: Không coi build/proxy hoặc API PASS là nghiệm thu UI G1–G11/role/viewport/console/Nu; không chạy audit fix --force, thêm dependency, sửa contract/mock để chữa FE hoặc chuyển PR #5 khỏi draft.
 By hand: Không quan sát thấy thay đổi thủ công của người dùng.
+
+
+### 2026-11-29 — Công bố T13/T14 sau đồng bộ Gate 2
+Tool: Codex.
+Asked for: Push và cập nhật PR đúng nhánh cho các phần tiếp theo sau T04.
+Kept: PR #3 MERGED vào pa3 bằng 597ba56 có hai parent, lịch sử từng bước và main giữ PA#2.
+Changed: Push nhánh T13/PR #4 và QA/PR #5, cập nhật mô tả thật: Gate 2 đã đạt, T13 thiếu T07; T14 có baseline build/proxy và audit đang mở, checklist tách phần đã kiểm chứng khỏi UI chờ. Giữ draft cho hai task chưa hoàn tất. npm ci cài đúng lock với ignore-scripts, không đổi manifest/lock/dist; không có dependency mới.
+Rejected: Không merge PR #4/#5 chưa đủ điều kiện, không force-push/squash/rebase, không công bố UI/Nu/console/viewport hoặc toàn bộ PA#3 hoàn thiện.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng.
