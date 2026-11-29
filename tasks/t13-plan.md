@@ -1,8 +1,8 @@
 # T13 — G8 Staff
 
 Nhánh bắt buộc: `feat/truong-g8-staff`, khởi tạo từ `origin/pa3`.
-Ngày lập: 2026-11-28. Trạng thái: **đã lập kế hoạch, chưa triển khai FE do chưa qua Gate 2/T07**.
-Người dùng chọn chờ T04 của Việt; không viết thay schema/lõi của thành viên khác.
+Ngày lập: 2026-11-28. Trạng thái: **Gate 2 đã đạt và merge pa3; chưa triển khai FE vì T07 chưa có**.
+T04/PR #6 và T06/PR #3 đã merge pa3 ngày 2026-11-29; không viết lõi T07 thay Quân.
 
 ## Điều kiện bắt đầu
 
@@ -34,7 +34,7 @@ Không có link đổi vai; Staff đăng xuất rồi đăng nhập tài khoản
 ## API và dữ liệu
 
 Chỉ ba endpoint đã có trong T05: GET jobs, PATCH job, POST booking previews.
-Không gọi GET gallery cho tới khi contract T04 được công bố. Quyền sở hữu vẫn do mock
+GET gallery đã có contract T04; nếu cần cho màn phải tuân thủ quyền booking được phân công. Quyền sở hữu vẫn do mock
 kiểm tra; FE chỉ hiển thị việc API trả, không hardcode Linh/Mai/Tuấn trong screen.
 apiClient phải parse 400 theo field từ error.fields; caller giữ giá trị file/status sau lỗi.
 Chọn file mới xóa lỗi cũ; không auto retry upload POST khi kết quả không rõ.
@@ -52,5 +52,21 @@ Không thêm login/auth adapter riêng chỉ để màn G8 chạy khi T07 chưa 
 ## Hiện trạng
 
 Chỉ có kế hoạch này trên nhánh T13. Chưa tạo StaffJobs.jsx, chưa đổi route, chưa chạy
-build/browser cho G8 và chưa ghi T13 hoàn tất. T06 hiện chỉ phủ 13/33 endpoint;
-58/58 ví dụ có sẵn đúng chưa đồng nghĩa Gate 2 PASS. Đợi T04 và T07 theo yêu cầu người dùng.
+build/browser cho G8 và chưa ghi T13 hoàn tất. T06 đã đạt 121/121 ví dụ strict-values,
+33/33 endpoint và 24/24 HTTP tests; PR #3 MERGED 597ba56. Fetch mới nhất không có
+feat/quan-core-auth; client hiện chỉ có PA#2, chưa có AuthContext/apiClient/ProtectedRoute.
+client/package.json chưa có Tailwind hoặc react-hook-form. Cần T07 trước tích hợp G8.
+
+
+## Bàn giao API sau T06 — 2026-11-29
+
+- Mock đủ T03/T04/T05 trên pa3; GET /api/staff/jobs lọc ngày, response jobs đầy đủ;
+  PATCH trả job để cập nhật tại chỗ. Token Mai/Tuấn dùng lại sau restart.
+- apiClient T07 phải gửi Bearer, hỗ trợ FormData không ép Content-Type JSON,
+  giữ error.fields để map status/file; không tự động retry POST upload.
+- Upload client: đúng một JPEG .jpg/.jpeg hoặc PNG .png, MIME/extension khớp,
+  1–5242880 byte. Server còn kiểm tra tên 1–100 ký tự và cấm path/control theo 07.
+- UI không suy ra công việc chụp của người khác từ danh sách việc riêng của Mai;
+  lỗi điều kiện upload 409 do server trả phải hiển thị rõ và giữ file/input.
+- Chờ interface Auth/useAuth/apiClient và route cụ thể từ T07 rồi thực hiện từng lát
+  trên nhánh này, build/browser thật trước chuyển PR #4 khỏi draft.

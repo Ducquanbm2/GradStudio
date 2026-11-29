@@ -2,7 +2,7 @@
 
 - [x] Tạo đúng nhánh từ pa3 và đọc yêu cầu G8/contract-first.
 - [x] Ghi kế hoạch chi tiết, acceptance criteria, thiết kế và test matrix.
-- [ ] Gate: T04 có đủ contract; T06 full checker exit 0.
+- [x] Gate: T04 đã merge; T06 full checker exit 0, PR #3 MERGED 597ba56.
 - [ ] Gate: T07 AuthContext/apiClient/ProtectedRoute/Layout có thật.
 - [ ] Stack Tailwind/react-hook-form được nền tảng cài/ghi nhận.
 - [ ] Triển khai route và màn StaffJobs theo các interface T07.

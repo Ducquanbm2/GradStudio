@@ -306,3 +306,12 @@ Kept: Head guard, PR base pa3, merge commit và toàn bộ kết quả kiểm ch
 Changed: Guard dừng khi GraphQL tạm báo UNKNOWN sau push; REST sau đó xác nhận mergeable true/clean. Diff toàn PR phát hiện khoảng trắng cuối dòng trong log lỗi mutation gốc; chỉ bỏ trailing whitespace ở log đó, giữ nguyên nội dung lỗi và JSON checker. Không đổi code/test/contract.
 Rejected: Không bỏ kiểm tra head hoặc merge trong lúc chưa biết trạng thái; không sửa bằng chứng kết quả để làm xanh.
 By hand: Không quan sát thấy thay đổi thủ công của người dùng.
+
+
+### 2026-11-29 — Đồng bộ T13 sau merge T06
+Tool: Codex.
+Asked for: Lấy T04 mới và tiếp tục các phần tiếp theo trên đúng nhánh, push/PR.
+Kept: T04/PR #6 và T06/PR #3 MERGED 597ba56 trên pa3; Gate 2 thực tế 24 test, 121 ví dụ, 33 endpoint PASS.
+Changed: Fast-forward pa3 local, merge pa3 vào feat/truong-g8-staff bằng merge commit 6998740. Merge dừng ở AI-LOG và add/add plan/todo: so sánh stage xác nhận bản pa3 mở rộng nguyên vẹn bản cũ, giữ bản đầy đủ và cả hai phía log với backup. Cập nhật checklist/bàn giao FormData và validation; kiểm tra client/remote thiếu T07 và dependency Tailwind/react-hook-form. Head guard GitHub đã dừng lúc metadata chưa cập nhật sau push; đọc lại REST đúng head/clean rồi merge PR #3, không bỏ guard. Chưa tạo StaffJobs hoặc tuyên bố build/browser G8 PASS.
+Rejected: Không viết auth/router riêng để né T07, không cài dependency thay người phụ trách hoặc chuyển PR #4 khỏi draft khi G8 chưa triển khai.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng.

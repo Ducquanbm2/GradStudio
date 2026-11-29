@@ -6,7 +6,7 @@ T04 đã MERGED PR #6 vào pa3 (320b0b9); đã tích hợp vào nhánh T06 bằn
 | Task | Nhánh đúng bảng | PR vào pa3 | Trạng thái thật |
 |---|---|---|---|
 | T05 | docs/truong-contract-staff | https://github.com/Ducquanbm2/GradStudio/pull/2 | MERGED 14fe609 |
-| T06 | feat/truong-mock-server | https://github.com/Ducquanbm2/GradStudio/pull/3 | Hoàn thiện Gate 2: 24/24 test, 121/121 strict examples, 33/33 endpoint; xem trạng thái publication tại PR |
+| T06 | feat/truong-mock-server | https://github.com/Ducquanbm2/GradStudio/pull/3 | MERGED 597ba56; Gate 2: 24/24 test, 121/121 strict examples, 33/33 endpoint |
 | T13 | feat/truong-g8-staff | https://github.com/Ducquanbm2/GradStudio/pull/4 | Draft kế hoạch; thiếu T07 AuthContext/useAuth/apiClient/ProtectedRoute/Layout |
 | T14 | fix/qa-integration | https://github.com/Ducquanbm2/GradStudio/pull/5 | Draft; chờ G1–G11, chưa có QA toàn app |
 
