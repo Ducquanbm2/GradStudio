@@ -6,7 +6,7 @@ export const invalid=(message,fields)=>fail(400,'VALIDATION_ERROR',message,field
 export const idValid=(value,max=40)=>typeof value==='string'&&new RegExp(`^[A-Za-z0-9-]{1,${max}}$`).test(value);
 export const dateValid=value=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&Number.isFinite(Date.parse(value+'T00:00:00Z'))&&new Date(value+'T00:00:00Z').toISOString().slice(0,10)===value;
 export function publicUser(account) {
-  const {password,...user}=account;
+  const {password,createdAt,...user}=account;
   return user;
 }
 export function authorize(req,state,roles,missingMessage,forbiddenMessage) {

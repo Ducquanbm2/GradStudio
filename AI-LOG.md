@@ -239,3 +239,11 @@ Kept: Booking từ proposal accepted, scope customer/staff/admin, đổi/hủy l
 Changed: Chỉ cọc mới tạo assignment/jobs; đổi lịch cập nhật assignment/jobs và reminder pending, hủy giải phóng tài nguyên và bỏ reminder pending; nhận ảnh cập nhật conversation. Chạy 3 test flow chat/booking/gallery PASS và 16 regression HTTP cũ PASS, không skip. Contract và checker giữ nguyên.
 Rejected: Không trả booking full schema ở endpoint chỉ đặc tả response compact, không chấp nhận ảnh ngoài gallery hoặc link javascript, không cho nhận ảnh khi chưa đủ tiền/link.
 By hand: Không quan sát thấy thay đổi thủ công của người dùng.
+
+### 2026-11-29 — T06 Admin/settings và full checker lần đầu
+Tool: Codex.
+Asked for: Hoàn tất mock theo bốn contract T04 mới.
+Kept: Admin accounts chỉ Superadmin, password không xuất trong response; email unique case-insensitive; settings có giờ mở cửa và reminderHoursBefore, chỉ tính lại reminder pending.
+Changed: 22/22 test HTTP PASS. Full strict checker trên mock mới đạt coverage 33/33 và 120/121 ví dụ; bắt lỗi thông báo 404 gallery dùng câu của booking. Sửa thông báo tại lookup gallery, giữ nguyên contract/checker. Kết quả full cuối cùng được chạy lại sau review.
+Rejected: Không coi 120/121 là PASS, không trả createdAt vào schema auth/user hoặc password vào response Admin.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng.

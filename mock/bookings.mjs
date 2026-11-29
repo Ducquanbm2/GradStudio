@@ -5,10 +5,10 @@ import {assignmentsFor,jobsFor,reminderFor} from './data/seed.mjs';
 const statuses=['Chờ cọc 30%','Đã đặt lịch','Hoàn thành','Đã hủy'];
 const now=()=>new Date().toISOString();
 const compact=b=>({id:b.id,status:b.status,paymentStatus:b.paymentStatus,finalLink:b.finalLink,updatedAt:b.updatedAt});
-export function bookingById(id,state) {
+export function bookingById(id,state,missingMessage) {
   if(!idValid(id))invalid('Mã booking không hợp lệ.',{id:'Mã booking phải gồm 1–40 ký tự chữ, số hoặc dấu gạch ngang.'});
   const booking=Object.hasOwn(state.bookings,id)?state.bookings[id]:undefined;
-  if(!booking)fail(404,'NOT_FOUND',`Không tìm thấy booking ${id}.`);
+  if(!booking)fail(404,'NOT_FOUND',missingMessage||`Không tìm thấy booking ${id}.`);
   return booking;
 }
 function checkOwner(booking,user,state) {
@@ -49,7 +49,7 @@ export async function bookingsRoute(req,url,state) {
   const roles=selection||action==='receive'?['customer']:method==='PATCH'?['admin']:['customer','staff','admin'];
   const denied=selection?'Chỉ khách hàng sở hữu booking mới được chọn ảnh chỉnh sửa.':action==='receive'?'Chỉ khách hàng sở hữu booking mới được xác nhận nhận ảnh.':action==='final-link'?'Chỉ Admin mới được gắn link file ảnh hoàn chỉnh.':'Bạn không có quyền thực hiện thao tác booking này.';
   const user=authorize(req,state,roles,'Bạn cần đăng nhập để xem booking.',denied);
-  const booking=bookingById(id,state);checkOwner(booking,user,state);
+  const booking=bookingById(id,state,gallery?`Không tìm thấy gallery cho booking ${id}.`:undefined);checkOwner(booking,user,state);
   if(method==='GET'&&!gallery)return [200,{booking}];
   if(method==='GET')return [200,{bookingId:id,status:booking.status,paymentStatus:booking.paymentStatus,editedPhotosLimit:booking.editedPhotosLimit,previews:state.galleries[id]||[],selectedPhotoIds:state.selections[id]||[],finalLink:booking.finalLink,canReceive:canReceive(booking)}];
   const body=await readJson(req);
