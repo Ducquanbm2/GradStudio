@@ -273,3 +273,12 @@ Kept: JSON/output checker gốc với fails 0; toàn bộ source đã kiểm ch�
 Changed: Helper tài liệu ở /tmp ban đầu so sánh examples/endpoints/covered như số, trong khi JSON chứa array; assertion chặn trước mọi sửa file. Kiểm tra kiểu dữ liệu, đổi sang len(array), chạy lại lưu bằng chứng. Push trước đó chỉ đưa các commit code đã kiểm chứng lên đúng nhánh; commit bằng chứng được push tiếp sau.
 Rejected: Không sửa JSON/checker gốc hoặc bỏ assertion để tiếp tục.
 By hand: Không quan sát thấy thay đổi thủ công của người dùng.
+
+
+### 2026-11-29 — T06 push và review PR #3 trước merge
+Tool: Codex.
+Asked for: Push và PR các phần hoàn thiện theo workflow đã yêu cầu, tiếp tục merge task hoàn thiện bằng merge commit.
+Kept: T06 Gate 2, 24/24 HTTP tests và 121/121 strict examples với 33/33 endpoint; commit từng lát, main giữ nguyên.
+Changed: Push feat/truong-mock-server, cập nhật PR #3 base pa3 và ready for review. gh pr edit bị lỗi Projects classic deprecated của CLI; dùng REST PATCH cập nhật title/body thành công, không đổi auth. GitHub CLEAN/MERGEABLE, không status check thất bại. Diff docs/api, client và checker gốc không đổi; working tree sạch trước ghi mốc review này.
+Rejected: Không bypass branch protection, không squash/rebase/force-push; không chuyển T13/T14 thành ready khi chưa đủ phụ thuộc.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng.

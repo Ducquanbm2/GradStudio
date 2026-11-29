@@ -17,7 +17,7 @@ Cập nhật 2026-11-29: T04 đã merge PR #6, **T06 đạt Gate 2**.
 - [x] Full 24 test PASS; checker strict 121/121, coverage 33/33, exit 0.
 - [x] Review 5 trục, mutation bắt lỗi, diff contract/checker/client không đổi.
 - [x] Bằng chứng và AI-LOG cập nhật, commit riêng từng lát.
-- [ ] Publication cuối: push/update PR #3 ready rồi merge commit khi review sạch.
+- [x] Push nhánh và cập nhật PR #3 ready for review; GitHub CLEAN/MERGEABLE, không check thất bại. Merge dùng merge commit có kiểm tra đúng head.
 
 ## Lệnh
 
