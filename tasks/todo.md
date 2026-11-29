@@ -42,3 +42,16 @@
 - Chưa chạy HTTP/API/full contract-check vì **mock/server.mjs và FRONTEND.md chưa có**. Chưa xác minh normal/slow/error/empty, token qua restart hoặc gallery runtime; đó là phần bàn giao T06 ở trên, không phải API PASS.
 - Không chạy build/browser cho thay đổi Markdown; không sửa frontend hoặc package/dependency.
 - Các commit cục bộ tách kế hoạch, Staff và notifications. Chưa push/merge T05 vào pa3.
+
+
+## Cập nhật sau T06 (2026-11-28)
+
+Mock và bảng Demo accounts đã có trên feat/truong-mock-server. 31 ví dụ T05 đã được kiểm chứng HTTP thật trong lượt 58/58 strict-values; kết quả static-only ở trên là ghi nhận lịch sử tại thời điểm T05. Full coverage vẫn 13/33, chờ T04. T13/T14 chỉ có kế hoạch trên đúng nhánh; xem tasks/truong-status.md.
+
+
+## Cập nhật 2026-11-29 — T04 đã có và T06 hoàn thiện
+
+T04/PR #6 đã merge pa3. T06 triển khai đủ 20 endpoint còn lại theo schema thật,
+24/24 test HTTP PASS, 121/121 strict examples, coverage 33/33, checker exit 0.
+Báo cáo partial trước đây là lịch sử; xem checks/t06-review.md và tasks/truong-status.md
+cho trạng thái hiện tại. T13 cần T07 chưa có trên remote, T14 cần G1–G11 tích hợp.
