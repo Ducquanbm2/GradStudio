@@ -478,3 +478,12 @@ Kept: Staff G8, Tailwind được duyệt, role/contract-first và các commit r
 Changed: Source cuối qua 29/29 logic/mock tests; 21 browser và 1 keyboard/typography PASS, ba viewport không tràn, controls >=44px, text >=16px, contrast tokens >=4.5. Sáu HTML React rendered qua Nu API đều 0 errors. Full strict checker trên seed mới 121/121 và 33/33, exit 0. Build/dist cuối, review 5 trục và diff contract/mock/checker giữ nguyên; diff phát hiện whitespace cuối dòng trong HTML snapshot từ template, chỉ chuẩn hóa whitespace rồi Nu lại 6/6 vẫn 0 errors; lưu bằng chứng thật và cập nhật checklist/status.
 Rejected: Không nhận T14/G1–G11 hoặc dependency audit đã hoàn thiện, không squash/rebase/force-push; không bỏ kiểm tra focus/biên hoặc sửa API để khớp FE.
 By hand: Không quan sát thấy thay đổi thủ công của người dùng.
+
+
+### 2026-12-01 — T14 đồng bộ T07/G8 và kế hoạch sửa audit
+Tool: Codex.
+Asked for: Merge T07 và làm phần việc Trường theo đúng workflow.
+Kept: T07/PR #9 MERGED 24d5747; G8/PR #4 MERGED 95da6d5 sau review/test/Nu đầy đủ, tất cả merge commit.
+Changed: Sync pa3 local và merge vào QA, giữ ba commit review cục bộ và toàn bộ hai phía AI-LOG, có backup, sắp entry xung đột theo ngày. tasks/truong-status lấy bản mới chứa T13 rồi cập nhật tiếp QA. Lập kế hoạch QA-03 dựa metadata/npm audit/changelog chính thức Vite 7.3.8; chỉ vá tool/dependency hiện hữu theo semver, chưa sửa màn của đồng đội.
+Rejected: Không dùng squash/rebase/force-push hoặc merge main; không tuyên bố G1–G11/QA toàn app đã đạt khi thiếu các màn. Không audit fix --force hoặc đổi framework.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng.

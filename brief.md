@@ -143,3 +143,8 @@ Tailwind là gì giải thích cho tôi trước
 ### Chấp thuận thêm Tailwind
 
 Đồng ý thêm Tailwind vào build và ghi tài liệu
+
+
+## Prompt 8 (Tiếp tục QA sau khi merge T07/G8)
+
+tiến hành merger vào và làm phần của mình đi

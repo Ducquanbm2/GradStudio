@@ -66,3 +66,18 @@ Chưa chạy G1–G11/viewport/browser/Nu cho PA#3 vì app chưa tích hợp; kh
 
 Build baseline PASS không thay thế acceptance toàn app. PR #5 vẫn draft.
 Các blocker cụ thể và lịch kiểm tra lại tại checks/t14-blockers.md.
+
+
+## Tiếp tục QA sau T07/G8 — 2026-12-01
+
+T07 MERGED 24d5747, T13/G8 MERGED 95da6d5; đồng bộ đúng nhánh QA bằng merge commit.
+Các ghi chú chờ T07/T13 cũ là lịch sử. Full G1–G11 vẫn chờ các màn còn lại của Quân/Việt.
+
+1. Giữ bằng chứng review T07 và T13 đã hoàn tất, ghi mốc merge/prompt vào log.
+2. Xử lý QA-03: Vite 7.3.1 → 7.3.8 (bản vá cùng major, npm audit đề xuất),
+   đã đọc changelog chính thức và metadata Node 20.19+/22.12+, Vite cho phép esbuild0.28.
+   Cập nhật các transitive nanoid/postcss/source-map-js/esbuild trong khoảng semver hiện hữu,
+   không audit fix --force, không thêm direct package/override hoặc sửa contract/mock.
+3. Build + test29 + G8/browser, Auth hồi quy trên lock mới; npm audit exit0 mới đóng QA-03.
+4. Update dependency/runs trong FRONTEND.md, checklist/blockers/PR #5 đúng tiến độ;
+   giữ draft cho tới đủ G1–G11, main PA#2 nguyên trạng.
