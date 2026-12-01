@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom';
+
 export function Loading({ message = 'Đang tải dữ liệu…' }) {
   return (
     <div className="surface stack" role="status" aria-live="polite">
@@ -36,7 +38,7 @@ export function NotFound() {
       <p className="eyebrow">404</p>
       <h1>Không tìm thấy trang</h1>
       <p className="muted">Đường dẫn bạn mở không tồn tại hoặc đã được thay đổi.</p>
-      <a className="button" href="/">Về trang chủ</a>
+      <Link className="button" to="/">Về trang chủ</Link>
     </div>
   );
 }

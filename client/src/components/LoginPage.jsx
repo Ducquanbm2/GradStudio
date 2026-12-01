@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { useForm } from 'react-hook-form';
 import { ApiError } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { Loading } from './StateViews.jsx';
@@ -18,59 +18,40 @@ function getReturnPath(from, role) {
   return defaultRouteByRole[role] || '/';
 }
 
-function validate(values) {
-  const fields = {};
-  const email = values.email.trim();
-  if (email.length < 5 || email.length > 120 || !/^\S+@\S+\.\S+$/.test(email)) {
-    fields.email = 'Email không đúng định dạng.';
-  }
-  if (values.password.length < 6 || values.password.length > 100) {
-    fields.password = 'Vui lòng nhập mật khẩu (tối thiểu 6 ký tự).';
-  }
-  return fields;
-}
-
 export default function LoginPage() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { login, isLoading } = useAuth();
-  const [values, setValues] = useState({ email: '', password: '' });
-  const [fieldErrors, setFieldErrors] = useState({});
-  const [generalError, setGeneralError] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { isAuthenticated, isLoading, login, role } = useAuth();
+  const {
+    register,
+    handleSubmit,
+    setError,
+    formState: { errors, isSubmitting },
+  } = useForm({
+    defaultValues: { email: '', password: '' },
+  });
 
   if (isLoading) return <Loading message="Đang xác minh phiên đăng nhập…" />;
+  if (isAuthenticated) {
+    return <Navigate to={getReturnPath(location.state?.from, role)} replace />;
+  }
 
-  const updateField = (event) => {
-    const { name, value } = event.target;
-    setValues((current) => ({ ...current, [name]: value }));
-    setFieldErrors((current) => ({ ...current, [name]: '' }));
-    setGeneralError('');
-  };
-
-  const onSubmit = async (event) => {
-    event.preventDefault();
-    const validationErrors = validate(values);
-    if (Object.keys(validationErrors).length) {
-      setFieldErrors(validationErrors);
-      return;
-    }
-
-    setIsSubmitting(true);
-    setFieldErrors({});
-    setGeneralError('');
+  const onSubmit = async (values) => {
     try {
       const response = await login({ email: values.email.trim(), password: values.password });
       navigate(getReturnPath(location.state?.from, response.user.role), { replace: true });
     } catch (error) {
       if (error instanceof ApiError) {
-        setFieldErrors(error.fields || {});
-        setGeneralError(error.message);
-      } else {
-        setGeneralError('Không thể kết nối máy chủ. Vui lòng thử lại.');
+        Object.entries(error.fields || {}).forEach(([field, message]) => {
+          setError(field, { type: 'server', message });
+        });
+        setError('root.server', { type: 'server', message: error.message });
+        return;
       }
-    } finally {
-      setIsSubmitting(false);
+      setError('root.server', {
+        type: 'network',
+        message: 'Không thể kết nối máy chủ. Vui lòng thử lại.',
+      });
     }
   };
 
@@ -81,39 +62,42 @@ export default function LoginPage() {
         <h1 id="login-title">Đăng nhập</h1>
         <p className="muted">Đăng nhập để tiếp tục theo đúng vai trò của bạn.</p>
       </div>
-      {generalError && <p role="alert">{generalError}</p>}
-      <form className="stack" onSubmit={onSubmit} noValidate>
+      {errors.root?.server?.message && <p role="alert">{errors.root.server.message}</p>}
+      <form className="stack" onSubmit={handleSubmit(onSubmit)} noValidate>
         <div className="stack">
           <label htmlFor="login-email"><strong>Email</strong></label>
           <input
             id="login-email"
-            name="email"
             type="email"
-            value={values.email}
-            onChange={updateField}
             autoComplete="username"
-            aria-invalid={Boolean(fieldErrors.email)}
-            aria-describedby={fieldErrors.email ? 'login-email-error' : undefined}
-            required
+            aria-invalid={Boolean(errors.email)}
+            aria-describedby={errors.email ? 'login-email-error' : undefined}
             style={{ minBlockSize: '2.75rem', padding: '0.5rem 0.75rem', border: '1px solid #64748b', borderRadius: '0.75rem' }}
+            {...register('email', {
+              required: 'Vui lòng nhập email.',
+              minLength: { value: 5, message: 'Email phải có từ 5 đến 120 ký tự.' },
+              maxLength: { value: 120, message: 'Email phải có từ 5 đến 120 ký tự.' },
+              pattern: { value: /^\S+@\S+\.\S+$/, message: 'Email không đúng định dạng.' },
+            })}
           />
-          {fieldErrors.email && <p id="login-email-error" role="alert">{fieldErrors.email}</p>}
+          {errors.email?.message && <p id="login-email-error" role="alert">{errors.email.message}</p>}
         </div>
         <div className="stack">
           <label htmlFor="login-password"><strong>Mật khẩu</strong></label>
           <input
             id="login-password"
-            name="password"
             type="password"
-            value={values.password}
-            onChange={updateField}
             autoComplete="current-password"
-            aria-invalid={Boolean(fieldErrors.password)}
-            aria-describedby={fieldErrors.password ? 'login-password-error' : undefined}
-            required
+            aria-invalid={Boolean(errors.password)}
+            aria-describedby={errors.password ? 'login-password-error' : undefined}
             style={{ minBlockSize: '2.75rem', padding: '0.5rem 0.75rem', border: '1px solid #64748b', borderRadius: '0.75rem' }}
+            {...register('password', {
+              required: 'Vui lòng nhập mật khẩu.',
+              minLength: { value: 6, message: 'Vui lòng nhập mật khẩu (tối thiểu 6 ký tự).' },
+              maxLength: { value: 100, message: 'Mật khẩu không được vượt quá 100 ký tự.' },
+            })}
           />
-          {fieldErrors.password && <p id="login-password-error" role="alert">{fieldErrors.password}</p>}
+          {errors.password?.message && <p id="login-password-error" role="alert">{errors.password.message}</p>}
         </div>
         <button className="button" type="submit" disabled={isSubmitting}>
           {isSubmitting ? 'Đang đăng nhập…' : 'Đăng nhập'}

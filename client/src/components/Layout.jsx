@@ -21,9 +21,9 @@ const navigationByRole = {
 };
 
 export default function Layout() {
-  const { user, logout } = useAuth();
+  const { isAuthenticated, isLoading, user, logout } = useAuth();
   const [isSigningOut, setIsSigningOut] = useState(false);
-  const navItems = navigationByRole[user?.role] || [];
+  const navItems = isAuthenticated ? (navigationByRole[user?.role] || []) : [];
 
   const handleLogout = async () => {
     if (isSigningOut) return;
@@ -44,13 +44,23 @@ export default function Layout() {
             <span>Grad<span className="brand-accent">Studio</span></span>
           </Link>
           <nav aria-label="Điều hướng chính" style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
-            {navItems.map(({ to, label }) => (
-              <NavLink key={to} className="button" to={to}>{label}</NavLink>
-            ))}
-            <span className="role-label"><span className="role-dot" aria-hidden="true" />{user?.name} · {roleLabels[user?.role]}</span>
-            <button className="button" type="button" onClick={handleLogout} disabled={isSigningOut}>
-              {isSigningOut ? 'Đang đăng xuất…' : 'Đăng xuất'}
-            </button>
+            {isLoading && (
+              <span className="role-label" role="status" aria-live="polite">Đang xác minh phiên…</span>
+            )}
+            {!isLoading && !isAuthenticated && (
+              <Link className="button" to="/login">Đăng nhập</Link>
+            )}
+            {!isLoading && isAuthenticated && (
+              <>
+                {navItems.map(({ to, label }) => (
+                  <NavLink key={to} className="button" to={to}>{label}</NavLink>
+                ))}
+                <span className="role-label"><span className="role-dot" aria-hidden="true" />{user.name} · {roleLabels[user.role]}</span>
+                <button className="button" type="button" onClick={handleLogout} disabled={isSigningOut}>
+                  {isSigningOut ? 'Đang đăng xuất…' : 'Đăng xuất'}
+                </button>
+              </>
+            )}
           </nav>
         </div>
       </header>

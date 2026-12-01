@@ -1,6 +1,13 @@
-import { Navigate, Outlet, useLocation } from 'react-router-dom';
+import { Link, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { Loading } from './StateViews.jsx';
+
+const defaultRouteByRole = {
+  customer: '/review',
+  staff: '/staff',
+  admin: '/advice',
+  superadmin: '/superadmin',
+};
 
 export default function ProtectedRoute({ allowedRoles }) {
   const { isAuthenticated, isLoading, role } = useAuth();
@@ -31,6 +38,7 @@ export default function ProtectedRoute({ allowedRoles }) {
         <p className="eyebrow">403</p>
         <h1>Không có quyền truy cập</h1>
         <p className="muted">Tài khoản hiện tại không được phép mở khu vực này.</p>
+        <Link className="button" to={defaultRouteByRole[role] || '/'}>Về khu vực của tôi</Link>
       </div>
     );
   }
