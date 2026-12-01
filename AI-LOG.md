@@ -556,3 +556,11 @@ Request: tiến hành thực hiện cho cả 3 người theo kế hoạch đi
 Kept: Nhánh feat/viet-g10-g11 được fast-forward tới pa3 187c9b5; contract/mock và dữ kiện seed không đổi. Danh tính commit Trường đúng người thực hiện.
 Changed: Thêm browser test chín ca cho filter Đã đặt lịch/Tất cả/Đã hủy, empty sau hủy cuối, lỗi 400/409/500/network, đổi filter và đổi booking khi PATCH bị giữ. Helper cleanup dùng lại từ QA. RED xác nhận bốn lỗi sản phẩm: không loại booking, không empty, không thêm vào filter vừa đổi và response cũ thay chi tiết booking mới; năm ca còn lại PASS. Sửa lỗi quoting selector trong test trước lượt RED chính thức; log cuối không tính lỗi harness này là lỗi ứng dụng.
 Rejected: Không sửa seed, không thay API hoặc kỳ vọng để xanh; chưa sửa source trong commit RED.
+
+
+### 2026-12-01 — G10: cập nhật đúng filter và giữ chi tiết booking đang chọn
+Tool: Codex.
+Request: Thực hiện bản sửa G10 sau khi đã lưu test RED.
+Kept: API/schema/mock, UI form và các quy tắc khóa booking nguyên trạng.
+Changed: applyInPlaceBookingUpdate chỉ đổi chi tiết/announcement khi id đang chọn khớp response; cập nhật danh sách bằng id, áp filter hiện hành và giữ thứ tự API. Trường hợp người dùng đổi sang filter Đã hủy trong lúc PATCH pending có thể nhận booking vừa khớp mà không F5. FinalLink compact response được merge với booking đầy đủ tại card trước khi cập nhật danh sách. Chạy test browser G10 đạt 10/10 TAP nodes (chín ca con và test cha), giữ input/danh sách khi 400/409/500/network; production build PASS. Lưu GREEN và giữ RED bốn lỗi trước sửa.
+Rejected: Không thêm count state độc lập, không reload trang hoặc thay dữ liệu API; không áp response booking cũ lên chi tiết booking mới.
