@@ -153,3 +153,22 @@ tiến hành merger vào và làm phần của mình đi
 ## Prompt 9 (Phần Trường phải chờ người khác review và merge)
 
 đừng tự merger, phần của mình thì làm sao xong tạo pr để người khác review để merger
+
+
+## Prompt 10 (Hoàn tác lần merge G8 để chờ đồng đội review)
+
+G8/PR #4 đã merge trước chỉ dẫn mới của bạn. Sau chỉ dẫn đó, mình chưa merge thêm PR nào; `main` giữ nguyên. cái này hoàn lại để chỉ tạo pr để người khác duyệt được không vì nhóm trưởng quy định ch dducojw review thì k dc merger
+
+
+## Prompt 11 (Cho phép merge riêng PR hoàn tác G8)
+
+tự merger cái 10 đó để về trạng thái cũ đi
+
+
+## Prompt 12 (Review chất lượng PR G8 thay thế)
+
+review xem cái pr11 đủ chất lượng vfa đúng yêu cầu chưa
+
+### Lựa chọn về kiểm tra HTML
+
+Dùng bằng chứng Nu đã lưu, không gửi HTML ra ngoài

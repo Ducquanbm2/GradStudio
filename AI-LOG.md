@@ -523,3 +523,21 @@ Kept: PR #5 OPEN/Draft, autoMergeRequest null, main PA#2; T07/G8 đã merge trư
 Changed: Cập nhật quy tắc vào AGENTS.md, matrix/checklist/status/blockers theo kết quả thật. QA-01 đã giải quyết; audit QA-03 vá sạch trên nhánh QA và chờ review; QA-02 thiếu các màn còn lại. Lưu t14-progress.md với giới hạn nghiệm thu, chuẩn bị push/cập nhật PR #5. Không tuyên bố PR đã merge hoặc T14 hoàn tất.
 Rejected: Không tiếp tục merge theo quyền cũ hoặc bật auto-merge; không nhận mock/API/G8 PASS là full G1–G11 PASS.
 By hand: Không quan sát thấy thay đổi thủ công của người dùng.
+
+
+### 2026-12-01 — Review PR11 theo yêu cầu T13 và rubric
+Tool: Codex.
+Asked for: Review PR11 đủ chất lượng và đúng yêu cầu hay chưa.
+Kept: Head77c665e, base thật bd71c05, source G8 không đổi; không merge/submit peer approval, giữ QA Draft. Đọc lại đủ bốn tab phân công/rubric/Git, API07 và source; contract-first đã đạt.
+Changed: Build/dist khớp, 29 tests và21 G8 browser+keyboard PASS, full strict121/121 và33/33; mutation biên5MiB trên bản sao bị test bắt. Tìm P1: API PR vẫn trả base95da6d5/14 files không có client, trong khi compare SHA/git có full G8; đính chính thông báo trước về diff PR. Tìm P2 useStaffJobs bỏ error.fields.date; browser fixture400 date chỉ hiện lỗi chung, aria-invalid=false/không inline error, ca bổ sung FAIL. Viết checks/review-pr11.md/evidence/build/tests trên nhánh QA, không sửa app/contract/mock hoặc làm xanh ca fail. Hai lượt đọc shell mặc định lỗi khởi chạy, đọc lại bằng quyền truy cập repo hiện có; không phải lỗi sản phẩm.
+Rejected: Không rubber-stamp dựa baseline PASS hoặc nhận Git local là diff GitHub đã đúng; không sửa code khi mới được yêu cầu review, không dùng QA để đưa G8 vào trước peer review.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng.
+
+
+### 2026-12-01 — Tuân thủ lựa chọn không gửi HTML ra ngoài
+Tool: Codex.
+Asked for: Dùng bằng chứng Nu đã lưu, không gửi HTML ra ngoài.
+Kept: Sáu kết quả Nu0 cũ và chứng minh client/FRONTEND/dist khớp f7b7c4c; giữ nguyên bằng chứng trước đây.
+Changed: Automatic approval review chặn dự kiến gửi sáu HTML demo tới validator.w3.org do dữ liệu trang sẽ ra ngoài; chưa gửi. Đã hỏi lựa chọn và người dùng chọn dùng bằng chứng cũ. Ghi rõ giới hạn trong báo cáo; không nhận lượt Nu mới hoặc retry gửi bằng cách khác.
+Rejected: Không coi im lặng là cho phép gửi, không né chặn qua công cụ khác hoặc cài dependency mới để thay validator.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng.
