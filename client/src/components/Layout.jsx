@@ -13,7 +13,7 @@ const roleLabels = {
 const navigationByRole = {
   customer: [
     { to: '/chat', label: 'Tư vấn & Đặt lịch' },
-    { to: '/review', label: 'Lịch chụp của tôi' },
+    { to: '/my-bookings', label: 'Lịch chụp của tôi' },
   ],
   staff: [{ to: '/staff', label: 'Công việc của tôi' }],
   admin: [

@@ -10,7 +10,7 @@ import {
 
 describe('authRouting', () => {
   it('maps each role to its default route and falls back to / for unknown roles', () => {
-    assert.equal(getDefaultRouteForRole('customer'), '/review');
+    assert.equal(getDefaultRouteForRole('customer'), '/my-bookings');
     assert.equal(getDefaultRouteForRole('staff'), '/staff');
     assert.equal(getDefaultRouteForRole('admin'), '/advice');
     assert.equal(getDefaultRouteForRole('superadmin'), '/superadmin');
@@ -25,7 +25,7 @@ describe('authRouting', () => {
   });
 
   it('returns role home CTA metadata when authenticated', () => {
-    assert.deepEqual(getRoleHomeCta('customer'), { to: '/review', label: 'Lịch chụp của tôi' });
+    assert.deepEqual(getRoleHomeCta('customer'), { to: '/my-bookings', label: 'Lịch chụp của tôi' });
     assert.deepEqual(getRoleHomeCta('staff'), { to: '/staff', label: 'Công việc của tôi' });
     assert.deepEqual(getRoleHomeCta('admin'), { to: '/advice', label: 'Tư vấn và lịch' });
     assert.deepEqual(getRoleHomeCta('superadmin'), { to: '/superadmin', label: 'Quản trị hệ thống' });
@@ -33,9 +33,9 @@ describe('authRouting', () => {
   });
 
   it('preserves pathname, search, and hash for valid internal locations', () => {
-    const from = { pathname: '/review', search: '?tab=details', hash: '#summary' };
-    assert.equal(sanitizeReturnFrom(from), '/review?tab=details#summary');
-    assert.equal(getReturnPath(from, 'customer'), '/review?tab=details#summary');
+    const from = { pathname: '/my-bookings', search: '?bookingId=GS-1024', hash: '#summary' };
+    assert.equal(sanitizeReturnFrom(from), '/my-bookings?bookingId=GS-1024#summary');
+    assert.equal(getReturnPath(from, 'customer'), '/my-bookings?bookingId=GS-1024#summary');
 
     assert.equal(
       getReturnPath({ pathname: '/advice' }, 'admin'),
@@ -50,23 +50,23 @@ describe('authRouting', () => {
 
   it('rejects external URLs, protocol-relative paths, backslashes, and control characters', () => {
     const unsafeInputs = [
-      'https://evil.example/review',
-      'http://localhost:3000/review',
-      '//evil.example/review',
-      { pathname: '//evil.example/review' },
+      'https://evil.example/my-bookings',
+      'http://localhost:3000/my-bookings',
+      '//evil.example/my-bookings',
+      { pathname: '//evil.example/my-bookings' },
       { pathname: '/\\evil.example' },
-      { pathname: '/review\\..\\admin' },
-      { pathname: '/review', search: '?next=\\evil' },
-      { pathname: '/review', hash: '#\nscript' },
-      { pathname: '/review\u0000' },
-      { pathname: 'review' },
-      { pathname: '/review', search: 'tab=details' },
-      { pathname: '/review', hash: 'summary' },
+      { pathname: '/my-bookings\\..\\admin' },
+      { pathname: '/my-bookings', search: '?next=\\evil' },
+      { pathname: '/my-bookings', hash: '#\nscript' },
+      { pathname: '/my-bookings\u0000' },
+      { pathname: 'my-bookings' },
+      { pathname: '/my-bookings', search: 'tab=details' },
+      { pathname: '/my-bookings', hash: 'summary' },
     ];
 
     for (const input of unsafeInputs) {
       assert.equal(sanitizeReturnFrom(input), null);
-      assert.equal(getReturnPath(input, 'customer'), '/review');
+      assert.equal(getReturnPath(input, 'customer'), '/my-bookings');
     }
   });
 

@@ -1,13 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { mkdtemp, readFile, writeFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { preview } from 'vite';
 import { createMockServer } from '../../../mock/server.mjs';
 import { DevTools } from './devtools.mjs';
+import { closeTestResources } from './lifecycle.mjs';
 
 const projectRoot = fileURLToPath(new URL('../../../', import.meta.url));
 const baseUrl = 'http://127.0.0.1:4175';
@@ -39,7 +40,7 @@ test('staff job forms recover from validation, network and session failures', { 
       `--user-data-dir=${profile}`, '--lang=en-US', '--no-first-run',
       '--no-default-browser-check', '--disable-background-networking',
       '--disable-component-update', '--disable-extensions', '--disable-sync', 'about:blank',
-    ], { stdio: 'ignore' });
+    ], { stdio: 'ignore', detached: true });
     let launchError;
     chrome.once('error', error => { launchError = error; });
     let debugPort;
@@ -262,16 +263,6 @@ test('staff job forms recover from validation, network and session failures', { 
     assert.deepEqual(exceptions, []);
     assert.deepEqual(browser.eventErrors, []);
   } finally {
-    browser?.close();
-    if (chrome?.pid && chrome.exitCode === null) {
-      chrome.kill('SIGTERM');
-      await new Promise(resolve => {
-        chrome.once('exit', resolve);
-        setTimeout(resolve, 2000).unref();
-      });
-    }
-    if (profile && (!chrome?.pid || chrome.exitCode !== null)) await rm(profile, { recursive: true, force: true });
-    if (previewServer) await new Promise(resolve => previewServer.httpServer.close(resolve));
-    if (app.server.listening) await new Promise(resolve => app.server.close(resolve));
+    await closeTestResources({ browser, chrome, profile, previewServer, mockServer: app?.server });
   }
 });
