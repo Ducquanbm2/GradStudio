@@ -278,3 +278,8 @@ tiến hành lên kế hoạch sau đó làm các phần có thể làm đi
 | **Trường — bạn** | Kiểm tra lại hai bản sửa; sau khi T09 tích hợp, chạy nghiệm thu G1–G11 trên `pa3`, hoàn tất HTML/Nu và cập nhật PR #5                                          |
 
 &#x20;tiến hành lên kế hoạch chi tiết để triển 3 cái này luôn đi
+
+
+## Prompt 26 (Triển khai ba phần Quân, Việt và Trường)
+
+tiến hành thực hiện cho cả 3 người theo kế hoạch đi

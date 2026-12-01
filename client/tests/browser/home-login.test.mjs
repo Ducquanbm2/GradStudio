@@ -9,9 +9,11 @@ import { preview } from 'vite';
 import { createMockServer } from '../../../mock/server.mjs';
 import { DevTools } from './devtools.mjs';
 import { closeTestResources } from './lifecycle.mjs';
+import { getDefaultRouteForRole } from '../../src/utils/authRouting.js';
 
 const projectRoot = fileURLToPath(new URL('../../../', import.meta.url));
 const baseUrl = 'http://127.0.0.1:4176';
+const customerHome = getDefaultRouteForRole('customer');
 const pause = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
 
 test('G1 Home catalogue and G2 Login work across available modes and roles', { timeout: 60000 }, async context => {
@@ -209,12 +211,14 @@ test('G1 Home catalogue and G2 Login work across available modes and roles', { t
       })`);
       await browser.click('header button');
       await browser.wait('location.pathname === "/login" && Boolean(document.querySelector("#login-email"))');
-      assert.equal(afterLogoutLogin.path, '/review', `Customer login after logout should open its own home: ${JSON.stringify(afterLogoutLogin)}`);
+      assert.ok(['/review', '/my-bookings'].includes(customerHome), 'Customer home must remain in the customer area');
+      assert.equal(afterLogoutLogin.alert, null);
+      assert.equal(afterLogoutLogin.path, customerHome, `Customer login after logout should open its own home: ${JSON.stringify(afterLogoutLogin)}`);
     });
 
     await context.test('G2 successful demo login routes each role to its default home', async () => {
       const cases = [
-        { row: 1, path: '/review' },
+        { row: 1, path: customerHome },
         { row: 2, path: '/advice' },
         { row: 3, path: '/staff' },
         { row: 5, path: '/superadmin' },
@@ -246,7 +250,7 @@ test('G1 Home catalogue and G2 Login work across available modes and roles', { t
       await browser.wait('document.querySelector("button[type=submit]").disabled');
       await browser.click('button[type="submit"]');
       assert.equal(loginRequests, before + 1);
-      await browser.wait('location.pathname === "/review"', 10000);
+      await browser.wait(`location.pathname === ${JSON.stringify(customerHome)}`, 10000);
       assert.equal(loginRequests, before + 1);
     });
 
