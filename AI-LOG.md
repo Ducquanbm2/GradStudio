@@ -375,3 +375,11 @@ Kept: Contract limits/enums, apiClient T07 và useAuth duy nhất; date filter m
 Changed: validation.js, api/staff.js và useStaffJobs có AbortController/active guard, loading/error/Retry/empty; 5/5 test logic PASS sau RED. FormData để browser tự đặt boundary, không gửi staffId hay dữ liệu nghiệp vụ cứng. Đã kiểm tra diff docs/api/mock không đổi.
 Rejected: Không gọi endpoint ngoài contract, không auto retry POST upload, không làm riêng Auth/Router hoặc thêm dependency test.
 By hand: Không quan sát thấy thay đổi thủ công của người dùng.
+
+### 2026-12-01 — T13 màn Staff và Tailwind được duyệt
+Tool: Codex.
+Asked for: Làm phần Trường sau merge T07, đồng ý thêm Tailwind vào build và ghi tài liệu.
+Kept: Theme GradStudio trắng/xanh, apiClient/useAuth T07, react-hook-form, contracts/mock giữ nguyên.
+Changed: StaffJobs tại /staff, tách card/status/upload form; list API/date/abort/Retry/empty, status cập nhật từ response, upload giữ file khi lỗi và hiển thị preview response. Thêm Tailwind + Vite plugin 4.3.5 khóa version, ignore-scripts, layer components cho CSS hiện hữu và không Preflight. FRONTEND.md ghi consent/build/route/limits. 5/5 test logic PASS; build chạy để kiểm tra compiler trước browser. npm install báo audit 4 high/1 low hiện hữu, chưa nhận đã xử lý QA dependency.
+Rejected: Không tạo dữ liệu khách/job cứng, không sửa contract/mock để chữa FE, không auto retry upload hoặc thêm CDN; chưa tuyên bố browser/Nu/G8 hoàn tất.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng.
