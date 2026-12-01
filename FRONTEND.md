@@ -92,3 +92,13 @@ Kiểm thử tự động:
 ## Giới hạn tích hợp hiện tại
 
 - Chưa bao gồm nút hiện/ẩn mật khẩu hoặc bộ lọc `?serviceId=` trên catalogue; các luồng G1–G11 đã có route tương ứng theo bảng trên.
+
+
+## Ổn định browser runner T09
+
+`npm --prefix client run test:browser` chạy file tuần tự để tránh tranh chấp cổng.
+Helper lifecycle đóng group Chrome riêng, retry xóa profile và luôn đóng mock/preview;
+không dùng profile người dùng. Test nhắc lịch chờ đúng trạng thái tải độc lập của
+notifications trước khi đọc nội dung G7. Lệnh gốc cuối PASS 38/38, không skip/cancelled,
+tự kết thúc; unit năm file và Auth routing PASS. Bằng chứng ở checks/t09-runner-*.
+Đây là kết quả nhánh T09, chưa thay thế nghiệm thu pa3 hoặc xác nhận G10 đã sửa.

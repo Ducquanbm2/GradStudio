@@ -577,3 +577,19 @@ Request: Thực hiện A2 của kế hoạch ba phần.
 Kept: Runner tuần tự, source nghiệp vụ và các assertion nguyên trạng; chỉ dùng dependency hiện có.
 Changed: Lệnh gốc sau sửa runner vẫn tái hiện ENOTEMPTY ở Admin/Superadmin sau bốn ca chức năng PASS, rồi không tự thoát; watchdog dừng sau 75 giây. Tái sử dụng lifecycle helper đã được kiểm chứng trên nhánh QA cho các suite, gồm T09; Chrome có process group riêng, xóa profile có retry và server luôn được đóng kể cả lỗi cleanup. Không nuốt lỗi dọn profile trong test T09 nữa.
 Rejected: Không skip test hoặc chỉ kéo dài timeout để che treo; không sửa contract/mock hoặc code sản phẩm.
+
+
+### 2026-12-01 — T09: đợi nhắc lịch tải xong trong test
+Tool: Codex.
+Request: Hoàn thiện runner tới khi lệnh npm thật đạt.
+Kept: Tất cả assertion nghiệp vụ G7/G9 và source ứng dụng không đổi.
+Changed: Lượt chạy sạch sau cleanup đạt 37/38 nhưng bắt race trong test: số lượng booking tải xong trước GET notifications, trong khi test đọc ngay câu nhắc lịch rỗng. Thêm chờ đúng trạng thái nhắc lịch của GS-1024 trước khi chụp text; không thêm sleep cố định hoặc bỏ assertion. Tiếp tục chạy lại toàn lệnh để xác nhận.
+Rejected: Không sửa UI để đáp ứng thứ tự giả định của test và không xóa kiểm tra nhắc lịch.
+
+
+### 2026-12-01 — T09: nghiệm thu runner và bàn giao PR18
+Tool: Codex.
+Request: Hoàn thiện phần Quân theo kế hoạch ba phần.
+Kept: Lock/dependency Vite 7.3.1 và mã ứng dụng không đổi; không merge PR.
+Changed: Nguyên lệnh npm browser sau sửa cleanup/chờ notifications PASS 38/38, 0 skip/cancelled, tự thoát. Năm unit files và Auth routing PASS. Lưu log port RED, cleanup RED và GREEN thật; FRONTEND ghi cách chạy. Review diff xác nhận không thay API/mock, không nuốt lỗi cleanup và không thay kỳ vọng hành vi G2/T09. Đẩy nhánh feat/quan-g7-g9-payment để PR18 được peer review.
+Rejected: Không nhận T14/full pa3 PASS từ runner nhánh riêng; không chép patch Vite QA sang PR18.

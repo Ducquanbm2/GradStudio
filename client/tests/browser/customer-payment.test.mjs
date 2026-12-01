@@ -265,6 +265,7 @@ test('T09 customer G7, TestPayment, and G9 full flows in normal mode', { timeout
     await browser.send('Page.navigate', { url: `${baseUrl}/review?bookingId=GS-1024` });
     await browser.wait(`location.pathname === '/my-bookings' && location.search === '?bookingId=GS-1024'`);
     await browser.wait(`document.querySelectorAll('[data-booking-id]').length === 4`);
+    await browser.wait(`document.querySelector('[data-booking-id="GS-1024"]')?.textContent.includes('Chưa có nhắc lịch cho lịch chụp này.')`);
     const g7Text = await browser.read(`document.body.innerText`);
     assert.ok(g7Text.includes('Đang xem từ liên kết'));
     assert.ok(g7Text.includes('Không có make-up'));
