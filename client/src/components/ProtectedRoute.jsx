@@ -4,7 +4,7 @@ import { getDefaultRouteForRole } from '../utils/authRouting.js';
 import { ErrorState, Loading } from './StateViews.jsx';
 
 export default function ProtectedRoute({ allowedRoles }) {
-  const { isAuthenticated, isLoading, retrySession, role, sessionError } = useAuth();
+  const { isAuthenticated, isLoading, retrySession, role, sessionError, suppressReturnFrom } = useAuth();
   const location = useLocation();
   const roles = allowedRoles ? (Array.isArray(allowedRoles) ? allowedRoles : [allowedRoles]) : null;
 
@@ -18,13 +18,17 @@ export default function ProtectedRoute({ allowedRoles }) {
       <Navigate
         to="/login"
         replace
-        state={{
-          from: {
-            pathname: location.pathname,
-            search: location.search,
-            hash: location.hash,
-          },
-        }}
+        state={
+          suppressReturnFrom
+            ? null
+            : {
+                from: {
+                  pathname: location.pathname,
+                  search: location.search,
+                  hash: location.hash,
+                },
+              }
+        }
       />
     );
   }

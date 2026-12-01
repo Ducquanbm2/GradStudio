@@ -1,12 +1,12 @@
 export const DEFAULT_ROUTE_BY_ROLE = {
-  customer: '/review',
+  customer: '/my-bookings',
   staff: '/staff',
   admin: '/advice',
   superadmin: '/superadmin',
 };
 
 export const ROLE_HOME_CTA = {
-  customer: { to: '/review', label: 'Lịch chụp của tôi' },
+  customer: { to: '/my-bookings', label: 'Lịch chụp của tôi' },
   staff: { to: '/staff', label: 'Công việc của tôi' },
   admin: { to: '/advice', label: 'Tư vấn và lịch' },
   superadmin: { to: '/superadmin', label: 'Quản trị hệ thống' },

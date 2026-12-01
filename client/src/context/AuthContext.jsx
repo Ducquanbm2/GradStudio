@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { getMeApi, loginApi, logoutApi } from '../api/auth.js';
 import { ApiError, configureApiClient } from '../api/client.js';
 
@@ -18,6 +18,7 @@ function getCurrentLocation(location) {
 }
 
 export function AuthProvider({ children }) {
+  const location = useLocation();
   const navigate = useNavigate();
   const navigateRef = useRef(navigate);
   const [token, setToken] = useState(() => localStorage.getItem(TOKEN_STORAGE_KEY));
@@ -25,12 +26,19 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [isLoading, setIsLoading] = useState(() => Boolean(localStorage.getItem(TOKEN_STORAGE_KEY)));
   const [sessionError, setSessionError] = useState(null);
+  const [suppressReturnFrom, setSuppressReturnFrom] = useState(false);
   const verifyRequestIdRef = useRef(0);
   const isMountedRef = useRef(true);
 
   useEffect(() => {
     navigateRef.current = navigate;
   }, [navigate]);
+
+  useEffect(() => {
+    if (location.pathname === '/login' && suppressReturnFrom) {
+      setSuppressReturnFrom(false);
+    }
+  }, [location.pathname, suppressReturnFrom]);
 
   useEffect(() => {
     isMountedRef.current = true;
@@ -51,6 +59,7 @@ export function AuthProvider({ children }) {
     setUser(null);
     setSessionError(null);
     setIsLoading(false);
+    setSuppressReturnFrom(Boolean(redirectToLogin && !preserveFrom));
     localStorage.removeItem(TOKEN_STORAGE_KEY);
     localStorage.removeItem(USER_STORAGE_KEY);
 
@@ -147,12 +156,13 @@ export function AuthProvider({ children }) {
     role: user?.role || null,
     isLoading,
     sessionError,
+    suppressReturnFrom,
     isAuthenticated: Boolean(user && token),
     login,
     logout,
     clearSession,
     retrySession: verifySession,
-  }), [clearSession, isLoading, login, logout, sessionError, token, user, verifySession]);
+  }), [clearSession, isLoading, login, logout, sessionError, suppressReturnFrom, token, user, verifySession]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

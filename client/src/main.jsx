@@ -2,15 +2,20 @@ import { useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
   BrowserRouter,
+  Navigate,
   Route,
   Routes,
+  useLocation,
   useNavigate,
+  useParams,
 } from 'react-router-dom';
 import Advice from './screens/Advice.jsx';
+import BookingGallery from './screens/BookingGallery.jsx';
 import Home from './screens/Home.jsx';
 import Login from './screens/Login.jsx';
-import Review from './screens/Review.jsx';
+import MyBookings from './screens/MyBookings.jsx';
 import StaffJobs from './screens/StaffJobs.jsx';
+import TestPayment from './screens/TestPayment.jsx';
 import './tailwind.css';
 import Layout from './components/Layout.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
@@ -25,6 +30,20 @@ function RoleLanding({ eyebrow, title, description }) {
       <p className="muted">{description}</p>
     </section>
   );
+}
+
+function LegacyReviewRedirect() {
+  const location = useLocation();
+  return <Navigate to={`/my-bookings${location.search}${location.hash}`} replace />;
+}
+
+function BookingGalleryRedirect() {
+  const { id } = useParams();
+  const location = useLocation();
+  const safeTarget = id
+    ? `/bookings/${encodeURIComponent(id)}/gallery${location.search}${location.hash}`
+    : '/my-bookings';
+  return <Navigate to={safeTarget} replace />;
 }
 
 function LegacyHashRedirect() {
@@ -54,7 +73,12 @@ function AppRoutes() {
           <Route index element={<Home />} />
           <Route path="login" element={<Login />} />
           <Route element={<ProtectedRoute allowedRoles="customer" />}>
-            <Route path="review" element={<Review />} />
+            <Route path="my-bookings" element={<MyBookings />} />
+            <Route path="bookings/:id/gallery" element={<BookingGallery />} />
+            <Route path="bookings/:id" element={<BookingGalleryRedirect />} />
+            <Route path="test-payment" element={<TestPayment />} />
+            <Route path="test-payment/:id" element={<TestPayment />} />
+            <Route path="review" element={<LegacyReviewRedirect />} />
           </Route>
           <Route element={<ProtectedRoute allowedRoles="admin" />}>
             <Route path="advice" element={<Advice />} />
