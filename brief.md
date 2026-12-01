@@ -268,3 +268,13 @@ oke merged, tiếp tục thôi nào
 ## Prompt 24 (Tiếp tục phần QA có thể làm)
 
 tiến hành lên kế hoạch sau đó làm các phần có thể làm đi
+
+## Prompt 25 (Lập kế hoạch phối hợp runner, G10 và T14)
+
+| Thành viên       | Việc cần làm tiếp                                                                                                                                              |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Quân**         | Sửa lệnh browser test trong PR #18 để chạy tuần tự bằng `--test-concurrency=1`, tránh tranh chấp cổng. Chạy lại, bổ sung kết quả vào PR và nhờ đồng đội review |
+| **Việt**         | Sửa G10: sau khi hủy booking, loại booking khỏi danh sách lọc “Đã đặt lịch” và cập nhật số lượng ngay. Tạo PR sửa lỗi riêng để review                          |
+| **Trường — bạn** | Kiểm tra lại hai bản sửa; sau khi T09 tích hợp, chạy nghiệm thu G1–G11 trên `pa3`, hoàn tất HTML/Nu và cập nhật PR #5                                          |
+
+&#x20;tiến hành lên kế hoạch chi tiết để triển 3 cái này luôn đi

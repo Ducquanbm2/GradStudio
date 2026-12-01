@@ -744,3 +744,11 @@ Request: Hoàn thiện phần có thể làm rồi cập nhật PR để ngườ
 Kept: Các log/snapshot lịch sử, test G2/G10 đang FAIL và PR #5 Draft; không sửa source của Quân/Việt.
 Changed: Tổng hợp steps/actual/expected/owner của QA-04 và QA-06 vào checks/t14-followup.md; cập nhật ma trận, blocker, tiến độ Trường, checklist/kế hoạch và FRONTEND theo pa3 đã có T12. GitHub kiểm tra trước push vẫn có T09 PR17 CLOSED/unmerged và PR5 Draft/no reviews. git diff --check bắt whitespace dòng trống của stdout Node và HTML browser; chỉ chuẩn hóa dòng trống, giữ nguyên mọi dòng có nội dung và lỗi thực. HTML mới vẫn chưa Nu, không gửi ra ngoài. Mã ứng dụng/contract/mock/checker không đổi so với pa3 187c9b5. Chuẩn bị push nhánh cá nhân và cập nhật PR #5, không merge.
 Rejected: Không xóa lỗi đang mở khỏi báo cáo, không dùng Nu G8 cũ để nhận G10/G11 đạt; không nộp T15 thay Quân.
+
+
+### 2026-12-01 — Kế hoạch phối hợp runner T09, filter G10 và nghiệm thu T14
+Tool: Codex.
+Request: Lập kế hoạch chi tiết cho phần Quân sửa runner PR18, Việt sửa G10 và Trường nghiệm thu T14.
+Kept: Demo ở PR18 059b0c7, pa3 187c9b5, PR5 Draft; không sửa mã sản phẩm hoặc merge PR.
+Changed: Fetch xác nhận chưa có bản sửa mới; ghi kế hoạch A/B/C theo đúng nhánh, file, acceptance, test RED/GREEN, commit và peer review. Giữ riêng fix runner với patch Vite để tránh chép nhầm phiên bản. Bổ sung ca filter hiện hành khi request pending và gate QA nguồn tích hợp. Đọc release Nu chính thức xác nhận có vnu.linux.zip để lập phương án chạy cục bộ khi PATH chưa có Java/vnu; chưa tải hoặc chạy checker. Cập nhật task plan/checklist và blocker để phản ánh G2 đã đạt trên PR18 nhưng chưa tích hợp. Lưu nguyên prompt ở brief; kiểm tra diff chỉ tài liệu và không có source/mock/contract thay đổi.
+Rejected: Không dùng kết quả pre-merge để nhận pa3 đạt; không gửi HTML ra ngoài, không thêm dependency app, không đổi danh tính commit hoặc tự merge. Không chạy test lại cho lượt chỉ lập kế hoạch.

@@ -124,3 +124,182 @@ Kết quả lượt này: bước 1–7 đã thực hiện trong phạm vi code 
 PASS, browser 58/62 TAP nodes PASS do lỗi G2/G10. 30 geometry, 15 mode, 2 keyboard
 cases đã lưu. Nu mới chưa chạy theo giới hạn không gửi HTML ra ngoài. Bước bàn giao
 và PR cập nhật theo checks/t14-followup.md; full T14 còn chờ T09 và hai bản sửa.
+
+## Kế hoạch phối hợp ba phần — 01/12/2026
+
+### Mục tiêu và mốc đối chiếu
+
+Hoàn thiện runner T09, sửa danh sách lọc G10, rồi nghiệm thu T14 trên bản tích hợp.
+Nguồn đã đọc: bảng phân công/Git workflow, AGENTS.md, PR #18, diff T12, các log QA.
+
+- `pa3`: `187c9b5`; G10 vẫn lỗi sau hủy.
+- PR #18: `feat/quan-g7-g9-payment`, `059b0c7`, OPEN. Logout đã được kiểm chứng đạt trên
+  nhánh này; customer default là `/my-bookings`. Chưa dùng kết quả này để đóng lỗi ở pa3.
+- PR #5: `fix/qa-integration`, `e9ecc94`, Draft; đã có sửa runner/cleanup và test G10 tái hiện.
+- Lệnh browser gốc PR18: 15/17 TAP nodes PASS, hai fail do tranh chấp cổng.
+- Bộ QA độc lập trên PR18: 63/65 PASS, chỉ lỗi G10 và test cha; contract 121/121, 33/33.
+- Demo 4182 đang ở PR18. Checkout kế hoạch riêng `/tmp/GradStudio-qa-plan` giữ nhánh QA;
+  checkout demo `/tmp/GradStudio-qa` đang detached tại PR18.
+
+### Nhánh, phạm vi và review
+
+| Phần | Người / nhánh đúng task | Nơi công bố | Gate |
+|---|---|---|---|
+| A — Runner T09 | Quân; `feat/quan-g7-g9-payment` | Cập nhật PR #18 vào pa3 | Lệnh test gốc exit 0, không skip/treo |
+| B — G10 | Việt; `feat/viet-g10-g11`, đồng bộ pa3 trước khi sửa | PR sửa mới vào pa3; PR #16 cũ đã merge | RED tái hiện, GREEN sau sửa + hồi quy |
+| C — T14 | Trường; `fix/qa-integration` | Cập nhật PR #5 vào pa3 | Nghiệm thu nguồn tích hợp thật và reviewer khác |
+
+Ghi tác giả commit theo người thực sự thực hiện, không đổi danh tính sang tên chủ task.
+Mỗi phần có commit riêng, log/prompt riêng. Không force-push, rebase/squash hoặc tự merge PR.
+Nếu pa3/PR có commit mới trước khi bắt đầu, fetch và kiểm tra lại diff trước khi triển khai.
+
+### A — Runner của Quân (có thể làm ngay)
+
+**A1 — Sửa script nhỏ nhất.** File `client/package.json`, chỉ đổi `test:browser` thành:
+
+```json
+"test:browser": "npm run build && node --test --test-concurrency=1 tests/browser/*.test.mjs"
+```
+
+Tái sử dụng phần script đã có trên PR #5. Không chép cả package.json của QA vì nhánh QA
+còn có bản vá Vite 7.3.8, trong khi PR18 hiện khóa 7.3.1; đây là hai thay đổi khác nhau.
+Commit dự kiến: `test: serialize browser suites to avoid shared ports`.
+
+**A2 — Kiểm tra dọn tài nguyên.** Chạy lệnh gốc với các cổng test ban đầu trống. Nếu còn
+ENOTEMPTY hoặc tiến trình không thoát, lấy đúng helper cleanup từ PR #5 cho suite liên quan:
+Chrome có process group riêng; luôn đóng mock/preview trong finally; xóa profile có retry.
+Không bỏ assertion, không skip test và không chỉ tăng timeout để che treo.
+Commit cleanup riêng nếu cần, không kéo toàn bộ nhánh QA vào T09.
+
+**A3 — Kiểm tra và bàn giao.** Chạy lần lượt:
+
+```sh
+npm --prefix client test
+node --test client/src/utils/authRouting.test.js
+npm --prefix client run test:browser
+```
+
+Lệnh browser đã bao gồm production build. Kiểm tra logout Tuấn → Linh vẫn về
+`/my-bookings`; không đổi đúng route này trở lại /review khi lấy test cũ.
+Lưu stdout/exit code thật, xác nhận tiến trình tự kết thúc và cổng đã được giải phóng.
+Cập nhật FRONTEND, append AI-LOG/brief và mô tả PR18; một đồng đội review trước tích hợp.
+Chỉ kết luận PASS khi chính lệnh npm của PR đạt, không thay bằng kết quả harness khác.
+
+### B — Sửa G10 của Việt (làm song song với A)
+
+**B1 — Giữ ca RED.** Dùng mock normal mới, Thảo mở
+`/admin/GS-1021?status=Đã%20đặt%20lịch`, nhập lý do hợp lệ rồi hủy.
+Giữ kiểm tra: không đổi performance.timeOrigin; GS-1021 biến mất khỏi danh sách lọc;
+số lượng 3 → 2; danh sách UI khớp GET bookings với cùng filter.
+Lấy ca tái hiện từ `routes-states.test.mjs` của QA; không đổi seed hoặc API.
+
+**B2 — Sửa cập nhật tại chỗ.** File chính `client/src/screens/AdminBookings.jsx`, hàm
+`applyInPlaceBookingUpdate` (khoảng dòng 445 ở pa3 187c9b5).
+
+1. Merge response vào đúng booking có cùng id.
+2. Danh sách sau cập nhật phải thỏa bộ lọc đang có hiệu lực; nếu booking mới không còn
+   khớp filter thì loại khỏi danh sách. Số lượng đang lấy từ length sẽ cập nhật theo.
+3. Giữ chi tiết booking đang mở để người dùng đọc kết quả hủy và lý do khóa thao tác.
+4. Bộ lọc Tất cả vẫn giữ booking với nhãn Đã hủy. Không reload document để sửa danh sách.
+5. Nếu request hoàn tất sau khi người dùng chuyển filter/booking, không ghi response
+   cũ lên chi tiết booking khác hoặc lọc danh sách theo một filter đã hết hiệu lực.
+
+Ưu tiên thay đổi nhỏ trong cập nhật state; không thêm state count độc lập hoặc framework.
+Nếu dùng hàm thuần để xử lý merge/filter thì chỉ tách khi nó làm logic dễ đọc và kiểm tra hơn.
+Commit dự kiến: `fix(admin): keep booking lists consistent after cancellation`.
+
+**B3 — Ma trận hồi quy bắt buộc.**
+
+| Ca | Kết quả mong đợi |
+|---|---|
+| Hủy trong Đã đặt lịch | Loại đúng booking, count giảm, chi tiết vẫn có kết quả hủy |
+| Hủy trong Tất cả | Vẫn thấy booking, đổi nhãn Đã hủy, không tạo phần tử trùng |
+| Chuyển sang filter Đã hủy sau thao tác | Thấy booking đúng một lần, UI khớp API |
+| Hủy phần tử cuối cùng khớp filter | Count 0 và empty state rõ ràng |
+| Lỗi 400/409/500 hoặc mất mạng | Không tự biến mất booking khi chưa xác nhận thành công; giữ input/lỗi đúng |
+| Request chậm và người dùng đổi filter | Dữ liệu cuối khớp filter hiện tại, không xuất hiện response cũ ghi đè |
+| Đổi lịch và gắn finalLink | Hai chức năng dùng cùng hàm cập nhật vẫn hoạt động |
+
+Chạy test focused trước, sau đó unit và npm browser command. Lưu RED/GREEN, build lại
+dist, append log/prompt, mở PR sửa G10 mới vào pa3 cho đồng đội review.
+Không mở lại PR #16 đã merge và không sửa contract/mock vì API đã trả đúng.
+
+### C — Nghiệm thu T14 của Trường
+
+**C1 — Chuẩn bị trước tích hợp.** Có thể chạy QA trên bản ghép thử ở checkout tạm của
+hai bản sửa khi chúng đã có commit. Ghi chính xác hash từng nguồn và đánh dấu kết quả
+là pre-merge. Không đưa commit chưa duyệt của Quân/Việt vào PR5 như thể đã tích hợp.
+Chạy lại G2/G10 trên hai bản sửa; cập nhật bằng chứng thay vì xóa case từng thất bại.
+
+**C2 — Đồng bộ nguồn chính sau review.** Khi đồng đội đã tích hợp PR18 và PR sửa G10,
+fetch pa3 rồi đồng bộ vào fix/qa-integration, giữ đủ lịch sử AI-LOG/brief hai phía.
+Giải quyết xung đột package bằng cách giữ đồng thời runner tuần tự và bản vá tooling QA
+đã được duyệt; không hạ Vite về phiên bản cũ do chọn nhầm một phía.
+Build từ lockfile cuối; kết quả cũ trên từng PR không thay thế QA nguồn tích hợp.
+
+**C3 — Kiểm tra luồng nghiệp vụ liên hoàn trên mock mới.**
+
+1. G1 khách chưa login xem catalogue → G2 login Linh.
+2. G3 gửi Booking Request → G4 Thảo tư vấn → G5 clash Mai 08–12, thử 09:00 bị trùng,
+   đề xuất makeup 13–14/chụp 14–16 tại Phòng B.
+3. G6 thử nhánh từ chối riêng, rồi đề xuất mới và đồng ý; Thảo tạo GS-1024 Chờ cọc 30%.
+4. G7 cọc thất bại rồi tạo phiên mới và thành công: 540.000đ; lịch/nhân sự/reminder chỉ
+   xuất hiện sau cọc, không hứa giữ lịch trước cọc.
+5. G8 Mai/Tuấn thấy đúng việc của mình, chuyển trạng thái và Tuấn upload preview hợp lệ;
+   thử sai MIME/đuôi/rỗng/5MiB/5MiB+1 theo contract.
+6. G9 chọn ảnh, thử 0/30/31, lưu/F5; trả 1.260.000đ; thiếu finalLink chưa nhận ảnh.
+7. G10 Thảo gắn finalLink → Linh nhận ảnh → Hoàn thành; kiểm tra riêng đổi/hủy lịch
+   và filter sau hủy trên booking phụ để không phá chuỗi GS-1024.
+8. G11 superadmin tạo Admin/409 trùng email, giờ mở cửa và reminderHoursBefore;
+   thử input sai và giữ giá trị khi lỗi; reset mock cho nhóm case cấu hình độc lập.
+
+Dữ liệu biên >30 preview được chuẩn bị qua API thật đúng điều kiện nghiệp vụ, không
+sửa seed hoặc import mock data vào frontend. Các role phải logout/login thật.
+
+**C4 — Routes, modes, giao diện và lỗi.**
+
+- Mọi route trong FRONTEND cuối, gồm alias /review, /bookings/:id, /test-payment thiếu
+  phiên và paymentId hợp lệ/không hợp lệ: direct/F5/login-return/query/hash/404.
+- Kiểm tra role đúng và sai; 401 xóa phiên, 403 từ chối đúng; token dùng lại sau restart.
+- normal/slow/error/empty với loading rõ, Retry không reload, không GET lặp/submit đôi;
+  400 map field + giữ input; 409 giữ đúng trạng thái và nêu lý do bằng chữ.
+- 360/768/1280 cho các màn mới và màn ảnh hưởng; label, 1 main/1 h1, heading liên tục,
+  không tràn ngang, tap >=44px, chữ >=16px, contrast >=4.5; bàn phím/focus cho luồng chính.
+- Runtime không uncaught exception. Tách HTTP lỗi được chủ động mô phỏng khỏi lỗi console
+  bất ngờ; không xóa log hoặc bỏ exception để báo 0 lỗi.
+
+**C5 — Nu HTML cục bộ.** Lấy DOM sau React mount kèm doctype và lưu route/role/mode/width.
+Máy hiện chưa tìm thấy Java hoặc vnu trên PATH. Chuẩn bị bản Linux chạy độc lập từ
+[release Nu chính thức](https://github.com/validator/validator/releases/tag/latest), đã xác
+minh có asset vnu.linux.zip. Đặt công cụ trong thư mục tạm, ghi phiên bản/checksum và
+chạy checker tại máy; không thêm dependency vào app hoặc gửi HTML ra ngoài.
+Mọi snapshot được nghiệm thu phải có output Nu thật 0 errors; warnings ghi riêng.
+Nếu công cụ chưa chạy được thì ghi blocker cụ thể, không gán Nu G8 cũ cho HTML mới.
+
+**C6 — Gate cuối và công bố.**
+
+- Lệnh npm browser chính thức exit0, không skip/cancelled/treo; chạy unit và contract
+  checker trên mock mới, đạt toàn bộ ví dụ/endpoint theo contract cuối.
+- Lưu manifest hash nguồn/lock/build, role/mode/width, ảnh/HTML/Nu, stdout và exit code;
+  log không có Bearer token hoặc mật khẩu. Ghi lỗi và owner nếu bất kỳ gate nào chưa đạt.
+- Kiểm tra `git diff -- docs/api mock` và diff scope; cập nhật QA matrix/blocker/progress,
+  FRONTEND phần QA, AI-LOG và prompt theo thứ tự; build client/dist cuối.
+- Push PR5; chỉ chuyển ready for review khi các điều kiện thật sự đạt. Một đồng đội
+  review và merge bằng Create a merge commit. Không tự merge hoặc bật auto-merge.
+- Bàn giao kết quả cho Quân làm T15; chưa tự đưa vào main hoặc nộp ZIP trong T14.
+
+### Thứ tự thực hiện và điểm dừng
+
+A và B độc lập, có thể làm song song về công việc. Không giao agent song song trong
+phiên này. C1/test harness và chuẩn bị Nu có thể làm trong lúc chờ reviewer.
+C2–C6 nghiệm thu nguồn chính phụ thuộc hai bản sửa đã có trên pa3.
+
+| Mốc | Điều kiện để sang bước sau |
+|---|---|
+| A xong | Lệnh browser gốc PR18 PASS và có log; peer review |
+| B xong | G10 RED/GREEN và hồi quy PASS; peer review |
+| Tích hợp | Đồng đội merge các PR đã review vào pa3 |
+| C xong | QA tích hợp PASS, Nu mới 0 errors, không blocker; PR5 được review |
+
+Lượt lập kế hoạch này chỉ cập nhật tài liệu trên nhánh QA. Các thay đổi mã A/B và
+kết quả kiểm tra mới sẽ được ghi bằng commit/bằng chứng riêng khi triển khai.
