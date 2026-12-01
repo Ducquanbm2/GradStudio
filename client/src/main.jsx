@@ -7,6 +7,7 @@ import {
   useNavigate,
 } from 'react-router-dom';
 import Advice from './screens/Advice.jsx';
+import CustomerChat from './screens/CustomerChat.jsx';
 import Home from './screens/Home.jsx';
 import Login from './screens/Login.jsx';
 import Review from './screens/Review.jsx';
@@ -54,6 +55,8 @@ function AppRoutes() {
           <Route index element={<Home />} />
           <Route path="login" element={<Login />} />
           <Route element={<ProtectedRoute allowedRoles="customer" />}>
+            <Route path="chat" element={<CustomerChat />} />
+            <Route path="chat/:conversationId" element={<CustomerChat />} />
             <Route path="review" element={<Review />} />
           </Route>
           <Route element={<ProtectedRoute allowedRoles="admin" />}>
