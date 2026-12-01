@@ -130,3 +130,16 @@ PR T07 vừa có review và cần sửa 4 điểm trước khi merge. Hãy đọ
   2. Login ở `normal`, chuyển `error`, bấm Đăng xuất -> xóa phiên, về `/login` và không có uncaught error trong console.
 - Kiểm tra DOM trang 404 chỉ còn đúng 1 landmark `main`.
 - Kiểm tra `git diff pa3 -- AI-LOG.md` chỉ có phần append mới, không sửa các dòng lịch sử cũ.
+
+
+## Prompt 7 (Merge T07 và thực hiện phần Trường)
+
+tiến hành merger vào và làm phần của mình đi
+
+### Làm rõ về dependency giao diện
+
+Tailwind là gì giải thích cho tôi trước
+
+### Chấp thuận thêm Tailwind
+
+Đồng ý thêm Tailwind vào build và ghi tài liệu

@@ -350,3 +350,12 @@ Changed:
 - `AI-LOG.md`: Khôi phục nguyên bản từ `pa3` (giữ `## PA#3` và các `###` cũ), chỉ nối tiếp các mục mới ở cuối file.
 Verification: `npm --prefix client run build` PASS. Kiểm thử Playwright (Chrome headless) qua `vite preview` kết hợp `mock/server.mjs` ở `MOCK_MODE=normal` và `MOCK_MODE=error` xác nhận: chuyển route SPA không gọi lại `/api/auth/me` (0 request phát sinh); trang 404 có đúng 1 landmark `main`; F5 ở `/` và `/review` trong `MOCK_MODE=error` giữ nguyên token, `ProtectedRoute` chặn nội dung và hiện `ErrorState` + `Thử lại`, bấm `Thử lại` khi về `normal` khôi phục phiên bình thường; đăng xuất trong `MOCK_MODE=error` xóa phiên, chuyển về `/login` với 0 `pageerror`; `401` ở `/api/auth/me` xóa phiên và chuyển route bảo vệ về `/login`. `git diff pa3 -- AI-LOG.md` xác nhận chỉ có phần append mới; `git diff -- docs/api mock` sạch (0 thay đổi).
 Rejected: Không bỏ qua guard `ProtectedRoute` hoặc tự động xóa token khi `/api/auth/me` lỗi `500`/mạng; không chỉnh sửa `docs/api/` hay `mock/`.
+
+
+### 2026-12-01 — Merge T07 và bắt đầu triển khai T13
+Tool: Codex.
+Asked for: Merge T07 đã review và làm phần việc Trường.
+Kept: Review head 18cb146 và 28 ca browser PASS, Gate 2 mock, nhánh feat/truong-g8-staff, API/stack/quy tắc Git đã đọc.
+Changed: Merge PR #9 vào pa3 bằng merge commit 24d5747 khóa đúng head, ff pa3 local và merge vào nhánh G8; giữ cả hai phía AI-LOG có backup. Helper merge ở /tmp từ lượt cũ không còn, dùng git merge trực tiếp rồi chỉ giải quyết AI-LOG. Người dùng hỏi Tailwind là gì; giải thích class CSS và nhận đồng ý thêm Tailwind vào build/tài liệu. Kế hoạch G8 chia lát RED/logic/forms/browser/review.
+Rejected: Không tự thêm dependency trước đồng ý; không viết Auth/Router khác T07, không sửa mock/contract để khớp FE; chưa nhận G8 hay toàn QA hoàn thiện.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng.

@@ -70,3 +70,26 @@ client/package.json chưa có Tailwind hoặc react-hook-form. Cần T07 trướ
   lỗi điều kiện upload 409 do server trả phải hiển thị rõ và giữ file/input.
 - Chờ interface Auth/useAuth/apiClient và route cụ thể từ T07 rồi thực hiện từng lát
   trên nhánh này, build/browser thật trước chuyển PR #4 khỏi draft.
+
+
+## Triển khai sau T07 — 2026-12-01
+
+T07/PR #9 đã merge 24d5747 sau review head 18cb146, build và 28 browser cases PASS.
+Người dùng cho phép thêm Tailwind vào build và ghi FRONTEND.md.
+
+1. Ghi checkpoint kế hoạch/log/prompt; test RED cho validation file/date và bước trạng thái.
+2. Cài Tailwind + Vite plugin được duyệt, lock version và tài liệu; giữ theme hiện hữu,
+   không bật Preflight để reset các màn khác. Không sửa contract/mock.
+3. Helper/API theo T05, apiClient T07 FormData/Bearer, hook load jobs/date có abort/Retry.
+4. StaffJobs tại /staff: h1, list công việc từ API, form status/upload bằng react-hook-form.
+   Tách JobCard/form thành phần, cập nhật từ response, giữ file khi lỗi, chặn submit đôi.
+5. Test logic rồi browser production preview: Mai/Tuấn/role guard, status và file hợp lệ/
+   sai MIME/extension/empty/5MiB/+1, loading/error Retry/empty, direct/F5, 360/768/1280,
+   keyboard, DOM/Nu. Dùng seed/API thật để tạo GS-1024, không hardcode screen data.
+6. Review diff docs/api/mock rỗng, build/dist, full contract checker trên mock mới, log
+   bằng chứng; push/update PR #4, ready/merge commit khi đủ. QA tiếp tục đúng nhánh T14.
+
+Thiết kế theo GradStudio hiện hữu: trắng/xanh, danh sách theo ngày và từng việc,
+header rõ người dùng/role, ngày-giờ/khách/địa điểm dễ quét; trạng thái bằng chữ.
+360px một cột, nhóm chi tiết gọn; >=768px các field công việc thành lưới; controls >=44px.
+Màn không cần ảnh hero hoặc dữ liệu trang trí; preview chỉ từ response upload.
