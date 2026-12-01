@@ -99,3 +99,16 @@ PR #11 bây giờ có full diff G8, merge-base 05376b3; client/FRONTEND/dist v�
 G8 f7b7c4c. Cập nhật mô tả PR và bàn giao để người khác review/merge; PR #5 vẫn Draft
 chờ G8 được duyệt cùng các màn còn thiếu. Các đoạn nói #10 chưa merge phía trên
 là lịch sử theo từng mốc; trạng thái hiện tại nằm trong cập nhật này.
+
+## Trạng thái mới nhất sau khi đóng PR #11 — 2026-12-01
+
+PR #11 đã CLOSED theo chỉ dẫn của người dùng; PR không được merge. Nhánh
+`feat/truong-g8-staff` đã push phần hoàn thiện T13. GitHub compare với `pa3`
+hiện lấy `bd71c0541260bc5d81ba57f1bf41ffcef1428b3e` làm base và hiển thị đầy đủ
+màn Staff, upload, Tailwind/build, test hồi quy cùng các log. PR thay thế sẽ được
+mở base `pa3` để đồng đội review và merge; không bật auto-merge.
+
+Kiểm chứng mới: 6 unit, 15 browser, client+mock 30/30, build PASS, strict checker
+121/121 và 33/33. G8/Auth browser baseline đã lưu 21/21 cùng keyboard 1/1. Nu vẫn
+chỉ dùng sáu snapshot đã lưu (0 lỗi); không gửi HTML mới ra ngoài. Chi tiết ở
+`tasks/t13-improvements.md` và `checks/t13-improve-*.log`.
