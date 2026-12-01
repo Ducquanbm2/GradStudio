@@ -65,7 +65,9 @@ function HeroAuthAction() {
 }
 
 export default function Home() {
+  const { isAuthenticated, role } = useAuth();
   const { catalogue, isLoading, isRetrying, error, retry } = useCatalogue();
+  const canRequestPackage = !isAuthenticated || role === 'customer';
   const studio = catalogue?.studio || null;
   const services = Array.isArray(catalogue?.services) ? catalogue.services : [];
   const packages = Array.isArray(catalogue?.packages) ? catalogue.packages : [];
@@ -206,6 +208,16 @@ export default function Home() {
                               <li key={item}>{item}</li>
                             ))}
                           </ul>
+                        </div>
+                      )}
+                      {canRequestPackage && (
+                        <div>
+                          <Link
+                            className="button button-secondary"
+                            to={`/chat?packageId=${encodeURIComponent(pkg.id)}`}
+                          >
+                            Tư vấn &amp; Đặt lịch gói này
+                          </Link>
                         </div>
                       )}
                     </li>

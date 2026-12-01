@@ -1,6 +1,6 @@
 # GradStudio PA#3 — Frontend handoff
 
-Tài liệu cập nhật theo tiến độ tích hợp trên nhánh `feat/quan-g7-g9-payment`: **T07 (Core Auth & Layout)**, **T08 (G1 · Home/Catalogue công khai và G2 · Đăng nhập/Điều hướng)**, **T13 (G8 · Công việc nhân sự StaffJobs & tích hợp Tailwind CSS v4)** và **T09 (G7 · MyBookings, TestPayment Gateway và G9 · BookingGallery)**. Các màn nghiệp vụ còn lại (G3–G6, G10–G11) thuộc các task tiếp theo; bản `FRONTEND.md` đủ bảy mục sẽ được hoàn thiện ở T15.
+Tài liệu cập nhật theo tiến độ tích hợp trên nhánh `pa3`: **T07 (Core Auth & Layout)**, **T08 (G1 · Home/Catalogue công khai và G2 · Đăng nhập/Điều hướng)**, **T09 (G7 · MyBookings, TestPayment Gateway và G9 · BookingGallery)**, **T10 (G3 · Customer Chat & Booking Request và G6 · Customer phản hồi đề xuất lịch)**, **T11 (G4 · Admin Inbox, G5 · Clash Check & Đề xuất lịch và G6 · Admin khởi tạo Booking)**, **T12 (G10 · Admin Quản lý Booking & Bàn giao ảnh và G11 · Superadmin Quản trị tài khoản Admin & Cấu hình hệ thống)** và **T13 (G8 · Công việc nhân sự StaffJobs & tích hợp Tailwind CSS v4)**. Bản handoff này mô tả toàn bộ route đã tích hợp; các bổ sung sau này sẽ được ghi ở T15.
 
 ## Demo accounts
 
@@ -27,18 +27,22 @@ Tài khoản giả dùng riêng cho mock, thống nhất với `docs/api/01-auth
 
 | Đường dẫn | Màn hình | Quyền truy cập | Ghi chú |
 |---|---|---|---|
-| `/` | `Home` (G1) | Công khai (`public`) | Tải `GET /api/catalogue` không cần đăng nhập; hiển thị CTA theo vai trò khi đã xác minh phiên. |
+| `/` | `Home` (G1) | Công khai (`public`) | Tải `GET /api/catalogue` không cần đăng nhập; hiển thị CTA theo vai trò và nút đặt lịch gói chụp sang `/chat?packageId=...`. |
 | `/login` | `Login` (G2) | Công khai (`public`) | Nếu đã đăng nhập, chuyển hướng về `from` hợp lệ hoặc route mặc định theo vai trò. |
+| `/chat` | `CustomerChat` (G3, G6) | `customer` | Danh sách hội thoại, form gửi Booking Request mới (lấy gói & extras từ API) và trao đổi trực tuyến với Studio. |
+| `/chat/:conversationId` | `CustomerChat` (G3, G6) | `customer` | Mở trực tiếp một hội thoại cụ thể, gửi tin nhắn và đồng ý/từ chối khung giờ đề xuất ngay tại chỗ. |
 | `/my-bookings` | `MyBookings` (G7) | `customer` | Route mặc định của `customer`: danh sách booking, số tiền, nhắc lịch + email status, tạo phiên thanh toán cọc/còn lại, hỗ trợ `?bookingId=...`. |
 | `/bookings/:id/gallery` | `BookingGallery` (G9) | `customer` | Chi tiết booking, thanh toán 70% còn lại, chọn tối đa `editedPhotosLimit` ảnh (`X/30`), link cuối và nút `Nhận ảnh` → `Hoàn thành`. |
 | `/bookings/:id` | Alias redirect | `customer` | Chuyển `replace` sang `/bookings/:id/gallery`, giữ nguyên query/hash. |
 | `/test-payment/:id` | `TestPayment` | `customer` | Cổng thanh toán thử nghiệm khôi phục phiên theo `paymentId`, mô phỏng `Thành công`/`Thất bại`. |
 | `/test-payment` | `TestPayment` | `customer` | Không gọi tạo giao dịch; hiển thị hướng dẫn thiếu phiên và liên kết về `/my-bookings`. |
-| `/review` | Alias redirect | `customer` | Alias tương thích cũ, chuyển `replace` sang `/my-bookings` (giữ query/hash). |
-| `/advice` | `Advice` | `admin` | Route mặc định của `admin` (khung T07/PA#2). |
-| `/admin` | `RoleLanding` | `admin` | Placeholder khu vực Admin. |
+| `/review` | Alias redirect | `customer` | Alias tương thích cũ, chuyển `replace` sang `/my-bookings` (giữ query/hash); customer default là G7. |
+| `/advice` | `AdminInbox` (G4, G5, G6) | `admin` | Route mặc định của `admin`: hộp thư lọc 4 trạng thái, phản hồi chat, kiểm tra trùng lịch bằng chữ, gửi đề xuất giờ và khởi tạo booking `Chờ cọc 30%`. |
+| `/advice/:conversationId` | `AdminInbox` (G4, G5, G6) | `admin` | Mở trực tiếp một hội thoại trong hộp thư điều phối Admin (hỗ trợ kèm `?status=...`). |
+| `/admin` | `AdminBookings` (G10) | `admin` | Quản lý danh sách booking, đối soát giao dịch thanh toán, đổi lịch có clash check, hủy lịch và gắn link file ảnh cuối. |
+| `/admin/:bookingId` | `AdminBookings` (G10) | `admin` | Mở trực tiếp một booking cụ thể trong màn quản lý Admin (hỗ trợ kèm `?status=...`). |
 | `/staff` | `StaffJobs` (G8) | `staff` (Mai/Tuấn) | Route mặc định của `staff`: danh sách việc, lọc ngày, cập nhật trạng thái, gửi preview. |
-| `/superadmin` | `RoleLanding` | `superadmin` | Placeholder khu vực Superadmin. |
+| `/superadmin` | `SuperadminPanel` (G11) | `superadmin` | Route mặc định của `superadmin`: xem/tạo tài khoản Admin mới và cập nhật giờ mở cửa studio + số giờ nhắc lịch trước buổi chụp. |
 | `*` | `NotFound` | Công khai (`public`) | Mọi đường dẫn không khớp hiển thị màn 404 trong `Layout`. |
 
 ### Route mặc định theo vai trò
@@ -62,6 +66,10 @@ Tài khoản giả dùng riêng cho mock, thống nhất với `docs/api/01-auth
   - Mở trực tiếp `/staff` khi chưa đăng nhập sẽ về `/login` rồi quay lại route ban đầu.
   - Upload preview: đúng một JPEG (`.jpg`/`.jpeg`) hoặc PNG (`.png`), MIME/đuôi file khớp, `1–5242880` byte.
 
+- **G3/G6 (`/chat`)**: Customer tạo Booking Request từ catalogue, gửi tin nhắn, xem đề xuất và phản hồi `accepted`/`rejected`; slot chỉ được giữ sau cọc 30%.
+- **G4/G5/G6 (`/advice`)**: Admin lọc hội thoại, trả lời, kiểm tra clash bằng chữ, gửi đề xuất và chỉ tạo booking sau khi khách chấp nhận.
+- **G10/G11 (`/admin`, `/superadmin`)**: Admin quản lý booking, thanh toán, đổi/hủy lịch và link ảnh cuối; Superadmin quản lý tài khoản Admin và cấu hình giờ mở cửa/nhắc lịch.
+
 ## Cách chạy và kiểm thử
 
 ```sh
@@ -83,4 +91,4 @@ Kiểm thử tự động:
 
 ## Giới hạn tích hợp hiện tại
 
-- Chưa bao gồm nút hiện/ẩn mật khẩu, bộ lọc `?serviceId=` trên catalogue, và các màn nghiệp vụ G3–G6, G10–G11 ở các task khác.
+- Chưa bao gồm nút hiện/ẩn mật khẩu hoặc bộ lọc `?serviceId=` trên catalogue; các luồng G1–G11 đã có route tương ứng theo bảng trên.

@@ -25,3 +25,45 @@ export function receiveBookingPhotosApi(id) {
     body: {},
   });
 }
+
+export function listBookingsApi({ status, signal } = {}) {
+  const params = new URLSearchParams();
+  if (status !== undefined && status !== null && status !== '') {
+    params.set('status', status);
+  }
+  const query = params.toString();
+  return apiClient(query ? `/api/bookings?${query}` : '/api/bookings', { signal });
+}
+
+export function createBookingApi(payload) {
+  return apiClient('/api/bookings', {
+    method: 'POST',
+    body: payload,
+  });
+}
+
+export function getBookingDetailApi(bookingId, { signal } = {}) {
+  return apiClient(`/api/bookings/${encodeURIComponent(bookingId)}`, { signal });
+}
+
+export function updateBookingApi(bookingId, payload) {
+  return apiClient(`/api/bookings/${encodeURIComponent(bookingId)}`, {
+    method: 'PATCH',
+    body: payload,
+  });
+}
+
+export function updateBookingFinalLinkApi(bookingId, payload) {
+  return apiClient(`/api/bookings/${encodeURIComponent(bookingId)}/final-link`, {
+    method: 'PATCH',
+    body: payload,
+  });
+}
+
+export function listBookingPaymentsApi({ bookingId, status, signal } = {}) {
+  const params = new URLSearchParams();
+  if (bookingId) params.set('bookingId', bookingId);
+  if (status) params.set('status', status);
+  const query = params.toString();
+  return apiClient(query ? `/api/payments?${query}` : '/api/payments', { signal });
+}

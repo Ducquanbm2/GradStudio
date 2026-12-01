@@ -9,28 +9,21 @@ import {
   useNavigate,
   useParams,
 } from 'react-router-dom';
-import Advice from './screens/Advice.jsx';
 import BookingGallery from './screens/BookingGallery.jsx';
+import AdminBookings from './screens/AdminBookings.jsx';
+import AdminInbox from './screens/AdminInbox.jsx';
+import CustomerChat from './screens/CustomerChat.jsx';
 import Home from './screens/Home.jsx';
 import Login from './screens/Login.jsx';
 import MyBookings from './screens/MyBookings.jsx';
 import StaffJobs from './screens/StaffJobs.jsx';
+import SuperadminPanel from './screens/SuperadminPanel.jsx';
 import TestPayment from './screens/TestPayment.jsx';
 import './tailwind.css';
 import Layout from './components/Layout.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import { NotFound } from './components/StateViews.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
-
-function RoleLanding({ eyebrow, title, description }) {
-  return (
-    <section className="surface stack" aria-labelledby="role-landing-title">
-      <p className="eyebrow">{eyebrow}</p>
-      <h1 id="role-landing-title">{title}</h1>
-      <p className="muted">{description}</p>
-    </section>
-  );
-}
 
 function LegacyReviewRedirect() {
   const location = useLocation();
@@ -73,6 +66,8 @@ function AppRoutes() {
           <Route index element={<Home />} />
           <Route path="login" element={<Login />} />
           <Route element={<ProtectedRoute allowedRoles="customer" />}>
+            <Route path="chat" element={<CustomerChat />} />
+            <Route path="chat/:conversationId" element={<CustomerChat />} />
             <Route path="my-bookings" element={<MyBookings />} />
             <Route path="bookings/:id/gallery" element={<BookingGallery />} />
             <Route path="bookings/:id" element={<BookingGalleryRedirect />} />
@@ -81,14 +76,16 @@ function AppRoutes() {
             <Route path="review" element={<LegacyReviewRedirect />} />
           </Route>
           <Route element={<ProtectedRoute allowedRoles="admin" />}>
-            <Route path="advice" element={<Advice />} />
-            <Route path="admin" element={<RoleLanding eyebrow="KHU VỰC ADMIN" title="Không gian điều phối Admin" description="Các màn tư vấn, kiểm tra lịch và quản lý booking của Admin sẽ được tích hợp tại đây." />} />
+            <Route path="advice" element={<AdminInbox />} />
+            <Route path="advice/:conversationId" element={<AdminInbox />} />
+            <Route path="admin" element={<AdminBookings />} />
+            <Route path="admin/:bookingId" element={<AdminBookings />} />
           </Route>
           <Route element={<ProtectedRoute allowedRoles="staff" />}>
             <Route path="staff" element={<StaffJobs />} />
           </Route>
           <Route element={<ProtectedRoute allowedRoles="superadmin" />}>
-            <Route path="superadmin" element={<RoleLanding eyebrow="QUẢN TRỊ HỆ THỐNG" title="Cấu hình hệ thống" description="Quản lý tài khoản Admin và cài đặt hệ thống sẽ được tích hợp tại đây." />} />
+            <Route path="superadmin" element={<SuperadminPanel />} />
           </Route>
           <Route path="*" element={<NotFound />} />
         </Route>

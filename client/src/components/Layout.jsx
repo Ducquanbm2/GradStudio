@@ -11,11 +11,14 @@ const roleLabels = {
 };
 
 const navigationByRole = {
-  customer: [{ to: '/my-bookings', label: 'Lịch chụp của tôi' }],
+  customer: [
+    { to: '/chat', label: 'Tư vấn & Đặt lịch' },
+    { to: '/my-bookings', label: 'Lịch chụp của tôi' },
+  ],
   staff: [{ to: '/staff', label: 'Công việc của tôi' }],
   admin: [
     { to: '/advice', label: 'Tư vấn và lịch' },
-    { to: '/admin', label: 'Khu vực Admin' },
+    { to: '/admin', label: 'Quản lý Booking' },
   ],
   superadmin: [{ to: '/superadmin', label: 'Quản trị hệ thống' }],
 };

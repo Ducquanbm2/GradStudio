@@ -292,3 +292,16 @@ Hãy làm 3 việc:
 1. Kiểm tra lại file `client/tests/browser/customer-payment.test.mjs`, đảm bảo luôn đóng sạch (close/kill) browser, mock server và vite preview trong khối `finally` hoặc `after` để `node --test` không bị treo tiến trình.
 2. Chạy riêng `node --test client/tests/browser/customer-payment.test.mjs` để xem chi tiết lỗi của test 1 rồi sửa lỗi đó.
 3. Sau khi pass, kiểm tra lại `npm run build` trong `client/` và báo cáo kết quả cho tôi.
+## Prompt 22 (Kiểm tra tiến độ pa3 và triển khai Task T10 — G3, G6 Customer Chat)
+
+oke tôi đã tự làm tay thấy khá ổn rồi, bạn hãy kiểm tra lại lần nữa giúp tôi để tiếp tục làm task của mình
+
+Oke bắt đầu làm đi, nhớ sau khi làm xong phải tự review và báo cáo lại những gì đã thực hiện cho tôi để tránh sai sót
+
+## Prompt 23 (Triển khai Task T11 — G4 Admin Inbox, G5 Clash Check và G6 Admin Tạo Booking)
+
+Đã merge t10 rồi, tiếp tục t11 thôi
+
+## Prompt 24 (Triển khai Task T12 — G10 Admin Bookings và G11 Superadmin Panel)
+
+oke merged, tiếp tục thôi nào
