@@ -67,3 +67,18 @@ t13-revert-verification.json. Chưa có full G1–G11; pa3 và main chưa đổi
 - PR G8 thay thế phải Draft, base pa3 và chờ #10 được người khác merge. Khi đó
   merge-base chứa 05376b3 và full diff G8 mới hiện; kiểm tra diff trước chuyển ready.
 - PR #5 giữ Draft, chờ chuỗi review G8 hoàn tất; pa3 và main chưa bị thay đổi.
+
+
+## Bàn giao qua PR — 2026-12-01
+
+- #10 OPEN, không Draft: https://github.com/Ducquanbm2/GradStudio/pull/10.
+  Nhánh fix/truong-revert-g8-merge, base pa3, commit 05376b3.
+- #11 OPEN/Draft: https://github.com/Ducquanbm2/GradStudio/pull/11.
+  Đúng nhánh feat/truong-g8-staff, base pa3, reapply commit c630158.
+- Đã ghi thứ tự #10 → #11 trên hai PR và chặn QA #5 bằng mô tả phụ thuộc;
+  #5 vẫn Draft. Không bật auto-merge hoặc merge PR nào.
+- Hiện diff client của #11 so với pa3 trống vì pa3 vẫn chứa G8; so với 05376b3
+  là full G8. Sau khi đồng đội merge #10 bằng merge commit, merge-base của #11
+  sẽ chứa 05376b3 nên diff G8 mới hiện đầy đủ; phải kiểm tra trước khi chuyển ready.
+- Các log kiểm thử mới nằm trong checks/t13-revert-* và checks/t13-reapply-*;
+  nhật ký/prompt trước đó giữ nguyên. Không thay nội dung API/mock/checker.

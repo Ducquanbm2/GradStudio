@@ -427,3 +427,12 @@ Kept: PR hoàn tác #10 base pa3 OPEN, 05376b3; pa3 vẫn 95da6d5 và main PA#2,
 Changed: Trên đúng feat/truong-g8-staff, fast-forward qua commit hoàn tác rồi tạo thay đổi reapply G8; giữ mọi metadata recovery thay vì xóa nhật ký khi đảo revert. client/FRONTEND kể cả dist build lại khớp G8 f7b7c4c; cài đúng lock từ cache, 5/5 validation tests và build PASS. Chuẩn bị PR thay thế base pa3 ở Draft, ghi phụ thuộc #10 và yêu cầu chỉ review sau khi #10 merge làm full diff hiện ra. Contract/mock/checker giữ nguyên.
 Rejected: Không tự merge #10 để làm diff G8 xuất hiện; không tạo PR trỏ nhánh tạm, không coi diff hiện tại là full G8 review, không gán bằng chứng browser/Nu cũ thành lần chạy mới hoặc peer approval. Không force-push/rebase/squash.
 By hand: Không quan sát thấy thay đổi thủ công của người dùng.
+
+
+### 2026-12-01 — Bàn giao hai PR khôi phục quy trình review
+Tool: Codex.
+Asked for: Hoàn tác G8 đã merge chưa được đồng đội duyệt, chỉ push và tạo PR chờ người khác.
+Kept: #10 OPEN từ fix/truong-revert-g8-merge, #11 OPEN/Draft từ feat/truong-g8-staff; cả hai base pa3, không auto-merge. PR #4 vẫn là mốc merged trong lịch sử, không bị che giấu.
+Changed: Push 05376b3 và c630158, tạo PR #10/#11; #10 nêu rõ /staff trở về T07 sau khi đồng đội merge. #11 cảnh báo diff client hiện chưa đầy đủ vì pa3 còn G8, phải chờ #10 merge rồi kiểm tra diff trước ready/review. Cập nhật mô tả PR #5 giữ Draft và phụ thuộc #10 → #11, tránh dùng QA đưa G8 vào trước review. Ghi link/trình tự vào status và recovery plan; không sửa source sau build/test.
+Rejected: Không dùng nút merge, auto-merge hoặc push trực tiếp pa3/main; không nói đã hoàn tác pa3 khi mới mở PR, không nhận Draft PR #11 là đã được peer duyệt.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng.
