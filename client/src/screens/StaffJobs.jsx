@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useStaffJobs } from '../staff/useStaffJobs.js';
@@ -10,8 +10,15 @@ export default function StaffJobs() {
   const [date, setDate] = useState('');
   const [announcement, setAnnouncement] = useState('');
   const { jobs, phase, error, reload, replaceJob } = useStaffJobs(date);
-  const { register, handleSubmit, setValue, formState: { errors } } = useForm({ defaultValues: { date: '' } });
-  const applyDate = ({ date: value }) => { setAnnouncement(''); value === date ? reload() : setDate(value); };
+  const { register, handleSubmit, setValue, setError: setFieldError, clearErrors, formState: { errors } } = useForm({ defaultValues: { date: '' } });
+  useEffect(() => {
+    if (error?.status === 400 && error.fields?.date) {
+      setFieldError('date', { type: 'server', message: error.fields.date }, { shouldFocus: true });
+    } else if (!error) {
+      clearErrors('date');
+    }
+  }, [error, setFieldError, clearErrors]);
+  const applyDate = ({ date: value }) => { clearErrors('date'); setAnnouncement(''); value === date ? reload() : setDate(value); };
   const updated = job => { replaceJob(job); setAnnouncement(`${job.title}: ${job.status}.`); };
   return (
     <div className="grid gap-6">
@@ -20,7 +27,7 @@ export default function StaffJobs() {
         <h1>Công việc được giao</h1>
         <p className="max-w-3xl text-[var(--muted)]">{user.name}, xem thời gian, địa điểm và cập nhật tiến độ từng công việc. Ảnh preview được gửi vào booking tương ứng.</p>
       </header>
-      <form onSubmit={handleSubmit(applyDate)} noValidate>
+      <form onSubmit={handleSubmit(applyDate)} noValidate aria-busy={phase === 'loading'}>
         <fieldset disabled={phase === 'loading'} className="m-0 min-w-0 border-0 p-0">
           <legend className="mb-3 font-bold">Lọc công việc</legend>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
@@ -39,7 +46,7 @@ export default function StaffJobs() {
       </form>
       <p role="status" aria-live="polite" className="font-semibold text-[var(--green-ink)]">{announcement}</p>
       {phase === 'loading' && <section role="status" aria-live="polite" aria-busy="true" className="grid gap-3 rounded-xl bg-[var(--neutral)] p-6"><h2>Đang tải công việc…</h2><div aria-hidden="true" className="h-4 w-2/3 animate-pulse rounded bg-[var(--line)] motion-reduce:animate-none" /><p>Vui lòng chờ trong giây lát.</p></section>}
-      {phase === 'error' && <section role="alert" className="grid gap-3 rounded-xl bg-[var(--red-bg)] p-6 text-[var(--red-ink)]"><h2>Không thể tải công việc</h2><p>{error}</p><button className="button justify-self-start" type="button" onClick={reload}>Thử lại</button></section>}
+      {phase === 'error' && <section role="alert" className="grid gap-3 rounded-xl bg-[var(--red-bg)] p-6 text-[var(--red-ink)]"><h2>Không thể tải công việc</h2><p>{error?.message || 'Không thể kết nối để tải công việc.'}</p><button className="button justify-self-start" type="button" onClick={reload}>Thử lại</button></section>}
       {phase === 'ready' && jobs.length === 0 && <section role="status" className="grid gap-3 rounded-xl bg-[var(--neutral)] p-6"><h2>Chưa có công việc</h2><p>{date ? 'Không có công việc trong ngày đã chọn. Bạn có thể đổi ngày hoặc xem tất cả.' : 'Bạn chưa được phân công công việc. Hãy quay lại khi lịch đã được studio xác nhận.'}</p></section>}
       {phase === 'ready' && jobs.length > 0 && <ul role="list" aria-label="Danh sách công việc được giao" className="m-0 grid list-none gap-5 p-0">{jobs.map(job => <StaffJobCard key={job.id} job={job} onUpdated={updated} />)}</ul>}
     </div>

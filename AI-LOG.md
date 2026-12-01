@@ -472,3 +472,12 @@ Kept: API/mock và source app chưa sửa; Node built-in/Chrome hiện có, khô
 Changed: Lưu DevTools helper và browser regression trong client/tests/browser, thêm script test/test:browser. Chrome profile riêng, request ngoài localhost bị chặn, login bằng tài khoản demo qua UI; không đọc cookie/storage/token. npm ci offline đúng lock, build baseline; ca400 fields.date FAIL đúng kỳ vọng null thay thông báo field, không phải lỗi harness. Lưu checks/t13-improve-date-red.log; mọi process test đã đóng. git diff --cached --check phát hiện khoảng trắng ở dòng trống do TAP assertion formatter; chỉ chuẩn hóa whitespace trong bản log lưu, giữ nguyên kết quả FAIL.
 Rejected: Không viết code trước ca RED hoặc skip test để xanh; không gửi HTML ra ngoài.
 By hand: Không quan sát thấy thay đổi thủ công của người dùng.
+
+
+### 2026-12-01 — T13 sửa date400 và kiểm chứng GREEN
+Tool: Codex.
+Asked for: Hoàn thiện G8 sau đóng PR11 theo kết quả review.
+Kept: Auth/apiClient/contract/mock, date input và giá trị đã chọn, lỗi chung + Retry; không thêm dependency.
+Changed: useStaffJobs giữ nguyên Error/ApiError thay vì bỏ fields; StaffJobs map HTTP400 fields.date qua setError với shouldFocus và aria-describedby sẵn có, xóa lỗi server khi tải lại. Filter form có aria-busy. Cùng ca browser đã RED nay GREEN, build PASS và dist mới; lưu checks/t13-improve-date-green.log. Không sửa test expectation để bỏ lỗi.
+Rejected: Không sửa mock để không trả400, không biến lỗi400 ngày thành lỗi chung/empty hoặc reload trang để Retry.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng.
