@@ -92,6 +92,21 @@ Rejected: Splitting `02-catalogue.md` into separate per-section requests for G1 
 
 
 
+### 2026-11-28 — T13: kế hoạch trên đúng nhánh và giữ gate
+Tool: Codex.
+Request: Lập kế hoạch từng task của Trường và thực hiện theo nhánh/quy tắc Git trong bảng phân công.
+Kept: Nhánh feat/truong-g8-staff từ pa3, thứ tự Contract → Mock → FE → QA và lựa chọn chờ T04 của người dùng.
+Changed: Tạo kế hoạch/checklist T13 với điều kiện bắt đầu, acceptance criteria và test cases. Ghi rõ API Staff, form/upload, các trạng thái UI và yêu cầu accessibility. Chưa triển khai FE/chưa chạy QA app PA#3 vì T04/Gate 2 và lõi T07 chưa có.
+Rejected: Không viết schema/lõi của thành viên khác, không gọi API trước gate, không ghi PA#3 PASS từ bằng chứng PA#2; không sửa main hoặc merge task vào pa3.
+
+
+### 2026-11-28 — T13: chuẩn bị draft PR và tách kế hoạch task
+Tool: Codex.
+Request: Giữ đúng nhánh/task và quy tắc Git khi chuẩn bị PR vào pa3.
+Kept: Nội dung kế hoạch chi tiết và các trạng thái chờ gate của T13.
+Changed: Đặt kế hoạch/checklist riêng ở tasks/t13-plan.md và tasks/t13-todo.md; giữ tasks/plan.md, tasks/todo.md giống bản tổng hợp trên nhánh T05 để tránh các PR cùng thêm file root với nội dung khác nhau. Chưa có code FE/QA runtime.
+Rejected: Không dùng squash/rewrite để dọn lịch sử; không đánh dấu task hoàn tất từ kế hoạch.
+
 ### 2026-11-28 — Đọc hiểu repository và đối chiếu tiến độ PA#3
 Tool: Codex.
 Asked for: Đọc hiểu repository GradStudio vừa clone và đối chiếu với phần việc của Trần Nhật Trường.
@@ -292,6 +307,15 @@ Changed: Guard dừng khi GraphQL tạm báo UNKNOWN sau push; REST sau đó xá
 Rejected: Không bỏ kiểm tra head hoặc merge trong lúc chưa biết trạng thái; không sửa bằng chứng kết quả để làm xanh.
 By hand: Không quan sát thấy thay đổi thủ công của người dùng.
 
+
+### 2026-11-29 — Đồng bộ T13 sau merge T06
+Tool: Codex.
+Asked for: Lấy T04 mới và tiếp tục các phần tiếp theo trên đúng nhánh, push/PR.
+Kept: T04/PR #6 và T06/PR #3 MERGED 597ba56 trên pa3; Gate 2 thực tế 24 test, 121 ví dụ, 33 endpoint PASS.
+Changed: Fast-forward pa3 local, merge pa3 vào feat/truong-g8-staff bằng merge commit 6998740. Merge dừng ở AI-LOG và add/add plan/todo: so sánh stage xác nhận bản pa3 mở rộng nguyên vẹn bản cũ, giữ bản đầy đủ và cả hai phía log với backup. Cập nhật checklist/bàn giao FormData và validation; kiểm tra client/remote thiếu T07 và dependency Tailwind/react-hook-form. Head guard GitHub đã dừng lúc metadata chưa cập nhật sau push; đọc lại REST đúng head/clean rồi merge PR #3, không bỏ guard. Chưa tạo StaffJobs hoặc tuyên bố build/browser G8 PASS.
+Rejected: Không viết auth/router riêng để né T07, không cài dependency thay người phụ trách hoặc chuyển PR #4 khỏi draft khi G8 chưa triển khai.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng.
+
 ### 2026-11-30 — Chuẩn hóa hướng dẫn phát triển trong AGENTS.md
 Tool: Antigravity.
 Request: Cập nhật `AGENTS.md` để chuẩn hóa cách xử lý cấu trúc lỗi API, bảng tham chiếu nhanh tài khoản demo & các ràng buộc nghiệp vụ cứng, cấu trúc thư mục frontend & quy ước ngôn ngữ, và quy tắc tránh xung đột Git cho `AI-LOG.md`, đồng thời giữ nguyên các quy tắc hiện có và không chỉnh sửa Mục 6.
@@ -326,3 +350,53 @@ Changed:
 - `AI-LOG.md`: Khôi phục nguyên bản từ `pa3` (giữ `## PA#3` và các `###` cũ), chỉ nối tiếp các mục mới ở cuối file.
 Verification: `npm --prefix client run build` PASS. Kiểm thử Playwright (Chrome headless) qua `vite preview` kết hợp `mock/server.mjs` ở `MOCK_MODE=normal` và `MOCK_MODE=error` xác nhận: chuyển route SPA không gọi lại `/api/auth/me` (0 request phát sinh); trang 404 có đúng 1 landmark `main`; F5 ở `/` và `/review` trong `MOCK_MODE=error` giữ nguyên token, `ProtectedRoute` chặn nội dung và hiện `ErrorState` + `Thử lại`, bấm `Thử lại` khi về `normal` khôi phục phiên bình thường; đăng xuất trong `MOCK_MODE=error` xóa phiên, chuyển về `/login` với 0 `pageerror`; `401` ở `/api/auth/me` xóa phiên và chuyển route bảo vệ về `/login`. `git diff pa3 -- AI-LOG.md` xác nhận chỉ có phần append mới; `git diff -- docs/api mock` sạch (0 thay đổi).
 Rejected: Không bỏ qua guard `ProtectedRoute` hoặc tự động xóa token khi `/api/auth/me` lỗi `500`/mạng; không chỉnh sửa `docs/api/` hay `mock/`.
+
+
+### 2026-12-01 — Merge T07 và bắt đầu triển khai T13
+Tool: Codex.
+Asked for: Merge T07 đã review và làm phần việc Trường.
+Kept: Review head 18cb146 và 28 ca browser PASS, Gate 2 mock, nhánh feat/truong-g8-staff, API/stack/quy tắc Git đã đọc.
+Changed: Merge PR #9 vào pa3 bằng merge commit 24d5747 khóa đúng head, ff pa3 local và merge vào nhánh G8; giữ cả hai phía AI-LOG có backup. Helper merge ở /tmp từ lượt cũ không còn, dùng git merge trực tiếp rồi chỉ giải quyết AI-LOG. Người dùng hỏi Tailwind là gì; giải thích class CSS và nhận đồng ý thêm Tailwind vào build/tài liệu. Kế hoạch G8 chia lát RED/logic/forms/browser/review.
+Rejected: Không tự thêm dependency trước đồng ý; không viết Auth/Router khác T07, không sửa mock/contract để khớp FE; chưa nhận G8 hay toàn QA hoàn thiện.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng.
+
+### 2026-12-01 — T13 test RED validation trước code
+Tool: Codex.
+Asked for: Triển khai phần Staff G8 sau merge T07.
+Kept: Giới hạn JPEG/PNG 1–5242880 byte, tên 1–100 ký tự, ngày thật và ba trạng thái từ contract T05.
+Changed: Viết 5 test logic bằng node:test; chạy RED đúng nguyên nhân validation.js chưa tồn tại (ERR_MODULE_NOT_FOUND), không skip test. Kiểm tra npm registry Tailwind/Vite plugin 4.3.5 tương thích Vite 7; dependency mới đã được người dùng cho phép.
+Rejected: Không viết validation mock thay đổi hoặc xóa test biên để làm xanh; không cài thư viện UI/test ngoài phạm vi đã duyệt.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng.
+
+### 2026-12-01 — T13 validation và lớp API/hook
+Tool: Codex.
+Asked for: Thực hiện Staff G8 theo T07/T05 đã merge.
+Kept: Contract limits/enums, apiClient T07 và useAuth duy nhất; date filter mặc định toàn bộ để không mất fixture do ngày máy.
+Changed: validation.js, api/staff.js và useStaffJobs có AbortController/active guard, loading/error/Retry/empty; 5/5 test logic PASS sau RED. FormData để browser tự đặt boundary, không gửi staffId hay dữ liệu nghiệp vụ cứng. Đã kiểm tra diff docs/api/mock không đổi.
+Rejected: Không gọi endpoint ngoài contract, không auto retry POST upload, không làm riêng Auth/Router hoặc thêm dependency test.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng.
+
+### 2026-12-01 — T13 màn Staff và Tailwind được duyệt
+Tool: Codex.
+Asked for: Làm phần Trường sau merge T07, đồng ý thêm Tailwind vào build và ghi tài liệu.
+Kept: Theme GradStudio trắng/xanh, apiClient/useAuth T07, react-hook-form, contracts/mock giữ nguyên.
+Changed: StaffJobs tại /staff, tách card/status/upload form; list API/date/abort/Retry/empty, status cập nhật từ response, upload giữ file khi lỗi và hiển thị preview response. Thêm Tailwind + Vite plugin 4.3.5 khóa version, ignore-scripts, layer components cho CSS hiện hữu và không Preflight. FRONTEND.md ghi consent/build/route/limits. 5/5 test logic PASS; build chạy để kiểm tra compiler trước browser. npm install báo audit 4 high/1 low hiện hữu, chưa nhận đã xử lý QA dependency.
+Rejected: Không tạo dữ liệu khách/job cứng, không sửa contract/mock để chữa FE, không auto retry upload hoặc thêm CDN; chưa tuyên bố browser/Nu/G8 hoàn tất.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng.
+
+### 2026-12-01 — T13 kiểm chứng browser và sửa chi tiết hiển thị
+Tool: Codex.
+Asked for: Hoàn thiện và kiểm tra G8 trước push/PR.
+Kept: 21 ca browser API thật, 29 test logic/mock, 121/121 strict examples và 33/33 endpoint; six rendered HTML Nu 0 lỗi tại lượt đã chạy.
+Changed: Kiểm tra ảnh phát hiện border-solid với border-t/b không Preflight tạo viền các cạnh ngoài ý muốn; thêm border-0 trước cạnh mong muốn. Test browser ban đầu click nút ngoài viewport nên chưa gửi PATCH; sửa harness dùng CDP scrollIntoViewIfNeeded rồi 21/21 PASS. Tab test phát hiện bước focus nút lịch native không giữ outline trên input; bổ sung focus-within cho bộ lọc ngày và kiểm chứng lại. Cỡ chữ tối thiểu 16px; các cặp màu text/button được tính tương phản >=4.5:1. Mutation > thành >= ở giới hạn file bị test bắt đúng tại 5 MiB, source repo không bị mutation.
+Rejected: Không coi lỗi thao tác test là lỗi API; không sửa mock/contract, không bỏ test focus/biên hoặc che overflow để làm xanh.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng.
+
+
+### 2026-12-01 — T13 nghiệm thu G8 trước push/merge
+Tool: Codex.
+Asked for: Hoàn thiện phần Trường, push/PR theo Git workflow đã yêu cầu.
+Kept: Staff G8, Tailwind được duyệt, role/contract-first và các commit riêng theo lát.
+Changed: Source cuối qua 29/29 logic/mock tests; 21 browser và 1 keyboard/typography PASS, ba viewport không tràn, controls >=44px, text >=16px, contrast tokens >=4.5. Sáu HTML React rendered qua Nu API đều 0 errors. Full strict checker trên seed mới 121/121 và 33/33, exit 0. Build/dist cuối, review 5 trục và diff contract/mock/checker giữ nguyên; diff phát hiện whitespace cuối dòng trong HTML snapshot từ template, chỉ chuẩn hóa whitespace rồi Nu lại 6/6 vẫn 0 errors; lưu bằng chứng thật và cập nhật checklist/status.
+Rejected: Không nhận T14/G1–G11 hoặc dependency audit đã hoàn thiện, không squash/rebase/force-push; không bỏ kiểm tra focus/biên hoặc sửa API để khớp FE.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng.
