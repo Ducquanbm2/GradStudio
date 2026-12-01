@@ -1,5 +1,6 @@
 import { Conversation, UnavailableComposer } from '../components/Conversation.jsx';
 import Icon from '../components/Icon.jsx';
+import { Link } from 'react-router-dom';
 import studioPhoto from '../assets/studio-still-life.webp';
 import { appointment, conversationStatuses, formatPrice, holdPolicy, initialMessages, services } from '../data.js';
 
@@ -47,7 +48,7 @@ function StudioConsultation() {
         <Conversation messages={initialMessages} />
         <UnavailableComposer />
         <div className="handoff">
-          <a className="button" href="#/advice">Admin studio · Mở hội thoại của {appointment.customer} <Icon name="arrow" /></a>
+          <Link className="button" to="/advice">Admin studio · Mở hội thoại của {appointment.customer} <Icon name="arrow" /></Link>
         </div>
       </section>
 

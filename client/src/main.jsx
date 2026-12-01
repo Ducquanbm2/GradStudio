@@ -1,68 +1,84 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
-import Services from './screens/Services.jsx';
+import {
+  BrowserRouter,
+  Route,
+  Routes,
+  useNavigate,
+} from 'react-router-dom';
 import Advice from './screens/Advice.jsx';
 import Review from './screens/Review.jsx';
-import { appointment } from './data.js';
-import Icon from './components/Icon.jsx';
+import Services from './screens/Services.jsx';
+import Layout from './components/Layout.jsx';
+import LoginPage from './components/LoginPage.jsx';
+import ProtectedRoute from './components/ProtectedRoute.jsx';
+import { NotFound } from './components/StateViews.jsx';
+import { AuthProvider } from './context/AuthContext.jsx';
 import './styles.css';
 
-const routes = {
-  '/': { title: 'Dịch vụ và tư vấn', role: 'Khách hàng', Screen: Services },
-  '/advice': { title: 'Tư vấn và lịch tài nguyên', role: `${appointment.admin} · Admin`, Screen: Advice },
-  '/review': { title: 'Lịch chụp của tôi', role: `${appointment.customer} · Khách hàng`, Screen: Review },
-};
+function RoleLanding({ eyebrow, title, description }) {
+  return (
+    <section className="surface stack" aria-labelledby="role-landing-title">
+      <p className="eyebrow">{eyebrow}</p>
+      <h1 id="role-landing-title">{title}</h1>
+      <p className="muted">{description}</p>
+    </section>
+  );
+}
 
-function readRoute() {
-  const path = window.location.hash.slice(1);
-  return Object.hasOwn(routes, path) ? path : '/';
+function LegacyHashRedirect() {
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const syncHashRoute = () => {
+      const target = window.location.hash.slice(1);
+      if (!target.startsWith('/')) return;
+      navigate(target || '/', { replace: true });
+    };
+
+    syncHashRoute();
+    window.addEventListener('hashchange', syncHashRoute);
+    return () => window.removeEventListener('hashchange', syncHashRoute);
+  }, [navigate]);
+
+  return null;
+}
+
+function AppRoutes() {
+  return (
+    <>
+      <LegacyHashRedirect />
+      <Routes>
+        <Route element={<Layout />}>
+          <Route index element={<Services />} />
+          <Route path="login" element={<LoginPage />} />
+          <Route element={<ProtectedRoute allowedRoles="customer" />}>
+            <Route path="review" element={<Review />} />
+          </Route>
+          <Route element={<ProtectedRoute allowedRoles="admin" />}>
+            <Route path="advice" element={<Advice />} />
+            <Route path="admin" element={<RoleLanding eyebrow="KHU VỰC ADMIN" title="Không gian điều phối Admin" description="Các màn tư vấn, kiểm tra lịch và quản lý booking của Admin sẽ được tích hợp tại đây." />} />
+          </Route>
+          <Route element={<ProtectedRoute allowedRoles="staff" />}>
+            <Route path="staff" element={<RoleLanding eyebrow="KHU VỰC NHÂN SỰ" title="Công việc của tôi" description="Danh sách công việc được giao cho nhân sự sẽ được tích hợp tại đây." />} />
+          </Route>
+          <Route element={<ProtectedRoute allowedRoles="superadmin" />}>
+            <Route path="superadmin" element={<RoleLanding eyebrow="QUẢN TRỊ HỆ THỐNG" title="Cấu hình hệ thống" description="Quản lý tài khoản Admin và cài đặt hệ thống sẽ được tích hợp tại đây." />} />
+          </Route>
+          <Route path="*" element={<NotFound />} />
+        </Route>
+      </Routes>
+    </>
+  );
 }
 
 function App() {
-  const [path, setPath] = useState(readRoute);
-  const main = useRef(null);
-  const route = routes[path];
-  const { Screen } = route;
-
-  useEffect(() => {
-    const onHashChange = () => setPath(readRoute());
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
-  }, []);
-
-  useEffect(() => {
-    document.title = `${route.title} · GradStudio`;
-  }, [route]);
-
-  useEffect(() => {
-    if (main.current.dataset.ready) {
-      window.scrollTo(0, 0);
-      main.current.focus({ preventScroll: true });
-    }
-    main.current.dataset.ready = 'true';
-  }, [path]);
-
   return (
-    <>
-      <header className="site-header">
-        <nav className="shell site-nav" aria-label="Điều hướng chính">
-          <a className="wordmark" href="#/" aria-label="GradStudio, trang dịch vụ">
-            <span className="brand-mark"><Icon name="frame" /></span>
-            <span>Grad<span className="brand-accent">Studio</span></span>
-          </a>
-          <span className="role-label"><span className="role-dot" aria-hidden="true" />{route.role}</span>
-        </nav>
-      </header>
-      <main className="shell page" ref={main} tabIndex={-1}>
-        <Screen />
-      </main>
-      <footer className="site-footer">
-        <div className="shell footer-content">
-          <strong>GradStudio</strong>
-          <span>Studio ảnh tốt nghiệp và chân dung</span>
-        </div>
-      </footer>
-    </>
+    <BrowserRouter>
+      <AuthProvider>
+        <AppRoutes />
+      </AuthProvider>
+    </BrowserRouter>
   );
 }
 
