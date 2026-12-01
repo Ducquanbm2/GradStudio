@@ -505,3 +505,12 @@ Kept: Vite 7, Tailwind được duyệt, lockfile, source ứng dụng và contr
 Changed: Vite 7.3.1 → 7.3.8 đúng bản vá audit đề xuất, đọc changelog/Node engines/peer deps trước sửa. Chỉ một package thay đổi trong lượt install; build PASS và 29/29 tests PASS sau vá. Audit giảm từ 4 high/1 low xuống 3 high/1 low; chưa nhận đã sạch, tiếp tục transitive trong phạm vi semver hiện hữu. FRONTEND.md ghi cách cài/Node/version.
 Rejected: Không force remediation, nâng major hoặc thêm direct dependency/override; không tự merge PR.
 By hand: Không quan sát thấy thay đổi thủ công của người dùng.
+
+
+### 2026-12-01 — T14 xử lý xong audit và kiểm chứng lock mới
+Tool: Codex.
+Asked for: Hoàn thiện QA, chỉ push/cập nhật PR để người khác review/merge.
+Kept: Vite 7.3.8, Tailwind được duyệt, các direct dependency còn lại và API source giữ nguyên.
+Changed: npm update --ignore-scripts cập nhật esbuild0.28.2/postcss8.5.34/nanoid3.3.20/source-map-js1.3.0 cùng binary esbuild trong semver cho phép. npm audit --json exit0, total0 so với baseline4 high/1low; giữ before và thêm after. Lock review không thêm direct dependency/override. Build/29 tests/21 G8 browser+keyboard/28 Auth browser PASS. Nu HTTPS lần đầu reset kết nối; thử lại curl có xác minh TLS và retry, sáu rendered HTML sau lock mới Nu0. Lưu bằng chứng và ghi dependency trong FRONTEND.md; không sửa code vì lỗi test service.
+Rejected: Không audit fix --force, nâng major Vite, sửa contract/mock hoặc tự merge PR; không nhận full G1–G11 đã đạt do các màn còn thiếu.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng.

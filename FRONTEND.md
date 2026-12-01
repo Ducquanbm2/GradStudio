@@ -65,3 +65,12 @@ khóa chính xác phiên bản, không nâng major hoặc thêm framework. Node 
 hoặc >=22.12.0; môi trường kiểm tra Node 22.22.1. Đã đối chiếu release/changelog
 https://github.com/vitejs/vite/releases/tag/v7.3.8 và peer dependency Tailwind.
 Cài bản vá với --ignore-scripts, không audit fix --force.
+
+
+Sau bản vá Vite, cập nhật lockfile các dependency bắc cầu trong khoảng cho phép:
+postcss 8.5.34, nanoid 3.3.20, source-map-js 1.3.0, esbuild 0.28.2
+(Vite 7.3.8 cho phép ^0.27.0 || ^0.28.0). Không thêm direct dependency/override.
+Lệnh dùng: npm --prefix client update --ignore-scripts nanoid postcss source-map-js esbuild.
+Audit sau cùng exit 0, total 0; bản trước/sau ở checks/t14-npm-audit*.json.
+Build và 29 test PASS; hồi quy browser G8 21 + keyboard, Auth28 PASS trên lock mới.
+Cần Node ^20.19.0 hoặc >=22.12.0 cho Vite.
