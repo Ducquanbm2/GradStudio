@@ -1,0 +1,60 @@
+
+> gradstudio@1.0.0 test
+> node --test tests/*.test.mjs
+
+TAP version 13
+# Subtest: tests/admin-validation.test.mjs
+ok 1 - tests/admin-validation.test.mjs
+  ---
+  duration_ms: 217.847389
+  type: 'test'
+  ...
+# Subtest: tests/chat-validation.test.mjs
+ok 2 - tests/chat-validation.test.mjs
+  ---
+  duration_ms: 231.701771
+  type: 'test'
+  ...
+# Subtest: tests/customer-payment.test.mjs
+ok 3 - tests/customer-payment.test.mjs
+  ---
+  duration_ms: 307.792938
+  type: 'test'
+  ...
+# Subtest: tests/schedule-validation.test.mjs
+ok 4 - tests/schedule-validation.test.mjs
+  ---
+  duration_ms: 208.484835
+  type: 'test'
+  ...
+# Subtest: tests/staff-validation.test.mjs
+ok 5 - tests/staff-validation.test.mjs
+  ---
+  duration_ms: 264.628097
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 336.018885
+TAP version 13
+# Subtest: client/src/utils/authRouting.test.js
+ok 1 - client/src/utils/authRouting.test.js
+  ---
+  duration_ms: 196.411427
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 209.772026

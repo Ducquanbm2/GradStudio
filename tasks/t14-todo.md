@@ -38,28 +38,32 @@ Lượt browser cuối 58/62 nodes PASS; G2 và G10 còn lỗi. Hai test cha cũ
 Build/unit/contract mới PASS; HTML mới chưa Nu. Xem checks/t14-followup.md.
 
 
-## Ba phần sau PR #18 — checklist triển khai
+## Ba phần sau PR #18 — kết quả triển khai
 
 ### A — Quân, PR #18
-- [ ] Sửa riêng script test:browser để chạy file tuần tự, giữ phiên bản dependency.
-- [ ] Nếu tái hiện cleanup lỗi, dùng helper đã có trong QA cho suite liên quan.
-- [ ] Chạy chính lệnh npm browser exit0 và unit/auth; giữ log và kiểm tra tự thoát.
-- [ ] Cập nhật tài liệu/log/prompt/PR18; đồng đội review và tích hợp.
+- [x] Sửa script test:browser tuần tự, giữ dependency.
+- [x] Sửa cleanup Chrome/profile/server; chờ đúng reminder, không giảm assertion.
+- [x] Lệnh npm browser38/38, unit/Auth PASS và tự thoát.
+- [x] Push b852f93 và cập nhật log/prompt/PR18.
+- [ ] Đồng đội review/merge vào pa3.
 
-### B — Việt, sửa G10
-- [ ] Lưu RED: hủy GS-1021 trong Đã đặt lịch, danh sách còn sai.
-- [ ] Merge đúng booking, áp lại filter hiện hành, cập nhật count; giữ chi tiết hủy.
-- [ ] Kiểm tra Tất cả, Đã hủy, last-item empty, lỗi 400/409/500/mạng và đổi filter khi pending.
-- [ ] GREEN + hồi quy đổi lịch/finalLink, build/dist và log/prompt.
-- [ ] Push nhánh T12 và mở PR sửa mới vào pa3 cho đồng đội review.
+### B — Việt, PR #19
+- [x] Lưu RED hủy GS-1021 vẫn còn trong Đã đặt lịch.
+- [x] Merge response +filter/count hiện hành; giữ detail khi phù hợp.
+- [x] All/cancelled/last-item empty/400/409/500/network và pending filter/selection.
+- [x] GREEN10/10, hồi quy46/46, build/dist/log/prompt.
+- [x] Push3be2ab5 đúng nhánh T12 và mở PR19 vào pa3.
+- [ ] Đồng đội review/merge vào pa3.
 
 ### C — Trường, T14
-- [ ] Chuẩn bị QA pre-merge trên nguồn riêng và kiểm tra G2/G10; ghi hash thật.
-- [ ] Chuẩn bị Nu Linux cục bộ từ release chính thức, không gửi HTML ra ngoài.
-- [ ] Sau hai PR được review/tích hợp: đồng bộ pa3 vào fix/qa-integration, giữ runner + tooling patch.
-- [ ] Luồng G1–G11 trên mock mới, GS-1024/cọc/thanh toán/Staff/gallery/receive/settings.
-- [ ] Routes/direct/F5/query/hash/role/401/403/404 và mọi mode cho các màn.
-- [ ] Responsive, bàn phím, label/heading/contrast và Nu mới 0 errors.
-- [ ] Lệnh browser gốc + unit + fresh contract checker PASS, không skip/treo.
-- [ ] Lưu manifest/bằng chứng, cập nhật QA matrix/blocker/status/log/prompt và dist.
-- [ ] Push/cập nhật PR5; đồng đội review/merge, bàn giao Quân T15.
+- [x] Bản ghép pre-merge riêng local27f7f2f; G2/G10 GREEN, manifest hash thật.
+- [x] Nu Linux chính thức chạy cục bộ,119HTML0errors/11warnings.
+- [x] Full journeyG1–G11 một mock sạch: GS1024/payment/staff/gallery/receive/settings.
+- [x] 14routes/21modes/105geometry, role/401/403/404 và keyboard bổ sung.
+- [x] Browser84/84, focused15/15, unit/Auth/mock/contract PASS, không skip/treo.
+- [x] Bằng chứng, ma trận, blocker/status/log/prompt; build riêng nguồn QA.
+- [ ] Sau PR18/19 tích hợp: đồng bộ pa3 mới, chạy lại acceptance và build/dist đúng nguồn.
+- [ ] PR5 được đồng đội review/merge; bàn giao T15 cho Quân sau nghiệm thu.
+
+Các mục chưa tick ở đầu tài liệu là gate nghiệm thu trên pa3 chính thức.
+Không coi kết quả pre-merge là đã hoàn thành T14; PR5 giữ Draft.

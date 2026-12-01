@@ -303,3 +303,18 @@ C2–C6 nghiệm thu nguồn chính phụ thuộc hai bản sửa đã có trên
 
 Lượt lập kế hoạch này chỉ cập nhật tài liệu trên nhánh QA. Các thay đổi mã A/B và
 kết quả kiểm tra mới sẽ được ghi bằng commit/bằng chứng riêng khi triển khai.
+
+
+## Kết quả triển khai ba phần — 01/12/2026
+
+- A đã push PR18 headb852f93: serial runner, cleanup có kiểm chứng, giữ assertions;
+  browser38/38, unit/Auth PASS. Không đổi dependency của T09.
+- B đã push PR19 head3be2ab5: G10 filter/count cập nhật, giữ detail, xử lý filter/selection
+  đổi lúc PATCH pending; test RED được lưu, GREEN10/10, toàn nhánh46/46.
+- C: thêm full journeyG1–G11,14routes,21modecases/105geometry, keyboard8targets;
+  pre-merge local27f7f2f đạt84/84 browser, focused15/15, unit/Auth/mock/contract PASS.
+  Nu Linux cục bộ119HTML0errors/11warnings; không gửi HTML ra ngoài.
+- Bằng chứng/manifest ở checks/t14-premerge; PR5 cập nhật và giữ Draft.
+  Build riêng source QA PASS/dist không đổi, không ghép binary T09 vào nguồn QA cũ.
+- **Chưa hoàn thành:** review/merge PR18+19 bởi đồng đội, đồng bộ pa3 mới và chạy lại
+  nghiệm thu nguồn tích hợp, rồi review PR5/T15. Không tự merge bất kỳ PR nào.

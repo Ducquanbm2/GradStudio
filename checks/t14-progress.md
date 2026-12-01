@@ -58,3 +58,13 @@ fix/tích hợp. Không nhận T14 hoàn tất. Snapshot before audit cũ giữ 
 T07 PR#9 và G8 PR#4 đã merge trước chỉ dẫn mới; không tự hoàn tác lịch sử chia sẻ.
 Từ chỉ dẫn mới không có merge PR cá nhân nào; PR#5 dành cho reviewer khác xử lý.
 Main giữ PA#2 a8d7717. Không thay dữ liệu Google Sheets hoặc làm thay phần đồng đội.
+
+
+## Tiến độ mới nhất — đã thực hiện ba phần, chờ review
+
+Các ghi chú “chưa có T09/T12” ở trên là lịch sử. A: PR18 b852f93 runner38/38.
+B: PR19 3be2ab5 G10 hồi quy46/46. C: bản ghép local27f7f2f đạt browser84/84,
+route focused15/15,121/121 API,119HTML Nu0errors/11warnings và keyboard8targets.
+Chi tiết nguồn/hash/ảnh/log ở t14-premerge/report.md. PR5 giữ Draft; không merge PR.
+pa3 vẫn187c9b5, main a8d7717. Còn đồng đội review/merge PR18+19 rồi Trường chạy lại
+nghiệm thu pa3 thực tế, cập nhật PR5 để đồng đội review. T15 thuộc Quân chưa đóng.

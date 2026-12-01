@@ -1,32 +1,32 @@
-# Ma trận QA PA#3 — cập nhật 2026-12-01 (chưa hoàn tất UI)
+# Ma trận QA PA#3 — 01/12/2026, bản ghép thử ba phần
 
-> Mốc hiện tại: pa3 187c9b5; xem [t14-followup.md](t14-followup.md). Các kết quả cuối tài liệu trước T12 là lịch sử.
+Nguồn pre-merge: QA84a2c0c + PR18b852f93 + PR19 3be2ab5, local27f7f2f.
+Chi tiết/hash/log/ảnh/HTML: [t14-premerge/report.md](t14-premerge/report.md).
+**pa3 vẫn187c9b5; PR5 Draft, chưa nghiệm thu nguồn tích hợp chính thức.**
 
-Mỗi case: normal/slow/error/empty, 360/768/1280px, route trực tiếp/F5 theo bảng routes
-FRONTEND.md khi được tích hợp. Bằng chứng phải ghi commit build + role + mode + width.
+| Case | Kiểm tra đã đạt trên bản ghép thử | Gate còn lại |
+|---|---|---|
+| G1 | Catalogue/API, loading/error/empty/Retry, direct/F5 và ba widths | Tái chạy trên pa3 sau tích hợp |
+| G2 | Logout Staff → Linh về home khách, không403; deep-link/query/hash, login lỗi/slow/chống gửi đôi, bốn role | PR18 cần peer review/merge rồi kiểm tra pa3 |
+| G3 | Yêu cầu mới qua UI, chat, field errors, chống gửi đôi chỉ một POST | Tái chạy trên pa3 |
+| G4 | Đủ bốn status filter và reply; luồng mới Thảo trả lời Linh | Tái chạy trên pa3 |
+| G5 | Clash Mai08–12 bằng chữ, gợi ý13–14/14–16, gửi proposal | Tái chạy trên pa3 |
+| G6 | Từ chối/đồng ý; cấm tạo trước accepted; tạoGS-1024 Chờ cọc30%, không staff job trước cọc | Tái chạy trên pa3 |
+| G7 | Cọc fail rồi success540000, booking1800000, reminders từ mốc make-up13:00; bốn modes | PR18 peer review/merge |
+| G8 | Mai/Tuấn việc riêng, chuyển status, upload thật; valid/type/size/field/network/session regressions | Tái chạy trên pa3 |
+| G9 | 30/31 ảnh, chọn/lưu, trả1260000, không nhận trước finalLink, receive →Hoàn thành; bốn modes | PR18 peer review/merge |
+| G10 | Đổi lịch/clash, giao link, hủy loại khỏi filter/count; all/cancelled/empty/error và response đến muộn | PR19 peer review/merge |
+| G11 | Admin list/create/409, settings, quyền superadmin; luồng mới tạo Admin demo và đổi giờ/nhắc | Tái chạy trên pa3 |
+| Routes | 14 route đại diện ×360/768/1280;12 protected reloads, public reload,4 forbidden cases,404 | Không phải mọi role×route |
+| States | 21 ca slow/error/empty cho7màn, 63 geometry; giữ token qua restart và Retry không reload; các suite riêng kiểm tra payment | Không phải mọi request/state tổ hợp |
+| Geometry | 105 phép đo, không overflow; main control label/font>=16; tap>=44ở360; contrast chữ enabled>=4.5, không mục bỏ đo | Chưa audit placeholder/ảnh/screen reader toàn diện |
+| Keyboard | 2 targets G10/G11 và8 targets G7/payment/gallery; focus3px, Tab/Enter/Space/Arrow | Chưa duyệt mọi control bằng bàn phím |
+| Semantics/HTML | 119 renderedHTML có heading liên tục; Nu cục bộ0errors,11warnings;49PNG | Cảnh báo được giữ nguyên trong Nu output |
+| Console | Route suite0runtime exception/console error/request ngoài; journey0exception | Các lỗi API chủ động gây vẫn là ca âm tính |
+| Contract | Fresh mock121/121 examples,33/33 endpoint entries; mock regression24/24 | Contract/mock/checker không đổi |
+| Runner | PR18:38/38; PR19:46/46; bản ghép:84/84 TAPnodes; focused assertions15/15 | Count gồm test cha, không cộng lặp các lượt chạy |
 
-| Case | Role | Nội dung cần xác minh | Trạng thái |
-|---|---|---|---|
-| G1 | Guest/Customer | Catalogue từ API, ảnh cục bộ, không cần login | QA một phần PASS: API/ảnh, empty/error+Retry không reload, slow/loading, 360/768/1280, một main/h1 và nút >=44px. Còn F5/routes, accessibility/contrast/Nu và nghiệm thu full |
-| G2 | Bốn role | Login đúng/sai, về home đúng role, sign-out xóa context | QA một phần: protected deep link + sai mật khẩu, bốn role mặc định, slow/double-submit và layout đều PASS. FAIL: sau logout từ `/staff?source=home#jobs`, login khách tiếp theo bị đưa lại `/staff` và nhận 403. Xem `checks/t14-integrated-browser.log`; chuyển cho chủ sở hữu T07/T08 sửa |
-| G3 | Customer | Chat + Booking Request, label/400/giữ input/chống gửi đôi | T14 mới PASS chống gửi đôi: chỉ một POST và một hội thoại mới; các ca T10 cũ vẫn PASS. Xem t14-current-browser.log |
-| G4 | Admin | Inbox bốn trạng thái, reply cập nhật ngay | PASS đủ bốn filter: dữ liệu không rỗng tạo qua API, danh sách/trạng thái khớp API và không reload; reply cũ PASS |
-| G5 | Admin | 09:00 trùng Mai 08–12, lý do và giờ trống bằng chữ | T11 browser core PASS: nêu clash Mai 08–12 bằng chữ, áp dụng slot 13–16 và gửi proposal. Còn ma trận mode/role đầy đủ |
-| G6 | Customer/Admin | Đồng ý/từ chối giờ; Tạo booking disabled có lý do trước đồng ý; tạo Chờ cọc 30% | PASS nhánh từ chối qua UI + 409 khi tạo booking; đề xuất mới và đồng ý vẫn PASS; Admin tạo booking cũ PASS |
-| G7 | Customer | Mốc makeup 13–14/chụp 14–16, cọc 540000/giá1800000, reminders/email; payment success/fail | Chờ T09 |
-| G8 | Mai/Tuấn | Việc riêng, PATCH status, upload hợp lệ/sai type/0/5MiB/+1, lỗi field | G8 PASS 21 browser + keyboard, checks/t13-review.md và t14-g8-regression/ |
-| G9 | Customer | Gallery, tối đa 30 ảnh, trả1260000, final link + Nhận ảnh → Hoàn thành | Chờ T09 |
-| G10 | Admin | Booking/payment list, đổi/hủy có clash-check, gắn final link | QA một phần: ca T12 gốc PASS; direct/F5/modes/widths/focus đã chạy. FAIL QA-06: hủy GS-1021 vẫn nằm trong filter Đã đặt lịch |
-| G11 | Superadmin | List/create Admin, settings opening hours/reminder; validate và giữ input | QA một phần: list/create/409/settings, direct/F5/modes/widths và Tab/focus PASS. HTML mới chưa Nu; chưa audit toàn bộ accessibility |
-| Routes | Mỗi role | Signed-out redirect/back, forbidden, direct URL/F5, unknown route NotFound | 10 route hiện có đã direct/F5/3 widths; 404 và mỗi role một forbidden PASS. G2 logout vẫn FAIL; chưa có route T09 |
-| States | Mỗi role | slow loading; error Retry không reload; empty rõ; không request lặp | 15 ca mode thật cho chat/inbox/booking/staff/superadmin PASS; restart mock và Retry tại chỗ/token cũ. Chưa bao phủ mọi tổ hợp role/mode/width |
-| Semantics | Mỗi màn | landmarks, một h1, heading liên tục, label/alt/focus, a/Link vs button | T10/T11 browser kiểm tra landmark/h1/label/font/tap; G1/G2 main/h1; G8 PASS. Chưa có Nu cho màn mới |
-| Geometry | Mỗi màn | Không tràn ngang ba widths, tap>=44px ở360, text>=16, contrast>=4.5:1 | 30 phép đo/10 route/3 widths PASS, main tap >=44px ở360; text node đo được >=16px, contrast >=4.5. Chưa đo placeholder/ảnh/tất cả interaction states |
-| HTML | Mỗi màn | Nu trên DOM sau React render, doctype; 0 lỗi, lưu output thật | Có HTML render mới G10/G11 nhưng CHƯA Nu; sáu Nu0 G8 cũ giữ làm lịch sử. Không gửi HTML ra ngoài |
-| Contract | API | Toàn bộ ví dụ/endpoint coverage PASS, log không lộ token/password | Checker mới trên mock sạch PASS 121/121 examples, coverage 33/33; checks/t14-current-contract.log |
-
-Không thay các ô Chờ bằng PASS khi chưa có bằng chứng. Không dùng kết quả QA PA#2 thay cho PA#3.
-
+Các mục dưới đây là **lịch sử**, không thay thế nguồn/hash của lượt mới.
 
 ## Kiểm tra nền đã chạy
 

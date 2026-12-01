@@ -108,3 +108,18 @@ route/mode/viewport/G10/G11 được ghi tại checks/t14-followup.md. Build/uni
 contract 121/121 và 33/33 PASS. Browser 58/62 nodes PASS; hai lỗi thật là G2 logout
 và G10 filter sau hủy (cùng hai test cha FAIL). Có ảnh/HTML mới nhưng chưa Nu;
 không nghiệm thu full G1–G11 hoặc T15 vì T09 chưa tích hợp.
+
+
+### T14 — QA bản ghép thử sau hai bản sửa (01/12/2026)
+
+PR18 b852f93 và PR19 3be2ab5 đã push chờ peer review. Trên bản ghép tạm với
+QA84a2c0c (local27f7f2f), browser84/84 và route focused15/15PASS; fresh contract
+121/121,33/33; unit/Auth và mock24/24PASS. Có full journeyG1–G11 qua UI,14routes,
+21modecases/105geometry và8focus targets G7/payment/gallery; Nu cục bộ119HTML
+0errors/11warnings. Bằng chứng/version/hash/giới hạn: checks/t14-premerge/report.md.
+
+Nhánh QA chưa nhận source hai PR chưa duyệt; các test T09 mới cần hai dependency
+được tích hợp trước khi chạy nghiệm thu chính thức. Build riêng nguồn QA vẫn PASS,
+dist không đổi. Không chép dist bản ghép vào nguồn cũ. PR5 giữ Draft cho tới khi
+đồng đội merge PR18/19, Trường đồng bộ pa3 và tái chạy đầy đủ trên commit đó.
+Không gửi HTML ra ngoài, không thêm dependency app; Nu runtime ở ngoài repo.

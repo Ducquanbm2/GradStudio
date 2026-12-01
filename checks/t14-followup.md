@@ -1,3 +1,7 @@
+> Cập nhật01/12: các lỗi dưới đây đã GREEN trên nhánh sửa PR18b852f93 và PR19 3be2ab5;
+> browser bản ghép84/84 và Nu119HTML0errors. Xem [báo cáo mới](t14-premerge/report.md).
+> pa3 vẫn187c9b5, chưa đóng acceptance trước peer review/tích hợp. Phần dưới giữ lịch sử tái hiện.
+
 # T14 — Kết quả QA sau khi T12 được tích hợp (01/12/2026)
 
 **Chưa đạt nghiệm thu toàn app.** PR #5 giữ Draft. Nhánh `fix/qa-integration`.
