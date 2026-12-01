@@ -243,3 +243,9 @@ Sau khi hoàn tất, hãy tự chạy các bước sau và báo cáo ngắn gọ
 ## Prompt 18 (Review và merge PR #12 và PR #13 vào pa3)
 
 Hãy review rồi merge 2 pr vào nhánh PA#3 giúp tôi. Đặc biệt để ý chỗ cái đặt tailwind nhé
+
+## Prompt 19 (Kiểm tra tiến độ pa3 và triển khai Task T10 — G3, G6 Customer Chat)
+
+oke tôi đã tự làm tay thấy khá ổn rồi, bạn hãy kiểm tra lại lần nữa giúp tôi để tiếp tục làm task của mình
+
+Oke bắt đầu làm đi, nhớ sau khi làm xong phải tự review và báo cáo lại những gì đã thực hiện cho tôi để tránh sai sót
