@@ -310,3 +310,13 @@ oke merged, tiếp tục thôi nào
 ## Prompt 25 (Triển khai runner T09, G10 và QA T14)
 
 tiến hành thực hiện cho cả 3 người theo kế hoạch đi
+
+
+## Prompt 26 (Triển khai sửa G10 theo kế hoạch)
+
+tiến hành thực hiện cho cả 3 người theo kế hoạch đi
+
+
+## Prompt 27 (Merge PR #18 và PR #19 vào nhánh `pa3`)
+
+Hãy merge 2 pr #18 #19 vào pa3

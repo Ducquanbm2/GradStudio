@@ -1,0 +1,71 @@
+TAP version 13
+# Subtest: G10 keeps booking filters and active details consistent after mutations
+    # Subtest: cancel removes the booking from the active scheduled filter without reloading
+    ok 1 - cancel removes the booking from the active scheduled filter without reloading
+      ---
+      duration_ms: 960.633258
+      type: 'test'
+      ...
+    # Subtest: all filter retains the cancelled booking and cancelled filter shows it once
+    ok 2 - all filter retains the cancelled booking and cancelled filter shows it once
+      ---
+      duration_ms: 961.607905
+      type: 'test'
+      ...
+    # Subtest: cancelling the last scheduled item shows an empty list and preserves its detail
+    ok 3 - cancelling the last scheduled item shows an empty list and preserves its detail
+      ---
+      duration_ms: 1595.807977
+      type: 'test'
+      ...
+    # Subtest: failed cancellation 400 retains the booking and input
+    ok 4 - failed cancellation 400 retains the booking and input
+      ---
+      duration_ms: 628.892415
+      type: 'test'
+      ...
+    # Subtest: failed cancellation 409 retains the booking and input
+    ok 5 - failed cancellation 409 retains the booking and input
+      ---
+      duration_ms: 630.865387
+      type: 'test'
+      ...
+    # Subtest: failed cancellation 500 retains the booking and input
+    ok 6 - failed cancellation 500 retains the booking and input
+      ---
+      duration_ms: 626.283881
+      type: 'test'
+      ...
+    # Subtest: failed cancellation network retains the booking and input
+    ok 7 - failed cancellation network retains the booking and input
+      ---
+      duration_ms: 630.714738
+      type: 'test'
+      ...
+    # Subtest: a pending cancellation uses the latest filter and inserts its matching result
+    ok 8 - a pending cancellation uses the latest filter and inserts its matching result
+      ---
+      duration_ms: 1112.812517
+      type: 'test'
+      ...
+    # Subtest: a late cancellation does not replace another selected booking
+    ok 9 - a late cancellation does not replace another selected booking
+      ---
+      duration_ms: 957.862828
+      type: 'test'
+      ...
+    1..9
+ok 1 - G10 keeps booking filters and active details consistent after mutations
+  ---
+  duration_ms: 8644.97282
+  type: 'test'
+  ...
+1..1
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8995.528585

@@ -593,3 +593,35 @@ Request: Hoàn thiện phần Quân theo kế hoạch ba phần.
 Kept: Lock/dependency Vite 7.3.1 và mã ứng dụng không đổi; không merge PR.
 Changed: Nguyên lệnh npm browser sau sửa cleanup/chờ notifications PASS 38/38, 0 skip/cancelled, tự thoát. Năm unit files và Auth routing PASS. Lưu log port RED, cleanup RED và GREEN thật; FRONTEND ghi cách chạy. Review diff xác nhận không thay API/mock, không nuốt lỗi cleanup và không thay kỳ vọng hành vi G2/T09. Đẩy nhánh feat/quan-g7-g9-payment để PR18 được peer review.
 Rejected: Không nhận T14/full pa3 PASS từ runner nhánh riêng; không chép patch Vite QA sang PR18.
+
+
+### 2026-12-01 — G10: test RED cho danh sách lọc và response hủy chậm
+Tool: Codex.
+Request: tiến hành thực hiện cho cả 3 người theo kế hoạch đi
+Kept: Nhánh feat/viet-g10-g11 được fast-forward tới pa3 187c9b5; contract/mock và dữ kiện seed không đổi. Danh tính commit Trường đúng người thực hiện.
+Changed: Thêm browser test chín ca cho filter Đã đặt lịch/Tất cả/Đã hủy, empty sau hủy cuối, lỗi 400/409/500/network, đổi filter và đổi booking khi PATCH bị giữ. Helper cleanup dùng lại từ QA. RED xác nhận bốn lỗi sản phẩm: không loại booking, không empty, không thêm vào filter vừa đổi và response cũ thay chi tiết booking mới; năm ca còn lại PASS. Sửa lỗi quoting selector trong test trước lượt RED chính thức; log cuối không tính lỗi harness này là lỗi ứng dụng.
+Rejected: Không sửa seed, không thay API hoặc kỳ vọng để xanh; chưa sửa source trong commit RED.
+
+
+### 2026-12-01 — G10: cập nhật đúng filter và giữ chi tiết booking đang chọn
+Tool: Codex.
+Request: Thực hiện bản sửa G10 sau khi đã lưu test RED.
+Kept: API/schema/mock, UI form và các quy tắc khóa booking nguyên trạng.
+Changed: applyInPlaceBookingUpdate chỉ đổi chi tiết/announcement khi id đang chọn khớp response; cập nhật danh sách bằng id, áp filter hiện hành và giữ thứ tự API. Trường hợp người dùng đổi sang filter Đã hủy trong lúc PATCH pending có thể nhận booking vừa khớp mà không F5. FinalLink compact response được merge với booking đầy đủ tại card trước khi cập nhật danh sách. Chạy test browser G10 đạt 10/10 TAP nodes (chín ca con và test cha), giữ input/danh sách khi 400/409/500/network; production build PASS. Lưu GREEN và giữ RED bốn lỗi trước sửa.
+Rejected: Không thêm count state độc lập, không reload trang hoặc thay dữ liệu API; không áp response booking cũ lên chi tiết booking mới.
+
+
+### 2026-12-01 — G10: kiểm tra hồi quy và công bố PR sửa
+Tool: Codex.
+Request: Hoàn thiện phần Việt theo kế hoạch ba phần.
+Kept: Mã ngoài AdminBookings, contract/mock/checker và dependency nguyên trạng.
+Changed: Chạy nguyên npm browser của nhánh T12 có test mới đạt 46/46, không skip/cancelled và tự kết thúc; bốn validation files PASS. Lưu GREEN toàn lệnh cùng RED/GREEN focused, cập nhật FRONTEND. Review xác nhận finalLink compact vẫn giữ dữ liệu card đầy đủ và đổi lịch vẫn qua ca cũ. Đẩy feat/viet-g10-g11, mở PR sửa mới vào pa3 thay vì mở lại PR16 đã merge.
+Rejected: Không thay số liệu seed, không đưa T09 vào nhánh sửa G10; không merge PR hoặc nhận T14 tích hợp đã đạt.
+
+
+### 2026-12-02 — Merge PR #18 và PR #19 vào nhánh `pa3`
+Tool: Antigravity (Gemini 4 Hydrogen).
+Request: Hãy merge 2 pr #18 #19 vào pa3
+Kept: Toàn bộ `docs/api/`, `mock/`, `client/package-lock.json`, và các log/prompt lịch sử PA#2/PA#3 từ cả hai nhánh; không thêm dependency ngoài.
+Changed: Fast-forward `pa3` tới `origin/pa3` (`187c9b5`), merge PR #18 (`origin/feat/quan-g7-g9-payment`, `b852f93`) và PR #19 (`origin/feat/viet-g10-g11`, `3be2ab5`) vào `pa3`; xử lý xung đột tại `AI-LOG.md`, `FRONTEND.md`, `brief.md` theo đúng thứ tự thời gian và rebuild lại `client/dist/` từ mã nguồn hợp nhất. Đã kiểm tra `git diff --cached -- docs/api mock` trống, `git diff --check` sạch, `node --test client/src/utils/authRouting.test.js` (6/6 PASS), `npm --prefix client test` (26/26 PASS), `node --test mock/tests/*.test.mjs` (24/24 PASS), `CHROME_BIN=/usr/bin/google-chrome npm --prefix client run test:browser` (48/48 PASS, 0 skip/cancelled), và `node tools/contract-check.mjs` trên mock mới (121/121 PASS, 33/33 endpoints).
+Rejected: Không giữ bản build `client/dist/` cũ từ từng PR riêng lẻ, không bỏ sót log của một trong hai nhánh khi gộp `AI-LOG.md`/`brief.md`.
