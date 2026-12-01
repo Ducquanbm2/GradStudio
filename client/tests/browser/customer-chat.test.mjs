@@ -1,13 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { preview } from 'vite';
 import { createMockServer } from '../../../mock/server.mjs';
 import { DevTools } from './devtools.mjs';
+import { closeTestResources } from './lifecycle.mjs';
 
 const projectRoot = fileURLToPath(new URL('../../../', import.meta.url));
 const baseUrl = 'http://127.0.0.1:4176';
@@ -61,7 +62,7 @@ test('customer chat G3 & G6 flows, 4 mock modes, validation, and responsive/a11y
         '--disable-sync',
         'about:blank',
       ],
-      { stdio: 'ignore' },
+      { stdio: 'ignore', detached: true },
     );
 
     let debugPort;
@@ -85,6 +86,9 @@ test('customer chat G3 & G6 flows, 4 mock modes, validation, and responsive/a11y
     let simulateErrorMode = false;
     let simulateEmptyMode = false;
     let forceField400 = false;
+    let holdCreate = false;
+    let heldCreateRequest;
+    let createRequests = 0;
 
     await browser.send('Fetch.enable', { patterns: [{ urlPattern: '*', requestStage: 'Request' }] });
     browser.on('Fetch.requestPaused', (event) => {
@@ -138,6 +142,14 @@ test('customer chat G3 & G6 flows, 4 mock modes, validation, and responsive/a11y
             }),
           ).toString('base64'),
         });
+      }
+
+      if (event.request.method === 'POST' && url.pathname === '/api/conversations') {
+        createRequests++;
+        if (holdCreate) {
+          heldCreateRequest = event.requestId;
+          return;
+        }
       }
 
       if (forceField400 && event.request.method === 'POST' && url.pathname === '/api/conversations') {
@@ -239,10 +251,30 @@ test('customer chat G3 & G6 flows, 4 mock modes, validation, and responsive/a11y
       forceField400 = false;
     });
 
-    await context.test('submitting Booking Request creates CONV-1025 and updates list + thread in place', async () => {
-      await browser.click('form button[type="submit"]');
+    await context.test('G3 duplicate Booking Request is blocked while pending and creates one conversation in place', async () => {
+      const before = createRequests;
+      holdCreate = true;
+      try {
+        await browser.click('form button[type="submit"]');
+        await browser.wait('document.querySelector("form button[type=submit]").disabled');
+        assert.ok(heldCreateRequest, 'The first POST must reach the network interception');
+        await browser.click('form button[type="submit"]');
+        assert.equal(createRequests, before + 1, 'A second click must not send a second POST');
+      } finally {
+        holdCreate = false;
+        if (heldCreateRequest) {
+          await browser.send('Fetch.continueRequest', { requestId: heldCreateRequest });
+          heldCreateRequest = undefined;
+        }
+      }
       await browser.wait('Boolean(document.querySelector("#thread-title-CONV-1025"))');
       assert.equal(await browser.read('window.location.pathname'), '/chat/CONV-1025');
+      assert.equal(createRequests, before + 1);
+      const list = await fetch('http://127.0.0.1:3002/api/conversations', {
+        headers: { Authorization: 'Bearer token-u-linh' },
+      });
+      assert.equal(list.status, 200);
+      assert.equal((await list.json()).conversations.length, 3, 'Exactly one new conversation must exist');
       assert.equal(await browser.read('performance.timeOrigin'), initialTimeOrigin);
     });
 
@@ -256,6 +288,39 @@ test('customer chat G3 & G6 flows, 4 mock modes, validation, and responsive/a11y
       await browser.click('.chat-composer-form button[type="submit"]');
       await browser.wait('document.body.textContent.includes("Cho mình hỏi thêm về gói make-up đi kèm nhé.")');
       assert.equal(await browser.read('performance.timeOrigin'), initialTimeOrigin);
+    });
+
+    await context.test('G6 customer rejection updates in place and keeps Admin booking creation locked', async () => {
+      const proposalResponse = await fetch('http://127.0.0.1:3002/api/conversations/CONV-1024/proposal', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer token-u-thao', 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          date: '2026-10-24', makeupStart: '13:00', makeupEnd: '14:00', makeupStaffId: 'u-mai',
+          shootStart: '14:00', shootEnd: '16:00', photographerId: 'u-tuan', roomId: 'room-b',
+          note: 'Lịch chỉ được giữ sau khi cọc 30% thành công.',
+        }),
+      });
+      assert.equal(proposalResponse.status, 200);
+      await browser.click('a[href="/chat/CONV-1024"]');
+      await browser.wait('Boolean(document.querySelector("#decision-reject-PROP-1024-01"))');
+      await browser.click('#decision-reject-PROP-1024-01');
+      await browser.click('.chat-proposal-card button[type="submit"]');
+      await browser.wait('document.querySelector(".chat-proposal-card .status")?.textContent.includes("Đã từ chối")');
+      assert.equal(await browser.read('document.querySelector(".chat-thread-panel .status").textContent'), 'Đang tư vấn');
+      assert.equal(await browser.read('performance.timeOrigin'), initialTimeOrigin);
+      const denied = await fetch('http://127.0.0.1:3002/api/bookings', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer token-u-thao', 'Content-Type': 'application/json' },
+        body: JSON.stringify({ conversationId: 'CONV-1024' }),
+      });
+      assert.equal(denied.status, 409, 'Rejected proposal must not create a booking');
+      const detail = await fetch('http://127.0.0.1:3002/api/conversations/CONV-1024', {
+        headers: { Authorization: 'Bearer token-u-linh' },
+      });
+      assert.equal(detail.status, 200);
+      const { conversation } = await detail.json();
+      assert.equal(conversation.proposal.status, 'rejected');
+      assert.equal(conversation.bookingId, null);
     });
 
     await context.test('G6 customer accepts studio proposal on CONV-1024 in place -> Đã chốt lịch', async () => {
@@ -280,10 +345,12 @@ test('customer chat G3 & G6 flows, 4 mock modes, validation, and responsive/a11y
       });
       assert.equal(propRes.status, 200);
 
+      await browser.click('a[href="/chat/CONV-1025"]');
+      await browser.wait('Boolean(document.querySelector("#thread-title-CONV-1025"))');
       await browser.click('a[href="/chat/CONV-1024"]');
-      await browser.wait('Boolean(document.querySelector("#decision-accept-PROP-1024-01"))');
+      await browser.wait('Boolean(document.querySelector("#decision-accept-PROP-1024-02"))');
       await browser.read(`(() => {
-        const ta = document.querySelector('#proposal-note-PROP-1024-01');
+        const ta = document.querySelector('#proposal-note-PROP-1024-02');
         const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set;
         setter.call(ta, 'Mình đồng ý khung giờ chiều 24/10 nhé!');
         ta.dispatchEvent(new Event('input', { bubbles: true }));
@@ -318,18 +385,6 @@ test('customer chat G3 & G6 flows, 4 mock modes, validation, and responsive/a11y
     assert.deepEqual(exceptions, [], 'Expected 0 uncaught runtime exceptions in browser');
     assert.deepEqual(browser.eventErrors, []);
   } finally {
-    browser?.close();
-    if (chrome?.pid && chrome.exitCode === null) {
-      chrome.kill('SIGTERM');
-      await new Promise((resolve) => {
-        chrome.once('exit', resolve);
-        setTimeout(resolve, 2000).unref();
-      });
-    }
-    if (profile && (!chrome?.pid || chrome.exitCode !== null)) {
-      await rm(profile, { recursive: true, force: true });
-    }
-    if (previewServer) await new Promise((resolve) => previewServer.httpServer.close(resolve));
-    if (app.server.listening) await new Promise((resolve) => app.server.close(resolve));
+    await closeTestResources({ browser, chrome, profile, previewServer, mockServer: app?.server });
   }
 });

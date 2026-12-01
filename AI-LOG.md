@@ -720,3 +720,11 @@ Request: tiến hành lên kế hoạch sau đó làm các phần có thể làm
 Kept: Nhánh fix/qa-integration, PR #5 Draft; không merge PR hoặc sửa contract/mock.
 Changed: Đọc GitHub xác nhận T12/PR #16 MERGED (pa3 187c9b5), T09/PR #17 CLOSED/unmerged. Đồng bộ pa3 vào nhánh QA bằng 6203ece; giữ log/prompt hai phía, đánh số prompt liên tục. Viết kế hoạch và checklist các lát G3/G4/G6/G10/G11. Checkout làm việc ở /tmp/GradStudio-qa vì workspace được cấp không tồn tại và checkout gốc chỉ đọc. Chưa có kết quả test mới trong bước kế hoạch.
 Rejected: Không tích hợp code T09 chưa duyệt, không sửa source đồng đội để che lỗi G2, không coi đồng bộ nhánh cá nhân là merge PR vào pa3.
+
+
+### 2026-12-01 — T14: bổ sung G3/G4/G6 và sửa cleanup của browser tests
+Tool: Codex.
+Request: Làm các phần QA có thể thực hiện theo kế hoạch.
+Kept: Assertion G2, sản phẩm T07–T13, API/mock/checker và dependency không đổi.
+Changed: Thêm ca G3 giữ POST đang chờ để thử click hai lần (đúng một POST/một hội thoại mới), G4 đối chiếu đủ bốn filter với API và dữ liệu tạo qua API, G6 từ chối qua UI rồi hậu kiểm 409 khi Admin tạo booking. Giữ ca đồng ý với đề xuất mới. Chạy test bắt ENOTEMPTY khi Chrome còn ghi profile, giữ log before; thêm lifecycle dùng process group riêng, retry xóa profile và luôn đóng server dù cleanup lỗi. Đồng bộ cleanup trong năm browser suites. Lượt chạy sau còn vướng cổng do test cũ chưa hết timeout và request bị hủy khi điều hướng; chờ lượt cũ kết thúc, đợi tài nguyên cuối G4 tải xong trước chuyển document. Lượt focused cuối PASS 23/23, không skip (checks/t14-extended-focused.log).
+Rejected: Không sửa kỳ vọng sản phẩm hoặc bỏ qua eventErrors; không sửa auth của Quân; không nhận full T14 PASS từ 23 test này.

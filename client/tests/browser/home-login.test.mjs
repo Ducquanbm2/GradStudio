@@ -1,13 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { preview } from 'vite';
 import { createMockServer } from '../../../mock/server.mjs';
 import { DevTools } from './devtools.mjs';
+import { closeTestResources } from './lifecycle.mjs';
 
 const projectRoot = fileURLToPath(new URL('../../../', import.meta.url));
 const baseUrl = 'http://127.0.0.1:4176';
@@ -268,14 +269,6 @@ test('G1 Home catalogue and G2 Login work across available modes and roles', { t
     assert.deepEqual(exceptions, []);
     assert.deepEqual(browser.eventErrors, []);
   } finally {
-    browser?.close();
-    if (chrome?.pid) {
-      try { process.kill(-chrome.pid, 'SIGTERM'); } catch {}
-      for (let attempt = 0; attempt < 40 && chrome.exitCode === null; attempt++) await pause(50);
-      try { process.kill(-chrome.pid, 'SIGKILL'); } catch {}
-    }
-    if (profile) await rm(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
-    if (previewServer) await new Promise(resolve => previewServer.httpServer.close(resolve));
-    await stopMock();
+    await closeTestResources({ browser, chrome, profile, previewServer, mockServer: app?.server });
   }
 });
