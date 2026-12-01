@@ -4,7 +4,7 @@
 |---|---|---|---|
 | T05 | docs/truong-contract-staff | #2 | MERGED 14fe609 |
 | T06 | feat/truong-mock-server | #3 | MERGED 597ba56; full contract 121/121, 33/33 |
-| T13 | feat/truong-g8-staff | #11 (thay #4) | Full diff G8 đã hiện, chờ người khác review/merge |
+| T13 | feat/truong-g8-staff | PR thay thế sắp mở | Code và kiểm chứng hoàn tất; chờ push rồi bàn giao peer review |
 | T14 | fix/qa-integration | #5 | OPEN/Draft, chờ G8 được duyệt và các màn còn thiếu |
 
 PR hoàn tác #10 đã MERGED bd71c0541260bc5d81ba57f1bf41ffcef1428b3e theo

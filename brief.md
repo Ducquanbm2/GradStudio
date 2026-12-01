@@ -182,3 +182,7 @@ tiến hành đánh pr và cải tiến code cho tòan diện và đúng đầy 
 ## Prompt 14 (Đóng PR11, hoàn thiện rồi tạo PR thay thế)
 
 đóng pr 11 đi, rồi cải tiến sao cho tối ưu và tốt nhất để hoàn thành task rồi mới push lên tạo pr lại
+
+## Prompt 15 (Tiếp tục hoàn thiện sau khi đổi tài khoản)
+
+tôi đã đổi tài khoản, hãy tiếp tục làm cho xong đi

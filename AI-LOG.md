@@ -499,3 +499,11 @@ Kept: Ngày rỗng thật vẫn xem tất cả, validate lịch YYYY-MM-DD và r
 Changed: validateJobDate nhận cờ native badInput trước khi xử lý rỗng; StaffJobs dùng ref input kết hợp ref RHF để đọc validity thật. Ca nhập 30/02 nay có inline error/aria-invalid và không gửi GET. Sáu unit tests PASS; browser gồm400 focus/retain, Retry không F5 và native invalid đều GREEN (ba subtests + parent). Build/dist mới, log Red/Green lưu riêng.
 Rejected: Không ép invalid date thành chuỗi ngày giả, không chặn tất cả ngày rỗng hoặc bỏ qua ref RHF khiến mất focus/validation.
 By hand: Không quan sát thấy thay đổi thủ công của người dùng.
+
+### 2026-12-01 — Hoàn thiện G8 và kiểm chứng trước PR thay thế
+Tool: Codex.
+Request: Đóng PR11, cải tiến G8 đến khi hoàn tất rồi push và tạo PR mới; người dùng đổi tài khoản và yêu cầu tiếp tục.
+Kept: Nhánh `feat/truong-g8-staff`, merge commit đồng bộ pa3 sau PR hoàn tác #10, quy tắc đồng đội review/merge, API/Auth/Tailwind và giới hạn T05. PR11 đã CLOSED; không merge thêm PR.
+Changed: Bổ sung giữ lỗi API có cấu trúc, focus lỗi 400 ngày; từ chối native date `badInput` dù `value` rỗng; đổi TypeError mạng GET/PATCH thành thông báo tiếng Việt. Browser kiểm tra mới 15/15, unit 6/6, tổng client+mock 30/30, build PASS, strict checker 121/121 ví dụ và 33/33 endpoint. G8/Auth browser baseline 21/21 qua 360/768/1280 và bốn mode; bàn phím 1/1. Lưu RED/GREEN và các log ở `checks/t13-improve-*.log`. Nu đã lưu 6 snapshot, 0 lỗi; không gửi HTML mới ra ngoài và không gán kết quả cũ thành lượt kiểm tra mới. `docs/api/`, `mock/`, checker không đổi. Lượt chạy quyền mặc định báo hai test mock con thất bại nhưng TAP không in nguyên nhân; chạy lại trong quyền phù hợp đạt 30/30.
+Rejected: Không mở lại PR11, không sửa API/mock, không thêm dependency, không gửi HTML ra ngoài, không force-push/rebase/squash, không tự merge hoặc bật auto-merge. Không tuyên bố toàn bộ G1–G11 hoàn tất.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng.
