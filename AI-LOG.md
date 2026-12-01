@@ -60,30 +60,30 @@ Loại: Hero minh họa cũ, các hàng thẻ quy trình nằm riêng và bố c
 
 > Use case: photorealistic-natural. Asset type: editorial hero photograph for a premium Vietnamese graduation photography studio website with a white and fresh blue visual identity. Create a landscape 3:2 photograph of a minimalist daylight photography set. A rich cobalt-blue graduation cap with a fine blue tassel rests on a clean ivory plinth next to a simple tied white diploma, set against a pale powder-blue cyclorama. A sliver of a silver light stand at the edge quietly suggests the studio. Bright white side light with one softly defined diagonal architectural shadow, real fabric and matte materials, gallery-like art direction and generous breathing room. Place the main objects in the central area so a tighter crop still shows both. No people, faces, logos, lettering, watermarks, UI or frames.
 
-## PA#3
+# PA#3
 
-### 2026-11-26 — Update AGENTS.md for PA#3
+## 2026-11-26 — Update AGENTS.md for PA#3
 Tool: Antigravity.
 Request: Rewrite `AGENTS.md` for PA#3 adhering to the `BrowserRouter` + Tailwind CSS + `react-hook-form` stack, enforce API contract and mock rules, and incorporate the automated `AI-LOG.md` protocol.
 Kept: Responsive requirements (`360px`, `768px`, `1280px`), semantic/accessibility standards, GradStudio business fixtures (`GS-1024`), and Git history preservation principles from PA#2.
 Changed: Updated stack to React + Vite inside `client/`, `BrowserRouter`, Tailwind CSS, and `react-hook-form`; added mandatory contract (`docs/api/`) and mock (`mock/server.mjs`, 4 `MOCK_MODE` modes) rules, Auth Context, data state handling (`loading`/`error`/`empty`), and automated logging requirement under `## PA#3`. Cross-checked against `docs/PA#3/PA3-rubric-react-front-end.pdf` (criteria 5, 6, 7, 8, 9).
 Rejected: Obsolete PA#2 constraints (prohibiting router libraries and CSS frameworks, restricting to 3 static hash routes, and hard-coding fixture data into components).
 
-### 2026-11-26 — Translate AGENTS.md and PA#3 logs to English
+## 2026-11-26 — Translate AGENTS.md and PA#3 logs to English
 Tool: Antigravity.
 Request: Translate `AGENTS.md` and the PA#3 logging entries in `AI-LOG.md` into English.
 Kept: All technical specifications, stack definitions, rubric criteria references, and existing PA#2 log entries above.
 Changed: Translated all sections of `AGENTS.md` into English (technology stack, contract/mock compliance, UI/accessibility rules, never list, logging protocol, and verification workflow); updated the template labels in `AI-LOG.md` under `## PA#3` to standard English fields (`Tool`, `Request`, `Kept`, `Changed`, `Rejected`).
 Rejected: None. Verified via `git status` that only `AGENTS.md` and `AI-LOG.md` were modified.
 
-### 2026-11-27 — Task T02: Install react-router-dom and configure Vite proxy
+## 2026-11-27 — Task T02: Install react-router-dom and configure Vite proxy
 Tool: Antigravity.
 Request: Execute task T02: install `react-router-dom` in `client/package.json` and configure `client/vite.config.js` to forward relative `/api` calls to `http://localhost:3001` in both `server.proxy` and `preview.proxy`.
 Kept: Existing JSX configuration (`esbuild: { jsx: 'automatic' }`), React 19 dependencies, build scripts, and production build compatibility in `client/`.
 Changed: Added `react-router-dom` (^7.18.7) to `client/package.json` via `npm install`; updated `client/vite.config.js` to configure `server.proxy` and `preview.proxy` mapping `/api` to `http://localhost:3001` with `changeOrigin: true`; removed legacy `base: './'` for full `BrowserRouter` root-path compatibility. Rebuilt production bundle via `npm run build` in `client/dist/`. Verified proxy functionality on both dev (`npm run dev`) and preview (`npx vite preview`) servers with an active mock endpoint on port 3001 returning HTTP 200; checked `git diff -- docs/api mock` (clean, 0 changes).
 Rejected: Hardcoding backend URLs inside frontend code or relying solely on dev proxy without preview proxy.
 
-### 2026-11-27 — Task T03: Author core API contract (`README.md`, `01-auth.md`, `02-catalogue.md`, `06-payments.md`)
+## 2026-11-27 — Task T03: Author core API contract (`README.md`, `01-auth.md`, `02-catalogue.md`, `06-payments.md`)
 Tool: Antigravity.
 Request: Execute task T03 on branch `docs/quan-contract-core`: write `docs/api/README.md` (base `/api`, `Authorization: Bearer <token>`, unified error shape, HTTP status codes, status enums, `MOCK_MODE` behavior, and complete endpoint table) along with `01-auth.md`, `02-catalogue.md`, and `06-payments.md`.
 Kept: All PA#2 fixtures (`GS-1024`, `Linh`, `Admin Thảo`, `Mai`, `Tuấn`, `Phòng B`, `Gói Tốt nghiệp Premium`, `1.800.000đ`, deposit `540.000đ`, remainder `1.260.000đ`), brief status enums, and non-people sample photo constraint.
@@ -92,7 +92,7 @@ Rejected: Splitting `02-catalogue.md` into separate per-section requests for G1 
 
 
 
-### 2026-11-28 — Đọc hiểu repository và đối chiếu tiến độ PA#3
+## 2026-11-28 — Đọc hiểu repository và đối chiếu tiến độ PA#3
 Tool: Codex.
 Asked for: Đọc hiểu repository GradStudio vừa clone và đối chiếu với phần việc của Trần Nhật Trường.
 Kept: Bản đồ mã nguồn PA#2, nghiệp vụ GS-1024, tình trạng main/origin/pa3/origin/docs/quan-contract-core và các điều kiện contract-check được xác minh bằng việc đọc file và Git refs cục bộ.
@@ -101,7 +101,7 @@ Rejected: None. Không coi tài liệu kiến trúc toàn đồ án hoặc báo 
 By hand: Không quan sát thấy thay đổi thủ công của người dùng trong tác vụ này.
 
 
-### 2026-11-28 — Hướng dẫn T05 contract Staff và notifications
+## 2026-11-28 — Hướng dẫn T05 contract Staff và notifications
 Tool: Codex.
 Asked for: Hướng dẫn Trần Nhật Trường thực hiện T05 gồm 07-staff.md và 09-notifications.md.
 Kept: Phạm vi bốn endpoint và error shape từ origin/docs/quan-contract-core; cú pháp http/sh, token, file placeholder và thứ tự thực thi từ contract-check của origin/pa3.
@@ -110,7 +110,7 @@ Rejected: None. Chưa chạy mock hoặc contract-check nên không ghi nhận P
 By hand: Không quan sát thấy thay đổi thủ công của người dùng đối với contract trong tác vụ này.
 
 
-### 2026-11-28 — T05: đồng bộ T03 và lập kế hoạch
+## 2026-11-28 — T05: đồng bộ T03 và lập kế hoạch
 Tool: Codex.
 Request: Lập kế hoạch chi tiết rồi thực hiện T05 sau khi PR #1 được merge vào pa3.
 Kept: Merge T03 dd57d34; endpoint, role, status, error shape và công cụ contract-check của nhóm. Giữ nội dung các mục nhật ký cục bộ trước đó và toàn bộ PA#2.
@@ -119,7 +119,7 @@ Rejected: Không thêm mock/FE/dependency trong T05; không lấy giờ chụp 1
 By hand: Không quan sát thấy chỉnh sửa thủ công của người dùng trong tác vụ này.
 
 
-### 2026-11-28 — T05: Staff jobs và upload preview
+## 2026-11-28 — T05: Staff jobs và upload preview
 Tool: Codex.
 Request: Thực hiện phần 07-staff.md theo kế hoạch T05.
 Kept: Ba endpoint/roles và enum Staff đã có trong README T03; dữ kiện GS-1024, Linh, Mai, Tuấn và Phòng B.
@@ -128,7 +128,7 @@ Rejected: Bản curl có dấu + thừa; không dùng object/list wildcard để
 By hand: Không quan sát thấy sửa contract thủ công của người dùng.
 
 
-### 2026-11-28 — T05: notifications và review bốn endpoint
+## 2026-11-28 — T05: notifications và review bốn endpoint
 Tool: Codex.
 Request: Hoàn thiện 09-notifications.md, kiểm tra và hoàn tất kế hoạch T05.
 Kept: Quyền Customer theo T03, error shape chung và yêu cầu reminder trước mốc sớm nhất của đề; giữ nguyên toàn bộ contract T03, frontend, mock và checker.
@@ -137,7 +137,7 @@ Rejected: Không thêm endpoint gửi email/đánh dấu đã đọc; không gi�
 By hand: Không quan sát thấy sửa contract thủ công của người dùng.
 
 
-### 2026-11-28 — Đối chiếu lại bốn tab và kế hoạch phần việc Trường
+## 2026-11-28 — Đối chiếu lại bốn tab và kế hoạch phần việc Trường
 Tool: Codex.
 Request: Đọc lại toàn bộ yêu cầu/quy tắc, làm đúng nhánh và lập kế hoạch rồi thực hiện từng task.
 Kept: Phân công T05/T06/T13/T14 và thứ tự Contract → Mock → FE → QA, merge commit không squash.
@@ -145,7 +145,7 @@ Changed: Đọc lại bốn tab Google Sheets, fetch remote, xác minh T04/T07 c
 Rejected: Không suy diễn schema T04, không viết FE vượt Gate 2, không nhận full QA PASS từ code PA#2; không báo đã push/PR khi gh auth hiện không hợp lệ.
 
 
-### 2026-11-28 — T06: kế hoạch và test RED
+## 2026-11-28 — T06: kế hoạch và test RED
 Tool: Codex.
 Request: Triển khai phần T06 đã có contract trên đúng nhánh, chờ T04 của Việt.
 Kept: T03/T05, bốn mock modes, seed GS-1023/1024 và gate Contract → Mock → FE.
@@ -153,7 +153,7 @@ Changed: Tạo feat/truong-mock-server từ pa3, merge dependency T05 bằng mer
 Rejected: Không skip test hoặc tạo handler T04 theo phỏng đoán; không coi nhánh phụ thuộc đã merge vào pa3.
 
 
-### 2026-11-28 — T06: triển khai mock cho contract hiện có
+## 2026-11-28 — T06: triển khai mock cho contract hiện có
 Tool: Codex.
 Request: Thực hiện mock phần T03/T05 đã có đặc tả, chờ T04 của Việt.
 Kept: 13 endpoint đã đặc tả, checker gốc, status/error schema và dữ kiện GS-1024; không đổi docs/api/.
@@ -161,7 +161,7 @@ Changed: Thêm seed, Node built-in HTTP server, auth/catalogue/payments/staff/no
 Rejected: Không sửa contract để khớp code, không viết handler 20 endpoint T04 thiếu schema, không ghi Gate 2 PASS từ 58 ví dụ hiện có; không ghi token/password vào request log.
 
 
-### 2026-11-28 — T06: ghi bằng chứng checker và bàn giao gate
+## 2026-11-28 — T06: ghi bằng chứng checker và bàn giao gate
 Tool: Codex.
 Request: Kiểm tra và ghi kết quả phần mock đã có contract, không vượt gate khi T04 thiếu.
 Kept: Checker gốc và toàn bộ bảng 33 endpoint.
@@ -169,7 +169,7 @@ Changed: Chạy lại mock sạch từ code cuối; lưu JSON/log nguyên bản:
 Rejected: Không đổi exit code checker, không xóa endpoint hoặc viết contract T04 để ép PASS; không nhận T06/Gate 2 hoàn tất.
 
 
-### 2026-11-28 — Công bố bốn nhánh và PR theo quy trình nhóm
+## 2026-11-28 — Công bố bốn nhánh và PR theo quy trình nhóm
 Tool: Codex.
 Request: Mỗi task đúng nhánh và tuân thủ quy tắc push/PR vào pa3, không squash.
 Kept: T05/T06 code và bằng chứng kiểm thử, T13/T14 chỉ kế hoạch do các gate chưa đạt.
@@ -177,7 +177,7 @@ Changed: Push bốn nhánh, mở PR #2 T05 thường, #3 T06 draft, #4 T13 draft
 Rejected: Không tự merge, không ghi Gate 2/T13/T14 hoàn tất, không sửa trạng thái Google Sheets hoặc nhận QA PA#3 từ kết quả PA#2.
 
 
-### 2026-11-28 — Xác minh và push phần đã hoàn thành đúng nhánh
+## 2026-11-28 — Xác minh và push phần đã hoàn thành đúng nhánh
 Tool: Codex.
 Request: Push phần đã hoàn thành lên Git đúng nhánh và đúng kỹ thuật theo quy tắc nhóm.
 Kept: T05 trên docs/truong-contract-staff, mock hiện có trên feat/truong-mock-server; T13/T14 chỉ kế hoạch trên nhánh riêng. PR #2 thường, #3/#4/#5 draft, tất cả base pa3.
@@ -185,7 +185,7 @@ Changed: Fetch origin, đối chiếu ls-remote xác nhận cả bốn nhánh đ
 Rejected: Không force-push, squash, rebase/rewrite; không tự merge pa3/main hoặc chuyển task chưa hoàn tất sang ready.
 
 
-### 2026-11-28 — Review T05 trước merge vào pa3
+## 2026-11-28 — Review T05 trước merge vào pa3
 Tool: Codex.
 Request: Push và merge các task đã hoàn thiện theo quy tắc Git trong bảng phân công.
 Kept: Hai contract T05, PR #2 base pa3, lịch sử commit riêng từng bước và merge commit (không squash).
@@ -193,14 +193,14 @@ Changed: Review file/schema/role/limit/error/Changes và đối chiếu bằng c
 Rejected: Không merge T06/T13/T14 draft khi chưa hoàn thiện; không force-push, squash/rebase, bypass checks hoặc merge vào main.
 
 
-### 2026-11-28 — Merge T05 hoàn thiện và đồng bộ dependency
+## 2026-11-28 — Merge T05 hoàn thiện và đồng bộ dependency
 Tool: Codex.
 Request: Push và merge các task đã hoàn thiện theo quy tắc Git trong bảng.
 Kept: Review T05, 31/31 ví dụ strict HTTP đã kiểm chứng, các commit contract trước mock và phương thức Create a merge commit.
 Changed: Push mốc review 93bf6bb rồi merge PR #2 vào pa3, GitHub xác nhận MERGED với merge commit 14fe609 có hai parent. Fast-forward pa3 local và merge dependency vào T06. Xung đột chỉ AI-LOG do hai nhánh cùng append; giữ đủ cả hai phía, không bỏ mục nào. Kiểm tra diff xác nhận không đổi contract/mock/client/tool sau đồng bộ; cập nhật trạng thái bàn giao.
 Rejected: Không merge draft #3/#4/#5, không squash/rebase/force-push hoặc sửa main. Không chạy lại test trên source không đổi, không nhận T06 Gate 2 đạt.
 
-### 2026-11-29 — Task T04: Author API contracts for chat, schedule, bookings, and admin (`03`, `04`, `05`, `08`)
+## 2026-11-29 — Task T04: Author API contracts for chat, schedule, bookings, and admin (`03`, `04`, `05`, `08`)
 Tool: Antigravity.
 Request: Execute task T04 on branch `docs/viet-contract-flow`: write `docs/api/03-chat.md`, `docs/api/04-schedule.md`, `docs/api/05-bookings.md`, and `docs/api/08-admin.md` aligned with `README.md`, `01-auth.md`, `02-catalogue.md`, `06-payments.md`, `07-staff.md`, and `09-notifications.md`.
 Kept: All 20 endpoint signatures, roles, status enums, unified error shape, and GradStudio fixtures (`GS-1024`, `GS-1023`, `Linh`, `Admin Thảo`, `Mai`, `Tuấn`, `Phòng B`, `Gói Tốt nghiệp Premium`, `1.800.000đ` / `540.000đ` / `1.260.000đ`) defined in `docs/api/README.md`, plus the `Preview` schema from `07-staff.md` and `remindAt` recalculation rule from `09-notifications.md`.
@@ -208,7 +208,7 @@ Changed: Created `03-chat.md` (18 examples), `04-schedule.md` (8 examples), `05-
 Rejected: Reusing `GS-1023` for `PATCH /api/bookings/:id` (cancel) or `POST /api/bookings/:id/receive` because that would break the `remaining` payment preconditions in `06-payments.md`; did not modify any T03/T05 contract files or `mock/`.
 
 
-### 2026-11-29 — Tiếp tục T06 sau khi T04 được merge
+## 2026-11-29 — Tiếp tục T06 sau khi T04 được merge
 Tool: Codex.
 Asked for: Lấy T04 mới, hoàn thiện các phần tiếp theo, push và PR theo bảng phân công.
 Kept: 20 endpoint/schema T04 đã merge PR #6, nhánh T06 hiện hữu, quy tắc Git đọc lại trực tiếp từ tab Git Workflow & Quy tac (CSV).
@@ -216,7 +216,7 @@ Changed: Fetch origin; merge pa3 vào T06 bằng 911cc52, xung đột chỉ AI-L
 Rejected: Không viết schema thay T04, không sửa contract/checker để làm xanh; không triển khai lõi T07 thay Quân hoặc đánh dấu QA hoàn thiện khi màn chưa có.
 By hand: Không quan sát thấy thay đổi thủ công của người dùng trong tác vụ này.
 
-### 2026-11-29 — T06 test RED cho T04
+## 2026-11-29 — T06 test RED cho T04
 Tool: Codex.
 Asked for: Tiếp tục mock sau khi contract T04 hoàn thiện.
 Kept: Test HTTP thật cho chat/đề xuất, lịch/giờ/tài nguyên, booking/gallery/nhận ảnh, Admin/settings và modes.
@@ -224,7 +224,7 @@ Changed: Thêm helper tạo GS-1024 qua proposal accepted và POST booking; đi�
 Rejected: Không seed sẵn GS-1024 để né flow G3–G6, không skip test cũ hoặc dùng mock response thay HTTP.
 By hand: Không quan sát thấy thay đổi thủ công của người dùng.
 
-### 2026-11-29 — T06 chat, schedule và seed T04
+## 2026-11-29 — T06 chat, schedule và seed T04
 Tool: Codex.
 Asked for: Triển khai tiếp các endpoint có contract T04.
 Kept: Chat/messages/proposal/respond với role và owner checks; schedule theo giờ mở cửa, overlap và excludeBookingId; seed GS-1021/1022/1023, GS-1024 chỉ tạo qua API.
@@ -232,7 +232,7 @@ Changed: Test lịch bắt lỗi so sánh bookingId undefined khiến gợi ý �
 Rejected: Không sửa contract để khớp thông báo mock, không giữ tài nguyên lúc gửi/đồng ý proposal.
 By hand: Không quan sát thấy thay đổi thủ công của người dùng.
 
-### 2026-11-29 — T06 booking và gallery
+## 2026-11-29 — T06 booking và gallery
 Tool: Codex.
 Asked for: Hoàn thiện các flow sau T04 theo contract-first.
 Kept: Booking từ proposal accepted, scope customer/staff/admin, đổi/hủy lịch, gallery/selection/final-link/receive; giữ dữ liệu vận hành trong mock.
@@ -240,7 +240,7 @@ Changed: Chỉ cọc mới tạo assignment/jobs; đổi lịch cập nhật ass
 Rejected: Không trả booking full schema ở endpoint chỉ đặc tả response compact, không chấp nhận ảnh ngoài gallery hoặc link javascript, không cho nhận ảnh khi chưa đủ tiền/link.
 By hand: Không quan sát thấy thay đổi thủ công của người dùng.
 
-### 2026-11-29 — T06 Admin/settings và full checker lần đầu
+## 2026-11-29 — T06 Admin/settings và full checker lần đầu
 Tool: Codex.
 Asked for: Hoàn tất mock theo bốn contract T04 mới.
 Kept: Admin accounts chỉ Superadmin, password không xuất trong response; email unique case-insensitive; settings có giờ mở cửa và reminderHoursBefore, chỉ tính lại reminder pending.
@@ -249,7 +249,7 @@ Rejected: Không coi 120/121 là PASS, không trả createdAt vào schema auth/u
 By hand: Không quan sát thấy thay đổi thủ công của người dùng.
 
 
-### 2026-11-29 — T06 review hồi quy trạng thái thanh toán
+## 2026-11-29 — T06 review hồi quy trạng thái thanh toán
 Tool: Codex.
 Asked for: Kiểm chứng mock hoàn thiện trước push/PR/merge.
 Kept: Test hủy booking sau khi tạo phiên thanh toán và test reminder theo settings mới/mốc chụp thực tế sau đổi lịch không make-up.
@@ -258,7 +258,7 @@ Rejected: Không dùng payment pending để bỏ qua trạng thái booking, kh�
 By hand: Không quan sát thấy thay đổi thủ công của người dùng.
 
 
-### 2026-11-29 — T06 nghiệm thu Gate 2 và chuẩn bị PR
+## 2026-11-29 — T06 nghiệm thu Gate 2 và chuẩn bị PR
 Tool: Codex.
 Asked for: Lấy T04, làm tiếp, push và PR theo quy tắc trong bảng.
 Kept: 33 endpoint đúng contract, 4 modes, built-in Node, token restart, 24 test HTTP; phân công T13/T14 và main giữ PA#2.
@@ -266,7 +266,7 @@ Changed: Full checker strict trên mock normal mới trả 121/121, covered 33/3
 Rejected: Không tuyên bố UI/build/Nu/console/viewport đã PASS khi chưa chạy, không coi T13/T14 hoàn thiện hoặc merge main.
 By hand: Không quan sát thấy thay đổi thủ công của người dùng.
 
-### 2026-11-29 — Sửa kiểm tra metadata khi lưu bằng chứng T06
+## 2026-11-29 — Sửa kiểm tra metadata khi lưu bằng chứng T06
 Tool: Codex.
 Asked for: Lưu bằng chứng và push T06 hoàn thiện.
 Kept: JSON/output checker gốc với fails 0; toàn bộ source đã kiểm chứng.
@@ -275,7 +275,7 @@ Rejected: Không sửa JSON/checker gốc hoặc bỏ assertion để tiếp t�
 By hand: Không quan sát thấy thay đổi thủ công của người dùng.
 
 
-### 2026-11-29 — T06 push và review PR #3 trước merge
+## 2026-11-29 — T06 push và review PR #3 trước merge
 Tool: Codex.
 Asked for: Push và PR các phần hoàn thiện theo workflow đã yêu cầu, tiếp tục merge task hoàn thiện bằng merge commit.
 Kept: T06 Gate 2, 24/24 HTTP tests và 121/121 strict examples với 33/33 endpoint; commit từng lát, main giữ nguyên.
@@ -284,10 +284,24 @@ Rejected: Không bypass branch protection, không squash/rebase/force-push; khô
 By hand: Không quan sát thấy thay đổi thủ công của người dùng.
 
 
-### 2026-11-29 — Kiểm tra diff cuối và trạng thái GitHub
+## 2026-11-29 — Kiểm tra diff cuối và trạng thái GitHub
 Tool: Codex.
 Asked for: Merge T06 hoàn thiện theo đúng Git workflow.
 Kept: Head guard, PR base pa3, merge commit và toàn bộ kết quả kiểm chứng source không đổi.
 Changed: Guard dừng khi GraphQL tạm báo UNKNOWN sau push; REST sau đó xác nhận mergeable true/clean. Diff toàn PR phát hiện khoảng trắng cuối dòng trong log lỗi mutation gốc; chỉ bỏ trailing whitespace ở log đó, giữ nguyên nội dung lỗi và JSON checker. Không đổi code/test/contract.
 Rejected: Không bỏ kiểm tra head hoặc merge trong lúc chưa biết trạng thái; không sửa bằng chứng kết quả để làm xanh.
 By hand: Không quan sát thấy thay đổi thủ công của người dùng.
+
+## 2026-11-30 — Chuẩn hóa hướng dẫn phát triển trong AGENTS.md
+Tool: Antigravity.
+Request: Cập nhật `AGENTS.md` để chuẩn hóa cách xử lý cấu trúc lỗi API, bảng tham chiếu nhanh tài khoản demo & các ràng buộc nghiệp vụ cứng, cấu trúc thư mục frontend & quy ước ngôn ngữ, và quy tắc tránh xung đột Git cho `AI-LOG.md`, đồng thời giữ nguyên các quy tắc hiện có và không chỉnh sửa Mục 6.
+Kept: Toàn bộ hướng dẫn, quy tắc, dữ liệu mẫu (fixtures), danh sách cấm hiện có trong `AGENTS.md`, và giữ nguyên nội dung Mục 6 (`Commit and Verification Workflow`). 0 chỉnh sửa đối với `docs/api/` và `mock/`.
+Changed: Cập nhật Mục 1 với cấu trúc module chuẩn cho `client/src/` (`pages/` hoặc `screens/`, `components/`, `contexts/`, `hooks/`, `api/`, `assets/`) và quy ước ngôn ngữ (tiếng Anh cho code/tài liệu kỹ thuật/commit, tiếng Việt cho nhãn giao diện UI); cập nhật Mục 2 với cấu trúc lỗi API chuẩn (`code`, `message`, `fields`) và cách xử lý các mã HTTP trọng yếu (`400`, `401`, `403`, `409`); cập nhật Mục 3 với bảng tham chiếu nhanh tài khoản Demo đã xác minh và các ràng buộc nghiệp vụ cứng (điều kiện tạo booking, chính sách cọc/giữ lịch, kiểm tra trùng lịch, giới hạn chọn ảnh, điều kiện bàn giao ảnh, quyền chỉ dành cho superadmin, và phạm vi dữ liệu); cập nhật Mục 5 với quy tắc chỉ ghi nối tiếp (append-only) và hướng dẫn xử lý xung đột gộp nhánh cho `AI-LOG.md`. Đã kiểm chứng qua `git diff -- docs/api mock` (0 thay đổi) và `git diff AGENTS.md`.
+Rejected: Chỉnh sửa Mục 6 hoặc thay đổi các file trong `docs/api/` và `mock/`; hardcode các ràng buộc nghiệp vụ tùy ý không được ghi trong API contract.
+
+### 2026-12-01 — T07: Core auth, API client và protected routes
+Tool: Codex.
+Request: Triển khai `Implement_plan_T07` cho API client, AuthContext, login, ProtectedRoute, Layout và state views; kiểm tra build và ba tiêu chí nghiệm thu với mock server.
+Kept: Toàn bộ màn PA#2 và dữ liệu hiển thị hiện có; proxy `/api`, contract `docs/api/` và mock `mock/` không thay đổi; liên kết hash cũ được giữ cầu nối để chuyển sang BrowserRouter không làm dead link.
+Changed: Tạo `client/src/api/client.js`, `client/src/api/auth.js`, `client/src/context/AuthContext.jsx` và các component `Layout`, `LoginPage`, `ProtectedRoute`, `StateViews`; chuyển `client/src/main.jsx` sang BrowserRouter với route public, protected theo `customer`, `staff`, `admin`, `superadmin` và NotFound. API client tự gắn Bearer token, chuẩn hóa `ApiError`/`error.fields`, gọi xử lý 401; AuthContext khôi phục phiên qua `/api/auth/me`, lưu/xóa token và user trong localStorage, logout best-effort; login lưu `from` để quay lại route ban đầu. `npm run build` PASS. Runtime với mock `normal` PASS cho redirect chưa login, login quay lại `/review`, F5 giữ route, sai role 403, sign out chặn lại route và xóa phiên, lỗi validation 400 theo field và sai mật khẩu 401. Lượt kiểm tra trình duyệt đầu phát hiện LoginPage redirect về `/` trước khi dùng `from`; đã bỏ nhánh redirect cạnh tranh và chạy lại thành công. `git diff -- docs/api mock` không có thay đổi.
+Rejected: Không cài dependency mới khi `react-hook-form` chưa có trong package hiện tại và T07 không phê duyệt mở rộng dependency; không sửa contract/mock; không tuyên bố đã kiểm thử toàn bộ G1–G11 hoặc mọi `MOCK_MODE` vì ngoài phạm vi kiểm tra T07 lần này.
