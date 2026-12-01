@@ -418,3 +418,12 @@ Kept: Client/FRONTEND khớp T07 24d5747, dist build lại khớp byte; docs/api
 Changed: Build PASS, 24/24 mock tests PASS; Chrome headless với profile riêng và tài khoản demo qua 29 Auth/rollback cases, gồm Staff placeholder không gọi API G8, direct URL/role, Retry, ba widths và bốn modes; không runtime exception. Lưu kết quả thật tại checks/t13-revert-*. Lượt npm ci chờ audit mạng đã dừng riêng process của tác vụ, cài lại cùng lock từ cache với offline/no-audit/ignore-scripts; không nhận audit baseline sạch, bản vá audit vẫn riêng ở PR #5. Tắt các process browser/preview/mock của lượt test.
 Rejected: Không bỏ test để xanh hoặc sửa T07/API/mock; không nhận kiểm tra rollback là full G1–G11 hoặc peer approval. Không tự merge PR.
 By hand: Không quan sát thấy thay đổi thủ công của người dùng.
+
+
+### 2026-12-01 — Gửi PR hoàn tác và chuẩn bị G8 để review lại
+Tool: Codex.
+Asked for: Hoàn lại G8 đã merge để chỉ gửi PR cho đồng đội review/merge.
+Kept: PR hoàn tác #10 base pa3 OPEN, 05376b3; pa3 vẫn 95da6d5 và main PA#2, chưa merge. Lịch sử/log/prompt/bằng chứng và quy tắc peer merge được giữ.
+Changed: Trên đúng feat/truong-g8-staff, fast-forward qua commit hoàn tác rồi tạo thay đổi reapply G8; giữ mọi metadata recovery thay vì xóa nhật ký khi đảo revert. client/FRONTEND kể cả dist build lại khớp G8 f7b7c4c; cài đúng lock từ cache, 5/5 validation tests và build PASS. Chuẩn bị PR thay thế base pa3 ở Draft, ghi phụ thuộc #10 và yêu cầu chỉ review sau khi #10 merge làm full diff hiện ra. Contract/mock/checker giữ nguyên.
+Rejected: Không tự merge #10 để làm diff G8 xuất hiện; không tạo PR trỏ nhánh tạm, không coi diff hiện tại là full G8 review, không gán bằng chứng browser/Nu cũ thành lần chạy mới hoặc peer approval. Không force-push/rebase/squash.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng.

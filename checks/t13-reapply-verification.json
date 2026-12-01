@@ -1,0 +1,18 @@
+{
+  "original_G8": "f7b7c4c791119a8aca56e494596cebf4fde25110",
+  "rollback_commit": "05376b3",
+  "rollback_PR": "https://github.com/Ducquanbm2/GradStudio/pull/10",
+  "required_task_branch": "feat/truong-g8-staff",
+  "PR_base": "pa3",
+  "replacement_PR_must_stay_draft_until_rollback_merged": true,
+  "client_FRONTEND_and_rebuilt_dist_match_original_G8": true,
+  "contract_mock_checker_unchanged": true,
+  "new_validation_run": {
+    "client_tests_pass": 5,
+    "client_tests_fail": 0,
+    "build": "PASS",
+    "install": "same lock; offline, ignore-scripts, no-audit"
+  },
+  "historical_G8_evidence": "checks/t13-* original 29 tests, 21+1 browser, six Nu0; not repeated or peer approval",
+  "shared_pa3_has_NOT_been_reverted_yet": true
+}

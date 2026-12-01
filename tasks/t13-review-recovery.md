@@ -53,3 +53,17 @@ Lượt npm ci có audit tự động chờ mạng đã dừng; cài lại chín
 nhánh T07 là sạch; bản vá audit riêng vẫn trên PR #5 chờ review.
 Bằng chứng mới: checks/t13-revert-{build,tests,auth}.log, t13-revert-auth.json,
 t13-revert-verification.json. Chưa có full G1–G11; pa3 và main chưa đổi.
+
+
+## Nhánh G8 chuẩn bị gửi lại
+
+- PR hoàn tác: https://github.com/Ducquanbm2/GradStudio/pull/10, commit 05376b3,
+  base pa3, OPEN; chỉ người khác review/merge.
+- feat/truong-g8-staff fast-forward qua 05376b3 rồi tạo commit reapply riêng;
+  AI-LOG, brief, quy tắc peer merge và bằng chứng rollback đều được giữ.
+- Client/FRONTEND và dist build lại khớp byte với G8 f7b7c4c. Cài đúng lock gốc
+  từ cache, build và 5/5 client validation tests PASS. Không lặp lại hay gán ngày mới
+  cho bằng chứng browser/Nu cũ. Xem checks/t13-reapply-*.
+- PR G8 thay thế phải Draft, base pa3 và chờ #10 được người khác merge. Khi đó
+  merge-base chứa 05376b3 và full diff G8 mới hiện; kiểm tra diff trước chuyển ready.
+- PR #5 giữ Draft, chờ chuỗi review G8 hoàn tất; pa3 và main chưa bị thay đổi.

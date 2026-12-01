@@ -1,0 +1,28 @@
+export const MAX_PREVIEW_BYTES = 5242880;
+const statuses = ['Chưa thực hiện', 'Đang thực hiện', 'Hoàn thành'];
+
+export function nextJobStatus(status) {
+  const index = statuses.indexOf(status);
+  return index >= 0 ? statuses[index + 1] || null : null;
+}
+
+export function validateJobDate(value) {
+  if (value === '') return true;
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return 'Nhập ngày hợp lệ theo định dạng YYYY-MM-DD.';
+  const date = new Date(`${value}T00:00:00Z`);
+  return Number.isFinite(date.valueOf()) && date.toISOString().slice(0, 10) === value
+    ? true : 'Ngày được chọn không tồn tại trong lịch.';
+}
+
+export function validatePreviewFiles(files) {
+  if (!files || files.length === 0) return 'Vui lòng chọn một ảnh preview.';
+  if (files.length !== 1) return 'Mỗi lần chỉ được gửi một ảnh.';
+  const file = files[0];
+  if (!file.name || file.name.length > 100 || /[/\\\u0000-\u001f\u007f]/.test(file.name)) return 'Tên ảnh phải có 1–100 ký tự, không chứa đường dẫn hoặc ký tự điều khiển.';
+  const extension = file.name.split('.').at(-1)?.toLowerCase();
+  const expectedType = extension === 'png' ? 'image/png' : ['jpg', 'jpeg'].includes(extension) ? 'image/jpeg' : null;
+  if (!expectedType || file.type !== expectedType) return 'Chọn ảnh JPEG (.jpg, .jpeg) hoặc PNG (.png) có loại file khớp tên ảnh.';
+  if (!Number.isSafeInteger(file.size) || file.size < 1) return 'Ảnh được chọn đang rỗng. Vui lòng chọn ảnh khác.';
+  if (file.size > MAX_PREVIEW_BYTES) return 'Ảnh không được vượt quá 5 MiB (5.242.880 byte).';
+  return true;
+}
