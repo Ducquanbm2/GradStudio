@@ -436,3 +436,12 @@ Kept: #10 OPEN từ fix/truong-revert-g8-merge, #11 OPEN/Draft từ feat/truong-
 Changed: Push 05376b3 và c630158, tạo PR #10/#11; #10 nêu rõ /staff trở về T07 sau khi đồng đội merge. #11 cảnh báo diff client hiện chưa đầy đủ vì pa3 còn G8, phải chờ #10 merge rồi kiểm tra diff trước ready/review. Cập nhật mô tả PR #5 giữ Draft và phụ thuộc #10 → #11, tránh dùng QA đưa G8 vào trước review. Ghi link/trình tự vào status và recovery plan; không sửa source sau build/test.
 Rejected: Không dùng nút merge, auto-merge hoặc push trực tiếp pa3/main; không nói đã hoàn tác pa3 khi mới mở PR, không nhận Draft PR #11 là đã được peer duyệt.
 By hand: Không quan sát thấy thay đổi thủ công của người dùng.
+
+
+### 2026-12-01 — Merge riêng PR hoàn tác theo chỉ dẫn mới
+Tool: Codex.
+Asked for: Người dùng yêu cầu tự merge riêng PR #10 để pa3 về trạng thái trước G8.
+Kept: Ngoại lệ chỉ áp dụng PR #10; quy tắc đồng đội review/merge PR #11 và PR #5 vẫn giữ. Main PA#2 a8d7717 và lịch sử merge/revert được bảo toàn.
+Changed: Đọc lại Git/review skill, kiểm tra PR #10 OPEN/clean và đúng head 05376b3, đối chiếu client/FRONTEND với T07 24d5747, API/mock/checker giữ nguyên và bằng chứng build/24 mock tests/29 Auth cases đã có. Không có CI checks trên PR này. Gọi merge API với sha cố định và merge_method=merge; #10 MERGED bd71c0541260bc5d81ba57f1bf41ffcef1428b3e theo ủy quyền mới, không dùng admin override. Fetch xác nhận pa3 client/FRONTEND/dist khớp T07, T07 vẫn là ancestor, main không đổi. PR #11 đã có full diff G8 với merge-base 05376b3, source/FRONTEND khớp G8 f7b7c4c; cập nhật trạng thái/mô tả để bàn giao review. Không đổi source hoặc lặp lại số test cũ thành lượt chạy mới. git diff --cached --check bắt khoảng trắng cuối dòng khi chép prompt; chỉ chuẩn hóa khoảng trắng đó rồi kiểm tra lại, không sửa nội dung câu người dùng.
+Rejected: Không dùng ngoại lệ #10 để merge G8/QA, không bật auto-merge, không force-push/rebase/squash hoặc nhận đã có peer approval. Không báo PR #10 do đồng đội merge khi chính trợ lý thực hiện theo yêu cầu mới.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng.

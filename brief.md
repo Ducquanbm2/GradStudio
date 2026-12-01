@@ -158,3 +158,8 @@ tiến hành merger vào và làm phần của mình đi
 ## Prompt 10 (Hoàn tác lần merge G8 để chờ đồng đội review)
 
 G8/PR #4 đã merge trước chỉ dẫn mới của bạn. Sau chỉ dẫn đó, mình chưa merge thêm PR nào; `main` giữ nguyên. cái này hoàn lại để chỉ tạo pr để người khác duyệt được không vì nhóm trưởng quy định ch dducojw review thì k dc merger
+
+
+## Prompt 11 (Cho phép merge riêng PR hoàn tác G8)
+
+tự merger cái 10 đó để về trạng thái cũ đi

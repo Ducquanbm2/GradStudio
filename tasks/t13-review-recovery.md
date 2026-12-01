@@ -82,3 +82,20 @@ t13-revert-verification.json. Chưa có full G1–G11; pa3 và main chưa đổi
   sẽ chứa 05376b3 nên diff G8 mới hiện đầy đủ; phải kiểm tra trước khi chuyển ready.
 - Các log kiểm thử mới nằm trong checks/t13-revert-* và checks/t13-reapply-*;
   nhật ký/prompt trước đó giữ nguyên. Không thay nội dung API/mock/checker.
+
+
+## Cập nhật theo chỉ dẫn cho phép merge riêng #10
+
+Người dùng yêu cầu: “tự merger cái 10 đó để về trạng thái cũ đi”. Ngoại lệ này
+thay thế yêu cầu chờ peer merge **chỉ với PR #10**, không cho phép merge #11/#5.
+
+#10 đã MERGED bd71c0541260bc5d81ba57f1bf41ffcef1428b3e bằng merge commit,
+đúng head rollback 05376b3. Trợ lý thực hiện theo yêu cầu mới; không phải peer approval.
+Fetch xác nhận origin/pa3 client/FRONTEND/dist khớp T07 24d5747, API/mock/checker
+không đổi, main vẫn PA#2 a8d7717. Build/tests đã chạy ở bản rollback trước đó;
+không chạy lại vì merge không đổi cây source đã kiểm chứng.
+
+PR #11 bây giờ có full diff G8, merge-base 05376b3; client/FRONTEND/dist vẫn khớp
+G8 f7b7c4c. Cập nhật mô tả PR và bàn giao để người khác review/merge; PR #5 vẫn Draft
+chờ G8 được duyệt cùng các màn còn thiếu. Các đoạn nói #10 chưa merge phía trên
+là lịch sử theo từng mốc; trạng thái hiện tại nằm trong cập nhật này.
