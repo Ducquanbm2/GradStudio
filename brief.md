@@ -257,3 +257,8 @@ Oke bắt đầu làm đi, nhớ sau khi làm xong phải tự review và báo c
 ## Prompt 21 (Triển khai Task T12 — G10 Admin Bookings và G11 Superadmin Panel)
 
 oke merged, tiếp tục thôi nào
+
+
+## Prompt 22 (Triển khai sửa G10 theo kế hoạch)
+
+tiến hành thực hiện cho cả 3 người theo kế hoạch đi
