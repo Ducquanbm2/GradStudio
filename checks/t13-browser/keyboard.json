@@ -1,0 +1,147 @@
+{
+  "source": "G8 production preview",
+  "cases": [
+    {
+      "name": "keyboard and minimum font 16px",
+      "pass": true,
+      "snapshot": {
+        "path": "/staff",
+        "search": "",
+        "hash": "",
+        "text": "GradStudio\nCông việc của tôi\nTuấn · Nhân sự\nĐăng xuất\n\nLỊCH LÀM VIỆC\n\nCông việc được giao\n\nTuấn, xem thời gian, địa điểm và cập nhật tiến độ từng công việc. Ảnh preview được gửi vào booking tương ứng.\n\nLọc công việc\nNgày làm việc (không bắt buộc)\nÁp dụng ngày\nXem tất cả\n\nĐể trống ngày để xem toàn bộ công việc của bạn.\n\n10/10/2026\n· 14:00–16:00\n\nChụp ảnh tốt nghiệp\n\nHoàn thành\n\nKhách hàng\nLinh\nĐịa điểm\nPhòng B\nNhân sự\nTuấn\nBooking\nGS-1022\n\nCông việc đã hoàn thành. Bạn có thể thêm ảnh khi booking đủ điều kiện.\n\nThêm ảnh preview\nẢnh cho booking GS-1022\n\nMột ảnh JPEG hoặc PNG, tối đa 5 MiB. Booking phải đã cọc và hoàn thành công việc chụp.\n\nGửi ảnh preview\n\n18/10/2026\n· 14:00–16:00\n\nChụp ảnh tốt nghiệp\n\nHoàn thành\n\nKhách hàng\nLinh\nĐịa điểm\nPhòng B\nNhân sự\nTuấn\nBooking\nGS-1023\n\nCông việc đã hoàn thành. Bạn có thể thêm ảnh khi booking đủ điều kiện.\n\nThêm ảnh preview\nẢnh cho booking GS-1023\n\nMột ảnh JPEG hoặc PNG, tối đa 5 MiB. Booking phải đã cọc và hoàn thành công việc chụp.\n\nGửi ảnh preview\n\n24/10/2026\n· 14:00–16:00\n\nChụp ảnh tốt nghiệp\n\nChưa thực hiện\n\nKhách hàng\nLinh\nĐịa điểm\nPhòng B\nNhân sự\nTuấn\nBooking\nGS-1024\nCập nhật tiến độ\nTrạng thái mới\nChưa thực hiện\nĐang thực hiện\nLưu trạng thái\nThêm ảnh preview\nẢnh cho booking GS-1024\n\nMột ảnh JPEG hoặc PNG, tối đa 5 MiB. Booking phải đã cọc và hoàn thành công việc chụp.\n\nGửi ảnh preview\n\n28/10/2026\n· 10:00–12:00\n\nChụp ảnh tốt nghiệp\n\nChưa thực hiện\n\nKhách hàng\nLinh\nĐịa điểm\nPhòng B\nNhân sự\nTuấn\nBooking\nGS-1021\nCập nhật tiến độ\nTrạng thái mới\nChưa thực hiện\nĐang thực hiện\nLưu trạng thái\nThêm ảnh preview\nẢnh cho booking GS-1021\n\nMột ảnh JPEG hoặc PNG, tối đa 5 MiB. Booking phải đã cọc và hoàn thành công việc chụp.\n\nGửi ảnh preview\nGradStudio\nStudio ảnh tốt nghiệp và chân dung",
+        "headingCount": 1,
+        "mainCount": 1,
+        "viewport": 360,
+        "width": 345,
+        "buttons": [
+          {
+            "text": "Đăng xuất",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Áp dụng ngày",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Xem tất cả",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Gửi ảnh preview",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Gửi ảnh preview",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Lưu trạng thái",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Gửi ảnh preview",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Lưu trạng thái",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Gửi ảnh preview",
+            "disabled": false,
+            "height": 44
+          }
+        ]
+      }
+    }
+  ],
+  "typography": {
+    "minimum": 16,
+    "belowMinimum": []
+  },
+  "keyboard": [
+    {
+      "tag": "INPUT",
+      "id": "staff-date",
+      "text": "",
+      "outline": "solid"
+    },
+    {
+      "tag": "INPUT",
+      "id": "staff-date",
+      "text": "",
+      "outline": "solid"
+    },
+    {
+      "tag": "INPUT",
+      "id": "staff-date",
+      "text": "",
+      "outline": "solid"
+    },
+    {
+      "tag": "INPUT",
+      "id": "staff-date",
+      "text": "",
+      "outline": "solid"
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Áp dụng ngày",
+      "outline": "solid"
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Xem tất cả",
+      "outline": "solid"
+    },
+    {
+      "tag": "INPUT",
+      "id": "preview-JOB-1022-SHOOT",
+      "text": "",
+      "outline": "solid"
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "Gửi ảnh preview",
+      "outline": "solid"
+    },
+    {
+      "tag": "INPUT",
+      "id": "preview-JOB-1023-SHOOT",
+      "text": "",
+      "outline": "solid"
+    }
+  ],
+  "complete": true,
+  "errors": [],
+  "calls": [
+    {
+      "method": "POST",
+      "path": "/api/auth/login"
+    },
+    {
+      "method": "GET",
+      "path": "/api/staff/jobs"
+    }
+  ],
+  "requests": [
+    "POST /api/conversations/CONV-1024/proposal 200",
+    "POST /api/conversations/CONV-1024/proposal/respond 200",
+    "POST /api/bookings 201",
+    "POST /api/payments 201",
+    "POST /api/payments/PAY-1024-DEP/confirm 200",
+    "POST /api/auth/login 200",
+    "GET /api/staff/jobs 200"
+  ]
+}

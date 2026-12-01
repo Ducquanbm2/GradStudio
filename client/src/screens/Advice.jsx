@@ -1,5 +1,6 @@
 import { Conversation, UnavailableComposer } from '../components/Conversation.jsx';
 import Icon from '../components/Icon.jsx';
+import { Link } from 'react-router-dom';
 import {
   agreedMessages, alternateShoot, appointment, bookingStatuses, conversationStatuses,
   deposit, formatInterval, formatPrice, inbox, remaining,
@@ -58,7 +59,7 @@ function BookingDraft() {
       </dl>
       <div className="booking-handoff">
         <p>Booking bắt đầu ở trạng thái <strong>{bookingStatuses.awaitingDeposit}</strong>. {customer} tiếp tục ở mục Lịch chụp của tôi.</p>
-        <a className="button" href="#/review">Tạo booking <Icon name="arrow" /></a>
+        <Link className="button" to="/review">Tạo booking <Icon name="arrow" /></Link>
       </div>
     </section>
   );

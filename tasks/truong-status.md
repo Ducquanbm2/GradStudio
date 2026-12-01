@@ -7,8 +7,8 @@ T04 đã MERGED PR #6 vào pa3 (320b0b9); đã tích hợp vào nhánh T06 bằn
 |---|---|---|---|
 | T05 | docs/truong-contract-staff | https://github.com/Ducquanbm2/GradStudio/pull/2 | MERGED 14fe609 |
 | T06 | feat/truong-mock-server | https://github.com/Ducquanbm2/GradStudio/pull/3 | MERGED 597ba56; Gate 2: 24/24 test, 121/121 strict examples, 33/33 endpoint |
-| T13 | feat/truong-g8-staff | https://github.com/Ducquanbm2/GradStudio/pull/4 | Draft kế hoạch; thiếu T07 AuthContext/useAuth/apiClient/ProtectedRoute/Layout |
-| T14 | fix/qa-integration | https://github.com/Ducquanbm2/GradStudio/pull/5 | Draft; build/proxy baseline PASS, chờ G1–G11/T07 và xử lý audit; chưa QA toàn app |
+| T13 | feat/truong-g8-staff | https://github.com/Ducquanbm2/GradStudio/pull/4 | G8 hoàn thiện; 29 tests, 21+1 browser/keyboard, Nu 0 lỗi; xem trạng thái PR #4 |
+| T14 | fix/qa-integration | https://github.com/Ducquanbm2/GradStudio/pull/5 | Draft; chờ G1–G11, chưa có QA toàn app |
 
 ## Bằng chứng và nơi tiếp tục
 
@@ -29,6 +29,6 @@ rebase, force-push hoặc rewrite. Không merge main; main giữ PA#2 a8d7717.
 Không sửa trạng thái Google Sheets và không làm thay T15 của Quân.
 
 
-T14 đã chạy baseline build/proxy; bằng chứng và blocker ở checks/t14-blockers.md.
-npm ci chỉ cài đúng lock với ignore-scripts, không thêm dependency; npm audit báo
-4 high + 1 low cần core owner xử lý trước nghiệm thu. Không có kết quả UI/Nu/console.
+Cập nhật 2026-12-01: T07/PR #9 MERGED 24d5747. T13 đã triển khai đầy đủ /staff;
+bằng chứng mới ở checks/t13-review.md. Các ghi chú chờ T07 trước đây là lịch sử.
+T14 vẫn cần các màn của Quân/Việt, audit và full G1–G11.

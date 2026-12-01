@@ -1,0 +1,1165 @@
+{
+ "base": "http://127.0.0.1:37797",
+ "examples": [
+  {
+   "where": "01-auth.md:46",
+   "request": "POST /api/auth/login",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "01-auth.md:71",
+   "request": "POST /api/auth/login",
+   "expected": 400,
+   "status": 400,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "01-auth.md:96",
+   "request": "POST /api/auth/login",
+   "expected": 401,
+   "status": 401,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "01-auth.md:131",
+   "request": "GET /api/auth/me",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "01-auth.md:153",
+   "request": "GET /api/auth/me",
+   "expected": 401,
+   "status": 401,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "01-auth.md:186",
+   "request": "POST /api/auth/logout",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "01-auth.md:206",
+   "request": "POST /api/auth/logout",
+   "expected": 401,
+   "status": 401,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "02-catalogue.md:32",
+   "request": "GET /api/catalogue",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "02-catalogue.md:111",
+   "request": "GET /api/catalogue?serviceId=invalid_service_id!",
+   "expected": 400,
+   "status": 400,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "02-catalogue.md:145",
+   "request": "GET /api/packages/pkg-grad-premium",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "02-catalogue.md:173",
+   "request": "GET /api/packages/pkg-khong-ton-tai",
+   "expected": 404,
+   "status": 404,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "03-chat.md:88",
+   "request": "GET /api/conversations",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "03-chat.md:121",
+   "request": "GET /api/conversations?status=Ch%C6%B0a%20tr%E1%BA%A3%20l%E1%BB%9Di",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "03-chat.md:153",
+   "request": "GET /api/conversations?status=invalid",
+   "expected": 400,
+   "status": 400,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "03-chat.md:175",
+   "request": "GET /api/conversations",
+   "expected": 401,
+   "status": 401,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "03-chat.md:194",
+   "request": "GET /api/conversations",
+   "expected": 403,
+   "status": 403,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "03-chat.md:231",
+   "request": "POST /api/conversations",
+   "expected": 201,
+   "status": 201,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "03-chat.md:281",
+   "request": "POST /api/conversations",
+   "expected": 400,
+   "status": 400,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "03-chat.md:314",
+   "request": "POST /api/conversations",
+   "expected": 403,
+   "status": 403,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "03-chat.md:355",
+   "request": "GET /api/conversations/CONV-1024",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "03-chat.md:397",
+   "request": "GET /api/conversations/CONV-KHONG-TON-TAI",
+   "expected": 404,
+   "status": 404,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "03-chat.md:430",
+   "request": "POST /api/conversations/CONV-1024/messages",
+   "expected": 201,
+   "status": 201,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "03-chat.md:465",
+   "request": "POST /api/conversations/CONV-1024/messages",
+   "expected": 400,
+   "status": 400,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "03-chat.md:513",
+   "request": "POST /api/conversations/CONV-1024/proposal",
+   "expected": 409,
+   "status": 409,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "03-chat.md:546",
+   "request": "POST /api/conversations/CONV-1024/proposal",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "03-chat.md:607",
+   "request": "POST /api/conversations/CONV-1024/proposal",
+   "expected": 403,
+   "status": 403,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "03-chat.md:652",
+   "request": "POST /api/conversations/CONV-1024/proposal/respond",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "03-chat.md:706",
+   "request": "POST /api/conversations/CONV-1024/proposal/respond",
+   "expected": 400,
+   "status": 400,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "03-chat.md:733",
+   "request": "POST /api/conversations/CONV-1024/proposal/respond",
+   "expected": 409,
+   "status": 409,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "04-schedule.md:35",
+   "request": "GET /api/schedule/resources?date=2026-10-24",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "04-schedule.md:83",
+   "request": "GET /api/schedule/resources?date=2026-02-30",
+   "expected": 400,
+   "status": 400,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "04-schedule.md:105",
+   "request": "GET /api/schedule/resources?date=2026-10-24",
+   "expected": 401,
+   "status": 401,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "04-schedule.md:124",
+   "request": "GET /api/schedule/resources?date=2026-10-24",
+   "expected": 403,
+   "status": 403,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "04-schedule.md:165",
+   "request": "POST /api/schedule/clash-check",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "04-schedule.md:215",
+   "request": "POST /api/schedule/clash-check",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "04-schedule.md:246",
+   "request": "POST /api/schedule/clash-check",
+   "expected": 400,
+   "status": 400,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "04-schedule.md:279",
+   "request": "POST /api/schedule/clash-check",
+   "expected": 403,
+   "status": 403,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "05-bookings.md:79",
+   "request": "POST /api/bookings",
+   "expected": 409,
+   "status": 409,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "05-bookings.md:104",
+   "request": "POST /api/bookings",
+   "expected": 201,
+   "status": 201,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "05-bookings.md:155",
+   "request": "POST /api/bookings",
+   "expected": 400,
+   "status": 400,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "05-bookings.md:182",
+   "request": "POST /api/bookings",
+   "expected": 403,
+   "status": 403,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "05-bookings.md:207",
+   "request": "POST /api/bookings",
+   "expected": 409,
+   "status": 409,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "05-bookings.md:245",
+   "request": "GET /api/bookings",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "05-bookings.md:294",
+   "request": "GET /api/bookings?status=pending",
+   "expected": 400,
+   "status": 400,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "05-bookings.md:316",
+   "request": "GET /api/bookings",
+   "expected": 401,
+   "status": 401,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "05-bookings.md:342",
+   "request": "GET /api/bookings/GS-1024",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "05-bookings.md:388",
+   "request": "GET /api/bookings/GS-9999",
+   "expected": 404,
+   "status": 404,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "05-bookings.md:430",
+   "request": "PATCH /api/bookings/GS-1021",
+   "expected": 409,
+   "status": 409,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "05-bookings.md:463",
+   "request": "PATCH /api/bookings/GS-1021",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "05-bookings.md:522",
+   "request": "PATCH /api/bookings/GS-1021",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "05-bookings.md:574",
+   "request": "PATCH /api/bookings/GS-1024",
+   "expected": 400,
+   "status": 400,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "05-bookings.md:609",
+   "request": "GET /api/bookings/GS-1023/gallery",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "05-bookings.md:644",
+   "request": "GET /api/bookings/GS-9999/gallery",
+   "expected": 404,
+   "status": 404,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "05-bookings.md:677",
+   "request": "PUT /api/bookings/GS-1023/gallery/selection",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "05-bookings.md:701",
+   "request": "PUT /api/bookings/GS-1023/gallery/selection",
+   "expected": 400,
+   "status": 400,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "05-bookings.md:728",
+   "request": "PUT /api/bookings/GS-1023/gallery/selection",
+   "expected": 403,
+   "status": 403,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "05-bookings.md:766",
+   "request": "PATCH /api/bookings/GS-1022/final-link",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "05-bookings.md:793",
+   "request": "PATCH /api/bookings/GS-1022/final-link",
+   "expected": 400,
+   "status": 400,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "05-bookings.md:820",
+   "request": "PATCH /api/bookings/GS-1022/final-link",
+   "expected": 403,
+   "status": 403,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "05-bookings.md:853",
+   "request": "POST /api/bookings/GS-1023/receive",
+   "expected": 409,
+   "status": 409,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "05-bookings.md:876",
+   "request": "POST /api/bookings/GS-1022/receive",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "05-bookings.md:901",
+   "request": "POST /api/bookings/GS-1022/receive",
+   "expected": 403,
+   "status": 403,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "06-payments.md:23",
+   "request": "GET /api/payments",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "06-payments.md:55",
+   "request": "GET /api/payments?status=unknown",
+   "expected": 400,
+   "status": 400,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "06-payments.md:77",
+   "request": "GET /api/payments",
+   "expected": 401,
+   "status": 401,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "06-payments.md:96",
+   "request": "GET /api/payments",
+   "expected": 403,
+   "status": 403,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "06-payments.md:135",
+   "request": "POST /api/payments",
+   "expected": 201,
+   "status": 201,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "06-payments.md:167",
+   "request": "POST /api/payments",
+   "expected": 201,
+   "status": 201,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "06-payments.md:199",
+   "request": "POST /api/payments",
+   "expected": 400,
+   "status": 400,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "06-payments.md:225",
+   "request": "POST /api/payments",
+   "expected": 403,
+   "status": 403,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "06-payments.md:248",
+   "request": "POST /api/payments",
+   "expected": 404,
+   "status": 404,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "06-payments.md:284",
+   "request": "GET /api/payments/PAY-1024-DEP",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "06-payments.md:322",
+   "request": "GET /api/payments/PAY-KHONG-TON-TAI",
+   "expected": 404,
+   "status": 404,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "06-payments.md:364",
+   "request": "POST /api/payments/PAY-1023-REM/confirm",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "06-payments.md:402",
+   "request": "POST /api/payments/PAY-1024-DEP/confirm",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "06-payments.md:440",
+   "request": "POST /api/payments/PAY-1024-DEP/confirm",
+   "expected": 400,
+   "status": 400,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "06-payments.md:465",
+   "request": "POST /api/payments/PAY-1024-DEP/confirm",
+   "expected": 409,
+   "status": 409,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "06-payments.md:488",
+   "request": "POST /api/payments",
+   "expected": 409,
+   "status": 409,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "07-staff.md:53",
+   "request": "GET /api/staff/jobs?date=2026-10-24",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "07-staff.md:84",
+   "request": "GET /api/staff/jobs?date=2026-10-24",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "07-staff.md:115",
+   "request": "GET /api/staff/jobs?date=2026-10-24",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "07-staff.md:160",
+   "request": "GET /api/staff/jobs?date=2099-01-01",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "07-staff.md:176",
+   "request": "GET /api/staff/jobs?date=2026-02-30",
+   "expected": 400,
+   "status": 400,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "07-staff.md:198",
+   "request": "GET /api/staff/jobs",
+   "expected": 401,
+   "status": 401,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "07-staff.md:217",
+   "request": "GET /api/staff/jobs",
+   "expected": 403,
+   "status": 403,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "07-staff.md:254",
+   "request": "PATCH /api/staff/jobs/JOB-1024-SHOOT",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "07-staff.md:288",
+   "request": "PATCH /api/staff/jobs/JOB-1024-SHOOT",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "07-staff.md:322",
+   "request": "PATCH /api/staff/jobs/JOB-1024-SHOOT",
+   "expected": 400,
+   "status": 400,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "07-staff.md:349",
+   "request": "PATCH /api/staff/jobs/JOB-1024-SHOOT",
+   "expected": 403,
+   "status": 403,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "07-staff.md:374",
+   "request": "PATCH /api/staff/jobs/JOB-KHONG-TON-TAI",
+   "expected": 404,
+   "status": 404,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "07-staff.md:399",
+   "request": "PATCH /api/staff/jobs/JOB-1024-SHOOT",
+   "expected": 409,
+   "status": 409,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "07-staff.md:424",
+   "request": "POST /api/bookings/GS-1024/previews",
+   "expected": 409,
+   "status": 409,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "07-staff.md:445",
+   "request": "PATCH /api/staff/jobs/JOB-1024-SHOOT",
+   "expected": 401,
+   "status": 401,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "07-staff.md:469",
+   "request": "PATCH /api/staff/jobs/JOB-1024-SHOOT",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "07-staff.md:550",
+   "request": "POST /api/bookings/GS-1024/previews",
+   "expected": 401,
+   "status": 401,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "07-staff.md:569",
+   "request": "POST /api/bookings/GS-1024/previews",
+   "expected": 201,
+   "status": 201,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "07-staff.md:595",
+   "request": "POST /api/bookings/GS-1024/previews",
+   "expected": 201,
+   "status": 201,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "07-staff.md:621",
+   "request": "POST /api/bookings/GS-1024/previews",
+   "expected": 400,
+   "status": 400,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "07-staff.md:644",
+   "request": "POST /api/bookings/GS-1024/previews",
+   "expected": 400,
+   "status": 400,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "07-staff.md:667",
+   "request": "POST /api/bookings/GS-1024/previews",
+   "expected": 400,
+   "status": 400,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "07-staff.md:690",
+   "request": "POST /api/bookings/GS-1024/previews",
+   "expected": 400,
+   "status": 400,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "07-staff.md:713",
+   "request": "POST /api/bookings/GS-1024/previews",
+   "expected": 403,
+   "status": 403,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "07-staff.md:734",
+   "request": "POST /api/bookings/GS-9999/previews",
+   "expected": 404,
+   "status": 404,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "08-admin.md:28",
+   "request": "GET /api/admin/accounts",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "08-admin.md:53",
+   "request": "GET /api/admin/accounts",
+   "expected": 401,
+   "status": 401,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "08-admin.md:72",
+   "request": "GET /api/admin/accounts",
+   "expected": 403,
+   "status": 403,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "08-admin.md:107",
+   "request": "POST /api/admin/accounts",
+   "expected": 201,
+   "status": 201,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "08-admin.md:136",
+   "request": "POST /api/admin/accounts",
+   "expected": 400,
+   "status": 400,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "08-admin.md:167",
+   "request": "POST /api/admin/accounts",
+   "expected": 409,
+   "status": 409,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "08-admin.md:194",
+   "request": "POST /api/admin/accounts",
+   "expected": 403,
+   "status": 403,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "08-admin.md:228",
+   "request": "GET /api/admin/settings",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "08-admin.md:251",
+   "request": "GET /api/admin/settings",
+   "expected": 403,
+   "status": 403,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "08-admin.md:285",
+   "request": "PUT /api/admin/settings",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "08-admin.md:317",
+   "request": "PUT /api/admin/settings",
+   "expected": 400,
+   "status": 400,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "08-admin.md:349",
+   "request": "PUT /api/admin/settings",
+   "expected": 403,
+   "status": 403,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "09-notifications.md:52",
+   "request": "GET /api/notifications?bookingId=GS-1024",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "09-notifications.md:81",
+   "request": "GET /api/notifications?bookingId=GS-9999",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "09-notifications.md:97",
+   "request": "GET /api/notifications?bookingId=",
+   "expected": 400,
+   "status": 400,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "09-notifications.md:119",
+   "request": "GET /api/notifications",
+   "expected": 401,
+   "status": 401,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "09-notifications.md:138",
+   "request": "GET /api/notifications",
+   "expected": 403,
+   "status": 403,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "09-notifications.md:158",
+   "request": "GET /api/notifications",
+   "expected": 403,
+   "status": 403,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  }
+ ],
+ "endpoints": [
+  "POST /api/auth/login",
+  "GET /api/auth/me",
+  "POST /api/auth/logout",
+  "GET /api/catalogue",
+  "GET /api/packages/:id",
+  "GET /api/conversations",
+  "POST /api/conversations",
+  "GET /api/conversations/:id",
+  "POST /api/conversations/:id/messages",
+  "POST /api/conversations/:id/proposal",
+  "POST /api/conversations/:id/proposal/respond",
+  "GET /api/schedule/resources",
+  "POST /api/schedule/clash-check",
+  "GET /api/bookings",
+  "POST /api/bookings",
+  "GET /api/bookings/:id",
+  "PATCH /api/bookings/:id",
+  "GET /api/bookings/:id/gallery",
+  "PUT /api/bookings/:id/gallery/selection",
+  "PATCH /api/bookings/:id/final-link",
+  "POST /api/bookings/:id/receive",
+  "GET /api/payments",
+  "POST /api/payments",
+  "GET /api/payments/:id",
+  "POST /api/payments/:id/confirm",
+  "GET /api/staff/jobs",
+  "PATCH /api/staff/jobs/:id",
+  "POST /api/bookings/:id/previews",
+  "GET /api/admin/accounts",
+  "POST /api/admin/accounts",
+  "GET /api/admin/settings",
+  "PUT /api/admin/settings",
+  "GET /api/notifications"
+ ],
+ "covered": [
+  "POST /api/auth/login",
+  "GET /api/auth/me",
+  "POST /api/auth/logout",
+  "GET /api/catalogue",
+  "GET /api/packages/:id",
+  "GET /api/conversations",
+  "POST /api/conversations",
+  "GET /api/conversations/:id",
+  "POST /api/conversations/:id/messages",
+  "POST /api/conversations/:id/proposal",
+  "POST /api/conversations/:id/proposal/respond",
+  "GET /api/schedule/resources",
+  "POST /api/schedule/clash-check",
+  "POST /api/bookings",
+  "GET /api/bookings",
+  "GET /api/bookings/:id",
+  "PATCH /api/bookings/:id",
+  "GET /api/bookings/:id/gallery",
+  "PUT /api/bookings/:id/gallery/selection",
+  "PATCH /api/bookings/:id/final-link",
+  "POST /api/bookings/:id/receive",
+  "GET /api/payments",
+  "POST /api/payments",
+  "GET /api/payments/:id",
+  "POST /api/payments/:id/confirm",
+  "GET /api/staff/jobs",
+  "PATCH /api/staff/jobs/:id",
+  "POST /api/bookings/:id/previews",
+  "GET /api/admin/accounts",
+  "POST /api/admin/accounts",
+  "GET /api/admin/settings",
+  "PUT /api/admin/settings",
+  "GET /api/notifications"
+ ],
+ "fails": 0
+}
