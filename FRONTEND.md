@@ -64,7 +64,7 @@ npm --prefix client run preview -- --host 127.0.0.1 --port 4173 --strictPort
 Kiểm thử tự động:
 - Helper điều hướng T08: `node --test client/src/utils/authRouting.test.js`
 - Logic validation T13: `npm --prefix client test` (`node --test tests/*.test.mjs`)
-- Browser G8 (khi đã build): `npm --prefix client run test:browser`
+- Browser G1/G2/G8 (khi đã build): `npm --prefix client run test:browser`; các browser test chạy tuần tự để dùng chung port mock an toàn.
 - Chuyển `MOCK_MODE` giữa `normal`, `slow`, `error`, `empty` để kiểm tra trạng thái chờ, Retry tại chỗ không reload trang và trạng thái rỗng. Bằng chứng browser G8 được lưu ở `checks/t13-*`.
 
 ## Giới hạn tích hợp hiện tại
@@ -83,3 +83,8 @@ source-map-js 1.3.0, esbuild 0.28.2. Không thêm direct dependency/override. Au
 exit 0, total 0; before/after ở `checks/t14-npm-audit*.json`. Build, 29 test, G8 21 browser +
 keyboard và Auth 28 browser PASS trên lock QA. Đây là bằng chứng trên PR #5, chưa được review/merge.
 Full G1–G11 vẫn chờ các màn nghiệp vụ T09–T12; không coi FRONTEND handoff này là T15 hoàn tất.
+
+Sau khi T08 merge vào `pa3`, browser tích hợp mới kiểm tra G1/G2/G8: build PASS,
+G8 14/14 ca, G1/G2 9/10 ca. Lỗi còn lại: logout từ protected deep link làm lần login khách
+sau đó quay về `/staff` (403); chi tiết ở
+`checks/t14-integrated-browser.log`. Đây là QA một phần, không phải nghiệm thu G1–G11.

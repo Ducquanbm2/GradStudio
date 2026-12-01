@@ -1,7 +1,7 @@
-# T14 — Bàn giao phần QA đã hoàn thiện, 2026-12-01
+# T14 — Bàn giao phần QA đã hoàn thiện một phần, 2026-12-01
 
 PR #5: https://github.com/Ducquanbm2/GradStudio/pull/5 (OPEN/Draft, không auto-merge).
-Đồng bộ T07/G8 đã merge bằng b6ba00b; giữ ba commit review cục bộ và cả hai phía log.
+Đồng bộ mới nhất với `origin/pa3` (`71c715f`, có T08/G1-G2); giữ log và lịch sử hai phía.
 
 ## Thay đổi reviewable
 
@@ -22,6 +22,19 @@ PR #5: https://github.com/Ducquanbm2/GradStudio/pull/5 (OPEN/Draft, không auto-
   trả kết quả thật. Không sửa product để chữa lỗi validation service.
 - docs/api/mock/checker/client/src không đổi do bản vá; dist rebuild không đổi bytes.
 - Full contract check T13 121/121,33/33,exit0 trên mock mới; API source giữ nguyên.
+
+### Kiểm tra tích hợp sau khi T08 merge
+
+- `npm --prefix client run test:browser`: production build PASS; G8 browser 14/14.
+- Browser G1/G2 có 10 ca: 9 PASS (catalogue API/ảnh; empty, error+Retry, slow/loading;
+  login sai; deep link; bốn role mặc định; slow/double-submit; responsive) và 1 FAIL.
+- Lỗi G2: sau khi login vào `/staff?source=home#jobs` rồi logout, đăng nhập tài khoản
+  khách kế tiếp vẫn bị chuyển về `/staff` và nhận 403.
+  TAP đầy đủ ở `checks/t14-integrated-browser.log`. Đây là lỗi sản phẩm cần chủ sở hữu
+  T07/T08 sửa; test cố ý giữ assertion để tái hiện, không thay đổi code của đồng đội.
+- `npm --prefix client test` và `node --test client/src/utils/authRouting.test.js` đều PASS.
+- PR #12/T13 và PR #13/T08 đã MERGED. GitHub hiện không liệt kê PR T09–T12; G3–G7,
+  G9–G11 vì thế vẫn chờ code và QA, nên PR #5 tiếp tục Draft.
 
 ## Còn chờ
 

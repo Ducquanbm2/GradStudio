@@ -1,0 +1,212 @@
+
+> gradstudio@1.0.0 test:browser
+> npm run build && node --test --test-concurrency=1 tests/browser/*.test.mjs
+
+
+> gradstudio@1.0.0 build
+> vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+node_modules/react-router/dist/development/index.mjs (11:0): Module level directives cause errors when bundled, "use client" in "node_modules/react-router/dist/development/index.mjs" was ignored.
+node_modules/react-router/dist/development/dom-export.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/react-router/dist/development/dom-export.mjs" was ignored.
+✓ 66 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.53 kB │ gzip:   0.35 kB
+dist/assets/index-jRuG8dxS.css   22.77 kB │ gzip:   5.01 kB
+dist/assets/index-BnX1Jhga.js   321.20 kB │ gzip: 103.48 kB
+✓ built in 1.58s
+TAP version 13
+# Subtest: G1 Home catalogue and G2 Login work across available modes and roles
+    # Subtest: G1 is public and renders catalogue data from the API
+    ok 1 - G1 is public and renders catalogue data from the API
+      ---
+      duration_ms: 2.402506
+      type: 'test'
+      ...
+    # Subtest: G1 keeps one main and one h1 with no horizontal overflow at 360/768/1280px
+    ok 2 - G1 keeps one main and one h1 with no horizontal overflow at 360/768/1280px
+      ---
+      duration_ms: 156.846639
+      type: 'test'
+      ...
+    # Subtest: G1 empty mode shows explicit empty states for API collections
+    ok 3 - G1 empty mode shows explicit empty states for API collections
+      ---
+      duration_ms: 238.582615
+      type: 'test'
+      ...
+    # Subtest: G1 error mode offers Retry and recovers in place after the mock returns to normal
+    ok 4 - G1 error mode offers Retry and recovers in place after the mock returns to normal
+      ---
+      duration_ms: 414.433699
+      type: 'test'
+      ...
+    # Subtest: G1 slow mode shows loading and sends one catalogue request
+    ok 5 - G1 slow mode shows loading and sends one catalogue request
+      ---
+      duration_ms: 2062.977945
+      type: 'test'
+      ...
+    # Subtest: G2 protected direct URL returns to the requested route after login
+    ok 6 - G2 protected direct URL returns to the requested route after login
+      ---
+      duration_ms: 749.412892
+      type: 'test'
+      ...
+    # Subtest: G2 next account after logout uses its own home, not the previous protected route
+    not ok 7 - G2 next account after logout uses its own home, not the previous protected route
+      ---
+      duration_ms: 600.012141
+      type: 'test'
+      location: '/home/tran-nhat-truong/TranNhatTruong/TranNhatTruong_2026-2027/HK1_2026-2027/Web/main_project/GradStudio/client/tests/browser/home-login.test.mjs:198:19'
+      failureType: 'testCodeFailure'
+      error: |-
+        Customer login after logout should open its own home: {"path":"/staff","role":"Linh · Khách hàng","alert":"403Không có quyền truy cậpTài khoản hiện tại không được phép mở khu vực này.Về khu vực của tôi"}
+        + actual - expected
+
+        + '/staff'
+        - '/review'
+
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: '/review'
+      actual: '/staff'
+      operator: 'strictEqual'
+      stack: |-
+        TestContext.<anonymous> (file:///home/tran-nhat-truong/TranNhatTruong/TranNhatTruong_2026-2027/HK1_2026-2027/Web/main_project/GradStudio/client/tests/browser/home-login.test.mjs:211:14)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async TestContext.<anonymous> (file:///home/tran-nhat-truong/TranNhatTruong/TranNhatTruong_2026-2027/HK1_2026-2027/Web/main_project/GradStudio/client/tests/browser/home-login.test.mjs:198:5)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+      ...
+    # Subtest: G2 successful demo login routes each role to its default home
+    ok 8 - G2 successful demo login routes each role to its default home
+      ---
+      duration_ms: 2035.273174
+      type: 'test'
+      ...
+    # Subtest: G2 slow login disables submit and sends only one login request
+    ok 9 - G2 slow login disables submit and sends only one login request
+      ---
+      duration_ms: 2133.993893
+      type: 'test'
+      ...
+    # Subtest: G2 Login has one main/h1 and no horizontal overflow at 360/768/1280px
+    ok 10 - G2 Login has one main/h1 and no horizontal overflow at 360/768/1280px
+      ---
+      duration_ms: 2265.88727
+      type: 'test'
+      ...
+    1..10
+not ok 1 - G1 Home catalogue and G2 Login work across available modes and roles
+  ---
+  duration_ms: 11604.561442
+  type: 'test'
+  location: '/home/tran-nhat-truong/TranNhatTruong/TranNhatTruong_2026-2027/HK1_2026-2027/Web/main_project/GradStudio/client/tests/browser/home-login.test.mjs:16:1'
+  failureType: 'subtestsFailed'
+  error: '1 subtest failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: staff job forms recover from validation, network and session failures
+    # Subtest: HTTP400 keeps the date and links the field message
+    ok 1 - HTTP400 keeps the date and links the field message
+      ---
+      duration_ms: 110.535037
+      type: 'test'
+      ...
+    # Subtest: Retry clears stale field errors without reloading or signing in again
+    ok 2 - Retry clears stale field errors without reloading or signing in again
+      ---
+      duration_ms: 224.274579
+      type: 'test'
+      ...
+# Native date fixture: {"value":"","badInput":true}
+    # Subtest: native impossible dates are rejected before a list request
+    ok 3 - native impossible dates are rejected before a list request
+      ---
+      duration_ms: 69.19949
+      type: 'test'
+      ...
+    # Subtest: View all clears native and server validation errors
+    ok 4 - View all clears native and server validation errors
+      ---
+      duration_ms: 178.458507
+      type: 'test'
+      ...
+    # Subtest: network failures have a Vietnamese message and no automatic retry
+    ok 5 - network failures have a Vietnamese message and no automatic retry
+      ---
+      duration_ms: 65.370664
+      type: 'test'
+      ...
+    # Subtest: Retry recovers the same session from a network failure
+    ok 6 - Retry recovers the same session from a network failure
+      ---
+      duration_ms: 220.267934
+      type: 'test'
+      ...
+    # Subtest: HTTP500 stays a general error and does not mark the date invalid
+    ok 7 - HTTP500 stays a general error and does not mark the date invalid
+      ---
+      duration_ms: 240.320293
+      type: 'test'
+      ...
+    # Subtest: failed status requests keep the selection and use a Vietnamese error
+    ok 8 - failed status requests keep the selection and use a Vietnamese error
+      ---
+      duration_ms: 19.466311
+      type: 'test'
+      ...
+    # Subtest: status HTTP403 keeps values and displays the server explanation
+    ok 9 - status HTTP403 keeps values and displays the server explanation
+      ---
+      duration_ms: 70.814104
+      type: 'test'
+      ...
+    # Subtest: status HTTP404 keeps values and displays the server explanation
+    ok 10 - status HTTP404 keeps values and displays the server explanation
+      ---
+      duration_ms: 67.109318
+      type: 'test'
+      ...
+    # Subtest: status HTTP409 keeps values and displays the server explanation
+    ok 11 - status HTTP409 keeps values and displays the server explanation
+      ---
+      duration_ms: 70.606532
+      type: 'test'
+      ...
+    # Subtest: network upload failures retain the file and never retry automatically
+    ok 12 - network upload failures retain the file and never retry automatically
+      ---
+      duration_ms: 80.694138
+      type: 'test'
+      ...
+    # Subtest: pending uploads block double submit and update from the successful response
+    ok 13 - pending uploads block double submit and update from the successful response
+      ---
+      duration_ms: 230.038386
+      type: 'test'
+      ...
+    # Subtest: HTTP401 clears the protected session and remains signed out after F5
+    ok 14 - HTTP401 clears the protected session and remains signed out after F5
+      ---
+      duration_ms: 144.629403
+      type: 'test'
+      ...
+    1..14
+ok 2 - staff job forms recover from validation, network and session failures
+  ---
+  duration_ms: 2907.538284
+  type: 'test'
+  ...
+1..2
+# tests 26
+# suites 0
+# pass 24
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 15235.968628

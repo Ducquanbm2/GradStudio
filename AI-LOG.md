@@ -667,3 +667,19 @@ Request: Review rồi merge hai PR mở (`#12 feat/truong-g8-staff` và `#13 fea
 Kept: Giữ nguyên `docs/api/`, `mock/`, `main` PA#2 `a8d7717`, toàn bộ lịch sử PA#2 và tất cả các mục nhật ký/prompt của cả hai nhánh theo thứ tự thời gian (không bỏ mục nào khi xử lý conflict `AI-LOG.md` và `brief.md`).
 Changed: Review PR #12 xác nhận Tailwind v4 (`tailwindcss` `4.3.5`, `@tailwindcss/vite` `4.3.5`) cài đặt qua `npm --prefix client ci --ignore-scripts` với `client/vite.config.js` plugin và `client/src/tailwind.css` (tách `theme` + `utilities`, không bật Preflight, đưa `styles.css` vào `layer(components)`). Merge PR #12 (`904ea12`) vào `pa3` và cài lockfile; tiếp tục merge PR #13 (`06d140a`) vào `pa3` và xử lý xung đột tại `client/src/main.jsx` (giữ `Home`, `Login`, `StaffJobs` và `import './tailwind.css'`, bỏ import `Services` dư), `FRONTEND.md`, `AI-LOG.md`, `brief.md` (đánh số lại tuần tự Prompt 16–17 cho T08 sau Prompt 11–15 của T13, append Prompt 18), và rebuild lại `client/dist/`. Kiểm chứng sau hợp nhất: `npm --prefix client run build` PASS (`index-jRuG8dxS.css` 22.77 kB gồm đủ `layer(components)` cho `.home-*`/`.login-*` và `layer(utilities)` cho G8, không Preflight), `node --test client/src/utils/authRouting.test.js` PASS (6/6), `npm --prefix client test` PASS (6/6), `npm --prefix client run test:browser` PASS (15/15 ca G8 kèm đăng nhập qua `Login.jsx`), smoke test headless Chrome cho `/` và `/login` qua `normal`/`error`/`empty` ở 360/768/1280px PASS (0 overflow, 1 `h1`, 1 `main`, 0 console exception), `git diff -- docs/api mock` trống và `git diff --check` sạch. Push `pa3` lên `origin/pa3`.
 Rejected: Không bỏ qua `import './tailwind.css'` hoặc bật Preflight làm vỡ style G1/G2/T07; không giữ `Services.jsx` trong router chính; không sửa `docs/api/` hay `mock/`.
+
+### 2026-12-01 — T14: đối chiếu tiến độ nhóm và kiểm tra G1/G2 sau T08
+Tool: Codex.
+Request: Kiểm tra các thành viên đã bàn giao đến đâu và hoàn thành phần QA của Trường trong phạm vi có thể.
+Kept: Nhánh `fix/qa-integration`, PR #5 Draft, quy tắc đồng đội review/merge; không sửa sản phẩm T07/T08 của Quân, không merge PR vào `pa3`.
+Changed: Fetch GitHub xác nhận PR #12 (T13/G8) và #13 (T08/G1-G2) đã MERGED; không thấy PR/nhánh T09-T12. Đồng bộ `pa3` mới nhất `71c715f` vào nhánh QA. Thêm browser QA G1/G2: 9/10 ca PASS; lỗi logout từ `/staff?source=home#jobs` giữ `history.state.usr.from`, khiến login khách kế tiếp quay về `/staff` và nhận 403. G8 browser 14/14, build, `npm --prefix client test` và Auth routing test PASS. Lưu TAP tại `checks/t14-integrated-browser.log`; cập nhật qa-matrix, blocker/progress, FRONTEND và trạng thái Trường. T14 full còn chờ lỗi logout được xử lý và màn G3-G7/G9-G11 từ T09-T12.
+Rejected: Không sửa auth/router của đồng đội trong nhánh QA, không đánh dấu G2/full T14 PASS, không nâng PR #5 khỏi Draft và không tự merge vào `pa3`.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng trong lượt này.
+
+### 2026-12-01 — Review T14 QA và giữ PR ở Draft
+Tool: Codex.
+Request: Review lại thay đổi QA vừa làm, cải thiện nếu cần, tiếp tục công việc và không tự merge.
+Kept: Không merge PR #5 vào `pa3`, không sửa source T07/T08 của đồng đội; giữ commit đồng bộ `pa3` `aa7acb2` chỉ trên nhánh cá nhân `fix/qa-integration`.
+Changed: Review regression test phát hiện assertion ban đầu đọc state nội bộ và chỉ đo nút có class `.button`; đổi sang kiểm tra đường đi thực tế sau logout rồi login tài khoản khách, và đo toàn bộ button/link trong `main`. Suite phát hiện thêm lỗi dọn Chrome profile (`ENOTEMPTY`); khởi chạy Chrome trong process group riêng, dừng cả nhóm và retry khi xóa profile. Chạy lại: build PASS, G8 14/14, G1/G2 9/10; lỗi còn lại khách bị đưa vào `/staff` rồi nhận 403. Log hiện tại ở `checks/t14-integrated-browser.log`.
+Rejected: Không đổi kỳ vọng test để che lỗi logout, không đánh dấu T14 đạt, không merge vào `pa3`.
+By hand: Không quan sát thấy chỉnh sửa thủ công của người dùng.

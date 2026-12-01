@@ -246,3 +246,7 @@ Hãy review rồi merge 2 pr vào nhánh PA#3 giúp tôi. Đặc biệt để ý
 ## Prompt 19 (Kiểm tra tiến độ nhóm để tiếp tục T14)
 
 kiểm tra tình hình xem các người khác đã làm đủ chưa để hoàn thành nốt phần việc của mình
+
+## Prompt 20 (Review T14 và không tự merge)
+
+review lại xem nãy giờ luna làm gì rồi tiến hành chỉnh sửa cải tiến nếu cần sau đó tiến hành làm tiếp, kh dc tự ý merger gì nhé
