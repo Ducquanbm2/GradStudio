@@ -359,3 +359,11 @@ Kept: Review head 18cb146 và 28 ca browser PASS, Gate 2 mock, nhánh feat/truon
 Changed: Merge PR #9 vào pa3 bằng merge commit 24d5747 khóa đúng head, ff pa3 local và merge vào nhánh G8; giữ cả hai phía AI-LOG có backup. Helper merge ở /tmp từ lượt cũ không còn, dùng git merge trực tiếp rồi chỉ giải quyết AI-LOG. Người dùng hỏi Tailwind là gì; giải thích class CSS và nhận đồng ý thêm Tailwind vào build/tài liệu. Kế hoạch G8 chia lát RED/logic/forms/browser/review.
 Rejected: Không tự thêm dependency trước đồng ý; không viết Auth/Router khác T07, không sửa mock/contract để khớp FE; chưa nhận G8 hay toàn QA hoàn thiện.
 By hand: Không quan sát thấy thay đổi thủ công của người dùng.
+
+### 2026-12-01 — T13 test RED validation trước code
+Tool: Codex.
+Asked for: Triển khai phần Staff G8 sau merge T07.
+Kept: Giới hạn JPEG/PNG 1–5242880 byte, tên 1–100 ký tự, ngày thật và ba trạng thái từ contract T05.
+Changed: Viết 5 test logic bằng node:test; chạy RED đúng nguyên nhân validation.js chưa tồn tại (ERR_MODULE_NOT_FOUND), không skip test. Kiểm tra npm registry Tailwind/Vite plugin 4.3.5 tương thích Vite 7; dependency mới đã được người dùng cho phép.
+Rejected: Không viết validation mock thay đổi hoặc xóa test biên để làm xanh; không cài thư viện UI/test ngoài phạm vi đã duyệt.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng.
