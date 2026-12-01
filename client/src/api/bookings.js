@@ -33,3 +33,11 @@ export function updateBookingFinalLinkApi(bookingId, payload) {
     body: payload,
   });
 }
+
+export function listBookingPaymentsApi({ bookingId, status, signal } = {}) {
+  const params = new URLSearchParams();
+  if (bookingId) params.set('bookingId', bookingId);
+  if (status) params.set('status', status);
+  const query = params.toString();
+  return apiClient(query ? `/api/payments?${query}` : '/api/payments', { signal });
+}

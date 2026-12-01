@@ -18,7 +18,7 @@ const navigationByRole = {
   staff: [{ to: '/staff', label: 'Công việc của tôi' }],
   admin: [
     { to: '/advice', label: 'Tư vấn và lịch' },
-    { to: '/admin', label: 'Khu vực Admin' },
+    { to: '/admin', label: 'Quản lý Booking' },
   ],
   superadmin: [{ to: '/superadmin', label: 'Quản trị hệ thống' }],
 };
