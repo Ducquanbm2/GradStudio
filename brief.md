@@ -148,3 +148,8 @@ Tailwind là gì giải thích cho tôi trước
 ## Prompt 8 (Tiếp tục QA sau khi merge T07/G8)
 
 tiến hành merger vào và làm phần của mình đi
+
+
+## Prompt 9 (Phần Trường phải chờ người khác review và merge)
+
+đừng tự merger, phần của mình thì làm sao xong tạo pr để người khác review để merger

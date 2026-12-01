@@ -81,3 +81,11 @@ Các ghi chú chờ T07/T13 cũ là lịch sử. Full G1–G11 vẫn chờ các 
 3. Build + test29 + G8/browser, Auth hồi quy trên lock mới; npm audit exit0 mới đóng QA-03.
 4. Update dependency/runs trong FRONTEND.md, checklist/blockers/PR #5 đúng tiến độ;
    giữ draft cho tới đủ G1–G11, main PA#2 nguyên trạng.
+
+
+## Quyền merge cập nhật — 2026-12-01
+
+Theo chỉ dẫn mới: phần Trường chỉ hoàn thiện → kiểm tra → push → PR,
+**người khác review và merge**. Không tự merge PR cá nhân hoặc bật auto-merge.
+T07/PR #9 và G8/PR #4 đã merge trước chỉ dẫn này; báo rõ trong status/log,
+không tự rewrite/revert lịch sử chia sẻ. PR #5 giữ OPEN/Draft khi còn G1–G11 chưa đủ.
