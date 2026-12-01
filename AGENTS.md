@@ -90,6 +90,8 @@
 - **Do NOT** use identifiable photos of real people without permission, **do NOT** use floating chat widgets that obscure content at `360px`, **do NOT** use `!important` or `overflow-x: hidden` to mask layout overflow, and **do NOT** create dead links or non-functional controls.
 - **Do NOT** alter business test facts, **do NOT** squash multiple major milestones into a single commit, **do NOT** rewrite Git history, **do NOT** push to remote repositories unless explicitly instructed, **do NOT** commit real credentials or personal information, and **do NOT** report unverified test results.
 
+- **Trường's task PRs:** Push the task branch and open/update its PR; another teammate must review and merge it. Do not merge these PRs yourself or enable auto-merge.
+
 ## 5. Protocol for Automatic Updates to `AI-LOG.md`
 
 After completing every code or documentation task, the AI assistant **must automatically update `AI-LOG.md`**:

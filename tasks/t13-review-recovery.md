@@ -1,0 +1,55 @@
+# T13 — Khôi phục quy trình review G8
+
+Ngày: 2026-12-01. Yêu cầu: hoàn lại merge G8/PR #4 chưa được đồng đội review.
+Không đổi main hoặc tự merge PR. PR #4 đã merged nên không thể mở lại như PR chưa merge.
+
+## Các mốc đã xác minh
+
+- pa3: 95da6d504f6777d8ca9e9e58ef6f6903c3926698, merge PR #4.
+- Parent đầu: 24d5747b48fc5160fca3bc80f85b276990ee0e95, merge T07/PR #9.
+- G8 gốc: f7b7c4c791119a8aca56e494596cebf4fde25110, feat/truong-g8-staff.
+- QA: cf02dc7, PR #5 OPEN/Draft; chưa đưa các bản vá dependency vào pa3.
+- Main: a8d771711141e3bcf576624660f10758257f0773, PA#2.
+
+## Kế hoạch thực hiện
+
+1. Từ origin/pa3, nhánh fix/truong-revert-g8-merge tạo commit revert merge #4,
+   chọn parent 1 để giữ T07. Hoàn tác client source/config/lock/dist và phần hướng dẫn
+   G8 trong FRONTEND.md về T07; giữ AI-LOG, brief và bằng chứng/plan T13 như lịch sử.
+2. Kiểm tra diff client/FRONTEND so với 24d5747; docs/api/mock/checker phải giữ nguyên.
+   Cài đúng lock nhánh hoàn tác, build và chạy mock tests. Không nhận full G1–G11 đã đạt.
+3. Push nhánh hoàn tác, mở PR base pa3. Chỉ người khác review và merge bằng Create a
+   merge commit. Cho tới khi họ merge, pa3 vẫn chứa G8; không báo là đã hoàn tác pa3.
+4. Trên đúng nhánh feat/truong-g8-staff, fast-forward đến nhánh hoàn tác rồi tạo
+   commit hoàn tác commit revert, giữ append-only logs và quy tắc review. Nhờ đó
+   G8 có commit mới để trở lại khi revert đã vào pa3; không force-push/cherry-pick
+   toàn bộ lịch sử hoặc đổi nhánh của task. Kiểm tra client/FRONTEND khớp G8 gốc.
+5. Push nhánh G8 đã chuẩn bị, mở PR thay thế base pa3 ở trạng thái Draft và ghi
+   phụ thuộc PR hoàn tác. Trước khi revert được merge, diff client của PR mới
+   chưa hiện G8 vì pa3 vẫn chứa G8 gốc; không đánh dấu ready hoặc duyệt lúc này.
+   Sau khi đồng đội merge PR hoàn tác, merge-base của PR thay thế sẽ là commit
+   revert, diff G8 sẽ xuất hiện đầy đủ. Fetch origin, kiểm tra diff và conflict;
+   chỉ chuyển ready khi diff đúng, rồi chờ người khác review và merge. Nếu cần
+   đồng bộ pa3, dùng merge commit và giữ prompt/log ở hai phía.
+6. Giữ PR #5 draft, ghi dependency chờ G8 review lại. QA phải đồng bộ pa3 và bản
+   G8 mới sau khi G8 được duyệt; không dùng PR QA để đưa G8 trở lại trước review.
+
+## Giới hạn
+
+Khi pa3 vẫn chứa G8 gốc, PR G8 thay thế base pa3 chưa có diff client đầy đủ.
+PR này chỉ là Draft để theo dõi phụ thuộc; PR hoàn tác phải được người khác
+duyệt/merge trước, sau đó mới được review G8. Không trỏ PR vào nhánh tạm hoặc
+tự merge để vượt bước review này.
+Các bằng chứng T13 lưu lại thuộc bản G8 đã chạy trước đây, có ngày/mốc trong log.
+
+## Kết quả thực hiện
+
+Nhánh hoàn tác: client/ và FRONTEND.md khớp 24d5747; dist build lại khớp byte.
+24/24 mock tests, build và 29 Auth/rollback browser cases PASS, không runtime exception.
+Kiểm tra Staff placeholder, không gọi endpoint G8; ba viewport và bốn modes.
+Contract/mock/checker không đổi, AI-LOG/brief giữ nguyên prefix lịch sử.
+Lượt npm ci có audit tự động chờ mạng đã dừng; cài lại chính lock từ cache với
+--offline --ignore-scripts --no-audit --no-fund rồi kiểm tra build. Không nhận audit
+nhánh T07 là sạch; bản vá audit riêng vẫn trên PR #5 chờ review.
+Bằng chứng mới: checks/t13-revert-{build,tests,auth}.log, t13-revert-auth.json,
+t13-revert-verification.json. Chưa có full G1–G11; pa3 và main chưa đổi.

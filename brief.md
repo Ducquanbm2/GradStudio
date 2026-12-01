@@ -143,3 +143,18 @@ Tailwind là gì giải thích cho tôi trước
 ### Chấp thuận thêm Tailwind
 
 Đồng ý thêm Tailwind vào build và ghi tài liệu
+
+
+## Prompt 8 (Tiếp tục QA sau khi merge T07/G8)
+
+tiến hành merger vào và làm phần của mình đi
+
+
+## Prompt 9 (Phần Trường phải chờ người khác review và merge)
+
+đừng tự merger, phần của mình thì làm sao xong tạo pr để người khác review để merger
+
+
+## Prompt 10 (Hoàn tác lần merge G8 để chờ đồng đội review)
+
+G8/PR #4 đã merge trước chỉ dẫn mới của bạn. Sau chỉ dẫn đó, mình chưa merge thêm PR nào; `main` giữ nguyên. cái này hoàn lại để chỉ tạo pr để người khác duyệt được không vì nhóm trưởng quy định ch dducojw review thì k dc merger
