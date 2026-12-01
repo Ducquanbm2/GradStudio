@@ -74,3 +74,13 @@ Kiểm thử tự động:
 ## Giới hạn tích hợp hiện tại
 
 - Chưa bao gồm nút hiện/ẩn mật khẩu, bộ lọc `?serviceId=` trên catalogue, và các màn nghiệp vụ G3–G7, G9–G11 ở các task khác.
+
+
+## Sửa G10 — danh sách sau hủy và response đến muộn
+
+Sau cập nhật booking, danh sách được đối chiếu với filter đang có hiệu lực; count lấy
+trực tiếp từ danh sách. Hủy trong Đã đặt lịch loại đúng booking; Tất cả giữ nhãn Đã hủy;
+đổi filter trong lúc chờ vẫn nhận kết quả khớp. Response của booking cũ không thay chi tiết
+booking đang mở. Không F5 hoặc đổi API. Test focused 10/10, browser gốc trên nhánh T12
+46/46, bốn unit files PASS. Xem checks/g10-filter-*.log; commit dùng danh tính Trường
+là người thực hiện theo yêu cầu làm cả ba phần, PR sửa mới cần đồng đội review.

@@ -564,3 +564,11 @@ Request: Thực hiện bản sửa G10 sau khi đã lưu test RED.
 Kept: API/schema/mock, UI form và các quy tắc khóa booking nguyên trạng.
 Changed: applyInPlaceBookingUpdate chỉ đổi chi tiết/announcement khi id đang chọn khớp response; cập nhật danh sách bằng id, áp filter hiện hành và giữ thứ tự API. Trường hợp người dùng đổi sang filter Đã hủy trong lúc PATCH pending có thể nhận booking vừa khớp mà không F5. FinalLink compact response được merge với booking đầy đủ tại card trước khi cập nhật danh sách. Chạy test browser G10 đạt 10/10 TAP nodes (chín ca con và test cha), giữ input/danh sách khi 400/409/500/network; production build PASS. Lưu GREEN và giữ RED bốn lỗi trước sửa.
 Rejected: Không thêm count state độc lập, không reload trang hoặc thay dữ liệu API; không áp response booking cũ lên chi tiết booking mới.
+
+
+### 2026-12-01 — G10: kiểm tra hồi quy và công bố PR sửa
+Tool: Codex.
+Request: Hoàn thiện phần Việt theo kế hoạch ba phần.
+Kept: Mã ngoài AdminBookings, contract/mock/checker và dependency nguyên trạng.
+Changed: Chạy nguyên npm browser của nhánh T12 có test mới đạt 46/46, không skip/cancelled và tự kết thúc; bốn validation files PASS. Lưu GREEN toàn lệnh cùng RED/GREEN focused, cập nhật FRONTEND. Review xác nhận finalLink compact vẫn giữ dữ liệu card đầy đủ và đổi lịch vẫn qua ca cũ. Đẩy feat/viet-g10-g11, mở PR sửa mới vào pa3 thay vì mở lại PR16 đã merge.
+Rejected: Không thay số liệu seed, không đưa T09 vào nhánh sửa G10; không merge PR hoặc nhận T14 tích hợp đã đạt.
