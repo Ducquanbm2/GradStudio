@@ -12,7 +12,13 @@
 - [ ] 360/768/1280px: không overflow, tap 44px, label/focus/semantic/contrast.
 - [ ] Rendered HTML Nu 0 lỗi và console 0 lỗi, có output thật.
 - [x] Đối chiếu bằng chứng full checker PASS trên seed sạch từ T06; source mock/contract sau merge giữ nguyên.
-- [ ] Xử lý audit 4 high/1 low theo checks/t14-blockers.md rồi chạy lại audit.
+- [x] Sửa audit trên PR #5: exit0/total0, build/tests/Auth/G8/Nu hồi quy PASS.
+- [ ] Người khác review/merge patch; không tự merge hoặc bật auto-merge.
 - [ ] Chủ màn sửa lỗi, QA tái kiểm tra, commit bằng chứng/AI-LOG.
 
 Các mục PASS có bằng chứng T06/build/proxy cụ thể; không suy diễn UI, browser hoặc T14 hoàn thiện từ kết quả nền.
+
+
+Cập nhật 2026-12-01: T07/G8 đã merge. G8 đã qua 21 browser + keyboard, Auth28,
+29 tests và Nu6; các ô kiểm thử **toàn app** vẫn chưa tick vì thiếu màn.
+Chỉ push/cập nhật PR #5 để đồng đội review; main giữ PA#2.

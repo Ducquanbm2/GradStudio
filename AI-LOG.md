@@ -514,3 +514,12 @@ Kept: Vite 7.3.8, Tailwind được duyệt, các direct dependency còn lại v
 Changed: npm update --ignore-scripts cập nhật esbuild0.28.2/postcss8.5.34/nanoid3.3.20/source-map-js1.3.0 cùng binary esbuild trong semver cho phép. npm audit --json exit0, total0 so với baseline4 high/1low; giữ before và thêm after. Lock review không thêm direct dependency/override. Build/29 tests/21 G8 browser+keyboard/28 Auth browser PASS. Nu HTTPS lần đầu reset kết nối; thử lại curl có xác minh TLS và retry, sáu rendered HTML sau lock mới Nu0. Lưu bằng chứng và ghi dependency trong FRONTEND.md; không sửa code vì lỗi test service.
 Rejected: Không audit fix --force, nâng major Vite, sửa contract/mock hoặc tự merge PR; không nhận full G1–G11 đã đạt do các màn còn thiếu.
 By hand: Không quan sát thấy thay đổi thủ công của người dùng.
+
+
+### 2026-12-01 — Bàn giao QA qua PR cho reviewer khác
+Tool: Codex.
+Asked for: Phần Trường phải hoàn thiện, push/PR để người khác review và merge, không tự merge.
+Kept: PR #5 OPEN/Draft, autoMergeRequest null, main PA#2; T07/G8 đã merge trước chỉ dẫn mới được ghi minh bạch.
+Changed: Cập nhật quy tắc vào AGENTS.md, matrix/checklist/status/blockers theo kết quả thật. QA-01 đã giải quyết; audit QA-03 vá sạch trên nhánh QA và chờ review; QA-02 thiếu các màn còn lại. Lưu t14-progress.md với giới hạn nghiệm thu, chuẩn bị push/cập nhật PR #5. Không tuyên bố PR đã merge hoặc T14 hoàn tất.
+Rejected: Không tiếp tục merge theo quyền cũ hoặc bật auto-merge; không nhận mock/API/G8 PASS là full G1–G11 PASS.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng.

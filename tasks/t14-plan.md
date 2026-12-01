@@ -89,3 +89,11 @@ Theo chỉ dẫn mới: phần Trường chỉ hoàn thiện → kiểm tra → 
 **người khác review và merge**. Không tự merge PR cá nhân hoặc bật auto-merge.
 T07/PR #9 và G8/PR #4 đã merge trước chỉ dẫn này; báo rõ trong status/log,
 không tự rewrite/revert lịch sử chia sẻ. PR #5 giữ OPEN/Draft khi còn G1–G11 chưa đủ.
+
+
+## Kết quả QA có thể thực hiện ngày 2026-12-01
+
+QA-01 đã giải quyết, QA-03 được sửa trên nhánh QA (npm audit0), QA-02 còn mở.
+Build +29 test, Auth28, G8(21+keyboard) PASS sau lock mới, 6 rendered HTML Nu0.
+Bằng chứng t14-patched-*, t14-auth-regression.json, t14-g8-regression/; full G1–G11
+chưa đủ màn nên PR #5 giữ draft và chờ người khác review/merge, không auto-merge.
