@@ -324,3 +324,12 @@ Kept: PR #3 MERGED vào pa3 bằng 597ba56 có hai parent, lịch sử từng b�
 Changed: Push nhánh T13/PR #4 và QA/PR #5, cập nhật mô tả thật: Gate 2 đã đạt, T13 thiếu T07; T14 có baseline build/proxy và audit đang mở, checklist tách phần đã kiểm chứng khỏi UI chờ. Giữ draft cho hai task chưa hoàn tất. npm ci cài đúng lock với ignore-scripts, không đổi manifest/lock/dist; không có dependency mới.
 Rejected: Không merge PR #4/#5 chưa đủ điều kiện, không force-push/squash/rebase, không công bố UI/Nu/console/viewport hoặc toàn bộ PA#3 hoàn thiện.
 By hand: Không quan sát thấy thay đổi thủ công của người dùng.
+
+
+### 2026-12-01 — Kiểm tra tiến độ Git của đồng đội
+Tool: Codex.
+Asked for: Kiểm tra tiến độ của các đồng đội trên Git.
+Kept: Bảng phân công Google Sheets và trạng thái Git thực tế; phân biệt có code được push, PR đóng và PR đã merge.
+Changed: Fetch origin --prune, đối chiếu toàn bộ remote heads/PR/commit và bảng phân công mới đọc. Quân đã push T07 b4c8182 trên feat/quan-core-auth với Auth/API/Router/Layout/LoginPage/StateViews và react-hook-form; PR #7 được Ducquanbm2 đóng lúc 2026-12-01T07:12:21Z, mergedAt null, chưa vào pa3. T01/T02/T03 và T04 của Việt đã tích hợp; chưa thấy remote branch hoặc màn T08/T09/T10/T11/T12/T15 được push đầy đủ. Các landing admin/staff/superadmin của T07 là placeholder, không nhận là màn nghiệp vụ hoàn thiện. pa3 vẫn 597ba56; main vẫn a8d7717. Chỉ ghi log kiểm tra cục bộ trên nhánh QA, không sửa source, merge/reopen PR, push hoặc chạy lại nghiệm thu T07 trong tác vụ đọc tiến độ.
+Rejected: Không coi PR CLOSED là MERGED, không suy ra đồng đội chưa làm ở máy riêng từ việc chưa thấy push; không dùng checkbox nghiệm thu trong body PR làm bằng chứng test đã chạy ở lượt này.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng trong tác vụ này.
