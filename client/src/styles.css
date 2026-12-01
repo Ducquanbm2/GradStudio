@@ -44,9 +44,9 @@ h2 { font-size: clamp(1.375rem, 2.5vw, 1.875rem); letter-spacing: -.03em; }
 h3 { font-size: 1.125rem; }
 
 a { color: var(--primary); }
-button, input { font: inherit; }
+button, input, select, textarea { font: inherit; }
 
-a:focus-visible, button:focus-visible, input:focus-visible {
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
   outline: 3px solid var(--blue-ink);
   outline-offset: var(--space-1);
 }
@@ -770,6 +770,197 @@ a:focus-visible, button:focus-visible, input:focus-visible {
 
   .login-layout {
     grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    gap: var(--space-6);
+  }
+}
+
+/* Chat & Booking Request (G3, G6) */
+.chat-page {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.chat-page-header {
+  gap: var(--space-2);
+}
+
+.chat-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.chat-sidebar,
+.chat-main-column,
+.chat-thread-panel {
+  min-inline-size: 0;
+}
+
+.chat-conv-list,
+.chat-message-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--space-3);
+}
+
+.chat-conv-link {
+  display: grid;
+  gap: var(--space-2);
+  min-block-size: var(--target);
+  padding: var(--space-3);
+  border: 1px solid var(--neutral-line);
+  border-radius: var(--radius-sm);
+  background: var(--neutral);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.chat-conv-link:hover {
+  border-color: var(--fresh-blue);
+  background: var(--blue-light);
+}
+
+.chat-conv-link.is-active {
+  border-color: var(--primary);
+  background: var(--blue-light);
+}
+
+.chat-conv-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.chat-conv-preview {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.chat-date-time-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.chat-textarea {
+  min-block-size: 5.5rem;
+  resize: vertical;
+}
+
+.chat-fieldset {
+  margin: 0;
+  padding: var(--space-3);
+  min-inline-size: 0;
+  border: 1px solid var(--neutral-line);
+  border-radius: var(--radius-sm);
+  background: var(--neutral);
+  display: grid;
+  gap: var(--space-2);
+}
+
+.chat-legend {
+  padding-inline: var(--space-1);
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.chat-checkbox-group,
+.chat-radio-group {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.chat-checkbox-option,
+.chat-radio-option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-block-size: var(--target);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--neutral-line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.chat-checkbox-option input,
+.chat-radio-option input {
+  flex: none;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+}
+
+.chat-proposal-card {
+  background: var(--blue-light);
+  border-color: var(--fresh-blue);
+}
+
+.chat-booking-banner,
+.chat-info-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--neutral);
+}
+
+.chat-message-item {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--neutral-line);
+  border-radius: var(--radius-sm);
+  background: var(--neutral);
+}
+
+.chat-message-item.is-self {
+  border-color: var(--line);
+  background: var(--blue-light);
+}
+
+.chat-message-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+}
+
+.chat-message-body {
+  white-space: pre-wrap;
+}
+
+.chat-composer-form {
+  padding-block-start: var(--space-4);
+  border-block-start: 1px solid var(--neutral-line);
+}
+
+.chat-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+@media (min-width: 48rem) {
+  .chat-date-time-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64rem) {
+  .chat-workspace {
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
     gap: var(--space-6);
   }
 }
