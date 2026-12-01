@@ -11,4 +11,7 @@
 - [x] 6 rendered HTML Nu 0 errors, build/dist cuối, review diff docs/api/mock giữ nguyên.
 - [x] AI-LOG và prompt/consent trong brief.md, bằng chứng checks/t13-*.
 
-Publication: push PR #4 vào pa3, ready rồi Create a merge commit khi head review sạch.
+Publication cập nhật 2026-12-01: PR #4 đã merge khi chưa được đồng đội review.
+Đang đề nghị hoàn tác bằng PR riêng; sau đó tạo PR G8 mới từ feat/truong-g8-staff
+vào pa3 để người khác review và merge. Xem tasks/t13-review-recovery.md.
+Các dấu kiểm trên là bằng chứng triển khai/lượt test trước hoàn tác, không phải phê duyệt của đồng đội.

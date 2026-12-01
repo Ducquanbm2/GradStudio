@@ -400,3 +400,21 @@ Kept: Staff G8, Tailwind được duyệt, role/contract-first và các commit r
 Changed: Source cuối qua 29/29 logic/mock tests; 21 browser và 1 keyboard/typography PASS, ba viewport không tràn, controls >=44px, text >=16px, contrast tokens >=4.5. Sáu HTML React rendered qua Nu API đều 0 errors. Full strict checker trên seed mới 121/121 và 33/33, exit 0. Build/dist cuối, review 5 trục và diff contract/mock/checker giữ nguyên; diff phát hiện whitespace cuối dòng trong HTML snapshot từ template, chỉ chuẩn hóa whitespace rồi Nu lại 6/6 vẫn 0 errors; lưu bằng chứng thật và cập nhật checklist/status.
 Rejected: Không nhận T14/G1–G11 hoặc dependency audit đã hoàn thiện, không squash/rebase/force-push; không bỏ kiểm tra focus/biên hoặc sửa API để khớp FE.
 By hand: Không quan sát thấy thay đổi thủ công của người dùng.
+
+
+### 2026-12-01 — Chuẩn bị PR hoàn tác lần merge G8 chưa được đồng đội duyệt
+Tool: Codex.
+Asked for: Hoàn lại lần merge G8/PR #4 để phần Trường chỉ qua PR, người khác review rồi merge.
+Kept: Toàn bộ lịch sử Git, T07 merge 24d5747, contract/mock/checker, AI-LOG và prompt trước đây; giữ bằng chứng T13 như lịch sử, không xóa việc đã làm. Chỉ dẫn không tự merge tiếp tục áp dụng.
+Changed: Xác nhận pa3 95da6d5 có parent đầu 24d5747; trên nhánh fix/truong-revert-g8-merge dùng git revert --no-commit -m 1 95da6d5 để hoàn tác source/config/dependency/dist của G8 về T07. Giữ bằng chứng/plan T13 và append-only logs, bổ sung kế hoạch khôi phục quy trình review cùng quy tắc peer merge. brief giữ cả Prompt 8–9 đã ghi trên nhánh QA rồi append Prompt 10. Chưa nhận đã đổi pa3 hay đã test xong.
+Rejected: Không reset/force-push/rebase, không mở lại PR #4 đã merged, không tự merge cả PR hoàn tác. Không coi PR G8 là sẵn sàng review khi pa3 vẫn chứa G8; PR thay thế phải giữ Draft và chờ đồng đội merge PR hoàn tác trước để diff G8 hiện đầy đủ.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng.
+
+
+### 2026-12-01 — Kiểm chứng PR hoàn tác G8
+Tool: Codex.
+Asked for: Rút G8 khỏi tích hợp bằng quy trình PR để đồng đội duyệt/merge.
+Kept: Client/FRONTEND khớp T07 24d5747, dist build lại khớp byte; docs/api/mock/checker và prefix nhật ký/prompt không đổi.
+Changed: Build PASS, 24/24 mock tests PASS; Chrome headless với profile riêng và tài khoản demo qua 29 Auth/rollback cases, gồm Staff placeholder không gọi API G8, direct URL/role, Retry, ba widths và bốn modes; không runtime exception. Lưu kết quả thật tại checks/t13-revert-*. Lượt npm ci chờ audit mạng đã dừng riêng process của tác vụ, cài lại cùng lock từ cache với offline/no-audit/ignore-scripts; không nhận audit baseline sạch, bản vá audit vẫn riêng ở PR #5. Tắt các process browser/preview/mock của lượt test.
+Rejected: Không bỏ test để xanh hoặc sửa T07/API/mock; không nhận kiểm tra rollback là full G1–G11 hoặc peer approval. Không tự merge PR.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng.
