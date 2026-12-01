@@ -163,3 +163,22 @@ G8/PR #4 đã merge trước chỉ dẫn mới của bạn. Sau chỉ dẫn đó
 ## Prompt 11 (Cho phép merge riêng PR hoàn tác G8)
 
 tự merger cái 10 đó để về trạng thái cũ đi
+
+
+## Prompt 12 (Review chất lượng PR G8 thay thế)
+
+review xem cái pr11 đủ chất lượng vfa đúng yêu cầu chưa
+
+### Lựa chọn về kiểm tra HTML
+
+Dùng bằng chứng Nu đã lưu, không gửi HTML ra ngoài
+
+
+## Prompt 13 (Cải tiến PR G8 sau review)
+
+tiến hành đánh pr và cải tiến code cho tòan diện và đúng đầy đủ đi
+
+
+## Prompt 14 (Đóng PR11, hoàn thiện rồi tạo PR thay thế)
+
+đóng pr 11 đi, rồi cải tiến sao cho tối ưu và tốt nhất để hoàn thành task rồi mới push lên tạo pr lại

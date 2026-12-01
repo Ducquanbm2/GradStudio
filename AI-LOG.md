@@ -445,3 +445,21 @@ Kept: Ngoại lệ chỉ áp dụng PR #10; quy tắc đồng đội review/merg
 Changed: Đọc lại Git/review skill, kiểm tra PR #10 OPEN/clean và đúng head 05376b3, đối chiếu client/FRONTEND với T07 24d5747, API/mock/checker giữ nguyên và bằng chứng build/24 mock tests/29 Auth cases đã có. Không có CI checks trên PR này. Gọi merge API với sha cố định và merge_method=merge; #10 MERGED bd71c0541260bc5d81ba57f1bf41ffcef1428b3e theo ủy quyền mới, không dùng admin override. Fetch xác nhận pa3 client/FRONTEND/dist khớp T07, T07 vẫn là ancestor, main không đổi. PR #11 đã có full diff G8 với merge-base 05376b3, source/FRONTEND khớp G8 f7b7c4c; cập nhật trạng thái/mô tả để bàn giao review. Không đổi source hoặc lặp lại số test cũ thành lượt chạy mới. git diff --cached --check bắt khoảng trắng cuối dòng khi chép prompt; chỉ chuẩn hóa khoảng trắng đó rồi kiểm tra lại, không sửa nội dung câu người dùng.
 Rejected: Không dùng ngoại lệ #10 để merge G8/QA, không bật auto-merge, không force-push/rebase/squash hoặc nhận đã có peer approval. Không báo PR #10 do đồng đội merge khi chính trợ lý thực hiện theo yêu cầu mới.
 By hand: Không quan sát thấy thay đổi thủ công của người dùng.
+
+
+### 2026-12-01 — Tiếp nhận cải tiến PR11 sau review
+Tool: Codex.
+Asked for: Tiến hành cải tiến code toàn diện và đúng đầy đủ sau review PR11.
+Kept: Hai phát hiện review: GitHub diff dùng base cũ và mất fields.date; quy tắc chỉ đồng đội merge G8/QA, không gửi HTML ra ngoài.
+Changed: Đọc trạng thái/rules/TDD/incremental trước sửa; lượt này bị người dùng ngắt để đổi yêu cầu thành đóng PR11 rồi mới làm và tạo PR mới. Chưa có chỉnh sửa app ở lượt bị ngắt.
+Rejected: Không tiếp tục push lên PR11 theo ý định trước khi người dùng đã yêu cầu đóng nó.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng.
+
+
+### 2026-12-01 — Đóng PR11 và lập kế hoạch hoàn thiện T13
+Tool: Codex.
+Asked for: Đóng PR11, cải tiến tối ưu để hoàn thành task rồi mới push tạo PR lại.
+Kept: Code/nhánh feat/truong-g8-staff, toàn bộ lịch sử/prompt/log, T05/T06/T07 và pa3/main; QA vẫn riêng PR5 Draft.
+Changed: gh pr close11 thành công, không xóa branch. Chuyển đúng nhánh G8 và merge origin/pa3 bd71c05 bằng merge commit, giữ source G8. Đồng bộ prompt đã ghi trên QA theo prefix, append Prompt13/14. Lập tasks/t13-improvements.md với RED→GREEN date400, ca biên status/upload, full checker/browser và giới hạn Nu; chưa push hoặc tạo PR thay thế.
+Rejected: Không merge feature, force-push/rebase/squash hoặc lấy QA dependency patches vào G8; không thêm framework/dependency hoặc đổi API/mock để vượt kiểm tra.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng.
