@@ -333,3 +333,12 @@ Kept: Bảng phân công Google Sheets và trạng thái Git thực tế; phân 
 Changed: Fetch origin --prune, đối chiếu toàn bộ remote heads/PR/commit và bảng phân công mới đọc. Quân đã push T07 b4c8182 trên feat/quan-core-auth với Auth/API/Router/Layout/LoginPage/StateViews và react-hook-form; PR #7 được Ducquanbm2 đóng lúc 2026-12-01T07:12:21Z, mergedAt null, chưa vào pa3. T01/T02/T03 và T04 của Việt đã tích hợp; chưa thấy remote branch hoặc màn T08/T09/T10/T11/T12/T15 được push đầy đủ. Các landing admin/staff/superadmin của T07 là placeholder, không nhận là màn nghiệp vụ hoàn thiện. pa3 vẫn 597ba56; main vẫn a8d7717. Chỉ ghi log kiểm tra cục bộ trên nhánh QA, không sửa source, merge/reopen PR, push hoặc chạy lại nghiệm thu T07 trong tác vụ đọc tiến độ.
 Rejected: Không coi PR CLOSED là MERGED, không suy ra đồng đội chưa làm ở máy riêng từ việc chưa thấy push; không dùng checkbox nghiệm thu trong body PR làm bằng chứng test đã chạy ở lượt này.
 By hand: Không quan sát thấy thay đổi thủ công của người dùng trong tác vụ này.
+
+
+### 2026-12-01 — Review T07 mới nhất trên PR #8
+Tool: Codex.
+Asked for: Review bản T07 mới nhất.
+Kept: Review đúng head 77efd41 sau fetch, bản sao git archive ở /tmp; API contract/mock/checker và source đồng đội giữ nguyên.
+Changed: Build T07 PASS sau npm ci đúng lock với ignore-scripts trong bản sao. Chrome profile riêng + preview thật, chặn request ngoài localhost: bốn role login/route/header, ba viewport, Staff return URL/F5/403, slow submit disabled và empty user object được kiểm chứng. Tái hiện 500 auth/me xóa phiên và error-mode login quay lại login, logout 500 gây uncaught Promise rejection; DOM 404 lồng hai main landmarks. Review diff phát hiện đổi heading lịch sử AI-LOG trái append-only/## PA#3. Lưu báo cáo và bằng chứng cục bộ trên nhánh QA. Lượt browser đầu sai bước login từ trang chủ gây timeout, sửa test harness rồi chạy lại; gh cũ không hỗ trợ baseRefOid, dùng trường hỗ trợ để xác minh head.
+Rejected: Không sửa/merge/push hoặc post review/comment T07. Nghi ngờ request đầu sau login thiếu token đã thử bằng child component gọi API và trả 200 nên loại khỏi findings. Mutation role guard trong bản sao vẫn qua 24 mock tests cho thấy chưa có coverage auth frontend; không coi đó là T07 PASS. Không nhận toàn bộ G1–G11, Nu hoặc mọi console check đã đạt.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng trong tác vụ này.
