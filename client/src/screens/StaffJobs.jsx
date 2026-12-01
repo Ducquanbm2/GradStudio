@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useStaffJobs } from '../staff/useStaffJobs.js';
@@ -9,6 +9,7 @@ export default function StaffJobs() {
   const { user } = useAuth();
   const [date, setDate] = useState('');
   const [announcement, setAnnouncement] = useState('');
+  const dateInput = useRef(null);
   const { jobs, phase, error, reload, replaceJob } = useStaffJobs(date);
   const { register, handleSubmit, setValue, setError: setFieldError, clearErrors, formState: { errors } } = useForm({ defaultValues: { date: '' } });
   useEffect(() => {
@@ -18,7 +19,15 @@ export default function StaffJobs() {
       clearErrors('date');
     }
   }, [error, setFieldError, clearErrors]);
-  const applyDate = ({ date: value }) => { clearErrors('date'); setAnnouncement(''); value === date ? reload() : setDate(value); };
+  const dateField = register('date', {
+    validate: value => validateJobDate(value, dateInput.current?.validity.badInput === true),
+  });
+  const applyDate = ({ date: value }) => {
+    clearErrors('date');
+    setAnnouncement('');
+    if (value === date) reload();
+    else setDate(value);
+  };
   const updated = job => { replaceJob(job); setAnnouncement(`${job.title}: ${job.status}.`); };
   return (
     <div className="grid gap-6">
@@ -33,7 +42,8 @@ export default function StaffJobs() {
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
             <div className="min-w-0 sm:w-72">
               <label htmlFor="staff-date" className="mb-2 block">Ngày làm việc <span className="text-[var(--muted)]">(không bắt buộc)</span></label>
-              <input id="staff-date" type="date" {...register('date', { validate: validateJobDate })}
+              <input id="staff-date" type="date" {...dateField}
+                ref={node => { dateInput.current = node; dateField.ref(node); }}
                 aria-invalid={Boolean(errors.date)} aria-describedby={`staff-date-hint${errors.date ? ' staff-date-error' : ''}`}
                 className="block min-h-11 w-full min-w-0 rounded-lg border border-solid border-[var(--field-line)] bg-white px-3 py-2 text-base focus-within:outline-2 focus-within:outline-solid focus-within:outline-[var(--blue-ink)] focus-within:outline-offset-2" />
             </div>

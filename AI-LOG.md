@@ -490,3 +490,12 @@ Kept: Date400 và Retry đã GREEN, không đổi API/mock hoặc fixture nghi�
 Changed: Chrome thực tế khi nhập 2026-02-30 trả value rỗng nhưng validity.badInput=true; validateJobDate coi rỗng là xem tất cả nên bỏ qua lỗi nhập. Lưu ca browser RED sau hai ca date400/Retry PASS và unit RED cho giá trị rỗng kèm trạng thái native invalid. Bổ sung đếm request để ca hồi quy yêu cầu không gửi GET khi ngày sai; chưa sửa validation tại mốc test này.
 Rejected: Không coi value rỗng do nhập sai giống thao tác xóa toàn bộ ngày có chủ đích; không bỏ ca native để giữ baseline xanh.
 By hand: Không quan sát thấy thay đổi thủ công của người dùng.
+
+
+### 2026-12-01 — T13 chặn ngày native sai và GREEN
+Tool: Codex.
+Asked for: Hoàn thiện validate/filter G8 đúng yêu cầu trước PR thay thế.
+Kept: Ngày rỗng thật vẫn xem tất cả, validate lịch YYYY-MM-DD và ref của react-hook-form; map400, Retry, focus và API không đổi.
+Changed: validateJobDate nhận cờ native badInput trước khi xử lý rỗng; StaffJobs dùng ref input kết hợp ref RHF để đọc validity thật. Ca nhập 30/02 nay có inline error/aria-invalid và không gửi GET. Sáu unit tests PASS; browser gồm400 focus/retain, Retry không F5 và native invalid đều GREEN (ba subtests + parent). Build/dist mới, log Red/Green lưu riêng.
+Rejected: Không ép invalid date thành chuỗi ngày giả, không chặn tất cả ngày rỗng hoặc bỏ qua ref RHF khiến mất focus/validation.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng.
