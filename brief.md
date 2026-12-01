@@ -264,3 +264,7 @@ review lại xem nãy giờ luna làm gì rồi tiến hành chỉnh sửa cải
 ## Prompt 23 (Triển khai Task T12 — G10 Admin Bookings và G11 Superadmin Panel)
 
 oke merged, tiếp tục thôi nào
+
+## Prompt 24 (Tiếp tục phần QA có thể làm)
+
+tiến hành lên kế hoạch sau đó làm các phần có thể làm đi

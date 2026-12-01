@@ -712,3 +712,11 @@ Kept: PR #5 ở Draft; không sửa source của T10/T11 và không merge PR và
 Changed: GitHub xác nhận PR #14/T10 và #15/T11 đã được đồng đội merge. Đồng bộ `pa3` tại `ce8908b` vào nhánh QA bằng `bbecce2`, giữ đủ AI-LOG và prompt theo thứ tự, đánh lại Prompt 19–22 liên tục trong `brief.md`. Chạy browser suite: T10 7/7, T11 7/7, G8 14/14, G1/G2 9/10; TAP có 42 nodes (40 pass, hai fail tính cả test cha cho một lỗi logout G2). Ba validation suites và Auth routing PASS. Contract gate trên mock mới PASS 121/121 examples, 33/33 endpoint (`checks/t14-contract-post-t10-t11.log`). Ghi nhận ca còn thiếu riêng: anti-double-submit G3, đủ bốn filter G4 và proposal reject G6. T09/T12 chưa có PR/nhánh; QA G7/G9/G10/G11 chưa thể chạy.
 Rejected: Không sửa luồng auth T07/T08 của đồng đội để né lỗi; không đánh dấu T14 đầy đủ, không đổi PR #5 khỏi Draft và không merge PR vào `pa3`.
 By hand: Không quan sát thấy chỉnh sửa thủ công của người dùng.
+
+
+### 2026-12-01 — T14: kế hoạch QA sau T12
+Tool: Codex.
+Request: tiến hành lên kế hoạch sau đó làm các phần có thể làm đi
+Kept: Nhánh fix/qa-integration, PR #5 Draft; không merge PR hoặc sửa contract/mock.
+Changed: Đọc GitHub xác nhận T12/PR #16 MERGED (pa3 187c9b5), T09/PR #17 CLOSED/unmerged. Đồng bộ pa3 vào nhánh QA bằng 6203ece; giữ log/prompt hai phía, đánh số prompt liên tục. Viết kế hoạch và checklist các lát G3/G4/G6/G10/G11. Checkout làm việc ở /tmp/GradStudio-qa vì workspace được cấp không tồn tại và checkout gốc chỉ đọc. Chưa có kết quả test mới trong bước kế hoạch.
+Rejected: Không tích hợp code T09 chưa duyệt, không sửa source đồng đội để che lỗi G2, không coi đồng bộ nhánh cá nhân là merge PR vào pa3.

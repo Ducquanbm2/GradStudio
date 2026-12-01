@@ -97,3 +97,25 @@ QA-01 đã giải quyết, QA-03 được sửa trên nhánh QA (npm audit0), QA
 Build +29 test, Auth28, G8(21+keyboard) PASS sau lock mới, 6 rendered HTML Nu0.
 Bằng chứng t14-patched-*, t14-auth-regression.json, t14-g8-regression/; full G1–G11
 chưa đủ màn nên PR #5 giữ draft và chờ người khác review/merge, không auto-merge.
+
+
+## Lượt tiếp tục 01/12/2026 — QA các phần đã tích hợp
+
+Nền: `origin/pa3` `187c9b5` (T12/PR #16 đã merge); nhánh `fix/qa-integration`.
+Checkout làm việc: `/tmp/GradStudio-qa` vì workspace được cung cấp không tồn tại,
+checkout gốc ở `Web/main_project/GradStudio` chỉ đọc trong phiên hiện tại.
+PR T09 #17 CLOSED, chưa merge; không đưa code chưa duyệt của T09 vào nhánh QA.
+
+| Bước | Công việc và tiêu chí | Bằng chứng / phụ thuộc |
+|---|---|---|
+| 1 | Đồng bộ T12 vào nhánh QA cá nhân, giữ toàn bộ log và prompt hai phía | Merge commit `6203ece`, không merge PR vào pa3 |
+| 2 | G3: trì hoãn request tạo hội thoại, gửi hai lần qua UI, xác minh đúng một request và một hội thoại | Browser test; không thay mock/contract |
+| 3 | G4: thử đủ bốn filter, đối chiếu danh sách API và URL, không tải lại trang | Browser test trên seed thật |
+| 4 | G6: khách từ chối qua UI, trạng thái Đang tư vấn, Admin không thể tạo booking; giữ ca đồng ý cũ | Browser + API hậu kiểm |
+| 5 | G10/G11: chạy test sẵn có; thêm route/F5/role/viewport/normal/slow/error/empty với mock thật; tái hiện lỗi bộ lọc nếu có | Kiểm tra code đã merge; lỗi màn giao chủ task |
+| 6 | Khắc phục lỗi dọn tài nguyên của test nếu tái hiện; không che assertion lỗi sản phẩm | Giữ log thất bại và log sau sửa test |
+| 7 | Build, unit, browser suite và contract trên mock mới; lưu giới hạn HTML/Nu | Không gửi HTML ra ngoài theo chỉ dẫn trước |
+| 8 | Review diff, cập nhật ma trận/blocker/status/AI-LOG và PR #5; push nhánh cá nhân | PR tiếp tục Draft, reviewer khác merge |
+
+Phần chờ: T09/G7/G9 và lỗi G2 của Quân; full G1–G11 và T15 chưa nghiệm thu.
+Không báo đạt contrast, Nu hoặc toàn bộ accessibility nếu chưa đo được.

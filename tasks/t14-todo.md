@@ -22,3 +22,14 @@ Các mục PASS có bằng chứng T06/build/proxy cụ thể; không suy diễn
 Cập nhật 2026-12-01: T07/G8 đã merge. G8 đã qua 21 browser + keyboard, Auth28,
 29 tests và Nu6; các ô kiểm thử **toàn app** vẫn chưa tick vì thiếu màn.
 Chỉ push/cập nhật PR #5 để đồng đội review; main giữ PA#2.
+
+
+## Lượt tiếp tục sau T12
+
+- [x] Đọc tiến độ GitHub: pa3 187c9b5; T12 MERGED, T09 PR17 CLOSED/unmerged.
+- [x] Đồng bộ T12 vào nhánh QA cá nhân và giữ log/prompt hai phía.
+- [ ] Bổ sung chống gửi đôi G3, đủ bốn filter G4 và từ chối G6.
+- [ ] Kiểm tra G10/G11 và route/F5/role/mode/viewport trên source tích hợp.
+- [ ] Lưu lỗi sản phẩm và sửa lỗi bộ test nếu có, không hạ assertion.
+- [ ] Build/unit/browser/contract mới, cập nhật ma trận và PR #5.
+- [ ] Chờ T09 và G2; không đánh dấu full T14 hoàn tất.
