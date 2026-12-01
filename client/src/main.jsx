@@ -7,12 +7,12 @@ import {
   useNavigate,
 } from 'react-router-dom';
 import Advice from './screens/Advice.jsx';
+import Home from './screens/Home.jsx';
+import Login from './screens/Login.jsx';
 import Review from './screens/Review.jsx';
-import Services from './screens/Services.jsx';
 import StaffJobs from './screens/StaffJobs.jsx';
 import './tailwind.css';
 import Layout from './components/Layout.jsx';
-import LoginPage from './components/LoginPage.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import { NotFound } from './components/StateViews.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
@@ -51,8 +51,8 @@ function AppRoutes() {
       <LegacyHashRedirect />
       <Routes>
         <Route element={<Layout />}>
-          <Route index element={<Services />} />
-          <Route path="login" element={<LoginPage />} />
+          <Route index element={<Home />} />
+          <Route path="login" element={<Login />} />
           <Route element={<ProtectedRoute allowedRoles="customer" />}>
             <Route path="review" element={<Review />} />
           </Route>

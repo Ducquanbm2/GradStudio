@@ -39,7 +39,12 @@ export function AuthProvider({ children }) {
     };
   }, []);
 
-  const clearSession = useCallback((redirectToLogin = false) => {
+  const clearSession = useCallback((options = false) => {
+    const {
+      redirectToLogin = typeof options === 'boolean' ? options : false,
+      preserveFrom = typeof options === 'boolean' ? options : true,
+    } = typeof options === 'object' && options !== null ? options : {};
+
     verifyRequestIdRef.current += 1;
     tokenRef.current = null;
     setToken(null);
@@ -55,10 +60,10 @@ export function AuthProvider({ children }) {
       hash: window.location.hash,
     };
 
-    if (redirectToLogin && currentLocation.pathname !== '/login') {
+    if (redirectToLogin && (currentLocation.pathname !== '/login' || !preserveFrom)) {
       navigateRef.current('/login', {
         replace: true,
-        state: { from: getCurrentLocation(currentLocation) },
+        state: preserveFrom ? { from: getCurrentLocation(currentLocation) } : null,
       });
     }
   }, []);
@@ -105,7 +110,7 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     configureApiClient({
       getToken: () => tokenRef.current,
-      onUnauthorized: () => clearSession(true),
+      onUnauthorized: () => clearSession({ redirectToLogin: true, preserveFrom: true }),
     });
     verifySession();
   }, [clearSession, verifySession]);
@@ -132,7 +137,7 @@ export function AuthProvider({ children }) {
     } catch {
       // Best-effort server logout: local session cleanup must always proceed.
     } finally {
-      clearSession(true);
+      clearSession({ redirectToLogin: true, preserveFrom: false });
     }
   }, [clearSession]);
 

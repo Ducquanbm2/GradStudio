@@ -1,18 +1,31 @@
 import { Link } from 'react-router-dom';
 
-export function Loading({ message = 'Đang tải dữ liệu…' }) {
+const VALID_HEADING_LEVELS = new Set([1, 2, 3, 4]);
+
+function StateHeading({ level = 1, children }) {
+  const safeLevel = VALID_HEADING_LEVELS.has(level) ? level : 1;
+  const HeadingTag = `h${safeLevel}`;
+  return <HeadingTag>{children}</HeadingTag>;
+}
+
+export function Loading({ message = 'Đang tải dữ liệu…', headingLevel = 1 }) {
   return (
     <div className="surface stack" role="status" aria-live="polite">
-      <h1>Đang tải</h1>
+      <StateHeading level={headingLevel}>Đang tải</StateHeading>
       <p className="muted">{message}</p>
     </div>
   );
 }
 
-export function ErrorState({ message = 'Không thể tải dữ liệu.', onRetry, isRetrying = false }) {
+export function ErrorState({
+  message = 'Không thể tải dữ liệu.',
+  onRetry,
+  isRetrying = false,
+  headingLevel = 1,
+}) {
   return (
     <div className="surface stack" role="alert">
-      <h1>Đã xảy ra lỗi</h1>
+      <StateHeading level={headingLevel}>Đã xảy ra lỗi</StateHeading>
       <p>{message}</p>
       {onRetry && (
         <button className="button" type="button" onClick={onRetry} disabled={isRetrying}>
@@ -23,10 +36,10 @@ export function ErrorState({ message = 'Không thể tải dữ liệu.', onRetr
   );
 }
 
-export function EmptyState({ message = 'Chưa có dữ liệu để hiển thị.' }) {
+export function EmptyState({ message = 'Chưa có dữ liệu để hiển thị.', headingLevel = 1 }) {
   return (
     <div className="surface stack" role="status">
-      <h1>Chưa có dữ liệu</h1>
+      <StateHeading level={headingLevel}>Chưa có dữ liệu</StateHeading>
       <p className="muted">{message}</p>
     </div>
   );
