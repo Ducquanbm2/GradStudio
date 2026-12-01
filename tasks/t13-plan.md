@@ -93,3 +93,12 @@ Thiết kế theo GradStudio hiện hữu: trắng/xanh, danh sách theo ngày v
 header rõ người dùng/role, ngày-giờ/khách/địa điểm dễ quét; trạng thái bằng chữ.
 360px một cột, nhóm chi tiết gọn; >=768px các field công việc thành lưới; controls >=44px.
 Màn không cần ảnh hero hoặc dữ liệu trang trí; preview chỉ từ response upload.
+
+
+## Kết quả thực hiện — cập nhật mới nhất 2026-12-01
+
+Đã triển khai đầy đủ G8 theo kế hoạch sau T07, Tailwind được người dùng duyệt.
+Các mục chờ T07/Gate 2 ở kế hoạch ban đầu phía trên là lịch sử đã được giải quyết.
+29 test logic/mock, 21 browser và 1 keyboard/typography PASS; 6 rendered HTML Nu 0 lỗi,
+checker strict 121/121, 33/33, exit 0; build cuối đã tạo dist.
+Xem tasks/t13-todo.md và checks/t13-review.md cho trạng thái nghiệm thu hiện tại.

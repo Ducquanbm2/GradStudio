@@ -1,15 +1,14 @@
-# Checklist T13
+# Checklist T13 — hoàn thiện 2026-12-01
 
-- [x] Tạo đúng nhánh từ pa3 và đọc yêu cầu G8/contract-first.
-- [x] Ghi kế hoạch chi tiết, acceptance criteria, thiết kế và test matrix.
-- [x] Gate: T04 đã merge; T06 full checker exit 0, PR #3 MERGED 597ba56.
-- [ ] Gate: T07 AuthContext/apiClient/ProtectedRoute/Layout có thật.
-- [ ] Stack Tailwind/react-hook-form được nền tảng cài/ghi nhận.
-- [ ] Triển khai route và màn StaffJobs theo các interface T07.
-- [ ] GET jobs + loading/error/Retry/empty, không dữ liệu hardcode.
-- [ ] PATCH status, map lỗi field, giữ input, chống double submit.
-- [ ] Upload: validate client JPEG/PNG 1–5 MiB rồi FormData.
-- [ ] Verify build/preview, direct URL, bốn modes và ba viewport.
-- [ ] Rendered HTML Nu 0 lỗi, console 0 lỗi, commit + AI-LOG.
+- [x] Đúng nhánh feat/truong-g8-staff từ pa3, merge T04/T06/T07 bằng merge commit.
+- [x] Gate 2 full checker exit 0; T07 reviewed head 18cb146 đã merge 24d5747.
+- [x] Tailwind được người dùng cho phép, version khóa và ghi FRONTEND.md; react-hook-form T07.
+- [x] StaffJobs /staff guarded, GET jobs + date, loading/error/Retry/empty, không hardcode data.
+- [x] PATCH status/form map 400, giữ input, chống double submit và cập nhật response.
+- [x] Upload JPEG/PNG 1–5 MiB client/server, giữ file khi lỗi, preview/gallery từ response.
+- [x] 29 logic/mock tests, 21 browser + 1 keyboard/typography, 121 strict examples PASS.
+- [x] Direct/F5/roles, ba viewport không overflow, controls >=44px, text >=16px, contrast tokens.
+- [x] 6 rendered HTML Nu 0 errors, build/dist cuối, review diff docs/api/mock giữ nguyên.
+- [x] AI-LOG và prompt/consent trong brief.md, bằng chứng checks/t13-*.
 
-Các checkbox chưa đạt là việc chờ thực tế, không phải test bị skip.
+Publication: push PR #4 vào pa3, ready rồi Create a merge commit khi head review sạch.

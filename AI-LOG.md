@@ -391,3 +391,12 @@ Kept: 21 ca browser API thật, 29 test logic/mock, 121/121 strict examples và 
 Changed: Kiểm tra ảnh phát hiện border-solid với border-t/b không Preflight tạo viền các cạnh ngoài ý muốn; thêm border-0 trước cạnh mong muốn. Test browser ban đầu click nút ngoài viewport nên chưa gửi PATCH; sửa harness dùng CDP scrollIntoViewIfNeeded rồi 21/21 PASS. Tab test phát hiện bước focus nút lịch native không giữ outline trên input; bổ sung focus-within cho bộ lọc ngày và kiểm chứng lại. Cỡ chữ tối thiểu 16px; các cặp màu text/button được tính tương phản >=4.5:1. Mutation > thành >= ở giới hạn file bị test bắt đúng tại 5 MiB, source repo không bị mutation.
 Rejected: Không coi lỗi thao tác test là lỗi API; không sửa mock/contract, không bỏ test focus/biên hoặc che overflow để làm xanh.
 By hand: Không quan sát thấy thay đổi thủ công của người dùng.
+
+
+### 2026-12-01 — T13 nghiệm thu G8 trước push/merge
+Tool: Codex.
+Asked for: Hoàn thiện phần Trường, push/PR theo Git workflow đã yêu cầu.
+Kept: Staff G8, Tailwind được duyệt, role/contract-first và các commit riêng theo lát.
+Changed: Source cuối qua 29/29 logic/mock tests; 21 browser và 1 keyboard/typography PASS, ba viewport không tràn, controls >=44px, text >=16px, contrast tokens >=4.5. Sáu HTML React rendered qua Nu API đều 0 errors. Full strict checker trên seed mới 121/121 và 33/33, exit 0. Build/dist cuối, review 5 trục và diff contract/mock/checker giữ nguyên; diff phát hiện whitespace cuối dòng trong HTML snapshot từ template, chỉ chuẩn hóa whitespace rồi Nu lại 6/6 vẫn 0 errors; lưu bằng chứng thật và cập nhật checklist/status.
+Rejected: Không nhận T14/G1–G11 hoặc dependency audit đã hoàn thiện, không squash/rebase/force-push; không bỏ kiểm tra focus/biên hoặc sửa API để khớp FE.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng.
