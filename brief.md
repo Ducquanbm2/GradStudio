@@ -305,3 +305,8 @@ Oke bắt đầu làm đi, nhớ sau khi làm xong phải tự review và báo c
 ## Prompt 24 (Triển khai Task T12 — G10 Admin Bookings và G11 Superadmin Panel)
 
 oke merged, tiếp tục thôi nào
+
+
+## Prompt 25 (Triển khai runner T09, G10 và QA T14)
+
+tiến hành thực hiện cho cả 3 người theo kế hoạch đi
