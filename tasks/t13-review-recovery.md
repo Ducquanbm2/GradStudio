@@ -105,8 +105,9 @@ là lịch sử theo từng mốc; trạng thái hiện tại nằm trong cập 
 PR #11 đã CLOSED theo chỉ dẫn của người dùng; PR không được merge. Nhánh
 `feat/truong-g8-staff` đã push phần hoàn thiện T13. GitHub compare với `pa3`
 hiện lấy `bd71c0541260bc5d81ba57f1bf41ffcef1428b3e` làm base và hiển thị đầy đủ
-màn Staff, upload, Tailwind/build, test hồi quy cùng các log. PR thay thế sẽ được
-mở base `pa3` để đồng đội review và merge; không bật auto-merge.
+màn Staff, upload, Tailwind/build, test hồi quy cùng các log. PR thay thế #12 đã mở
+base `pa3`, trạng thái OPEN/ready review: https://github.com/Ducquanbm2/GradStudio/pull/12.
+Người khác review/merge; không bật auto-merge và không tự merge.
 
 Kiểm chứng mới: 6 unit, 15 browser, client+mock 30/30, build PASS, strict checker
 121/121 và 33/33. G8/Auth browser baseline đã lưu 21/21 cùng keyboard 1/1. Nu vẫn

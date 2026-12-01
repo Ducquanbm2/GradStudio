@@ -2,7 +2,7 @@
 
 Ngày: 2026-12-01. Nhánh `feat/truong-g8-staff` → `pa3`.
 PR #11 đã CLOSED theo chỉ dẫn; nhánh và lịch sử được giữ. Phần code và kiểm chứng
-đã hoàn tất tại local; push và PR thay thế là bước bàn giao cuối.
+đã hoàn tất và push. PR #12 đã mở ở trạng thái sẵn sàng review, chờ đồng đội review/merge.
 
 ## Kết quả triển khai
 
@@ -37,8 +37,8 @@ PR #11 đã CLOSED theo chỉ dẫn; nhánh và lịch sử được giữ. Ph�
 - [x] Bổ sung ca RED/GREEN cho form ngày, lỗi mạng, trạng thái và upload.
 - [x] Build, unit/browser, client+mock và strict contract đều đạt.
 - [x] Tự rà code/diff; kiểm tra `git diff --check`; xác nhận không sửa contract/mock.
-- [ ] Push nhánh và tạo PR thay thế base `pa3`; người khác review/merge, không bật
-      auto-merge và không tự merge.
+- [x] Push nhánh và mở PR #12 base `pa3`; full diff đã xác nhận trên GitHub.
+- [ ] Chờ người khác review/merge; không bật auto-merge và không tự merge.
 
 ## Giới hạn phạm vi
 
