@@ -172,3 +172,77 @@ review xem cái pr11 đủ chất lượng vfa đúng yêu cầu chưa
 ### Lựa chọn về kiểm tra HTML
 
 Dùng bằng chứng Nu đã lưu, không gửi HTML ra ngoài
+## Prompt 13 (Cải tiến PR G8 sau review)
+
+tiến hành đánh pr và cải tiến code cho tòan diện và đúng đầy đủ đi
+
+
+## Prompt 14 (Đóng PR11, hoàn thiện rồi tạo PR thay thế)
+
+đóng pr 11 đi, rồi cải tiến sao cho tối ưu và tốt nhất để hoàn thành task rồi mới push lên tạo pr lại
+
+## Prompt 15 (Tiếp tục hoàn thiện sau khi đổi tài khoản)
+
+tôi đã đổi tài khoản, hãy tiếp tục làm cho xong đi
+
+## Prompt 16 (Lập kế hoạch T08 — G1 và G2)
+
+Tôi sắp triển khai task \*\*T08 (GĐ 2 · Customer — Màn G1, G2)\*\* trên nhánh \`feat/quan-g1-g2\`.\
+\
+\*\*Yêu cầu:\*\* Chưa code vội. Hãy đọc codebase hiện tại và lập cho tôi một \*\*bản kế hoạch triển khai chi tiết (Implementation Plan)\*\* cho T08.\
+\
+\### 1. Tài liệu & code cần đọc trước khi lên plan\
+Hãy kiểm tra kỹ các file sau để đảm bảo kế hoạch khớp 100% với dự án:\
+\- \`AGENTS.md\` (quy ước code, semantics/accessibility, và quy tắc ghi \`AI-LOG.md\` — chỉ append dưới \`## PA#3\`, không sửa heading lịch sử).\
+\- \`docs/api/README.md\`, \`docs/api/01-auth.md\`, \`docs/api/02-catalogue.md\` (chốt chính xác endpoint, field, response shape cho catalogue dịch vụ, extras, ảnh mẫu, reviews và auth).\
+\- \`mock/server.mjs\` và \`mock/data/\*\` (kiểm tra dữ liệu seed catalogue, reviews, demo accounts và hành vi của 4 chế độ \`MOCK_MODE\`: \`normal\`, \`slow\`, \`error\`, \`empty\`).\
+\- Core FE từ T07 trong \`client/src/context/\*\`, \`client/src/api/\*\`, \`client/src/components/\*\` và router trong \`client/src/main.jsx\` (tận dụng tối đa \`apiClient\`, \`useAuth\`, \`Layout\`, \`Loading\`, \`Error+Retry\`, \`Empty\`).\
+\
+\### 2. Phạm vi công việc của T08\
+Tập trung vào \`client/src/screens/Home.jsx\` và \`client/src/screens/Login.jsx\` (cùng các file router/api liên quan nếu cần):\
+1\. \*\*Màn G1 (\`Home.jsx\`):\*\*\
+&#x20;  \- Hiển thị Home + Catalogue dịch vụ, extras, ảnh mẫu, và reviews \*\*lấy hoàn toàn từ API\*\* (tuyệt đối \*\*không hardcode\*\* dữ liệu catalogue/reviews).\
+&#x20;  \- Xem công khai \*\*không cần đăng nhập\*\* (nhưng vẫn đồng bộ header/CTA hợp lý khi người dùng đã đăng nhập).\
+&#x20;  \- Xử lý mượt mà cả \*\*4 \`MOCK_MODE\`\*\* (\`normal\`, \`slow\` -> hiện \`Loading\`, \`error\` -> hiện \`Error + Retry\` không cần reload trang, \`empty\` -> hiện \`Empty\`).\
+2\. \*\*Màn G2 (\`Login.jsx\`):\*\*\
+&#x20;  \- Hỗ trợ đăng nhập (gồm cả quick sign-in / gợi ý các \*\*demo accounts\*\* của các role từ seed để dễ test).\
+&#x20;  \- Đăng nhập xong: nếu có \`from\` từ \`ProtectedRoute\` thì quay lại đúng route đó; nếu vào trực tiếp \`/login\` thì tự điều hướng về \*\*home mặc định của role\*\* tương ứng.\
+&#x20;  \- Đảm bảo luồng \*\*Sign-out\*\* hoạt động sạch sẽ (không uncaught error) và form login hiển thị rõ lỗi \`400\`/\`401\` theo contract, chống double submit khi đang gửi request (\`MOCK_MODE=slow\`).\
+\
+\### 3. Định dạng kế hoạch mong muốn\
+Trình bày plan rõ ràng gồm:\
+\- Danh sách file sẽ \*\*tạo mới\*\* hoặc \*\*chỉnh sửa\*\* kèm vai trò từng file.\
+\- Danh sách các API endpoint sẽ gọi ở G1 và G2 + cách map dữ liệu từ response.\
+\- Cách xử lý 4 \`MOCK_MODE\` (đặc biệt là Retry không reload trang ở \`error\` và trạng thái rỗng ở \`empty\`) và đảm bảo chuẩn HTML semantics (không lồng thẻ \`main\`, không tràn ngang ở 360/768/1280).\
+\- Kịch bản kiểm thử trực tiếp với \`mock/server.mjs\` trên trình duyệt.\
+\
+Có thể đề xuất thêm nếu có gì hay. Viết ra một file implement_plan_T08.md nhé. Đừng vội cài đặt
+
+## Prompt 17 (Triển khai T08 — G1 và G2)
+
+Tôi duyệt `implement_plan_T08.md`. Hãy bắt đầu triển khai **T08 (GĐ 2 · Customer · G1, G2)** trên nhánh `feat/quan-g1-g2` theo đúng kế hoạch, kèm các quy tắc chốt sau:
+
+### 1. Quy tắc về Styling & Dependency (Bắt buộc)
+- **Không cài đặt Tailwind CSS** và **không chỉnh sửa `package.json`, `package-lock.json`, hay `vite.config.js`** (vì nhánh T13 của thành viên khác đang đảm nhận phần cài Tailwind để tránh conflict).
+- Dùng trực tiếp `client/src/styles.css` hiện có để style cho G1 (`Home.jsx`) và G2 (`Login.jsx`). Đặt tên class rõ ràng, gọn gàng (tránh đè style toàn cục quá rộng) để sau khi merge Tailwind từ `pa3` vào sẽ không bị vỡ giao diện.
+
+### 2. Phạm vi triển khai
+- Tập trung hoàn thiện 100% phần cốt lõi G1, G2, helper `authRouting`, sửa nhỏ `StateViews` (heading level), `ProtectedRoute` và `AuthContext` (tách logout chủ động khỏi `from`) đúng như trong plan.
+- **Bỏ qua** phần "Đề xuất bổ sung" ở cuối plan (chưa cần làm nút hiện/ẩn mật khẩu hay bộ lọc dịch vụ trong lượt này).
+- Tuyệt đối không sửa `docs/api/` hoặc `mock/`.
+- Khi cập nhật `AI-LOG.md` và `brief.md`, chỉ append vào cuối đúng mục quy định, giữ nguyên toàn bộ heading và nội dung lịch sử cũ.
+
+### 3. Kiểm tra sau khi code xong
+Sau khi hoàn tất, hãy tự chạy các bước sau và báo cáo ngắn gọn kết quả:
+1. Chạy `node --test client/src/utils/authRouting.test.js` đảm bảo PASS.
+2. Chạy `npm run build` trong `client/` đảm bảo PASS, không lỗi biên dịch.
+3. Chạy `git diff -- docs/api mock client/package.json client/package-lock.json` xác nhận không có thay đổi ngoài phạm vi.
+4. Liệt kê danh sách file đã tạo/sửa và hướng dẫn ngắn cách test nhanh G1/G2 với 4 `MOCK_MODE`.
+
+## Prompt 18 (Review và merge PR #12 và PR #13 vào pa3)
+
+Hãy review rồi merge 2 pr vào nhánh PA#3 giúp tôi. Đặc biệt để ý chỗ cái đặt tailwind nhé
+
+## Prompt 19 (Kiểm tra tiến độ nhóm để tiếp tục T14)
+
+kiểm tra tình hình xem các người khác đã làm đủ chưa để hoàn thành nốt phần việc của mình

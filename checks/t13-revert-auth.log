@@ -1,0 +1,30 @@
+PASS normal login restores full intended URL
+PASS G8 rollback restores the T07 staff placeholder
+PASS 500 preserves protected route and shows Retry without protected contents
+PASS Retry 500 restores same session without login or document reload
+PASS SPA navigation does not reissue auth/me
+PASS public F5 500 has header Retry
+PASS public Retry restores session
+PASS network error blocks protected content and offers Retry
+PASS network Retry retains same session
+PASS 401 invalidates session and returns login
+PASS 401 cleared persistence; F5 stays logged out
+PASS login stays authenticated in error mode
+PASS logout 500 clears session without unhandled rejection
+PASS 404 exactly one main landmark
+PASS normal linh landing width 360
+PASS normal linh landing width 768
+PASS normal linh landing width 1280
+PASS normal thao landing width 360
+PASS normal thao landing width 768
+PASS normal thao landing width 1280
+PASS normal mai landing width 360
+PASS normal mai landing width 768
+PASS normal mai landing width 1280
+PASS wrong role denied
+PASS normal superadmin landing width 360
+PASS normal superadmin landing width 768
+PASS normal superadmin landing width 1280
+PASS slow login prevents duplicate submit
+PASS empty login retains user object
+ALL 29 browser cases PASS

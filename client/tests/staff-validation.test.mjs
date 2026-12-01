@@ -21,3 +21,7 @@ test('job statuses advance one step and completed has no further transition',()=
  assert.equal(nextJobStatus('Hoàn thành'),null);
  assert.equal(nextJobStatus('unknown'),null);
 });
+
+test('date filter rejects native invalid or incomplete entries reported as an empty value',()=>{
+ assert.equal(typeof validateJobDate('',true),'string');
+});

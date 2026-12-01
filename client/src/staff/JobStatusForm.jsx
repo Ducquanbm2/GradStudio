@@ -16,7 +16,12 @@ export default function JobStatusForm({ job, onUpdated }) {
       onUpdated(response.job);
     } catch (error) {
       if (error.fields?.status) setError('status', { type: 'server', message: error.fields.status });
-      setError('root.server', { message: error.message || 'Chưa cập nhật được công việc. Vui lòng thử lại.' });
+      const message = error.status
+        ? error.message
+        : error instanceof TypeError
+          ? 'Không thể kết nối để cập nhật công việc. Kiểm tra mạng rồi thử lại.'
+          : error.message || 'Chưa cập nhật được công việc. Vui lòng thử lại.';
+      setError('root.server', { message });
     }
   };
   const fieldId = `status-${job.id}`;

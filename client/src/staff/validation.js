@@ -6,7 +6,8 @@ export function nextJobStatus(status) {
   return index >= 0 ? statuses[index + 1] || null : null;
 }
 
-export function validateJobDate(value) {
+export function validateJobDate(value, hasNativeError = false) {
+  if (hasNativeError) return 'Nhập ngày hợp lệ và đầy đủ, hoặc xóa toàn bộ ngày để xem tất cả.';
   if (value === '') return true;
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return 'Nhập ngày hợp lệ theo định dạng YYYY-MM-DD.';
   const date = new Date(`${value}T00:00:00Z`);
