@@ -496,3 +496,12 @@ Kept: T07 được merge theo yêu cầu ban đầu, nhánh QA/PR #5 vẫn OPEN/
 Changed: Dừng mọi thao tác merge PR cá nhân từ chỉ dẫn này. G8/PR #4 đã merge 95da6d5 trước tin nhắn, trợ lý xác nhận đã hiểu nhầm quyền merge phần G8 và báo minh bạch; không tự hoàn tác lịch sử chia sẻ. Các cập nhật QA còn lại chỉ push/cập nhật PR chờ reviewer khác.
 Rejected: Không dùng quyền merge cũ để tiếp tục merge sau chỉ dẫn mới, không bật auto-merge hoặc giấu trạng thái PR #4 đã merge.
 By hand: Không quan sát thấy thay đổi thủ công của người dùng.
+
+
+### 2026-12-01 — T14 vá Vite cùng major
+Tool: Codex.
+Asked for: Hoàn thiện QA trên nhánh riêng, push PR để người khác review/merge.
+Kept: Vite 7, Tailwind được duyệt, lockfile, source ứng dụng và contract/mock giữ nguyên.
+Changed: Vite 7.3.1 → 7.3.8 đúng bản vá audit đề xuất, đọc changelog/Node engines/peer deps trước sửa. Chỉ một package thay đổi trong lượt install; build PASS và 29/29 tests PASS sau vá. Audit giảm từ 4 high/1 low xuống 3 high/1 low; chưa nhận đã sạch, tiếp tục transitive trong phạm vi semver hiện hữu. FRONTEND.md ghi cách cài/Node/version.
+Rejected: Không force remediation, nâng major hoặc thêm direct dependency/override; không tự merge PR.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng.

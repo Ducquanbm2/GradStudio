@@ -56,3 +56,12 @@ về normal, giữ trang đang mở và bấm Thử lại; không F5 để thay 
 
 Test logic: node --test client/tests/*.test.mjs. Bằng chứng browser G8 được lưu
 ở checks/t13-* sau kiểm tra. Tài liệu này chưa thay thế toàn bộ 7 mục T15 của Quân.
+
+
+## T14 — Bản vá tooling hiện hữu
+
+Vite được cập nhật từ 7.3.1 lên 7.3.8 trên nhánh QA để xử lý advisory audit,
+khóa chính xác phiên bản, không nâng major hoặc thêm framework. Node cần ^20.19.0
+hoặc >=22.12.0; môi trường kiểm tra Node 22.22.1. Đã đối chiếu release/changelog
+https://github.com/vitejs/vite/releases/tag/v7.3.8 và peer dependency Tailwind.
+Cài bản vá với --ignore-scripts, không audit fix --force.
