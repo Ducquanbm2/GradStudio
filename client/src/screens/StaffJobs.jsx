@@ -15,7 +15,7 @@ export default function StaffJobs() {
   const updated = job => { replaceJob(job); setAnnouncement(`${job.title}: ${job.status}.`); };
   return (
     <div className="grid gap-6">
-      <header className="grid gap-3 border-b border-solid border-[var(--line)] pb-6">
+      <header className="grid gap-3 border-0 border-b border-solid border-[var(--line)] pb-6">
         <p className="eyebrow">LỊCH LÀM VIỆC</p>
         <h1>Công việc được giao</h1>
         <p className="max-w-3xl text-[var(--muted)]">{user.name}, xem thời gian, địa điểm và cập nhật tiến độ từng công việc. Ảnh preview được gửi vào booking tương ứng.</p>
@@ -28,7 +28,7 @@ export default function StaffJobs() {
               <label htmlFor="staff-date" className="mb-2 block">Ngày làm việc <span className="text-[var(--muted)]">(không bắt buộc)</span></label>
               <input id="staff-date" type="date" {...register('date', { validate: validateJobDate })}
                 aria-invalid={Boolean(errors.date)} aria-describedby={`staff-date-hint${errors.date ? ' staff-date-error' : ''}`}
-                className="block min-h-11 w-full min-w-0 rounded-lg border border-solid border-[var(--field-line)] bg-white px-3 py-2 text-base" />
+                className="block min-h-11 w-full min-w-0 rounded-lg border border-solid border-[var(--field-line)] bg-white px-3 py-2 text-base focus-within:outline-2 focus-within:outline-solid focus-within:outline-[var(--blue-ink)] focus-within:outline-offset-2" />
             </div>
             <button type="submit" className="button">Áp dụng ngày</button>
             <button type="button" className="button" onClick={() => { setValue('date', '', { shouldValidate: true }); applyDate({ date: '' }); }}>Xem tất cả</button>

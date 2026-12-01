@@ -18,7 +18,7 @@ export default function PreviewUploadForm({ job }) {
     }
   };
   return (
-    <div className="border-t border-solid border-[var(--neutral-line)] pt-5">
+    <div className="border-0 border-t border-solid border-[var(--neutral-line)] pt-5">
       <form onSubmit={handleSubmit(submit)} noValidate aria-busy={isSubmitting}>
         <fieldset disabled={isSubmitting} className="m-0 min-w-0 border-0 p-0">
           <legend className="mb-3 font-bold">Thêm ảnh preview</legend>

@@ -383,3 +383,11 @@ Kept: Theme GradStudio trắng/xanh, apiClient/useAuth T07, react-hook-form, con
 Changed: StaffJobs tại /staff, tách card/status/upload form; list API/date/abort/Retry/empty, status cập nhật từ response, upload giữ file khi lỗi và hiển thị preview response. Thêm Tailwind + Vite plugin 4.3.5 khóa version, ignore-scripts, layer components cho CSS hiện hữu và không Preflight. FRONTEND.md ghi consent/build/route/limits. 5/5 test logic PASS; build chạy để kiểm tra compiler trước browser. npm install báo audit 4 high/1 low hiện hữu, chưa nhận đã xử lý QA dependency.
 Rejected: Không tạo dữ liệu khách/job cứng, không sửa contract/mock để chữa FE, không auto retry upload hoặc thêm CDN; chưa tuyên bố browser/Nu/G8 hoàn tất.
 By hand: Không quan sát thấy thay đổi thủ công của người dùng.
+
+### 2026-12-01 — T13 kiểm chứng browser và sửa chi tiết hiển thị
+Tool: Codex.
+Asked for: Hoàn thiện và kiểm tra G8 trước push/PR.
+Kept: 21 ca browser API thật, 29 test logic/mock, 121/121 strict examples và 33/33 endpoint; six rendered HTML Nu 0 lỗi tại lượt đã chạy.
+Changed: Kiểm tra ảnh phát hiện border-solid với border-t/b không Preflight tạo viền các cạnh ngoài ý muốn; thêm border-0 trước cạnh mong muốn. Test browser ban đầu click nút ngoài viewport nên chưa gửi PATCH; sửa harness dùng CDP scrollIntoViewIfNeeded rồi 21/21 PASS. Tab test phát hiện bước focus nút lịch native không giữ outline trên input; bổ sung focus-within cho bộ lọc ngày và kiểm chứng lại. Cỡ chữ tối thiểu 16px; các cặp màu text/button được tính tương phản >=4.5:1. Mutation > thành >= ở giới hạn file bị test bắt đúng tại 5 MiB, source repo không bị mutation.
+Rejected: Không coi lỗi thao tác test là lỗi API; không sửa mock/contract, không bỏ test focus/biên hoặc che overflow để làm xanh.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng.
