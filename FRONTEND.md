@@ -99,3 +99,12 @@ Inbox/Clash/Booking (7/7), G8 Staff (14/14), và G1/G2 (9/10). Toàn lệnh có 
 trên mock mới PASS 121/121 examples và 33/33 endpoint entries. Log:
 `checks/t14-post-t10-t11-browser.log`; contract output ở
 `checks/t14-contract-post-t10-t11.log`.
+
+
+### Bằng chứng T14 sau T12 (01/12/2026)
+
+Nền pa3 187c9b5; PR #5 giữ Draft. Các ca G3/G4/G6 bổ sung và ma trận
+route/mode/viewport/G10/G11 được ghi tại checks/t14-followup.md. Build/unit PASS,
+contract 121/121 và 33/33 PASS. Browser 58/62 nodes PASS; hai lỗi thật là G2 logout
+và G10 filter sau hủy (cùng hai test cha FAIL). Có ảnh/HTML mới nhưng chưa Nu;
+không nghiệm thu full G1–G11 hoặc T15 vì T09 chưa tích hợp.

@@ -119,3 +119,8 @@ PR T09 #17 CLOSED, chưa merge; không đưa code chưa duyệt của T09 vào n
 
 Phần chờ: T09/G7/G9 và lỗi G2 của Quân; full G1–G11 và T15 chưa nghiệm thu.
 Không báo đạt contrast, Nu hoặc toàn bộ accessibility nếu chưa đo được.
+
+Kết quả lượt này: bước 1–7 đã thực hiện trong phạm vi code có sẵn; build/unit/contract
+PASS, browser 58/62 TAP nodes PASS do lỗi G2/G10. 30 geometry, 15 mode, 2 keyboard
+cases đã lưu. Nu mới chưa chạy theo giới hạn không gửi HTML ra ngoài. Bước bàn giao
+và PR cập nhật theo checks/t14-followup.md; full T14 còn chờ T09 và hai bản sửa.

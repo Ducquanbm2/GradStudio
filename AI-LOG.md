@@ -736,3 +736,11 @@ Request: Tiếp tục phần QA có thể thực hiện theo kế hoạch, khôn
 Kept: Source client/src, docs/api, mock, tool/tools giữ nguyên so với pa3 187c9b5; không thay kỳ vọng G2 hoặc G10 để suite xanh.
 Changed: Thêm routes-states.test.mjs cho direct/F5/3 widths, bốn role/403/404; 15 ca mode thật qua restart mock và Retry không reload/token cũ; 30 phép đo layout/text/contrast và hai Tab/focus targets G10/G11. Lưu 12 HTML, 5 ảnh và JSON không có token/header. Ca hủy GS-1021 bắt lỗi danh sách vẫn giữ booking Đã hủy dưới filter Đã đặt lịch trong khi API loại đúng. Browser cuối có 62 nodes: 58 PASS, 4 FAIL (hai lỗi sản phẩm G2/G10 và hai test cha), không skip/cancelled, log t14-current-browser.log. Build cuối PASS; bốn validation files và Auth routing PASS; checker mock mới 121/121 examples, 33/33 endpoints, exit0. Review phát hiện prefix HTML có literal backslash-n; sửa serializer dùng String.fromCharCode(10), chuẩn hóa đúng newline cho snapshot đã lưu (DOM không đổi), kiểm tra byte prefix của đủ 12 file; không nhận Nu0 cho snapshot mới. Rebuild dist thay hash do Tailwind tự quét tên field outline trong test sinh thêm utility không dùng; mã ứng dụng không đổi.
 Rejected: Không gửi HTML ra ngoài hoặc tải dependency validator mới; không tích hợp T09 chưa duyệt. Không sửa source đồng đội; không báo full G1–G11, full accessibility hay Nu đã đạt. Giữ toàn bộ kết quả FAIL thật để reviewer xử lý.
+
+
+### 2026-12-01 — T14: bàn giao bằng chứng và blocker hiện tại
+Tool: Codex.
+Request: Hoàn thiện phần có thể làm rồi cập nhật PR để người khác review.
+Kept: Các log/snapshot lịch sử, test G2/G10 đang FAIL và PR #5 Draft; không sửa source của Quân/Việt.
+Changed: Tổng hợp steps/actual/expected/owner của QA-04 và QA-06 vào checks/t14-followup.md; cập nhật ma trận, blocker, tiến độ Trường, checklist/kế hoạch và FRONTEND theo pa3 đã có T12. GitHub kiểm tra trước push vẫn có T09 PR17 CLOSED/unmerged và PR5 Draft/no reviews. git diff --check bắt whitespace dòng trống của stdout Node và HTML browser; chỉ chuẩn hóa dòng trống, giữ nguyên mọi dòng có nội dung và lỗi thực. HTML mới vẫn chưa Nu, không gửi ra ngoài. Mã ứng dụng/contract/mock/checker không đổi so với pa3 187c9b5. Chuẩn bị push nhánh cá nhân và cập nhật PR #5, không merge.
+Rejected: Không xóa lỗi đang mở khỏi báo cáo, không dùng Nu G8 cũ để nhận G10/G11 đạt; không nộp T15 thay Quân.

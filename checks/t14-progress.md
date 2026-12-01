@@ -1,5 +1,10 @@
 # T14 — Bàn giao phần QA đã hoàn thiện một phần, 2026-12-01
 
+> **Cập nhật sau T12:** pa3 187c9b5 đã có G10/G11. Browser cuối 58/62 nodes PASS;
+> hai lỗi thật G2 và G10 (kèm hai test cha FAIL). G3/G4/G6 đã bổ sung. T09 chưa merge.
+> Báo cáo hiện tại: [t14-followup.md](t14-followup.md). Các mốc phía dưới là lịch sử.
+
+
 PR #5: https://github.com/Ducquanbm2/GradStudio/pull/5 (OPEN/Draft, không auto-merge).
 Đồng bộ mới nhất với `origin/pa3` (`71c715f`, có T08/G1-G2); giữ log và lịch sử hai phía.
 

@@ -206,10 +206,10 @@ ok 3 - customer chat G3 & G6 flows, 4 mock modes, validation, and responsive/a11
       error: |-
         Customer login after logout should open its own home: {"path":"/staff","role":"Linh · Khách hàng","alert":"403Không có quyền truy cậpTài khoản hiện tại không được phép mở khu vực này.Về khu vực của tôi"}
         + actual - expected
-        
+
         + '/staff'
         - '/review'
-        
+
       code: 'ERR_ASSERTION'
       name: 'AssertionError'
       expected: '/review'
@@ -327,13 +327,13 @@ not ok 4 - G1 Home catalogue and G2 Login work across available modes and roles
       error: |-
         Cancelled booking must disappear from the previous status filter without F5
         + actual - expected
-        
+
           [
         +   'GS-1021',
             'GS-1022',
             'GS-1023'
           ]
-        
+
       code: 'ERR_ASSERTION'
       name: 'AssertionError'
       expected:
