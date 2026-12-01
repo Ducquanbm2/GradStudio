@@ -342,3 +342,12 @@ Kept: Review đúng head 77efd41 sau fetch, bản sao git archive ở /tmp; API 
 Changed: Build T07 PASS sau npm ci đúng lock với ignore-scripts trong bản sao. Chrome profile riêng + preview thật, chặn request ngoài localhost: bốn role login/route/header, ba viewport, Staff return URL/F5/403, slow submit disabled và empty user object được kiểm chứng. Tái hiện 500 auth/me xóa phiên và error-mode login quay lại login, logout 500 gây uncaught Promise rejection; DOM 404 lồng hai main landmarks. Review diff phát hiện đổi heading lịch sử AI-LOG trái append-only/## PA#3. Lưu báo cáo và bằng chứng cục bộ trên nhánh QA. Lượt browser đầu sai bước login từ trang chủ gây timeout, sửa test harness rồi chạy lại; gh cũ không hỗ trợ baseRefOid, dùng trường hỗ trợ để xác minh head.
 Rejected: Không sửa/merge/push hoặc post review/comment T07. Nghi ngờ request đầu sau login thiếu token đã thử bằng child component gọi API và trả 200 nên loại khỏi findings. Mutation role guard trong bản sao vẫn qua 24 mock tests cho thấy chưa có coverage auth frontend; không coi đó là T07 PASS. Không nhận toàn bộ G1–G11, Nu hoặc mọi console check đã đạt.
 By hand: Không quan sát thấy thay đổi thủ công của người dùng trong tác vụ này.
+
+
+### 2026-12-01 — Review lại T07 cập nhật PR #9
+Tool: Codex.
+Asked for: Review lại bản T07 đã cập nhật.
+Kept: Head 18cb146f460e7c8535c6d2b942c8bfc24c549a40 / PR #9, report trước theo 77efd41 và phạm vi chỉ review; source đồng đội/contract/mock không sửa.
+Changed: Git archive head mới vào /tmp, package/lock không đổi nên dùng đúng dependency đã cài để build PASS. Chrome profile riêng + preview/mock thật chạy 28/28 ca PASS: 500/network Retry giữ khả năng khôi phục phiên không login/reload, protected guard, 401 xóa phiên, logout 500 không unhandled error, 404 một main, bốn role/ba viewport, slow/empty. 401/network được fixture qua CDP, không đọc token/storage. Kiểm tra AI-LOG bắt đầu bằng nguyên bản pa3, chỉ append; cả bốn finding cũ đã sửa. Mutation đảo điều kiện 401 trong copy khác khiến case 500 thất bại như kỳ vọng; giữ nguyên source review. Lưu report lần 2 và bằng chứng cục bộ trên nhánh QA.
+Rejected: Không tạo lỗi mới từ suy đoán hoặc coi CLEAN/MERGEABLE là bằng chứng test; không nhận G1–G11/Nu/contrast/T15/audit toàn app PASS; không sửa, merge, push hoặc post comment T07. Hai Markdown trailing spaces cũ được ghi nit, không chặn auth.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng trong tác vụ này.
