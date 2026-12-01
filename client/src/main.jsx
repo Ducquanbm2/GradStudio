@@ -6,7 +6,8 @@ import {
   Routes,
   useNavigate,
 } from 'react-router-dom';
-import Advice from './screens/Advice.jsx';
+import AdminInbox from './screens/AdminInbox.jsx';
+import CustomerChat from './screens/CustomerChat.jsx';
 import Home from './screens/Home.jsx';
 import Login from './screens/Login.jsx';
 import Review from './screens/Review.jsx';
@@ -54,10 +55,13 @@ function AppRoutes() {
           <Route index element={<Home />} />
           <Route path="login" element={<Login />} />
           <Route element={<ProtectedRoute allowedRoles="customer" />}>
+            <Route path="chat" element={<CustomerChat />} />
+            <Route path="chat/:conversationId" element={<CustomerChat />} />
             <Route path="review" element={<Review />} />
           </Route>
           <Route element={<ProtectedRoute allowedRoles="admin" />}>
-            <Route path="advice" element={<Advice />} />
+            <Route path="advice" element={<AdminInbox />} />
+            <Route path="advice/:conversationId" element={<AdminInbox />} />
             <Route path="admin" element={<RoleLanding eyebrow="KHU VỰC ADMIN" title="Không gian điều phối Admin" description="Các màn tư vấn, kiểm tra lịch và quản lý booking của Admin sẽ được tích hợp tại đây." />} />
           </Route>
           <Route element={<ProtectedRoute allowedRoles="staff" />}>

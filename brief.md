@@ -247,6 +247,16 @@ Hãy review rồi merge 2 pr vào nhánh PA#3 giúp tôi. Đặc biệt để ý
 
 kiểm tra tình hình xem các người khác đã làm đủ chưa để hoàn thành nốt phần việc của mình
 
-## Prompt 20 (Review T14 và không tự merge)
+## Prompt 20 (Kiểm tra tiến độ pa3 và triển khai Task T10 — G3, G6 Customer Chat)
+
+oke tôi đã tự làm tay thấy khá ổn rồi, bạn hãy kiểm tra lại lần nữa giúp tôi để tiếp tục làm task của mình
+
+Oke bắt đầu làm đi, nhớ sau khi làm xong phải tự review và báo cáo lại những gì đã thực hiện cho tôi để tránh sai sót
+
+## Prompt 21 (Triển khai Task T11 — G4 Admin Inbox, G5 Clash Check và G6 Admin Tạo Booking)
+
+Đã merge t10 rồi, tiếp tục t11 thôi
+
+## Prompt 22 (Review T14 và không tự merge)
 
 review lại xem nãy giờ luna làm gì rồi tiến hành chỉnh sửa cải tiến nếu cần sau đó tiến hành làm tiếp, kh dc tự ý merger gì nhé

@@ -1,6 +1,6 @@
 # GradStudio PA#3 — Frontend handoff
 
-Tài liệu cập nhật theo tiến độ tích hợp trên nhánh `pa3`: **T07 (Core Auth & Layout)**, **T08 (G1 · Home/Catalogue công khai và G2 · Đăng nhập/Điều hướng)** và **T13 (G8 · Công việc nhân sự StaffJobs & tích hợp Tailwind CSS v4)**. Các màn nghiệp vụ còn lại (G3–G7, G9–G11) thuộc các task tiếp theo; bản `FRONTEND.md` đủ bảy mục sẽ được hoàn thiện ở T15.
+Tài liệu cập nhật theo tiến độ tích hợp trên nhánh `pa3`: **T07 (Core Auth & Layout)**, **T08 (G1 · Home/Catalogue công khai và G2 · Đăng nhập/Điều hướng)**, **T10 (G3 · Customer Chat & Booking Request và G6 · Customer phản hồi đề xuất lịch)**, **T11 (G4 · Admin Inbox, G5 · Clash Check & Đề xuất lịch và G6 · Admin khởi tạo Booking)** và **T13 (G8 · Công việc nhân sự StaffJobs & tích hợp Tailwind CSS v4)**. Các màn nghiệp vụ còn lại (G7, G9–G11) thuộc các task tiếp theo; bản `FRONTEND.md` đủ bảy mục sẽ được hoàn thiện ở T15.
 
 ## Demo accounts
 
@@ -27,10 +27,13 @@ Tài khoản giả dùng riêng cho mock, thống nhất với `docs/api/01-auth
 
 | Đường dẫn | Màn hình | Quyền truy cập | Ghi chú |
 |---|---|---|---|
-| `/` | `Home` (G1) | Công khai (`public`) | Tải `GET /api/catalogue` không cần đăng nhập; hiển thị CTA theo vai trò khi đã xác minh phiên. |
+| `/` | `Home` (G1) | Công khai (`public`) | Tải `GET /api/catalogue` không cần đăng nhập; hiển thị CTA theo vai trò và nút đặt lịch gói chụp sang `/chat?packageId=...`. |
 | `/login` | `Login` (G2) | Công khai (`public`) | Nếu đã đăng nhập, chuyển hướng về `from` hợp lệ hoặc route mặc định theo vai trò. |
+| `/chat` | `CustomerChat` (G3, G6) | `customer` | Danh sách hội thoại, form gửi Booking Request mới (lấy gói & extras từ API) và trao đổi trực tuyến với Studio. |
+| `/chat/:conversationId` | `CustomerChat` (G3, G6) | `customer` | Mở trực tiếp một hội thoại cụ thể, gửi tin nhắn và đồng ý/từ chối khung giờ đề xuất ngay tại chỗ. |
 | `/review` | `Review` | `customer` | Route mặc định của `customer` (khung T07/PA#2). |
-| `/advice` | `Advice` | `admin` | Route mặc định của `admin` (khung T07/PA#2). |
+| `/advice` | `AdminInbox` (G4, G5, G6) | `admin` | Route mặc định của `admin`: hộp thư lọc 4 trạng thái, phản hồi chat, kiểm tra trùng lịch bằng chữ, gửi đề xuất giờ và khởi tạo booking `Chờ cọc 30%`. |
+| `/advice/:conversationId` | `AdminInbox` (G4, G5, G6) | `admin` | Mở trực tiếp một hội thoại trong hộp thư điều phối Admin (hỗ trợ kèm `?status=...`). |
 | `/admin` | `RoleLanding` | `admin` | Placeholder khu vực Admin. |
 | `/staff` | `StaffJobs` (G8) | `staff` (Mai/Tuấn) | Route mặc định của `staff`: danh sách việc, lọc ngày, cập nhật trạng thái, gửi preview. |
 | `/superadmin` | `RoleLanding` | `superadmin` | Placeholder khu vực Superadmin. |
