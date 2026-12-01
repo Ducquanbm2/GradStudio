@@ -249,3 +249,7 @@ Hãy review rồi merge 2 pr vào nhánh PA#3 giúp tôi. Đặc biệt để ý
 oke tôi đã tự làm tay thấy khá ổn rồi, bạn hãy kiểm tra lại lần nữa giúp tôi để tiếp tục làm task của mình
 
 Oke bắt đầu làm đi, nhớ sau khi làm xong phải tự review và báo cáo lại những gì đã thực hiện cho tôi để tránh sai sót
+
+## Prompt 20 (Triển khai Task T11 — G4 Admin Inbox, G5 Clash Check và G6 Admin Tạo Booking)
+
+Đã merge t10 rồi, tiếp tục t11 thôi
