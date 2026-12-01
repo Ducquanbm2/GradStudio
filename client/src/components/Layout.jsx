@@ -21,7 +21,7 @@ const navigationByRole = {
 };
 
 export default function Layout() {
-  const { isAuthenticated, isLoading, user, logout } = useAuth();
+  const { isAuthenticated, isLoading, retrySession, sessionError, user, logout } = useAuth();
   const [isSigningOut, setIsSigningOut] = useState(false);
   const navItems = isAuthenticated ? (navigationByRole[user?.role] || []) : [];
 
@@ -30,6 +30,8 @@ export default function Layout() {
     setIsSigningOut(true);
     try {
       await logout();
+    } catch {
+      // Defensive guard: logout already clears local session on server/network failures.
     } finally {
       setIsSigningOut(false);
     }
@@ -47,10 +49,21 @@ export default function Layout() {
             {isLoading && (
               <span className="role-label" role="status" aria-live="polite">Đang xác minh phiên…</span>
             )}
-            {!isLoading && !isAuthenticated && (
+            {!isLoading && sessionError && (
+              <>
+                <span className="role-label" role="alert">Lỗi xác minh phiên</span>
+                <button className="button" type="button" onClick={retrySession} disabled={isLoading}>
+                  Thử lại
+                </button>
+                <button className="button" type="button" onClick={handleLogout} disabled={isSigningOut}>
+                  {isSigningOut ? 'Đang đăng xuất…' : 'Đăng xuất'}
+                </button>
+              </>
+            )}
+            {!isLoading && !sessionError && !isAuthenticated && (
               <Link className="button" to="/login">Đăng nhập</Link>
             )}
-            {!isLoading && isAuthenticated && (
+            {!isLoading && !sessionError && isAuthenticated && (
               <>
                 {navItems.map(({ to, label }) => (
                   <NavLink key={to} className="button" to={to}>{label}</NavLink>

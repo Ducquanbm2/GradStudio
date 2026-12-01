@@ -2,7 +2,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { ApiError } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
-import { Loading } from './StateViews.jsx';
+import { ErrorState, Loading } from './StateViews.jsx';
 
 const defaultRouteByRole = {
   customer: '/review',
@@ -21,7 +21,7 @@ function getReturnPath(from, role) {
 export default function LoginPage() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { isAuthenticated, isLoading, login, role } = useAuth();
+  const { isAuthenticated, isLoading, login, retrySession, role, sessionError } = useAuth();
   const {
     register,
     handleSubmit,
@@ -32,6 +32,9 @@ export default function LoginPage() {
   });
 
   if (isLoading) return <Loading message="Đang xác minh phiên đăng nhập…" />;
+  if (sessionError) {
+    return <ErrorState message={sessionError} onRetry={retrySession} isRetrying={isLoading} />;
+  }
   if (isAuthenticated) {
     return <Navigate to={getReturnPath(location.state?.from, role)} replace />;
   }

@@ -34,7 +34,7 @@ export function EmptyState({ message = 'Chưa có dữ liệu để hiển thị
 
 export function NotFound() {
   return (
-    <div className="surface stack" role="main">
+    <div className="surface stack">
       <p className="eyebrow">404</p>
       <h1>Không tìm thấy trang</h1>
       <p className="muted">Đường dẫn bạn mở không tồn tại hoặc đã được thay đổi.</p>

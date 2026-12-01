@@ -1,6 +1,6 @@
 import { Link, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
-import { Loading } from './StateViews.jsx';
+import { ErrorState, Loading } from './StateViews.jsx';
 
 const defaultRouteByRole = {
   customer: '/review',
@@ -10,11 +10,14 @@ const defaultRouteByRole = {
 };
 
 export default function ProtectedRoute({ allowedRoles }) {
-  const { isAuthenticated, isLoading, role } = useAuth();
+  const { isAuthenticated, isLoading, retrySession, role, sessionError } = useAuth();
   const location = useLocation();
   const roles = allowedRoles ? (Array.isArray(allowedRoles) ? allowedRoles : [allowedRoles]) : null;
 
   if (isLoading) return <Loading message="Đang xác minh phiên đăng nhập…" />;
+  if (sessionError) {
+    return <ErrorState message={sessionError} onRetry={retrySession} isRetrying={isLoading} />;
+  }
 
   if (!isAuthenticated) {
     return (

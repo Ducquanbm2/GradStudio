@@ -1,315 +1,132 @@
-# Prompt 1
-
-You are a senior frontend engineer and software quality engineer working on a university Web Application Development assignment.
-
-## Context
-
-I am implementing **PA#2 — Responsive Prototype** for the GradStudio project.
-
-The VS Code workspace contains existing project directories and a `PA#2` directory containing assignment materials, including:
-
-- `GradStudio-final-project-brief.pdf`
-- `PA2-rubric-responsive-prototype.pdf` (or the equivalent rubric file)
-- `AI-LOG-template.md`
-- `SELF_ASSESSMENT_REPORT` template
-
-Your first task is **requirements analysis and repository inspection only**. Do not implement anything yet.
-
-## Step 1 — Inspect the repository
-
-1. Inspect the current directory structure.
-2. Identify the actual team Git repository and its root.
-3. Inspect existing source files, frameworks, dependencies, Git history, and project documentation.
-4. Locate and read the GradStudio project brief and PA#2 rubric in full.
-5. If necessary, extract PDF text using locally available tools.
-6. Preserve all existing project files and Git history.
-
-Do not assume that the VS Code workspace root is the submission repository root.
-
-## Step 2 — Extract requirements
-
-Identify the exact requirements for the three GradStudio screens:
-
-1. Services and chat
-2. Advice and clash handling
-3. Appointment review and deposit
-
-For each screen, produce a requirements table containing:
-
-- Required feature
-- User interaction
-- Expected visual component
-- Related navigation
-- Relevant section of the original brief
-- Acceptance criteria
-
-Extract the complete **"Fix these"** list from the original GradStudio brief and explain how the prototype must avoid each issue.
-
-Do not invent requirements or silently omit unclear requirements.
-
-## Step 3 — Analyze the rubric
-
-Explain how we can meet the highest scoring band for all seven criteria:
-
-- Three linked screens: 20 points
-- Responsive: 25 points
-- Semantic HTML: 20 points
-- Design system: 10 points
-- Brief and rules: 10 points
-- AI log: 10 points
-- Commit history: 5 points
-
-Identify critical failure conditions.
-
-## Step 4 — Propose implementation
-
-Recommend the lowest-risk implementation approach, prioritizing the rubric.
-
-Prefer static HTML and plain CSS if the repository has no established frontend implementation. Preserve an existing React implementation if it is already appropriate.
-
-Propose:
-
-- File structure
-- Screen-to-file mapping
-- Navigation flow
-- Component and section structure
-- Responsive layout strategy
-- Design tokens and spacing scale
-- Accessibility requirements
-- Verification strategy
-- Git commit plan
-
-## Output
-
-Provide:
-
-1. Repository assessment
-2. Requirements traceability matrix
-3. Complete "Fix these" checklist
-4. Proposed architecture
-5. Implementation plan
-6. Rubric acceptance checklist
-7. Ambiguities and missing information
-
-**Important:** Do not modify files, install dependencies, or commit changes in this phase. Do not begin coding until the analysis is complete.
-
-# Yêu cầu ngôn ngữ
-
-Nói tiếng Việt
-
-# Prompt 2
-
-Hãy bắt đầu triển khai PA#2 — GradStudio Responsive Prototype dựa trên kết quả phân tích ở Prompt trước và hai tài liệu PDF gốc.
-
-### 1. Công nghệ bắt buộc
-
-- React + Vite + JavaScript (JSX).
-- CSS thuần, mobile-first, sử dụng design tokens.
-- Hash routing: `/#/`, `/#/advice`, `/#/review`.
-- Mock data dùng chung cho ba màn hình.
-- Không backend, database, payment gateway thật hoặc dependency không cần thiết.
-- Build phải chạy offline và nộp kèm `dist/`.
-
-### 2. Phạm vi
-
-Triển khai đúng ba màn hình:
-
-1. Services & Chat — Customer.
-2. Advice & Clash Handling — Admin.
-3. Appointment Review & Deposit — Customer.
-
-Sử dụng đầy đủ yêu cầu và dữ liệu mẫu trong `GradStudio-final-project-brief.pdf`.
-
-Tuân thủ toàn bộ danh sách "Fix these" và rubric PA#2. Không tự ý bỏ qua tính năng hoặc mở rộng scope.
-
-### 3. Quy trình thực hiện
-
-Thực hiện tuần tự theo từng milestone:
-
-1. **Foundation:** Thiết lập React/Vite, routing, design system, mock data và `AGENTS.md`.
-2. **Screen 1:** Implement → Test → Fix → Commit.
-3. **Screen 2:** Implement → Test → Fix → Commit.
-4. **Screen 3:** Implement → Test → Fix → Commit.
-5. **QA:** Responsive, accessibility, W3C validation, production build và offline testing.
-6. **Documentation:** Hoàn thiện tài liệu, screenshots, evidence và self-assessment.
-
-Không gộp cả ba màn hình vào một commit.
-
-### 4. Git History
-
-Repository hiện đã có hai commit setup project, không thuộc PA#2.
-
-- Giữ nguyên hai commit cũ.
-- Không reset, rebase hoặc rewrite history.
-- Commit đầu tiên của PA#2 phải chứa `AGENTS.md` và các quy tắc phát triển.
-- Mỗi màn hình có commit riêng.
-- Có commit riêng cho responsive/accessibility khi có thay đổi thực tế.
-- Commit message rõ ràng và đúng nội dung.
-- Không tự push remote.
-- Không tạo commit giả.
-
-### 5. Quality Gates
-
-Mỗi màn hình phải đáp ứng:
-
-- Đúng requirements và không vi phạm "Fix these".
-- Navigation bằng thẻ `<a href>` thực sự.
-- Từng route mở trực tiếp được, không phụ thuộc state trang trước.
-- Responsive tại 360px, 768px, 1280px.
-- Không overflow, clipping hoặc overlapping.
-- Tap targets tối thiểu 44px trên mobile.
-- Semantic HTML, một `h1` mỗi trang, input có label.
-- Body text tối thiểu 16px, contrast ít nhất 4.5:1.
-- W3C Validator: 0 errors.
-
-Với React, phải kiểm thử production build bằng `npm run build` và `npx vite preview`, JavaScript bật, mạng ngoài bị chặn.
-
-Không validate mỗi `dist/index.html`; phải validate HTML đã render của từng route.
-
-Chỉ báo PASS khi đã thực sự kiểm thử.
-
-### 6. Documentation & Evidence
-
-Trong repository root phải có:
-
-- `AGENTS.md`
-- `brief.md`
-- `PROTOTYPE.md`
-- `AI-LOG.md`
-- `SELF_ASSESSMENT_REPORT.md`
-
-Lưu prompt thực tế vào `brief.md`, không tự dựng lại prompt thiếu.
-
-Ghi nhận quá trình sử dụng AI và lỗi sửa thực tế vào `AI-LOG.md`, đối chiếu được với Git history.
-
-Tạo 9 full-page screenshots (3 trang × 3 viewport) trong `screenshots/` và 3 kết quả W3C trong `checks/`.
-
-Không tạo evidence giả.
-
-### 7. Quy tắc thực thi
-
-- Sử dụng kết quả Prompt 1, không phân tích lại từ đầu nếu không cần.
-- Làm việc theo vòng lặp Implement → Test → Review → Fix → Verify → Commit.
-- Bảo toàn code và Git history hiện có.
-- Không tự thay đổi những file ngoài phạm vi PA#2.
-- Sau mỗi milestone, báo cáo ngắn gọn các thay đổi, test result và commit hash.
-- Nếu không có công cụ browser testing, báo cáo rõ phần chưa kiểm thử được.
-- Ưu tiên hoàn thành sản phẩm theo rubric hơn giao diện cầu kỳ.
-
-**Hãy bắt đầu triển khai ngay, không cần hỏi lại các quyết định đã được xác định.**
-
-# Prompt 3
-
-# TASK — REDESIGN GRADSTUDIO PA#2
-
-Tôi đã hoàn thành implementation ban đầu của PA#2. Tuy nhiên, giao diện hiện tại quá giống prototype GradStudio gốc.
-
-Tôi muốn thực hiện một UI/UX redesign để xây dựng visual identity riêng cho team.
-
-## 1. Design Direction
-
-Sử dụng phong cách:
-
-**Modern, Fresh, Minimal, Premium Photography Studio.**
-
-Màu chủ đạo: **Trắng + Xanh dương tươi (White & Fresh Blue)**.
-
-Design tokens đề xuất:
-
-- White: `#FFFFFF`
-- Primary Blue: `#2563EB`
-- Fresh Blue: `#3B82F6`
-- Light Blue: `#EFF6FF`
-- Neutral Surface: `#F8FAFC`
-- Dark Text: `#0F172A`
-- Border: `#DBEAFE`
-
-Ưu tiên nền trắng, khoảng trắng rộng rãi, màu xanh dương làm điểm nhấn. Typography hiện đại, card tinh giản, bo góc mềm, không dùng gradient quá nhiều hoặc hiệu ứng rườm rà.
-
-Đảm bảo contrast tối thiểu 4.5:1 đối với văn bản thông thường.
-
-## 2. Mục tiêu redesign
-
-Thiết kế lại cả ba màn hình:
-
-1. Services & Chat — phong cách creative studio landing page.
-2. Advice & Clash Handling — phong cách modern booking workspace.
-3. Appointment Review & Deposit — phong cách clean booking confirmation và timeline.
-
-Không sao chép bố cục, visual hierarchy hay cách trình bày của prototype gốc.
-
-Được phép thay đổi:
-
-- Layout.
-- Header và navigation.
-- Service cards.
-- Chat UI.
-- Resource calendar.
-- Booking form.
-- Appointment timeline.
-- Payment summary.
-- Typography, spacing, colors, iconography.
-
-## 3. Những gì phải giữ nguyên
-
-Tuân thủ toàn bộ `GradStudio-final-project-brief.pdf` và `PA2-rubric-responsive-prototype.pdf`.
-
-Bắt buộc giữ:
-
-- React + Vite.
-- Đúng ba hash routes.
-- Luồng Customer → Admin → Customer.
-- Toàn bộ functional requirements.
-- Dữ liệu và trạng thái booking GS-1024.
-- Danh sách Fix these.
-- Navigation semantic.
-- Accessibility requirements.
-- Responsive ở 360px, 768px, 1280px.
-
-Không thêm backend, payment gateway hoặc dependency không cần thiết.
-
-## 4. Git History
-
-Giữ nguyên tất cả commit hiện tại, bao gồm hai commit setup project và các commit PA#2 đã thực hiện.
-
-Không reset, rebase, squash hoặc rewrite Git history.
-
-Sau khi redesign và kiểm thử, tạo commit mới:
-
-`style(pa2): redesign UI with white and fresh blue identity`
-
-Nếu có nhiều thay đổi độc lập, có thể chia thành nhiều commit có ý nghĩa.
-
-Không tạo commit giả và không tự push remote.
-
-## 5. QA sau redesign
-
-Sau khi hoàn thành:
-
-1. Kiểm tra lại ba màn hình và toàn bộ Fix these.
-2. Kiểm thử ở 360px, 768px, 1280px.
-3. Kiểm tra overflow, clipping, overlapping.
-4. Kiểm tra tap targets tối thiểu 44px.
-5. Kiểm tra contrast và semantic HTML.
-6. Kiểm tra W3C Validator trên rendered HTML của từng React route.
-7. Chạy lại `npm run build` và `npx vite preview`.
-8. Kiểm tra các route hoạt động khi chặn mạng ngoài.
-9. Cập nhật `PROTOTYPE.md` phần Design Choices.
-10. Cập nhật `AI-LOG.md` với quá trình redesign thực tế.
-11. Chụp lại 9 full-page screenshots.
-12. Cập nhật self-assessment nếu có thay đổi ảnh hưởng đến điểm.
-
-Chỉ báo PASS đối với các bước thực sự đã kiểm thử.
-
-## 6. Kết quả
-
-Báo cáo:
-
-- Design changes.
-- Component changes.
-- Kết quả QA.
-- Files modified.
-- Git commit hash.
-- Những vấn đề còn tồn tại.
-
-**Hãy triển khai redesign trực tiếp trên codebase hiện tại, bảo toàn chức năng và Git history.**
+# PA#3 — GradStudio Prompts (`brief.md`)
+
+## Prompt 1 (Lập kế hoạch thực hiện T07)
+Lên cho tôi
+**Yêu cầu:** Chưa code vội. Hãy đọc codebase hiện tại và lập cho tôi một **bản kế hoạch triển khai chi tiết (Implementation Plan)** cho T07.
+
+### 1. Tài liệu & code cần đọc trước khi lên plan
+Hãy kiểm tra các file sau để đảm bảo kế hoạch khớp 100% với dự án:
+- `AGENTS.md` (quy ước code và kiến trúc của dự án)
+- `client/package.json` và `client/vite.config.js` (kiểm tra thư viện đã cài và cấu hình proxy `/api`)
+- `docs/api/README.md` và `docs/api/01-auth.md` (chốt chính xác format `Authorization: Bearer <token>`, response của auth, danh sách `role`, và cấu trúc lỗi `400` theo từng field)
+- `mock/server.mjs` và `mock/data/*` (kiểm tra các endpoint auth thật đang chạy trên mock server và tài khoản seed để test)
+
+### 2. Phạm vi công việc của T07
+Xây dựng lõi Frontend trong các thư mục `client/src/context/*`, `client/src/api/*`, `client/src/components/*`:
+1. **`apiClient` (`client/src/api/*`)**:
+   - Dùng đường dẫn tương đối `/api/...` (không hardcode host/port).
+   - Tự động gắn header `Authorization: Bearer <token>` nếu có token.
+   - Chuẩn hóa lỗi trả về, đặc biệt parse lỗi `400` theo từng field đúng theo contract.
+   - Xử lý trường hợp `401` (token hết hạn/không hợp lệ).
+2. **`AuthContext` + `AuthProvider` + `useAuth` (`client/src/context/*`)**:
+   - Quản lý trạng thái user hiện tại (`user`, `role`, `token`, `isLoading`).
+   - Hỗ trợ khôi phục phiên đăng nhập khi F5 (tránh bị văng ra login khi đang tải).
+   - Cung cấp hàm `login` và `logout` (khi sign out phải xóa sạch state trong context và storage).
+3. **`ProtectedRoute` & `Layout` theo role (`client/src/components/*`)**:
+   - `ProtectedRoute`: Chưa login mà vào route bảo vệ -> chuyển sang `/login` và lưu lại đường dẫn cũ để login xong quay lại đúng route; đã login nhưng sai `role` -> từ chối truy cập.
+   - `Layout`: Hiển thị khung giao diện/navigation tương ứng với từng `role` trong dự án.
+4. **Các component UI trạng thái dùng chung (`client/src/components/*`)**:
+   - `NotFound` (404)
+   - `Loading`
+   - `Error` (có nút `Retry` gọi lại action)
+   - `Empty`
+
+### 3. Định dạng kế hoạch mong muốn
+Hãy trình bày plan rõ ràng gồm:
+- Danh sách chính xác các file sẽ **tạo mới** hoặc **chỉnh sửa** kèm vai trò từng file.
+- Thiết kế luồng dữ liệu giữa `apiClient` ↔ `AuthContext` ↔ `ProtectedRoute` ↔ `Layout`.
+- Các edge case cần xử lý (F5 trang bảo vệ, lỗi 401, chuyển hướng về đúng route cũ sau login).
+- Kế hoạch kiểm thử trực tiếp với Mock Server (`mock/server.mjs`) để xác nhận pass đủ tiêu chí:
+  1. Chưa login vào route bảo vệ -> chuyển login rồi quay lại đúng route.
+  2. Sai role -> từ chối truy cập.
+  3. Sign out -> xóa sạch context.
+
+Sau khi tôi duyệt plan này, bạn mới bắt đầu viết code.
+
+
+## Prompt 2 (Cài đặt T07 theo implement_plan_T07)
+
+Hãy bắt đầu triển khai \*\*T07\*\* theo đúng Implement_plan_T07.\
+\
+\### Nguyên tắc thực hiện\
+1\. \*\*Đúng phạm vi & cấu trúc:\*\* Chỉ tạo/sửa các file đã thống nhất trong \`client/src/context/\*\`, \`client/src/api/\*\`, \`client/src/components/\*\` (và file router/entry liên quan nếu cần). Không sửa code của \`mock/\` hay \`docs/\`.\
+2\. \*\*Tuân thủ tuyệt đối \`AGENTS.md\` và API Contract:\*\*\
+&#x20;  \- Mọi API call dùng đường dẫn tương đối \`/api/...\`.\
+&#x20;  \- Gắn \`Authorization: Bearer \<token>\` và parse lỗi \`400\` theo từng field khớp với \`docs/api/README.md\` và \`01-auth.md\`.\
+&#x20;  \- Không hardcode dữ liệu giả vào logic production; mọi luồng auth phải chạy thật với \`mock/server.mjs\`.\
+3\. \*\*Code sạch, dễ bảo trì:\*\* Xử lý đầy đủ các edge case đã nêu trong plan (trạng thái \`isLoading\` khi F5, lỗi \`401\`, lưu \`from\` location để redirect lại đúng route sau khi login, xóa sạch context + storage khi sign out).\
+\
+\### Kiểm tra sau khi code xong\
+Sau khi hoàn tất, hãy tự chạy các bước kiểm tra sau và báo cáo kết quả cho tôi:\
+1\. Chạy \`npm run build\` trong \`client/\` để đảm bảo không có lỗi biên dịch/import.\
+2\. Kiểm tra lại toàn bộ 3 tiêu chí nghiệm thu với Mock Server (\`mock/server.mjs\`):\
+&#x20;  \- Chưa login vào route bảo vệ -> chuyển \`/login\` rồi quay lại đúng route.\
+&#x20;  \- Đã login nhưng sai \`role\` -> từ chối truy cập.\
+&#x20;  \- Sign out -> xóa sạch context và storage.\
+3\. Liệt kê ngắn gọn danh sách file đã tạo/sửa và hướng dẫn tôi cách test nhanh trên trình duyệt (kèm tài khoản seed tương ứng từ mock server).
+
+
+## Prompt 3 (Kiểm tra sau T07 & lỗi header về trang chủ)
+
+khi tôi xong task T07 thì có thể chạy những task nào tiếp theo nhỉ. Với lại khi tôi demo thì tôi thấy màn hình nó hơi đơn giản. Với lại khi tôi đăng nhập vào một tài khoản khách sau đó tôi ấn vào gradstudio để về màn hình chính thì nó lại đăng xuất nhỉ.
+
+## Prompt 4 (Audit toàn diện & lập kế hoạch sửa T07)
+
+Chưa sửa code vội. Từ lỗi tôi vừa phát hiện (bấm logo `GradStudio` về `/` thì header `PublicShell` vẫn hiện nút "Đăng nhập" dù `AuthContext` vẫn còn session), hãy **rà soát toàn bộ codebase Frontend (`client/src/`)** và lập cho tôi một **kế hoạch sửa lỗi + audit toàn diện** để đảm bảo không còn lỗi này hoặc bất kỳ lỗi tương tự nào khác.
+
+### 1. Yêu cầu sửa lỗi cụ thể
+- Đồng bộ lại header/shell giữa các route public (`/`, `/login`, 404...) và các route bảo vệ (`/review`, `/advice`, `/admin`, `/staff`) bằng cách dùng chung `Layout` hoặc cho `PublicShell` đọc trực tiếp từ `useAuth()`.
+- Khi đã đăng nhập: header phải hiển thị đúng tên user, điều hướng theo `role` và nút "Đăng xuất" ở **mọi trang** (kể cả trang chủ `/` và trang lỗi `NotFound`).
+
+### 2. Audit toàn diện các lỗi tương tự (Bắt buộc kiểm tra kỹ)
+Hãy kiểm tra toàn bộ `main.jsx`, `AuthContext`, `ProtectedRoute`, `Layout`, `PublicShell`, và các trang hiện có để tìm và liệt kê mọi vấn đề thuộc các nhóm sau:
+1. **Hard-code UI không đồng bộ với `useAuth()`:** Còn component/header/nút bấm nào đang render cố định trạng thái "chưa đăng nhập" hoặc "đã đăng nhập" mà không đọc từ `useAuth()` không?
+2. **Luồng điều hướng khi đã đăng nhập:**
+   - Nếu user **đã đăng nhập** mà cố tình vào `/login`, app có tự chuyển hướng về trang mặc định theo `role` (hoặc trang trước đó) không, hay vẫn hiện form đăng nhập?
+   - Bấm vào logo `GradStudio` ở các role khác nhau (Customer, Staff, Admin) nên về `/` hay về trang chủ của role đó, và trạng thái header có giữ nguyên không?
+3. **Đồng bộ khi F5 và khi Sign out:**
+   - F5 ở cả route public (`/`) lẫn route bảo vệ có giữ đúng trạng thái header mà không bị nhấp nháy nút "Đăng nhập" (nhờ check `isLoading`) không?
+   - Bấm "Đăng xuất" từ bất kỳ trang nào (kể cả từ `/`) có xóa sạch `AuthContext` + storage và cập nhật giao diện ngay lập tức không?
+4. **Tính nhất quán của `Layout` / `NotFound` / `403`:**
+   - Khi vào route không tồn tại (`*`) hoặc bị từ chối quyền (`403`), header có vẫn hiển thị đúng trạng thái đang đăng nhập và có lối quay về trang hợp lệ theo `role` không?
+   - Có link điều hướng nào bị dùng thẻ `<a>` gây reload toàn trang (làm mất state tạm) thay vì `<Link>` của `react-router-dom` không?
+
+### 3. Đầu ra mong muốn
+Trình bày rõ thành 2 phần:
+1. **Báo cáo Audit:** Liệt kê tất cả các điểm bất nhất/lỗi tìm thấy (ghi rõ file và dòng/component).
+2. **Kế hoạch sửa (Fix Plan):** Danh sách file sẽ chỉnh sửa, cách sửa ngắn gọn, và kịch bản test lại toàn bộ luồng (Customer, Staff, Admin) trên trình duyệt.
+
+Xuất ra file implement_plan_T07_fix.
+
+## Prompt 5 (Sửa lỗi theo implement_plan_T07_fix)
+Hãy triển khai fix lỗi theo đúng implement_plan_T07_fix. Tuân thủ đầy đủ nguyên tắt đã nêu ra phiá trên. Sau khi code xong thì nhớ chạy kiểm tra lại và liệt kê ngắn gọn danh sách file đã tạo/sửa
+
+## Prompt 6 (Sửa 4 điểm review PR T07)
+
+PR T07 vừa có review và cần sửa 4 điểm trước khi merge. Hãy đọc kỹ các vị trí liên quan và sửa triệt để cả 4 vấn đề sau:
+
+1. **[P1] Xử lý lỗi xác minh phiên `/api/auth/me` & tránh gọi lại khi chuyển route**
+   - File: `client/src/context/AuthContext.jsx` (quanh dòng 68–76) và các component liên quan (`ProtectedRoute`, `Layout`).
+   - Sửa: Phân biệt rõ lỗi `401` với lỗi mạng/`5xx`. Chỉ gọi `clearSession` khi API trả `401` hoặc user chủ động đăng xuất.
+   - Khi `/api/auth/me` lỗi `500` hoặc lỗi mạng: giữ nguyên token/storage, chuyển sang trạng thái lỗi xác minh phiên kèm nút **Retry** để gọi lại `/me`; tuyệt đối không bỏ qua guard của `ProtectedRoute`.
+   - Tách `useEffect` khôi phục phiên khỏi `clearSession` (hoặc callback thay đổi theo điều hướng) để không gọi lại `/api/auth/me` mỗi lần chuyển route.
+
+2. **[P2] Xử lý Promise rejection khi logout thất bại**
+   - File: `client/src/context/AuthContext.jsx` (dòng 90–96) và `client/src/components/Layout.jsx` (dòng 31–34).
+   - Sửa: Bắt lỗi (`try/catch`) khi `logoutApi` bị lỗi `500` hoặc lỗi mạng, vẫn luôn xóa phiên local trong `finally` và điều hướng về `/login` mà không để phát sinh uncaught `ApiError`.
+
+3. **[P2] Xóa landmark `main` bị lồng ở trang 404**
+   - File: `client/src/components/StateViews.jsx` (dòng 37).
+   - Sửa: Bỏ `role="main"` khỏi card `NotFound` (vì `Layout.jsx` đã bọc bằng thẻ `<main>`).
+
+4. **[P2] Khôi phục cấu trúc cũ của `AI-LOG.md`**
+   - File: `AI-LOG.md` (từ dòng 63).
+   - Sửa: Giữ nguyên 100% heading và nội dung lịch sử từ nhánh `pa3` (giữ nguyên `## PA#3` và các mục `###` cũ), chỉ append thêm các entry mới của T07 dưới đúng `## PA#3`.
+
+### Kiểm tra sau khi sửa
+- Chạy `npm run build` trong `client/` đảm bảo PASS.
+- Xác nhận lại kịch bản với `MOCK_MODE=error`:
+  1. Login ở `normal`, chuyển `error`, F5 `/` -> không bị mất phiên, hiện lỗi + Retry; bấm Retry khi về `normal` thì khôi phục lại bình thường.
+  2. Login ở `normal`, chuyển `error`, bấm Đăng xuất -> xóa phiên, về `/login` và không có uncaught error trong console.
+- Kiểm tra DOM trang 404 chỉ còn đúng 1 landmark `main`.
+- Kiểm tra `git diff pa3 -- AI-LOG.md` chỉ có phần append mới, không sửa các dòng lịch sử cũ.

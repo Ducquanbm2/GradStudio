@@ -111,6 +111,9 @@ Rejected: <Approaches, code, or ideas discarded and reasons, or explicit stateme
 - **Git conflict avoidance & resolution for `AI-LOG.md`:**
   - All new log entries must be appended strictly at the end of the `## PA#3` section. Never insert new entries in the middle or overwrite previous log entries.
   - When encountering a Git merge conflict in `AI-LOG.md` between member branches (caused by concurrent log appends), always preserve all log entries from both branches arranged in chronological order; never discard, drop, or truncate either branch's logs.
+- **Automatic Prompt Logging in `brief.md`:**
+  - After every task, append the exact user prompt(s) used for PA#3 to the end of `brief.md` under a sequential `## Prompt N (<Short Title>)` heading, keeping `brief.md` focused strictly on PA#3 prompts.
+  - When resolving Git merge conflicts in `brief.md`, preserve prompts from both branches in chronological order.
 
 
 ## 6. Commit and Verification Workflow

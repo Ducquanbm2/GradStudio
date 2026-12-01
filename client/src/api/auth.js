@@ -7,8 +7,8 @@ export function loginApi(credentials) {
   });
 }
 
-export function getMeApi() {
-  return apiClient('/api/auth/me');
+export function getMeApi(options = {}) {
+  return apiClient('/api/auth/me', options);
 }
 
 export function logoutApi() {

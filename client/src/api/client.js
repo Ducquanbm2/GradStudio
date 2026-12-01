@@ -26,7 +26,7 @@ function parseResponseBody(rawBody) {
   }
 }
 
-export async function apiClient(path, { body, headers, ...options } = {}) {
+export async function apiClient(path, { body, headers, skipUnauthorizedHandler = false, ...options } = {}) {
   if (!path.startsWith('/api/')) {
     throw new Error('API requests must use a relative /api/... path.');
   }
@@ -58,7 +58,7 @@ export async function apiClient(path, { body, headers, ...options } = {}) {
       fields: data?.error?.fields || {},
     });
 
-    if (response.status === 401 && path !== '/api/auth/login') {
+    if (response.status === 401 && path !== '/api/auth/login' && !skipUnauthorizedHandler) {
       unauthorizedHandler?.(apiError);
     }
 
