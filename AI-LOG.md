@@ -418,3 +418,92 @@ Kept: Client/FRONTEND khớp T07 24d5747, dist build lại khớp byte; docs/api
 Changed: Build PASS, 24/24 mock tests PASS; Chrome headless với profile riêng và tài khoản demo qua 29 Auth/rollback cases, gồm Staff placeholder không gọi API G8, direct URL/role, Retry, ba widths và bốn modes; không runtime exception. Lưu kết quả thật tại checks/t13-revert-*. Lượt npm ci chờ audit mạng đã dừng riêng process của tác vụ, cài lại cùng lock từ cache với offline/no-audit/ignore-scripts; không nhận audit baseline sạch, bản vá audit vẫn riêng ở PR #5. Tắt các process browser/preview/mock của lượt test.
 Rejected: Không bỏ test để xanh hoặc sửa T07/API/mock; không nhận kiểm tra rollback là full G1–G11 hoặc peer approval. Không tự merge PR.
 By hand: Không quan sát thấy thay đổi thủ công của người dùng.
+
+
+### 2026-12-01 — Gửi PR hoàn tác và chuẩn bị G8 để review lại
+Tool: Codex.
+Asked for: Hoàn lại G8 đã merge để chỉ gửi PR cho đồng đội review/merge.
+Kept: PR hoàn tác #10 base pa3 OPEN, 05376b3; pa3 vẫn 95da6d5 và main PA#2, chưa merge. Lịch sử/log/prompt/bằng chứng và quy tắc peer merge được giữ.
+Changed: Trên đúng feat/truong-g8-staff, fast-forward qua commit hoàn tác rồi tạo thay đổi reapply G8; giữ mọi metadata recovery thay vì xóa nhật ký khi đảo revert. client/FRONTEND kể cả dist build lại khớp G8 f7b7c4c; cài đúng lock từ cache, 5/5 validation tests và build PASS. Chuẩn bị PR thay thế base pa3 ở Draft, ghi phụ thuộc #10 và yêu cầu chỉ review sau khi #10 merge làm full diff hiện ra. Contract/mock/checker giữ nguyên.
+Rejected: Không tự merge #10 để làm diff G8 xuất hiện; không tạo PR trỏ nhánh tạm, không coi diff hiện tại là full G8 review, không gán bằng chứng browser/Nu cũ thành lần chạy mới hoặc peer approval. Không force-push/rebase/squash.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng.
+
+
+### 2026-12-01 — Bàn giao hai PR khôi phục quy trình review
+Tool: Codex.
+Asked for: Hoàn tác G8 đã merge chưa được đồng đội duyệt, chỉ push và tạo PR chờ người khác.
+Kept: #10 OPEN từ fix/truong-revert-g8-merge, #11 OPEN/Draft từ feat/truong-g8-staff; cả hai base pa3, không auto-merge. PR #4 vẫn là mốc merged trong lịch sử, không bị che giấu.
+Changed: Push 05376b3 và c630158, tạo PR #10/#11; #10 nêu rõ /staff trở về T07 sau khi đồng đội merge. #11 cảnh báo diff client hiện chưa đầy đủ vì pa3 còn G8, phải chờ #10 merge rồi kiểm tra diff trước ready/review. Cập nhật mô tả PR #5 giữ Draft và phụ thuộc #10 → #11, tránh dùng QA đưa G8 vào trước review. Ghi link/trình tự vào status và recovery plan; không sửa source sau build/test.
+Rejected: Không dùng nút merge, auto-merge hoặc push trực tiếp pa3/main; không nói đã hoàn tác pa3 khi mới mở PR, không nhận Draft PR #11 là đã được peer duyệt.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng.
+
+
+### 2026-12-01 — Merge riêng PR hoàn tác theo chỉ dẫn mới
+Tool: Codex.
+Asked for: Người dùng yêu cầu tự merge riêng PR #10 để pa3 về trạng thái trước G8.
+Kept: Ngoại lệ chỉ áp dụng PR #10; quy tắc đồng đội review/merge PR #11 và PR #5 vẫn giữ. Main PA#2 a8d7717 và lịch sử merge/revert được bảo toàn.
+Changed: Đọc lại Git/review skill, kiểm tra PR #10 OPEN/clean và đúng head 05376b3, đối chiếu client/FRONTEND với T07 24d5747, API/mock/checker giữ nguyên và bằng chứng build/24 mock tests/29 Auth cases đã có. Không có CI checks trên PR này. Gọi merge API với sha cố định và merge_method=merge; #10 MERGED bd71c0541260bc5d81ba57f1bf41ffcef1428b3e theo ủy quyền mới, không dùng admin override. Fetch xác nhận pa3 client/FRONTEND/dist khớp T07, T07 vẫn là ancestor, main không đổi. PR #11 đã có full diff G8 với merge-base 05376b3, source/FRONTEND khớp G8 f7b7c4c; cập nhật trạng thái/mô tả để bàn giao review. Không đổi source hoặc lặp lại số test cũ thành lượt chạy mới. git diff --cached --check bắt khoảng trắng cuối dòng khi chép prompt; chỉ chuẩn hóa khoảng trắng đó rồi kiểm tra lại, không sửa nội dung câu người dùng.
+Rejected: Không dùng ngoại lệ #10 để merge G8/QA, không bật auto-merge, không force-push/rebase/squash hoặc nhận đã có peer approval. Không báo PR #10 do đồng đội merge khi chính trợ lý thực hiện theo yêu cầu mới.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng.
+
+
+### 2026-12-01 — Tiếp nhận cải tiến PR11 sau review
+Tool: Codex.
+Asked for: Tiến hành cải tiến code toàn diện và đúng đầy đủ sau review PR11.
+Kept: Hai phát hiện review: GitHub diff dùng base cũ và mất fields.date; quy tắc chỉ đồng đội merge G8/QA, không gửi HTML ra ngoài.
+Changed: Đọc trạng thái/rules/TDD/incremental trước sửa; lượt này bị người dùng ngắt để đổi yêu cầu thành đóng PR11 rồi mới làm và tạo PR mới. Chưa có chỉnh sửa app ở lượt bị ngắt.
+Rejected: Không tiếp tục push lên PR11 theo ý định trước khi người dùng đã yêu cầu đóng nó.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng.
+
+
+### 2026-12-01 — Đóng PR11 và lập kế hoạch hoàn thiện T13
+Tool: Codex.
+Asked for: Đóng PR11, cải tiến tối ưu để hoàn thành task rồi mới push tạo PR lại.
+Kept: Code/nhánh feat/truong-g8-staff, toàn bộ lịch sử/prompt/log, T05/T06/T07 và pa3/main; QA vẫn riêng PR5 Draft.
+Changed: gh pr close11 thành công, không xóa branch. Chuyển đúng nhánh G8 và merge origin/pa3 bd71c05 bằng merge commit, giữ source G8. Đồng bộ prompt đã ghi trên QA theo prefix, append Prompt13/14. Lập tasks/t13-improvements.md với RED→GREEN date400, ca biên status/upload, full checker/browser và giới hạn Nu; chưa push hoặc tạo PR thay thế.
+Rejected: Không merge feature, force-push/rebase/squash hoặc lấy QA dependency patches vào G8; không thêm framework/dependency hoặc đổi API/mock để vượt kiểm tra.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng.
+
+
+### 2026-12-01 — T13 ca hồi quy date400 RED trước sửa
+Tool: Codex.
+Asked for: Cải tiến G8 sau khi đóng PR11, chỉ push khi hoàn thiện.
+Kept: API/mock và source app chưa sửa; Node built-in/Chrome hiện có, không thêm dependency.
+Changed: Lưu DevTools helper và browser regression trong client/tests/browser, thêm script test/test:browser. Chrome profile riêng, request ngoài localhost bị chặn, login bằng tài khoản demo qua UI; không đọc cookie/storage/token. npm ci offline đúng lock, build baseline; ca400 fields.date FAIL đúng kỳ vọng null thay thông báo field, không phải lỗi harness. Lưu checks/t13-improve-date-red.log; mọi process test đã đóng. git diff --cached --check phát hiện khoảng trắng ở dòng trống do TAP assertion formatter; chỉ chuẩn hóa whitespace trong bản log lưu, giữ nguyên kết quả FAIL.
+Rejected: Không viết code trước ca RED hoặc skip test để xanh; không gửi HTML ra ngoài.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng.
+
+
+### 2026-12-01 — T13 sửa date400 và kiểm chứng GREEN
+Tool: Codex.
+Asked for: Hoàn thiện G8 sau đóng PR11 theo kết quả review.
+Kept: Auth/apiClient/contract/mock, date input và giá trị đã chọn, lỗi chung + Retry; không thêm dependency.
+Changed: useStaffJobs giữ nguyên Error/ApiError thay vì bỏ fields; StaffJobs map HTTP400 fields.date qua setError với shouldFocus và aria-describedby sẵn có, xóa lỗi server khi tải lại. Filter form có aria-busy. Cùng ca browser đã RED nay GREEN, build PASS và dist mới; lưu checks/t13-improve-date-green.log. Không sửa test expectation để bỏ lỗi.
+Rejected: Không sửa mock để không trả400, không biến lỗi400 ngày thành lỗi chung/empty hoặc reload trang để Retry.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng.
+
+
+### 2026-12-01 — T13 phát hiện lỗi ngày native và RED bổ sung
+Tool: Codex.
+Asked for: Cải tiến G8 toàn diện để hoàn thành T13 trước push/PR mới.
+Kept: Date400 và Retry đã GREEN, không đổi API/mock hoặc fixture nghiệp vụ.
+Changed: Chrome thực tế khi nhập 2026-02-30 trả value rỗng nhưng validity.badInput=true; validateJobDate coi rỗng là xem tất cả nên bỏ qua lỗi nhập. Lưu ca browser RED sau hai ca date400/Retry PASS và unit RED cho giá trị rỗng kèm trạng thái native invalid. Bổ sung đếm request để ca hồi quy yêu cầu không gửi GET khi ngày sai; chưa sửa validation tại mốc test này.
+Rejected: Không coi value rỗng do nhập sai giống thao tác xóa toàn bộ ngày có chủ đích; không bỏ ca native để giữ baseline xanh.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng.
+
+
+### 2026-12-01 — T13 chặn ngày native sai và GREEN
+Tool: Codex.
+Asked for: Hoàn thiện validate/filter G8 đúng yêu cầu trước PR thay thế.
+Kept: Ngày rỗng thật vẫn xem tất cả, validate lịch YYYY-MM-DD và ref của react-hook-form; map400, Retry, focus và API không đổi.
+Changed: validateJobDate nhận cờ native badInput trước khi xử lý rỗng; StaffJobs dùng ref input kết hợp ref RHF để đọc validity thật. Ca nhập 30/02 nay có inline error/aria-invalid và không gửi GET. Sáu unit tests PASS; browser gồm400 focus/retain, Retry không F5 và native invalid đều GREEN (ba subtests + parent). Build/dist mới, log Red/Green lưu riêng.
+Rejected: Không ép invalid date thành chuỗi ngày giả, không chặn tất cả ngày rỗng hoặc bỏ qua ref RHF khiến mất focus/validation.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng.
+
+### 2026-12-01 — Hoàn thiện G8 và kiểm chứng trước PR thay thế
+Tool: Codex.
+Request: Đóng PR11, cải tiến G8 đến khi hoàn tất rồi push và tạo PR mới; người dùng đổi tài khoản và yêu cầu tiếp tục.
+Kept: Nhánh `feat/truong-g8-staff`, merge commit đồng bộ pa3 sau PR hoàn tác #10, quy tắc đồng đội review/merge, API/Auth/Tailwind và giới hạn T05. PR11 đã CLOSED; không merge thêm PR.
+Changed: Bổ sung giữ lỗi API có cấu trúc, focus lỗi 400 ngày; từ chối native date `badInput` dù `value` rỗng; đổi TypeError mạng GET/PATCH thành thông báo tiếng Việt. Browser kiểm tra mới 15/15, unit 6/6, tổng client+mock 30/30, build PASS, strict checker 121/121 ví dụ và 33/33 endpoint. G8/Auth browser baseline 21/21 qua 360/768/1280 và bốn mode; bàn phím 1/1. Lưu RED/GREEN và các log ở `checks/t13-improve-*.log`. Nu đã lưu 6 snapshot, 0 lỗi; không gửi HTML mới ra ngoài và không gán kết quả cũ thành lượt kiểm tra mới. `docs/api/`, `mock/`, checker không đổi. Lượt chạy quyền mặc định báo hai test mock con thất bại nhưng TAP không in nguyên nhân; chạy lại trong quyền phù hợp đạt 30/30. Cập nhật recovery note với PR11 CLOSED; push nhánh đến `0d760fb` và mở PR #12 (https://github.com/Ducquanbm2/GradStudio/pull/12), OPEN/ready review, base `pa3`, compare CLEAN với full diff G8. Không merge PR.
+Rejected: Không mở lại PR11, không sửa API/mock, không thêm dependency, không gửi HTML ra ngoài, không force-push/rebase/squash, không tự merge hoặc bật auto-merge. Không tuyên bố toàn bộ G1–G11 hoàn tất.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng.

@@ -1,0 +1,50 @@
+
+> gradstudio@1.0.0 test
+> node --test tests/*.test.mjs
+
+TAP version 13
+# Subtest: upload accepts JPEG/PNG including exact 5 MiB and uppercase extensions
+ok 1 - upload accepts JPEG/PNG including exact 5 MiB and uppercase extensions
+  ---
+  duration_ms: 2.23293
+  type: 'test'
+  ...
+# Subtest: upload rejects missing, multiple, empty and oversized files before HTTP
+ok 2 - upload rejects missing, multiple, empty and oversized files before HTTP
+  ---
+  duration_ms: 0.308005
+  type: 'test'
+  ...
+# Subtest: upload rejects unsupported types, extension mismatches and unsafe names
+ok 3 - upload rejects unsupported types, extension mismatches and unsafe names
+  ---
+  duration_ms: 0.232435
+  type: 'test'
+  ...
+# Subtest: date filter accepts blank/all and real calendar days only
+ok 4 - date filter accepts blank/all and real calendar days only
+  ---
+  duration_ms: 0.646601
+  type: 'test'
+  ...
+# Subtest: job statuses advance one step and completed has no further transition
+ok 5 - job statuses advance one step and completed has no further transition
+  ---
+  duration_ms: 0.22608
+  type: 'test'
+  ...
+# Subtest: date filter rejects native invalid or incomplete entries reported as an empty value
+ok 6 - date filter rejects native invalid or incomplete entries reported as an empty value
+  ---
+  duration_ms: 0.163501
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 190.600169
