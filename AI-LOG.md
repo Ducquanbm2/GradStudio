@@ -481,3 +481,12 @@ Kept: Auth/apiClient/contract/mock, date input và giá trị đã chọn, lỗi
 Changed: useStaffJobs giữ nguyên Error/ApiError thay vì bỏ fields; StaffJobs map HTTP400 fields.date qua setError với shouldFocus và aria-describedby sẵn có, xóa lỗi server khi tải lại. Filter form có aria-busy. Cùng ca browser đã RED nay GREEN, build PASS và dist mới; lưu checks/t13-improve-date-green.log. Không sửa test expectation để bỏ lỗi.
 Rejected: Không sửa mock để không trả400, không biến lỗi400 ngày thành lỗi chung/empty hoặc reload trang để Retry.
 By hand: Không quan sát thấy thay đổi thủ công của người dùng.
+
+
+### 2026-12-01 — T13 phát hiện lỗi ngày native và RED bổ sung
+Tool: Codex.
+Asked for: Cải tiến G8 toàn diện để hoàn thành T13 trước push/PR mới.
+Kept: Date400 và Retry đã GREEN, không đổi API/mock hoặc fixture nghiệp vụ.
+Changed: Chrome thực tế khi nhập 2026-02-30 trả value rỗng nhưng validity.badInput=true; validateJobDate coi rỗng là xem tất cả nên bỏ qua lỗi nhập. Lưu ca browser RED sau hai ca date400/Retry PASS và unit RED cho giá trị rỗng kèm trạng thái native invalid. Bổ sung đếm request để ca hồi quy yêu cầu không gửi GET khi ngày sai; chưa sửa validation tại mốc test này.
+Rejected: Không coi value rỗng do nhập sai giống thao tác xóa toàn bộ ngày có chủ đích; không bỏ ca native để giữ baseline xanh.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng.

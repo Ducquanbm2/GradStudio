@@ -13,12 +13,13 @@ const projectRoot = fileURLToPath(new URL('../../../', import.meta.url));
 const baseUrl = 'http://127.0.0.1:4175';
 const pause = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
 
-test('staff date filter preserves and announces HTTP400 field errors', { timeout: 30000 }, async () => {
+test('staff date filter handles server errors, retry and native invalid dates', { timeout: 30000 }, async context => {
   const app = createMockServer({ mode: 'normal', log: () => {} });
   let previewServer;
   let chrome;
   let browser;
   const exceptions = [];
+  let jobRequests = 0;
   try {
     await new Promise((resolve, reject) => {
       app.server.once('error', reject);
@@ -55,6 +56,9 @@ test('staff date filter preserves and announces HTTP400 field errors', { timeout
     browser = await DevTools.connect(tab.webSocketDebuggerUrl);
     for (const method of ['Page.enable', 'Runtime.enable', 'Network.enable']) await browser.send(method);
     browser.on('Runtime.exceptionThrown', event => exceptions.push(event.exceptionDetails.text));
+    browser.on('Network.requestWillBeSent', event => {
+      if (event.request.method === 'GET' && new URL(event.request.url).pathname === '/api/staff/jobs') jobRequests++;
+    });
     let rejectDate = false;
     await browser.send('Fetch.enable', { patterns: [{ urlPattern: '*', requestStage: 'Request' }] });
     browser.on('Fetch.requestPaused', event => {
@@ -81,20 +85,49 @@ test('staff date filter preserves and announces HTTP400 field errors', { timeout
     await browser.send('Input.insertText', { text: 'tuan-demo' });
     await browser.click('button[type="submit"]');
     await browser.wait('Boolean(document.querySelector("[data-job-id]"))');
-    await browser.enterDate('2026-10-18');
-    rejectDate = true;
-    await browser.click('main form button[type="submit"]');
-    await browser.wait('document.body.innerText.includes("Không thể tải công việc")');
-    const result = await browser.read(`({
-      date: document.querySelector('#staff-date').value,
-      invalid: document.querySelector('#staff-date').getAttribute('aria-invalid'),
-      description: document.querySelector('#staff-date').getAttribute('aria-describedby'),
-      error: document.querySelector('#staff-date-error')?.textContent || null
-    })`);
-    assert.equal(result.date, '2026-10-18', 'server errors must retain the selected date');
-    assert.equal(result.error, 'Lỗi ngày từ API kiểm tra.', 'API fields.date must appear next to the date input');
-    assert.equal(result.invalid, 'true');
-    assert.ok(result.description.includes('staff-date-error'));
+    const timeOrigin = await browser.read('performance.timeOrigin');
+    await context.test('HTTP400 keeps the date and links the field message', async () => {
+      await browser.enterDate('2026-10-18');
+      rejectDate = true;
+      await browser.click('main form button[type="submit"]');
+      await browser.wait('document.body.innerText.includes("Không thể tải công việc")');
+      await browser.wait('Boolean(document.querySelector("#staff-date-error"))');
+      const result = await browser.read(`({
+        date: document.querySelector('#staff-date').value,
+        invalid: document.querySelector('#staff-date').getAttribute('aria-invalid'),
+        description: document.querySelector('#staff-date').getAttribute('aria-describedby'),
+        error: document.querySelector('#staff-date-error')?.textContent || null,
+        focus: document.activeElement.id
+      })`);
+      assert.equal(result.date, '2026-10-18');
+      assert.equal(result.error, 'Lỗi ngày từ API kiểm tra.');
+      assert.equal(result.invalid, 'true');
+      assert.ok(result.description.includes('staff-date-error'));
+      assert.equal(result.focus, 'staff-date');
+    });
+    await context.test('Retry clears stale field errors without reloading or signing in again', async () => {
+      rejectDate = false;
+      await browser.click('main section[role="alert"] button');
+      await browser.wait('Boolean(document.querySelector("[data-job-id]"))');
+      assert.equal(await browser.read('performance.timeOrigin'), timeOrigin);
+      assert.equal(await browser.read('document.querySelector("#staff-date").value'), '2026-10-18');
+      assert.equal(await browser.read('document.querySelector("#staff-date").getAttribute("aria-invalid")'), 'false');
+      assert.equal(await browser.read('Boolean(document.querySelector("#staff-date-error"))'), false);
+    });
+    await context.test('native impossible dates are rejected before a list request', async () => {
+      await browser.enterDate('2026-02-30');
+      const nativeState = await browser.read(`({
+        value: document.querySelector('#staff-date').value,
+        badInput: document.querySelector('#staff-date').validity.badInput
+      })`);
+      assert.equal(nativeState.badInput, true, 'fixture must leave an invalid native date');
+      console.log('Native date fixture:', JSON.stringify(nativeState));
+      const beforeRequests = jobRequests;
+      await browser.click('main form button[type="submit"]');
+      await browser.wait('Boolean(document.querySelector("#staff-date-error"))', 1500);
+      assert.equal(jobRequests, beforeRequests, 'an invalid native date must not send a GET');
+      assert.equal(await browser.read('document.querySelector("#staff-date").getAttribute("aria-invalid")'), 'true');
+    });
     assert.deepEqual(exceptions, []);
     assert.deepEqual(browser.eventErrors, []);
   } finally {
