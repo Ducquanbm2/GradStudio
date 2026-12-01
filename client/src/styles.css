@@ -964,3 +964,92 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
     gap: var(--space-6);
   }
 }
+
+/* Admin Inbox & Clash Checker (G4, G5, G6 Admin) */
+.admin-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.admin-booking-action-card {
+  background: var(--neutral);
+  border-color: var(--line);
+}
+
+.clash-checker-panel {
+  min-inline-size: 0;
+}
+
+.clash-resources-box {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--neutral-line);
+  border-radius: var(--radius-sm);
+  background: var(--neutral);
+}
+
+.clash-resource-list,
+.clash-suggestion-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--space-3);
+}
+
+.clash-resource-item {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--neutral-line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.clash-resource-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.clash-busy-list {
+  margin: 0;
+  padding-inline-start: var(--space-4);
+  display: grid;
+  gap: var(--space-1);
+}
+
+.clash-result-card {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.clash-result-card.is-clash {
+  border-color: var(--red-ink);
+  background: var(--red-bg);
+  color: var(--red-ink);
+}
+
+.clash-result-card.is-clear {
+  border-color: var(--green-ink);
+  background: var(--green-bg);
+  color: var(--green-ink);
+}
+
+.clash-suggestion-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--neutral-line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+}
