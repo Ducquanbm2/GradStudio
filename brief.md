@@ -253,3 +253,7 @@ Oke bắt đầu làm đi, nhớ sau khi làm xong phải tự review và báo c
 ## Prompt 20 (Triển khai Task T11 — G4 Admin Inbox, G5 Clash Check và G6 Admin Tạo Booking)
 
 Đã merge t10 rồi, tiếp tục t11 thôi
+
+## Prompt 21 (Triển khai Task T12 — G10 Admin Bookings và G11 Superadmin Panel)
+
+oke merged, tiếp tục thôi nào
