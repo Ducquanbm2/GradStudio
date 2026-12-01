@@ -260,3 +260,7 @@ Oke bắt đầu làm đi, nhớ sau khi làm xong phải tự review và báo c
 ## Prompt 22 (Review T14 và không tự merge)
 
 review lại xem nãy giờ luna làm gì rồi tiến hành chỉnh sửa cải tiến nếu cần sau đó tiến hành làm tiếp, kh dc tự ý merger gì nhé
+
+## Prompt 23 (Triển khai Task T12 — G10 Admin Bookings và G11 Superadmin Panel)
+
+oke merged, tiếp tục thôi nào

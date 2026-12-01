@@ -1053,3 +1053,35 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   background: var(--surface);
   color: var(--ink);
 }
+
+/* Admin Bookings & Superadmin Panel (G10, G11) */
+.admin-cancel-card {
+  border-color: var(--neutral-line);
+}
+
+.button-danger {
+  background: var(--red-ink);
+  color: var(--surface);
+}
+
+.button-danger:hover:not(:disabled) {
+  background: #881337;
+}
+
+.superadmin-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.superadmin-grid > * {
+  min-inline-size: 0;
+}
+
+@media (min-width: 64rem) {
+  .superadmin-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-6);
+  }
+}
