@@ -569,3 +569,11 @@ Request: tiến hành thực hiện cho cả 3 người theo kế hoạch đi
 Kept: PR18 trên feat/quan-g7-g9-payment, dependency và lock Vite 7.3.1, mã T09/Auth và contract/mock không đổi; commit dùng danh tính Trường là người thực hiện.
 Changed: Đổi riêng test:browser thêm --test-concurrency=1 để các file dùng chung cổng không chạy đồng thời. Lượt trước đã lưu RED: 15/17 nodes PASS, hai fail EADDRINUSE/Port already in use. Chuẩn bị chạy chính npm command trên nhánh này; chưa công bố PASS mới trong commit script.
 Rejected: Không chép package QA có patch Vite 7.3.8 sang T09; không skip test, không thay assertion hoặc tự merge PR.
+
+
+### 2026-12-01 — T09: dọn Chrome và server sau test
+Tool: Codex.
+Request: Thực hiện A2 của kế hoạch ba phần.
+Kept: Runner tuần tự, source nghiệp vụ và các assertion nguyên trạng; chỉ dùng dependency hiện có.
+Changed: Lệnh gốc sau sửa runner vẫn tái hiện ENOTEMPTY ở Admin/Superadmin sau bốn ca chức năng PASS, rồi không tự thoát; watchdog dừng sau 75 giây. Tái sử dụng lifecycle helper đã được kiểm chứng trên nhánh QA cho các suite, gồm T09; Chrome có process group riêng, xóa profile có retry và server luôn được đóng kể cả lỗi cleanup. Không nuốt lỗi dọn profile trong test T09 nữa.
+Rejected: Không skip test hoặc chỉ kéo dài timeout để che treo; không sửa contract/mock hoặc code sản phẩm.

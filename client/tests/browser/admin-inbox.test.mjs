@@ -1,13 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { preview } from 'vite';
 import { createMockServer } from '../../../mock/server.mjs';
 import { DevTools } from './devtools.mjs';
+import { closeTestResources } from './lifecycle.mjs';
 
 const projectRoot = fileURLToPath(new URL('../../../', import.meta.url));
 const baseUrl = 'http://127.0.0.1:4177';
@@ -61,7 +62,7 @@ test('admin inbox G4, clash check G5, and create booking G6 flows + 4 mock modes
         '--disable-sync',
         'about:blank',
       ],
-      { stdio: 'ignore' },
+      { stdio: 'ignore', detached: true },
     );
 
     let debugPort;
@@ -263,18 +264,6 @@ test('admin inbox G4, clash check G5, and create booking G6 flows + 4 mock modes
     assert.deepEqual(exceptions, [], 'Expected 0 uncaught runtime exceptions');
     assert.deepEqual(browser.eventErrors, []);
   } finally {
-    browser?.close();
-    if (chrome?.pid && chrome.exitCode === null) {
-      chrome.kill('SIGTERM');
-      await new Promise((resolve) => {
-        chrome.once('exit', resolve);
-        setTimeout(resolve, 2000).unref();
-      });
-    }
-    if (profile && (!chrome?.pid || chrome.exitCode !== null)) {
-      await rm(profile, { recursive: true, force: true });
-    }
-    if (previewServer) await new Promise((resolve) => previewServer.httpServer.close(resolve));
-    if (app.server.listening) await new Promise((resolve) => app.server.close(resolve));
+    await closeTestResources({ browser, chrome, profile, previewServer, mockServer: app?.server });
   }
 });

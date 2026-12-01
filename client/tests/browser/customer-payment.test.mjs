@@ -1,13 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { preview } from 'vite';
 import { createMockServer } from '../../../mock/server.mjs';
 import { DevTools } from './devtools.mjs';
+import { closeTestResources } from './lifecycle.mjs';
 
 const projectRoot = fileURLToPath(new URL('../../../', import.meta.url));
 const baseUrl = 'http://127.0.0.1:4177';
@@ -41,34 +42,7 @@ async function launchBrowserContext(mode, port = 4177) {
   let profile;
 
   const cleanup = async () => {
-    try {
-      browser?.close();
-    } catch {
-      // Ignore close error if already closed.
-    }
-    if (chrome?.pid && chrome.exitCode === null) {
-      chrome.kill('SIGTERM');
-      await new Promise((resolve) => {
-        chrome.once('exit', resolve);
-        setTimeout(resolve, 1500).unref();
-      });
-      if (chrome.exitCode === null) {
-        chrome.kill('SIGKILL');
-        await new Promise((resolve) => {
-          chrome.once('exit', resolve);
-          setTimeout(resolve, 500).unref();
-        });
-      }
-    }
-    await closeHttpServer(previewServer?.httpServer);
-    await closeHttpServer(ctxRef.app?.server);
-    if (profile && (!chrome?.pid || chrome.exitCode !== null)) {
-      try {
-        await rm(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
-      } catch {
-        // Ignore lingering temp profile files held briefly by exiting Chrome child processes.
-      }
-    }
+    await closeTestResources({ browser, chrome, profile, previewServer, mockServer: ctxRef.app?.server });
   };
 
   const ctxRef = { app, browser: null, cleanup };
@@ -103,7 +77,7 @@ async function launchBrowserContext(mode, port = 4177) {
         '--disable-sync',
         'about:blank',
       ],
-      { stdio: 'ignore' },
+      { stdio: 'ignore', detached: true },
     );
 
     let launchError;
