@@ -463,3 +463,12 @@ Kept: Code/nhánh feat/truong-g8-staff, toàn bộ lịch sử/prompt/log, T05/T
 Changed: gh pr close11 thành công, không xóa branch. Chuyển đúng nhánh G8 và merge origin/pa3 bd71c05 bằng merge commit, giữ source G8. Đồng bộ prompt đã ghi trên QA theo prefix, append Prompt13/14. Lập tasks/t13-improvements.md với RED→GREEN date400, ca biên status/upload, full checker/browser và giới hạn Nu; chưa push hoặc tạo PR thay thế.
 Rejected: Không merge feature, force-push/rebase/squash hoặc lấy QA dependency patches vào G8; không thêm framework/dependency hoặc đổi API/mock để vượt kiểm tra.
 By hand: Không quan sát thấy thay đổi thủ công của người dùng.
+
+
+### 2026-12-01 — T13 ca hồi quy date400 RED trước sửa
+Tool: Codex.
+Asked for: Cải tiến G8 sau khi đóng PR11, chỉ push khi hoàn thiện.
+Kept: API/mock và source app chưa sửa; Node built-in/Chrome hiện có, không thêm dependency.
+Changed: Lưu DevTools helper và browser regression trong client/tests/browser, thêm script test/test:browser. Chrome profile riêng, request ngoài localhost bị chặn, login bằng tài khoản demo qua UI; không đọc cookie/storage/token. npm ci offline đúng lock, build baseline; ca400 fields.date FAIL đúng kỳ vọng null thay thông báo field, không phải lỗi harness. Lưu checks/t13-improve-date-red.log; mọi process test đã đóng. git diff --cached --check phát hiện khoảng trắng ở dòng trống do TAP assertion formatter; chỉ chuẩn hóa whitespace trong bản log lưu, giữ nguyên kết quả FAIL.
+Rejected: Không viết code trước ca RED hoặc skip test để xanh; không gửi HTML ra ngoài.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng.

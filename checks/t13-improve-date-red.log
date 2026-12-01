@@ -1,0 +1,54 @@
+
+> gradstudio@1.0.0 test:browser
+> npm run build && node --test tests/browser/*.test.mjs
+
+
+> gradstudio@1.0.0 build
+> vite build
+
+vite v7.3.1 building client environment for production...
+transforming...
+node_modules/react-router/dist/development/index.mjs (11:0): Module level directives cause errors when bundled, "use client" in "node_modules/react-router/dist/development/index.mjs" was ignored.
+node_modules/react-router/dist/development/dom-export.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/react-router/dist/development/dom-export.mjs" was ignored.
+✓ 62 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                0.53 kB │ gzip:   0.35 kB
+dist/assets/studio-still-life-CImBjntx.webp   64.14 kB
+dist/assets/index-DoIh4x0n.css                19.77 kB │ gzip:   4.55 kB
+dist/assets/index-BGpcx9_6.js                310.64 kB │ gzip: 100.45 kB
+✓ built in 1.57s
+TAP version 13
+# Subtest: staff date filter preserves and announces HTTP400 field errors
+not ok 1 - staff date filter preserves and announces HTTP400 field errors
+  ---
+  duration_ms: 1254.158117
+  type: 'test'
+  location: '/home/tran-nhat-truong/TranNhatTruong/TranNhatTruong_2026-2027/HK1_2026-2027/Web/main_project/GradStudio/client/tests/browser/staff-jobs.test.mjs:16:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    API fields.date must appear next to the date input
+    + actual - expected
+
+    + null
+    - 'Lỗi ngày từ API kiểm tra.'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'Lỗi ngày từ API kiểm tra.'
+  actual: ~
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/tran-nhat-truong/TranNhatTruong/TranNhatTruong_2026-2027/HK1_2026-2027/Web/main_project/GradStudio/client/tests/browser/staff-jobs.test.mjs:95:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1627.576272
