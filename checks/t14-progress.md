@@ -36,9 +36,18 @@ PR #5: https://github.com/Ducquanbm2/GradStudio/pull/5 (OPEN/Draft, không auto-
 - PR #12/T13 và PR #13/T08 đã MERGED. GitHub hiện không liệt kê PR T09–T12; G3–G7,
   G9–G11 vì thế vẫn chờ code và QA, nên PR #5 tiếp tục Draft.
 
+### QA sau khi T10/T11 được merge vào `pa3`
+
+- Đồng bộ `pa3` tại `ce8908b` vào nhánh cá nhân bằng merge commit `bbecce2`; không merge PR #5.
+- `npm --prefix client run test:browser`: build PASS. T10 Customer Chat 7/7, T11 Admin Inbox/Clash/Booking 7/7, G8 Staff 14/14 đều PASS. G1/G2 9/10 PASS; ca logout/deep-link vẫn là lỗi duy nhất.
+- TAP có 42 nodes: 40 PASS, 2 FAIL gồm một case G2 thực sự fail và test cha của nó. Chi tiết tại `checks/t14-post-t10-t11-browser.log`.
+- `npm --prefix client test`: ba validation suites PASS; `node --test client/src/utils/authRouting.test.js` PASS.
+- Contract checker chạy với mock mới: 121/121 examples và 33/33 endpoint entries PASS (`checks/t14-contract-post-t10-t11.log`). API/docs/mock/checker không bị sửa trong QA branch.
+- G3/G4/G5/G6 được kiểm tra một phần; G3 double-submit, đủ bốn status filter G4 và nhánh reject G6 còn thiếu ca riêng. G7/G9 chờ T09; G10/G11 chờ T12.
+
 ## Còn chờ
 
-Full G1–G11, QA các màn chưa có T08–T12, bảng route/T15 và tái kiểm tra sau đồng đội
+Full G1–G11, QA các màn chưa có T09/T12, bảng route/T15 và tái kiểm tra sau đồng đội
 fix/tích hợp. Không nhận T14 hoàn tất. Snapshot before audit cũ giữ làm lịch sử.
 
 T07 PR#9 và G8 PR#4 đã merge trước chỉ dẫn mới; không tự hoàn tác lịch sử chia sẻ.

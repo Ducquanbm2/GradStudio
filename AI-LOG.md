@@ -697,3 +697,11 @@ Kept: Không merge PR #5 vào `pa3`, không sửa source T07/T08 của đồng �
 Changed: Review regression test phát hiện assertion ban đầu đọc state nội bộ và chỉ đo nút có class `.button`; đổi sang kiểm tra đường đi thực tế sau logout rồi login tài khoản khách, và đo toàn bộ button/link trong `main`. Suite phát hiện thêm lỗi dọn Chrome profile (`ENOTEMPTY`); khởi chạy Chrome trong process group riêng, dừng cả nhóm và retry khi xóa profile. Chạy lại: build PASS, G8 14/14, G1/G2 9/10; lỗi còn lại khách bị đưa vào `/staff` rồi nhận 403. Log hiện tại ở `checks/t14-integrated-browser.log`.
 Rejected: Không đổi kỳ vọng test để che lỗi logout, không đánh dấu T14 đạt, không merge vào `pa3`.
 By hand: Không quan sát thấy chỉnh sửa thủ công của người dùng.
+
+### 2026-12-01 — T14: QA thêm các màn T10/T11 sau khi nhóm merge
+Tool: Codex.
+Request: Tiếp tục review phần Trường sau khi có thêm cập nhật từ đồng đội, cải thiện nếu cần và không tự merge PR.
+Kept: PR #5 ở Draft; không sửa source của T10/T11 và không merge PR vào `pa3`.
+Changed: GitHub xác nhận PR #14/T10 và #15/T11 đã được đồng đội merge. Đồng bộ `pa3` tại `ce8908b` vào nhánh QA bằng `bbecce2`, giữ đủ AI-LOG và prompt theo thứ tự, đánh lại Prompt 19–22 liên tục trong `brief.md`. Chạy browser suite: T10 7/7, T11 7/7, G8 14/14, G1/G2 9/10; TAP có 42 nodes (40 pass, hai fail tính cả test cha cho một lỗi logout G2). Ba validation suites và Auth routing PASS. Contract gate trên mock mới PASS 121/121 examples, 33/33 endpoint (`checks/t14-contract-post-t10-t11.log`). Ghi nhận ca còn thiếu riêng: anti-double-submit G3, đủ bốn filter G4 và proposal reject G6. T09/T12 chưa có PR/nhánh; QA G7/G9/G10/G11 chưa thể chạy.
+Rejected: Không sửa luồng auth T07/T08 của đồng đội để né lỗi; không đánh dấu T14 đầy đủ, không đổi PR #5 khỏi Draft và không merge PR vào `pa3`.
+By hand: Không quan sát thấy chỉnh sửa thủ công của người dùng.

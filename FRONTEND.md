@@ -85,9 +85,16 @@ Lockfile cập nhật dependency bắc cầu trong khoảng cho phép: postcss 8
 source-map-js 1.3.0, esbuild 0.28.2. Không thêm direct dependency/override. Audit sau cùng
 exit 0, total 0; before/after ở `checks/t14-npm-audit*.json`. Build, 29 test, G8 21 browser +
 keyboard và Auth 28 browser PASS trên lock QA. Đây là bằng chứng trên PR #5, chưa được review/merge.
-Full G1–G11 vẫn chờ các màn nghiệp vụ T09–T12; không coi FRONTEND handoff này là T15 hoàn tất.
+Full G1–G11 vẫn chờ G7/G9 của T09 và G10/G11 của T12; không coi FRONTEND handoff này là T15 hoàn tất.
 
 Sau khi T08 merge vào `pa3`, browser tích hợp mới kiểm tra G1/G2/G8: build PASS,
 G8 14/14 ca, G1/G2 9/10 ca. Lỗi còn lại: logout từ protected deep link làm lần login khách
 sau đó quay về `/staff` (403); chi tiết ở
 `checks/t14-integrated-browser.log`. Đây là QA một phần, không phải nghiệm thu G1–G11.
+
+Sau khi T10/T11 merge, browser suite kiểm tra T10 Customer Chat (7/7), T11 Admin
+Inbox/Clash/Booking (7/7), G8 Staff (14/14), và G1/G2 (9/10). Toàn lệnh có 42 TAP nodes,
+40 pass và 2 fail do một lỗi logout G2 cộng trạng thái fail của test cha. Contract gate
+trên mock mới PASS 121/121 examples và 33/33 endpoint entries. Log:
+`checks/t14-post-t10-t11-browser.log`; contract output ở
+`checks/t14-contract-post-t10-t11.log`.
