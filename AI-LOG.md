@@ -367,3 +367,11 @@ Kept: Giới hạn JPEG/PNG 1–5242880 byte, tên 1–100 ký tự, ngày thậ
 Changed: Viết 5 test logic bằng node:test; chạy RED đúng nguyên nhân validation.js chưa tồn tại (ERR_MODULE_NOT_FOUND), không skip test. Kiểm tra npm registry Tailwind/Vite plugin 4.3.5 tương thích Vite 7; dependency mới đã được người dùng cho phép.
 Rejected: Không viết validation mock thay đổi hoặc xóa test biên để làm xanh; không cài thư viện UI/test ngoài phạm vi đã duyệt.
 By hand: Không quan sát thấy thay đổi thủ công của người dùng.
+
+### 2026-12-01 — T13 validation và lớp API/hook
+Tool: Codex.
+Asked for: Thực hiện Staff G8 theo T07/T05 đã merge.
+Kept: Contract limits/enums, apiClient T07 và useAuth duy nhất; date filter mặc định toàn bộ để không mất fixture do ngày máy.
+Changed: validation.js, api/staff.js và useStaffJobs có AbortController/active guard, loading/error/Retry/empty; 5/5 test logic PASS sau RED. FormData để browser tự đặt boundary, không gửi staffId hay dữ liệu nghiệp vụ cứng. Đã kiểm tra diff docs/api/mock không đổi.
+Rejected: Không gọi endpoint ngoài contract, không auto retry POST upload, không làm riêng Auth/Router hoặc thêm dependency test.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng.
