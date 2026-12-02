@@ -361,3 +361,11 @@ Hãy merge 2 pr #18 #19 vào pa3
 ## Prompt 36 (Hoàn tất nghiệm thu T14 và mở PR mới)
 
 tiến hành kiểm tra xem task này đã hoàn thành chưa, nếu chưa thì làm tiếp cho xong sau đó mở pr
+
+## Prompt 37 (Kiểm tra tiến độ và hoàn thiện T15 nộp bài)
+
+Kiểm tra thử tiến độ PA#3 nhóm tôi làm tới đâu rồi. Để nộp thì tiếp theo phải làm những gì nhỉ
+
+Okee bạn hãy làm đi, hoàn thành hết giúp tôi
+
+(Làm rõ thêm: nhóm chỉ bám theo brief và rubric gốc, chưa dựa vào post PO ngoài nào; cập nhật `FRONTEND.md`, `SELF_ASSESSMENT_REPORT.md`, `AI-LOG.md`, `brief.md`, kiểm tra/build lại, commit lên `pa3` rồi merge `pa3` -> `main` và tạo file `.zip` nộp luôn.)
