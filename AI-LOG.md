@@ -676,6 +676,19 @@ Changed: Fetch GitHub xác nhận PR #12 (T13/G8) và #13 (T08/G1-G2) đã MERGE
 Rejected: Không sửa auth/router của đồng đội trong nhánh QA, không đánh dấu G2/full T14 PASS, không nâng PR #5 khỏi Draft và không tự merge vào `pa3`.
 By hand: Không quan sát thấy thay đổi thủ công của người dùng trong lượt này.
 
+### 2026-12-01 — T09: Lập kế hoạch G7, G9 và Test Payment
+Tool: Codex.
+Request: Đọc codebase trên feat/quan-g7-g9-payment tách từ pa3, lập implement_plan_T09 chi tiết cho MyBookings, TestPayment và BookingGallery; chưa triển khai hoặc cài package.
+Kept: Giữ nguyên frontend, contract/mock, dependency/config Tailwind v4, dist và toàn bộ lịch sử/heading nhật ký PA#2/PA#3; dùng lại apiClient, useAuth, ProtectedRoute, Layout, StateViews trong phương án đề xuất.
+Changed: Tạo implement_plan_T09.md đối chiếu tại 71c715f (HEAD và pa3 trùng nhau), mô tả file/routes/customer home/alias, response bookings/gallery/payment/notification và HTTP 400/401/403/404/409/500; guard gateway thiếu phiên, GET khôi phục paymentId khi F5, chống double submit và đối soát sau lỗi mạng; selection 1..editedPhotosLimit, receive merge response compact, email failed tách lỗi HTTP, empty đệ quy và error chặn /me. Bổ sung cách chuẩn bị GS-1024, 31 preview và finalLink qua API đã có; tách ca email/cross-user giả lập khỏi bằng chứng seed thật. Append nguyên văn prompt dưới Prompt 19 vào brief.md. Kiểm tra tĩnh source/contract/seed, git diff --check, git diff -- docs/api mock và diff phạm vi/prefix lịch sử hai nhật ký; chưa chạy build, contract checker, browser hoặc Nu vì các màn T09 chưa được triển khai trong tác vụ này.
+Rejected: Không sửa contract/mock hoặc seed để khớp FE; không cài dependency, không dựa vào query/state hay cờ đã qua G7 làm nguồn payment, không đoán paymentId/số tiền/giờ reminder, không tự retry POST, không báo PASS kiểm thử chưa chạy; không commit/push/merge trong lượt lập kế hoạch.
+
+### 2026-12-01 — T09: Triển khai G7 (MyBookings), TestPayment Gateway và G9 (BookingGallery)
+Tool: Antigravity (Gemini 4 Hydrogen).
+Request: Triển khai đầy đủ T09 theo implement_plan_T09.md trên nhánh feat/quan-g7-g9-payment và xử lý lỗi treo/fail của bộ test trình duyệt customer-payment.test.mjs.
+Kept: Giữ nguyên docs/api/, mock/, client/package.json, client/package-lock.json, client/vite.config.js, client/src/tailwind.css, api/client.js, api/auth.js, StateViews.jsx, toàn bộ lịch sử PA#2 và các heading/entry PA#3 trước đó.
+Changed: Tạo api/bookings.js, api/payments.js, api/notifications.js, utils/bookingRules.js, hooks/usePaymentCheckout.js, components/PaymentAction.jsx, hooks/useMyBookings.js, screens/MyBookings.jsx (G7 tải bookings/notifications độc lập với Promise.allSettled, Retry riêng từng vùng, highlight ?bookingId=..., hiển thị reminders + 3 trạng thái email, holdPolicy, cancelReason), hooks/useTestPayment.js, screens/TestPayment.jsx (khôi phục GET /api/payments/:id, xử lý thiếu/sai ID và giao dịch kết thúc không trắng trang, form RHF outcome/failureReason, chống gửi trùng và kiểm tra lại sau lỗi mạng), hooks/useBookingGallery.js, screens/BookingGallery.jsx (tải detail/gallery độc lập, chọn 1..editedPhotosLimit ảnh có bộ đếm X/30 và chặn chọn ảnh thứ 31, thanh toán 70% còn lại, finalLink và nút Nhận ảnh -> Hoàn thành), cùng test unit client/tests/customer-payment.test.mjs và test trình duyệt client/tests/browser/customer-payment.test.mjs. Sửa formatters.js (thêm formatDateTimeVi theo Asia/Ho_Chi_Minh), authRouting.js + authRouting.test.js + Layout.jsx (chuyển route mặc định customer sang /my-bookings), main.jsx (khai báo /my-bookings, /bookings/:id/gallery, /test-payment, /test-payment/:id và alias /bookings/:id, /review), và FRONTEND.md. Lỗi phát hiện khi chạy browser test: (1) customer-payment.test.mjs ban đầu chưa closeAllConnections/await httpServer.close đúng chuẩn nên treo tiến trình sau khi test kết thúc, đã tách hàm closeHttpServer + retry rm profile tạm; (2) test 1 phát hiện lỗi race condition thật khi logout từ route bảo vệ khiến ProtectedRoute ghi đè state.from cũ trước khi chuyển sang /login, đã sửa bằng suppressReturnFrom trong AuthContext.jsx và ProtectedRoute.jsx; (3) cập nhật assertion PAY-1023-DEP và bước chờ form TestPayment tải xong. Kiểm tra sau sửa cuối: npm --prefix client run build PASS (77 modules, CSS 23.26 kB, dist đã cập nhật), mock/tests/*.test.mjs PASS (24/24), authRouting.test.js PASS (6/6), npm --prefix client test PASS (15/15), node --test --test-concurrency=1 client/tests/browser/*.test.mjs PASS (17/17 gồm cả T09 và G8, thoát sạch không treo).
+Rejected: Không sửa docs/api/ hay mock/, không cài thêm dependency, không bật Preflight hay sửa cấu hình Tailwind, không bỏ test để xanh và không tự động retry POST tạo/xác nhận thanh toán khi mất kết nối.
 ### 2026-12-01 — Task T10: Implement Customer Chat, Booking Request (G3), and Proposal Response (G6)
 Tool: Antigravity (Gemini 4 Carbon).
 Request: Verify current `pa3` progress, then implement task T10 on branch `feat/viet-g3-g6-chat` (`CustomerChat.jsx`, `ChatThread.jsx`, chat API client, validation, route/nav wiring), self-review, and report results.
@@ -768,3 +781,75 @@ Request: Hoàn tất ba phần theo kế hoạch và công bố đúng nhánh đ
 Kept: Lưu kết quả FAIL lịch sử; PR18/19 OPEN và PR5 Draft, pa3/main giữ nguyên. Không nhận pre-merge là nghiệm thu pa3 hoặc fullWCAG.
 Changed: Lưu browser84/84, route focused15/15, unit/Auth PASS, mock24/24 và contract121/121/33/33 trên mock mới;105geometry/21modes/14routes,8keyboardtargets,119HTML/49PNG, manifest và SHA256. Tải Nu Linux từ release validator chính thức (archiveSHA256 a65fef69200d702466499055f7b73a284646ebeaa5b5b8db06c235067a2649f4), chạy cục bộ26.11.28:0errors/11warnings; giữ output cảnh báo aria-invalid radio và role=list ul, không sửa app vượt phạm vi. Chuẩn hóa dòng trống trong log/HTML để git diff --check sạch rồi chạy lại Nu; kiểm tra119heading không nhảy cấp. Đã xem ảnh mobile G7, payment focus và gallery hoàn tất. Cập nhật plan/todo/matrix/blocker/progress/FRONTEND và báo cáo tái lập, chỉ rõ source branch QA chưa có dependency T09/G10 nên còn gate chạy lại sau peer merge. Fetch trước công bố xác nhận PR18b852f93, PR19 3be2ab5, pa3 187c9b5 và main a8d7717.
 Rejected: Không gửi HTML ra ngoài, không commit Nu runtime/node_modules hoặc thông tin thật; ảnh upload là PNG demo1px. Không đổi docs/api/mock/checker, không merge PR, không thay dist QA bằng binary của bản ghép thử. Không nhận0warnings hoặc T15 hoàn tất.
+
+### 2026-12-01 — T09: chạy browser suites tuần tự
+Tool: Codex.
+Request: tiến hành thực hiện cho cả 3 người theo kế hoạch đi
+Kept: PR18 trên feat/quan-g7-g9-payment, dependency và lock Vite 7.3.1, mã T09/Auth và contract/mock không đổi; commit dùng danh tính Trường là người thực hiện.
+Changed: Đổi riêng test:browser thêm --test-concurrency=1 để các file dùng chung cổng không chạy đồng thời. Lượt trước đã lưu RED: 15/17 nodes PASS, hai fail EADDRINUSE/Port already in use. Chuẩn bị chạy chính npm command trên nhánh này; chưa công bố PASS mới trong commit script.
+Rejected: Không chép package QA có patch Vite 7.3.8 sang T09; không skip test, không thay assertion hoặc tự merge PR.
+
+
+### 2026-12-01 — T09: dọn Chrome và server sau test
+Tool: Codex.
+Request: Thực hiện A2 của kế hoạch ba phần.
+Kept: Runner tuần tự, source nghiệp vụ và các assertion nguyên trạng; chỉ dùng dependency hiện có.
+Changed: Lệnh gốc sau sửa runner vẫn tái hiện ENOTEMPTY ở Admin/Superadmin sau bốn ca chức năng PASS, rồi không tự thoát; watchdog dừng sau 75 giây. Tái sử dụng lifecycle helper đã được kiểm chứng trên nhánh QA cho các suite, gồm T09; Chrome có process group riêng, xóa profile có retry và server luôn được đóng kể cả lỗi cleanup. Không nuốt lỗi dọn profile trong test T09 nữa.
+Rejected: Không skip test hoặc chỉ kéo dài timeout để che treo; không sửa contract/mock hoặc code sản phẩm.
+
+
+### 2026-12-01 — T09: đợi nhắc lịch tải xong trong test
+Tool: Codex.
+Request: Hoàn thiện runner tới khi lệnh npm thật đạt.
+Kept: Tất cả assertion nghiệp vụ G7/G9 và source ứng dụng không đổi.
+Changed: Lượt chạy sạch sau cleanup đạt 37/38 nhưng bắt race trong test: số lượng booking tải xong trước GET notifications, trong khi test đọc ngay câu nhắc lịch rỗng. Thêm chờ đúng trạng thái nhắc lịch của GS-1024 trước khi chụp text; không thêm sleep cố định hoặc bỏ assertion. Tiếp tục chạy lại toàn lệnh để xác nhận.
+Rejected: Không sửa UI để đáp ứng thứ tự giả định của test và không xóa kiểm tra nhắc lịch.
+
+
+### 2026-12-01 — T09: nghiệm thu runner và bàn giao PR18
+Tool: Codex.
+Request: Hoàn thiện phần Quân theo kế hoạch ba phần.
+Kept: Lock/dependency Vite 7.3.1 và mã ứng dụng không đổi; không merge PR.
+Changed: Nguyên lệnh npm browser sau sửa cleanup/chờ notifications PASS 38/38, 0 skip/cancelled, tự thoát. Năm unit files và Auth routing PASS. Lưu log port RED, cleanup RED và GREEN thật; FRONTEND ghi cách chạy. Review diff xác nhận không thay API/mock, không nuốt lỗi cleanup và không thay kỳ vọng hành vi G2/T09. Đẩy nhánh feat/quan-g7-g9-payment để PR18 được peer review.
+Rejected: Không nhận T14/full pa3 PASS từ runner nhánh riêng; không chép patch Vite QA sang PR18.
+
+
+### 2026-12-01 — G10: test RED cho danh sách lọc và response hủy chậm
+Tool: Codex.
+Request: tiến hành thực hiện cho cả 3 người theo kế hoạch đi
+Kept: Nhánh feat/viet-g10-g11 được fast-forward tới pa3 187c9b5; contract/mock và dữ kiện seed không đổi. Danh tính commit Trường đúng người thực hiện.
+Changed: Thêm browser test chín ca cho filter Đã đặt lịch/Tất cả/Đã hủy, empty sau hủy cuối, lỗi 400/409/500/network, đổi filter và đổi booking khi PATCH bị giữ. Helper cleanup dùng lại từ QA. RED xác nhận bốn lỗi sản phẩm: không loại booking, không empty, không thêm vào filter vừa đổi và response cũ thay chi tiết booking mới; năm ca còn lại PASS. Sửa lỗi quoting selector trong test trước lượt RED chính thức; log cuối không tính lỗi harness này là lỗi ứng dụng.
+Rejected: Không sửa seed, không thay API hoặc kỳ vọng để xanh; chưa sửa source trong commit RED.
+
+
+### 2026-12-01 — G10: cập nhật đúng filter và giữ chi tiết booking đang chọn
+Tool: Codex.
+Request: Thực hiện bản sửa G10 sau khi đã lưu test RED.
+Kept: API/schema/mock, UI form và các quy tắc khóa booking nguyên trạng.
+Changed: applyInPlaceBookingUpdate chỉ đổi chi tiết/announcement khi id đang chọn khớp response; cập nhật danh sách bằng id, áp filter hiện hành và giữ thứ tự API. Trường hợp người dùng đổi sang filter Đã hủy trong lúc PATCH pending có thể nhận booking vừa khớp mà không F5. FinalLink compact response được merge với booking đầy đủ tại card trước khi cập nhật danh sách. Chạy test browser G10 đạt 10/10 TAP nodes (chín ca con và test cha), giữ input/danh sách khi 400/409/500/network; production build PASS. Lưu GREEN và giữ RED bốn lỗi trước sửa.
+Rejected: Không thêm count state độc lập, không reload trang hoặc thay dữ liệu API; không áp response booking cũ lên chi tiết booking mới.
+
+
+### 2026-12-01 — G10: kiểm tra hồi quy và công bố PR sửa
+Tool: Codex.
+Request: Hoàn thiện phần Việt theo kế hoạch ba phần.
+Kept: Mã ngoài AdminBookings, contract/mock/checker và dependency nguyên trạng.
+Changed: Chạy nguyên npm browser của nhánh T12 có test mới đạt 46/46, không skip/cancelled và tự kết thúc; bốn validation files PASS. Lưu GREEN toàn lệnh cùng RED/GREEN focused, cập nhật FRONTEND. Review xác nhận finalLink compact vẫn giữ dữ liệu card đầy đủ và đổi lịch vẫn qua ca cũ. Đẩy feat/viet-g10-g11, mở PR sửa mới vào pa3 thay vì mở lại PR16 đã merge.
+Rejected: Không thay số liệu seed, không đưa T09 vào nhánh sửa G10; không merge PR hoặc nhận T14 tích hợp đã đạt.
+
+
+### 2026-12-02 — Merge PR #18 và PR #19 vào nhánh `pa3`
+Tool: Antigravity (Gemini 4 Hydrogen).
+Request: Hãy merge 2 pr #18 #19 vào pa3
+Kept: Toàn bộ `docs/api/`, `mock/`, `client/package-lock.json`, và các log/prompt lịch sử PA#2/PA#3 từ cả hai nhánh; không thêm dependency ngoài.
+Changed: Fast-forward `pa3` tới `origin/pa3` (`187c9b5`), merge PR #18 (`origin/feat/quan-g7-g9-payment`, `b852f93`) và PR #19 (`origin/feat/viet-g10-g11`, `3be2ab5`) vào `pa3`; xử lý xung đột tại `AI-LOG.md`, `FRONTEND.md`, `brief.md` theo đúng thứ tự thời gian và rebuild lại `client/dist/` từ mã nguồn hợp nhất. Đã kiểm tra `git diff --cached -- docs/api mock` trống, `git diff --check` sạch, `node --test client/src/utils/authRouting.test.js` (6/6 PASS), `npm --prefix client test` (26/26 PASS), `node --test mock/tests/*.test.mjs` (24/24 PASS), `CHROME_BIN=/usr/bin/google-chrome npm --prefix client run test:browser` (48/48 PASS, 0 skip/cancelled), và `node tools/contract-check.mjs` trên mock mới (121/121 PASS, 33/33 endpoints).
+Rejected: Không giữ bản build `client/dist/` cũ từ từng PR riêng lẻ, không bỏ sót log của một trong hai nhánh khi gộp `AI-LOG.md`/`brief.md`.
+
+
+### 2026-12-02 — T14: đồng bộ nguồn đã tích hợp trước nghiệm thu cuối
+Tool: Codex.
+Request: Kiểm tra T14 và hoàn thành phần còn thiếu, mở PR cho đồng đội review.
+Kept: Nhánh fix/qa-integration, lịch sử QA, Vite7.3.8 và toàn bộ source pa3 7143fcc; không merge PR.
+Changed: Đọc lại dòng T14 của bảng phân công gốc; PR18/19 đã MERGED, PR5 CLOSED/unmerged. Clone checkout riêng vì checkout gốc ở main_project chỉ đọc và workspace PA3 không tồn tại. Merge pa3 vào QA; giữ hai phía AI-LOG/brief/FRONTEND và đánh lại số prompt liên tục. Git restore không xử lý được conflict asset rename/delete, dùng git rm đúng thư mục dist rồi lấy dist pa3 để chờ build đúng lock QA. Bổ sung kế hoạch nghiệm thu nguồn thật, alias routes còn thiếu và Nu mới. Chưa ghi kết quả chạy mới khi chưa thực hiện.
+Rejected: Không nhận T14 đạt từ pre-merge84/84; không gửi HTML ra ngoài, không thay contract/mock/checker hoặc sửa chức năng để che test.
+By hand: Không quan sát thấy chỉnh sửa thủ công trong checkout tạm của lượt này.

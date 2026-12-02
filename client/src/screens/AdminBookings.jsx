@@ -79,7 +79,7 @@ function FinalLinkFormCard({ booking, onUpdated }) {
         finalLink: values.finalLink.trim(),
       });
       if (data?.booking) {
-        onUpdated(data.booking, `Đã lưu link bộ ảnh hoàn chỉnh cho booking ${booking.id}.`);
+        onUpdated({ ...booking, ...data.booking }, `Đã lưu link bộ ảnh hoàn chỉnh cho booking ${booking.id}.`);
       }
     } catch (err) {
       if (err instanceof ApiError) {
@@ -323,6 +323,8 @@ export default function AdminBookings() {
   const [paymentsError, setPaymentsError] = useState(null);
 
   const [statusAnnouncement, setStatusAnnouncement] = useState('');
+  const currentViewRef = useRef(null);
+  currentViewRef.current = { statusFilter, bookingId: routeBookingId || activeBooking?.id };
 
   const listReqIdRef = useRef(0);
   const detailReqIdRef = useRef(0);
@@ -442,16 +444,21 @@ export default function AdminBookings() {
     return () => controller.abort();
   }, [targetBookingId, routeBookingId, isListLoading, loadBookingDetail, loadBookingPayments]);
 
-  const applyInPlaceBookingUpdate = (partialOrFullBooking, announcement) => {
-    setActiveBooking((prev) => (prev ? { ...prev, ...partialOrFullBooking } : prev));
-    setBookings((prev) =>
-      prev.map((item) =>
-        item.id === partialOrFullBooking.id ? { ...item, ...partialOrFullBooking } : item,
-      ),
-    );
-    if (announcement) {
-      setStatusAnnouncement(announcement);
+  const applyInPlaceBookingUpdate = (updatedBooking, announcement) => {
+    const view = currentViewRef.current;
+    if (view.bookingId === updatedBooking.id) {
+      setActiveBooking((previous) =>
+        previous?.id === updatedBooking.id ? { ...previous, ...updatedBooking } : previous,
+      );
+      if (announcement) setStatusAnnouncement(announcement);
     }
+    setBookings((previous) => {
+      const existing = previous.find((item) => item.id === updatedBooking.id);
+      const updated = { ...existing, ...updatedBooking };
+      return [...previous.filter((item) => item.id !== updated.id), updated]
+        .filter((item) => !view.statusFilter || item.status === view.statusFilter)
+        .sort((left, right) => right.id.localeCompare(left.id));
+    });
   };
 
   const handleRescheduleSubmit = async (schedulePayload) => {

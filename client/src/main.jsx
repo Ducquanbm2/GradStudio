@@ -2,23 +2,42 @@ import { useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
   BrowserRouter,
+  Navigate,
   Route,
   Routes,
+  useLocation,
   useNavigate,
+  useParams,
 } from 'react-router-dom';
+import BookingGallery from './screens/BookingGallery.jsx';
 import AdminBookings from './screens/AdminBookings.jsx';
 import AdminInbox from './screens/AdminInbox.jsx';
 import CustomerChat from './screens/CustomerChat.jsx';
 import Home from './screens/Home.jsx';
 import Login from './screens/Login.jsx';
-import Review from './screens/Review.jsx';
+import MyBookings from './screens/MyBookings.jsx';
 import StaffJobs from './screens/StaffJobs.jsx';
 import SuperadminPanel from './screens/SuperadminPanel.jsx';
+import TestPayment from './screens/TestPayment.jsx';
 import './tailwind.css';
 import Layout from './components/Layout.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import { NotFound } from './components/StateViews.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
+
+function LegacyReviewRedirect() {
+  const location = useLocation();
+  return <Navigate to={`/my-bookings${location.search}${location.hash}`} replace />;
+}
+
+function BookingGalleryRedirect() {
+  const { id } = useParams();
+  const location = useLocation();
+  const safeTarget = id
+    ? `/bookings/${encodeURIComponent(id)}/gallery${location.search}${location.hash}`
+    : '/my-bookings';
+  return <Navigate to={safeTarget} replace />;
+}
 
 function LegacyHashRedirect() {
   const navigate = useNavigate();
@@ -49,7 +68,12 @@ function AppRoutes() {
           <Route element={<ProtectedRoute allowedRoles="customer" />}>
             <Route path="chat" element={<CustomerChat />} />
             <Route path="chat/:conversationId" element={<CustomerChat />} />
-            <Route path="review" element={<Review />} />
+            <Route path="my-bookings" element={<MyBookings />} />
+            <Route path="bookings/:id/gallery" element={<BookingGallery />} />
+            <Route path="bookings/:id" element={<BookingGalleryRedirect />} />
+            <Route path="test-payment" element={<TestPayment />} />
+            <Route path="test-payment/:id" element={<TestPayment />} />
+            <Route path="review" element={<LegacyReviewRedirect />} />
           </Route>
           <Route element={<ProtectedRoute allowedRoles="admin" />}>
             <Route path="advice" element={<AdminInbox />} />

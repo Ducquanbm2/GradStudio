@@ -318,3 +318,20 @@ kết quả kiểm tra mới sẽ được ghi bằng commit/bằng chứng riê
   Build riêng source QA PASS/dist không đổi, không ghép binary T09 vào nguồn QA cũ.
 - **Chưa hoàn thành:** review/merge PR18+19 bởi đồng đội, đồng bộ pa3 mới và chạy lại
   nghiệm thu nguồn tích hợp, rồi review PR5/T15. Không tự merge bất kỳ PR nào.
+
+
+## Nghiệm thu nguồn tích hợp và mở PR thay PR5 — 02/12/2026
+
+Bảng phân công gốc vừa đọc lại: T14 yêu cầu QA G1–G11, bốn mode, direct route ở
+360/768/1280, tap44px, console0, Nu0errors và contract PASS; nhánh fix/qa-integration.
+PR18/19 đã merge vào pa3 7143fcc. PR5 đã đóng chưa merge nên pre-merge chưa đủ.
+
+1. Đồng bộ pa3 bằng merge, giữ log/prompt hai phía, build đúng lock QA.
+2. Chạy unit/Auth/mock/contract mới và toàn browser suite; bổ sung route alias
+   /review và /bookings/:id; kiểm tra modes/direct/reload/keyboard.
+3. Chụp DOM/ảnh trên nguồn tích hợp, chạy Nu Linux cục bộ0errors, ghi warning riêng,
+   nguồn/hash và giới hạn thực tế của phép đo.
+4. Tự review, cập nhật matrix/blockers/checklist/FRONTEND/log/prompt và dist cuối;
+   push đúng nhánh, mở PR mới Ready để đồng đội review/merge. T15 thuộc Quân.
+
+Không dùng pre-merge ngày01/12 thay cho bước2–3; không merge PR hoặc gửi HTML ra ngoài.

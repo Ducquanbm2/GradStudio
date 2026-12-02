@@ -249,27 +249,77 @@ kiểm tra tình hình xem các người khác đã làm đủ chưa để hoàn
 
 ## Prompt 20 (Kiểm tra tiến độ pa3 và triển khai Task T10 — G3, G6 Customer Chat)
 
+## Prompt 21 (Lập kế hoạch T09 — G7, G9 và Payment)
+
+Tôi sắp triển khai task \*\*T09 (GĐ 2 · Customer · G7, G9 · Payment)\*\* trên nhánh \`feat/quan-g7-g9-payment\` (tách từ \`pa3\`).\
+\
+\*\*Yêu cầu:\*\* Chưa code vội. Hãy đọc codebase hiện tại và lập cho tôi một \*\*bản kế hoạch triển khai chi tiết (Implementation Plan)\*\* cho T09.\
+\
+\### 1. Tài liệu & code cần đọc trước khi lên plan\
+Hãy kiểm tra kỹ các file sau để đảm bảo kế hoạch khớp 100% với dự án:\
+\- \`AGENTS.md\` và \`FRONTEND.md\` (quy ước code, semantics/accessibility, và quy tắc ghi \`AI-LOG.md\` — chỉ append dưới \`## PA#3\`, giữ nguyên heading lịch sử).\
+\- \`docs/api/README.md\`, \`05-bookings.md\`, \`06-payments.md\`, \`09-notifications.md\` (chốt chính xác endpoint, state machine của booking, cấu trúc reminders/email status, payment 30%/70%, chọn ảnh tối đa 30 ảnh, nhận ảnh -> Hoàn thành, và mã lỗi \`400\`/\`409\`).\
+\- \`mock/server.mjs\` và \`mock/data/seed.mjs\` (kiểm tra dữ liệu seed các booking của khách hàng, ảnh preview, reminders, và hành vi của 4 \`MOCK_MODE\`).\
+\- Code FE hiện có trong \`client/src/main.jsx\`, \`client/src/api/\*\`, \`client/src/context/AuthContext.jsx\`, \`client/src/components/\*\`, \`client/src/utils/authRouting.js\` (tận dụng \`apiClient\`, \`useAuth\`, \`ProtectedRoute\`, \`Layout\`, \`StateViews\`, và kiểm tra xem \`pa3\` hiện tại đã có Tailwind chưa — \*\*không tự ý cài thêm package mới\*\*).\
+\
+\### 2. Phạm vi công việc của T09\
+Xây dựng 3 màn hình trong \`client/src/screens/\` (cùng các file API/hook/router liên quan):\
+1\. \*\*Màn G7 (\`client/src/screens/MyBookings.jsx\`):\*\*\
+&#x20;  \- Hiển thị danh sách \*\*Lịch chụp của tôi\*\* lấy từ API, kèm trạng thái booking, thanh toán, \*\*reminders + email status\*\*.\
+&#x20;  \- Điều hướng mượt sang \*\*Test Payment Gateway\*\* (thanh toán cọc 30% hoặc 70% còn lại tùy trạng thái) và sang \*\*BookingGallery\*\* (G9).\
+2\. \*\*Route Test Payment Gateway (\`client/src/screens/TestPayment.jsx\`):\*\*\
+&#x20;  \- Mô phỏng cổng thanh toán với 2 kịch bản \*\*Thành công / Thất bại\*\* gọi đúng API contract.\
+&#x20;  \- \*\*Tiêu chí bắt buộc:\*\* Nếu người dùng \*\*mở trực tiếp URL\*\* (hoặc vào Test Payment trước khi qua G7, thiếu query/state, hoặc bookingId không hợp lệ/không cần thanh toán) → phải hiển thị \*\*thông báo rõ ràng kèm lối quay về\*\*, tuyệt đối \*\*không trắng trang\*\* hay crash.\
+3\. \*\*Màn G9 (\`client/src/screens/BookingGallery.jsx\`):\*\*\
+&#x20;  \- Hiển thị gallery ảnh preview của booking từ API.\
+&#x20;  \- Cho phép \*\*chọn tối đa 30 ảnh\*\* (hiển thị bộ đếm \`X/30\`, chặn/báo rõ khi vượt quá 30 và đồng bộ theo contract).\
+&#x20;  \- Hỗ trợ luồng \*\*trả 70% còn lại\*\* (qua Test Payment) và bấm \*\*Nhận ảnh -> Hoàn thành\*\* (cập nhật trạng thái ngay từ response API, chống double submit).\
+\
+\### 3. Yêu cầu kỹ thuật & định dạng kế hoạch\
+Trình bày plan rõ ràng gồm:\
+\- Danh sách file sẽ \*\*tạo mới\*\* hoặc \*\*chỉnh sửa\*\* (kể cả cập nhật route trong \`client/src/main.jsx\`, điều hướng ở \`Layout\`/\`authRouting\` nếu cần).\
+\- Danh sách chính xác các API endpoint sẽ gọi ở G7, TestPayment, G9 + cách map dữ liệu và xử lý lỗi (\`400\`/\`401\`/\`403\`/\`404\`/\`409\`/\`500\`).\
+\- Cách xử lý các edge case: mở trực tiếp URL \`/bookings/...\`, \`/test-payment\` khi chưa qua G7, F5 tại từng màn, chọn quá 30 ảnh, chống double submit, và xử lý đủ \*\*4 \`MOCK_MODE\`\*\* (\`normal\`, \`slow\`, \`error\` + Retry không reload trang, \`empty\`).\
+\- Đảm bảo chuẩn HTML semantics (1 \`\<main>\`, 1 \`\<h1>\` mỗi màn) và responsive không tràn ngang ở 360/768/1280px.\
+\- Kịch bản kiểm thử trực tiếp với \`mock/server.mjs\` trên trình duyệt.\
+\
+Viết implement_plan_T09 cho tôi nhé.
+
+## Prompt 22 (Triển khai T09 — G7, G9 và Payment)
+
+Thực hiện implement_plan_T09. Và tuần thủ các quy tắc ở trên nhé
+
+## Prompt 23 (Sửa lỗi treo và fail bộ test trình duyệt T09)
+
+Background task chạy `client/tests/browser/*.test.mjs` vừa bị treo suốt 1 tiếng sau dòng 14 (test 1 `T09 customer G7, TestPayment, and G9 full flows in normal mode` bị FAIL, test 2 PASS rồi treo không thoát).
+
+Hãy làm 3 việc:
+1. Kiểm tra lại file `client/tests/browser/customer-payment.test.mjs`, đảm bảo luôn đóng sạch (close/kill) browser, mock server và vite preview trong khối `finally` hoặc `after` để `node --test` không bị treo tiến trình.
+2. Chạy riêng `node --test client/tests/browser/customer-payment.test.mjs` để xem chi tiết lỗi của test 1 rồi sửa lỗi đó.
+3. Sau khi pass, kiểm tra lại `npm run build` trong `client/` và báo cáo kết quả cho tôi.
+## Prompt 24 (Kiểm tra tiến độ pa3 và triển khai Task T10 — G3, G6 Customer Chat)
+
 oke tôi đã tự làm tay thấy khá ổn rồi, bạn hãy kiểm tra lại lần nữa giúp tôi để tiếp tục làm task của mình
 
 Oke bắt đầu làm đi, nhớ sau khi làm xong phải tự review và báo cáo lại những gì đã thực hiện cho tôi để tránh sai sót
 
-## Prompt 21 (Triển khai Task T11 — G4 Admin Inbox, G5 Clash Check và G6 Admin Tạo Booking)
+## Prompt 25 (Triển khai Task T11 — G4 Admin Inbox, G5 Clash Check và G6 Admin Tạo Booking)
 
 Đã merge t10 rồi, tiếp tục t11 thôi
 
-## Prompt 22 (Review T14 và không tự merge)
+## Prompt 26 (Review T14 và không tự merge)
 
 review lại xem nãy giờ luna làm gì rồi tiến hành chỉnh sửa cải tiến nếu cần sau đó tiến hành làm tiếp, kh dc tự ý merger gì nhé
 
-## Prompt 23 (Triển khai Task T12 — G10 Admin Bookings và G11 Superadmin Panel)
+## Prompt 27 (Triển khai Task T12 — G10 Admin Bookings và G11 Superadmin Panel)
 
 oke merged, tiếp tục thôi nào
 
-## Prompt 24 (Tiếp tục phần QA có thể làm)
+## Prompt 28 (Tiếp tục phần QA có thể làm)
 
 tiến hành lên kế hoạch sau đó làm các phần có thể làm đi
 
-## Prompt 25 (Lập kế hoạch phối hợp runner, G10 và T14)
+## Prompt 29 (Lập kế hoạch phối hợp runner, G10 và T14)
 
 | Thành viên       | Việc cần làm tiếp                                                                                                                                              |
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -280,6 +330,34 @@ tiến hành lên kế hoạch sau đó làm các phần có thể làm đi
 &#x20;tiến hành lên kế hoạch chi tiết để triển 3 cái này luôn đi
 
 
-## Prompt 26 (Triển khai ba phần Quân, Việt và Trường)
+## Prompt 30 (Triển khai ba phần Quân, Việt và Trường)
 
 tiến hành thực hiện cho cả 3 người theo kế hoạch đi
+
+## Prompt 31 (Triển khai Task T11 — G4 Admin Inbox, G5 Clash Check và G6 Admin Tạo Booking)
+
+Đã merge t10 rồi, tiếp tục t11 thôi
+
+## Prompt 32 (Triển khai Task T12 — G10 Admin Bookings và G11 Superadmin Panel)
+
+oke merged, tiếp tục thôi nào
+
+
+## Prompt 33 (Triển khai runner T09, G10 và QA T14)
+
+tiến hành thực hiện cho cả 3 người theo kế hoạch đi
+
+
+## Prompt 34 (Triển khai sửa G10 theo kế hoạch)
+
+tiến hành thực hiện cho cả 3 người theo kế hoạch đi
+
+
+## Prompt 35 (Merge PR #18 và PR #19 vào nhánh `pa3`)
+
+Hãy merge 2 pr #18 #19 vào pa3
+
+
+## Prompt 36 (Hoàn tất nghiệm thu T14 và mở PR mới)
+
+tiến hành kiểm tra xem task này đã hoàn thành chưa, nếu chưa thì làm tiếp cho xong sau đó mở pr
