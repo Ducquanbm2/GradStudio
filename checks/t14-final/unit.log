@@ -1,0 +1,198 @@
+
+> gradstudio@1.0.0 test
+> node --test tests/*.test.mjs
+
+TAP version 13
+# Subtest: validateCancelReason enforces 5-300 trimmed chars
+ok 1 - validateCancelReason enforces 5-300 trimmed chars
+  ---
+  duration_ms: 2.13269
+  type: 'test'
+  ...
+# Subtest: validateFinalLinkUrl enforces http/https URL of 10-500 chars
+ok 2 - validateFinalLinkUrl enforces http/https URL of 10-500 chars
+  ---
+  duration_ms: 0.384339
+  type: 'test'
+  ...
+# Subtest: admin account validators enforce name, email, and untrimmed password limits
+ok 3 - admin account validators enforce name, email, and untrimmed password limits
+  ---
+  duration_ms: 0.372467
+  type: 'test'
+  ...
+# Subtest: system settings validators enforce openingStart < openingEnd and integer reminderHoursBefore 1..168
+ok 4 - system settings validators enforce openingStart < openingEnd and integer reminderHoursBefore 1..168
+  ---
+  duration_ms: 1.928472
+  type: 'test'
+  ...
+# Subtest: preferredDate accepts real YYYY-MM-DD dates and rejects blank, badInput, or impossible dates
+ok 5 - preferredDate accepts real YYYY-MM-DD dates and rejects blank, badInput, or impossible dates
+  ---
+  duration_ms: 2.275656
+  type: 'test'
+  ...
+# Subtest: preferredTime accepts 24h HH:mm and rejects blank, badInput, or out-of-range times
+ok 6 - preferredTime accepts 24h HH:mm and rejects blank, badInput, or out-of-range times
+  ---
+  duration_ms: 0.373095
+  type: 'test'
+  ...
+# Subtest: booking message and chat message enforce trimmed character limits from 03-chat.md
+ok 7 - booking message and chat message enforce trimmed character limits from 03-chat.md
+  ---
+  duration_ms: 0.343203
+  type: 'test'
+  ...
+# Subtest: proposal decision and optional note enforce contract rules
+ok 8 - proposal decision and optional note enforce contract rules
+  ---
+  duration_ms: 0.307793
+  type: 'test'
+  ...
+# Subtest: bookingRules IDs and URLs
+    # Subtest: validates booking, payment booking, and payment ID boundaries
+    ok 1 - validates booking, payment booking, and payment ID boundaries
+      ---
+      duration_ms: 1.648197
+      type: 'test'
+      ...
+    # Subtest: validates internal checkoutUrl and post-payment redirectUrl strictly
+    ok 2 - validates internal checkoutUrl and post-payment redirectUrl strictly
+      ---
+      duration_ms: 1.218111
+      type: 'test'
+      ...
+    # Subtest: allows only http/https URLs with hostname for finalLink
+    ok 3 - allows only http/https URLs with hostname for finalLink
+      ---
+      duration_ms: 0.439305
+      type: 'test'
+      ...
+    1..3
+ok 9 - bookingRules IDs and URLs
+  ---
+  duration_ms: 5.546628
+  type: 'suite'
+  ...
+# Subtest: payment state machine and confirmation eligibility
+    # Subtest: determines available payment type from booking status and paymentStatus
+    ok 1 - determines available payment type from booking status and paymentStatus
+      ---
+      duration_ms: 0.389368
+      type: 'test'
+      ...
+    # Subtest: requires pending payment matching booking state to confirm
+    ok 2 - requires pending payment matching booking state to confirm
+      ---
+      duration_ms: 0.426524
+      type: 'test'
+      ...
+    1..2
+ok 10 - payment state machine and confirmation eligibility
+  ---
+  duration_ms: 1.038338
+  type: 'suite'
+  ...
+# Subtest: gallery selection and receive rules
+    # Subtest: rejects empty selection, over-limit selection, duplicates, and foreign IDs
+    ok 1 - rejects empty selection, over-limit selection, duplicates, and foreign IDs
+      ---
+      duration_ms: 2.179763
+      type: 'test'
+      ...
+    # Subtest: allows receive only when booked, paid in full, and finalLink is present
+    ok 2 - allows receive only when booked, paid in full, and finalLink is present
+      ---
+      duration_ms: 0.572004
+      type: 'test'
+      ...
+    1..2
+ok 11 - gallery selection and receive rules
+  ---
+  duration_ms: 3.16998
+  type: 'suite'
+  ...
+# Subtest: notifications and Asia/Ho_Chi_Minh timestamps
+    # Subtest: maps pending, sent, and failed email statuses clearly
+    ok 1 - maps pending, sent, and failed email statuses clearly
+      ---
+      duration_ms: 0.30465
+      type: 'test'
+      ...
+    # Subtest: formats ISO timestamps in Asia/Ho_Chi_Minh timezone
+    ok 2 - formats ISO timestamps in Asia/Ho_Chi_Minh timezone
+      ---
+      duration_ms: 0.377356
+      type: 'test'
+      ...
+    1..2
+ok 12 - notifications and Asia/Ho_Chi_Minh timestamps
+  ---
+  duration_ms: 1.04658
+  type: 'suite'
+  ...
+# Subtest: addHoursToTime computes valid 24h times and rejects out-of-day shifts
+ok 13 - addHoursToTime computes valid 24h times and rejects out-of-day shifts
+  ---
+  duration_ms: 2.246881
+  type: 'test'
+  ...
+# Subtest: validateSchedulePayload enforces opening hours, start < end, and makeupEnd <= shootStart
+ok 14 - validateSchedulePayload enforces opening hours, start < end, and makeupEnd <= shootStart
+  ---
+  duration_ms: 2.092391
+  type: 'test'
+  ...
+# Subtest: buildSchedulePayload omits makeup fields as null when includeMakeup is false
+ok 15 - buildSchedulePayload omits makeup fields as null when includeMakeup is false
+  ---
+  duration_ms: 0.483585
+  type: 'test'
+  ...
+# Subtest: upload accepts JPEG/PNG including exact 5 MiB and uppercase extensions
+ok 16 - upload accepts JPEG/PNG including exact 5 MiB and uppercase extensions
+  ---
+  duration_ms: 2.933286
+  type: 'test'
+  ...
+# Subtest: upload rejects missing, multiple, empty and oversized files before HTTP
+ok 17 - upload rejects missing, multiple, empty and oversized files before HTTP
+  ---
+  duration_ms: 0.430924
+  type: 'test'
+  ...
+# Subtest: upload rejects unsupported types, extension mismatches and unsafe names
+ok 18 - upload rejects unsupported types, extension mismatches and unsafe names
+  ---
+  duration_ms: 0.291659
+  type: 'test'
+  ...
+# Subtest: date filter accepts blank/all and real calendar days only
+ok 19 - date filter accepts blank/all and real calendar days only
+  ---
+  duration_ms: 0.979322
+  type: 'test'
+  ...
+# Subtest: job statuses advance one step and completed has no further transition
+ok 20 - job statuses advance one step and completed has no further transition
+  ---
+  duration_ms: 0.464029
+  type: 'test'
+  ...
+# Subtest: date filter rejects native invalid or incomplete entries reported as an empty value
+ok 21 - date filter rejects native invalid or incomplete entries reported as an empty value
+  ---
+  duration_ms: 0.245285
+  type: 'test'
+  ...
+1..21
+# tests 26
+# suites 4
+# pass 26
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 278.424617

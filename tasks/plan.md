@@ -150,3 +150,10 @@ T04/PR #6 đã merge pa3. T06 triển khai đủ 20 endpoint còn lại theo sch
 24/24 test HTTP PASS, 121/121 strict examples, coverage 33/33, checker exit 0.
 Báo cáo partial trước đây là lịch sử; xem checks/t06-review.md và tasks/truong-status.md
 cho trạng thái hiện tại. T13 cần T07 chưa có trên remote, T14 cần G1–G11 tích hợp.
+
+
+## Kế hoạch tiếp tục ba phần sau khi có PR #18
+
+Phạm vi hiện tại: runner T09 của Quân, filter sau hủy G10 của Việt, nghiệm thu T14
+của Trường. Kế hoạch chi tiết và gate nằm tại tasks/t14-plan.md, mục Kế hoạch phối hợp
+ba phần — 01/12/2026; checklist ở tasks/t14-todo.md. T15 vẫn thuộc Quân sau khi QA đạt.

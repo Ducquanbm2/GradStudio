@@ -1,0 +1,101 @@
+TAP version 13
+# Subtest: T14 integrated routes, F5, roles, viewports, and real mock modes
+    # Subtest: public Home and Login: direct URL, reload, three widths; unknown URL is 404
+    ok 1 - public Home and Login: direct URL, reload, three widths; unknown URL is 404
+      ---
+      duration_ms: 1145.889148
+      type: 'test'
+      ...
+    # Subtest: customer: direct routes, F5, three widths and forbidden role
+    ok 2 - customer: direct routes, F5, three widths and forbidden role
+      ---
+      duration_ms: 6655.5098
+      type: 'test'
+      ...
+    # Subtest: admin: direct routes, F5, three widths and forbidden role
+    ok 3 - admin: direct routes, F5, three widths and forbidden role
+      ---
+      duration_ms: 7356.073671
+      type: 'test'
+      ...
+    # Subtest: staff: direct routes, F5, three widths and forbidden role
+    ok 4 - staff: direct routes, F5, three widths and forbidden role
+      ---
+      duration_ms: 1777.295376
+      type: 'test'
+      ...
+    # Subtest: superadmin: direct routes, F5, three widths and forbidden role
+    ok 5 - superadmin: direct routes, F5, three widths and forbidden role
+      ---
+      duration_ms: 1769.777907
+      type: 'test'
+      ...
+    # Subtest: customer /chat: real slow/error/empty and Retry with the same token after mock restart
+    ok 6 - customer /chat: real slow/error/empty and Retry with the same token after mock restart
+      ---
+      duration_ms: 6372.049355
+      type: 'test'
+      ...
+    # Subtest: admin /advice: real slow/error/empty and Retry with the same token after mock restart
+    ok 7 - admin /advice: real slow/error/empty and Retry with the same token after mock restart
+      ---
+      duration_ms: 8547.335199
+      type: 'test'
+      ...
+    # Subtest: staff /staff: real slow/error/empty and Retry with the same token after mock restart
+    ok 8 - staff /staff: real slow/error/empty and Retry with the same token after mock restart
+      ---
+      duration_ms: 4242.588887
+      type: 'test'
+      ...
+    # Subtest: superadmin /superadmin: real slow/error/empty and Retry with the same token after mock restart
+    ok 9 - superadmin /superadmin: real slow/error/empty and Retry with the same token after mock restart
+      ---
+      duration_ms: 4129.591132
+      type: 'test'
+      ...
+    # Subtest: admin /admin: real slow/error/empty and Retry with the same token after mock restart
+    ok 10 - admin /admin: real slow/error/empty and Retry with the same token after mock restart
+      ---
+      duration_ms: 8610.484874
+      type: 'test'
+      ...
+    # Subtest: customer /my-bookings: real slow/error/empty and Retry with the same token after mock restart
+    ok 11 - customer /my-bookings: real slow/error/empty and Retry with the same token after mock restart
+      ---
+      duration_ms: 4258.994269
+      type: 'test'
+      ...
+    # Subtest: customer /bookings/GS-1023/gallery: real slow/error/empty and Retry with the same token after mock restart
+    ok 12 - customer /bookings/GS-1023/gallery: real slow/error/empty and Retry with the same token after mock restart
+      ---
+      duration_ms: 4779.160463
+      type: 'test'
+      ...
+    # Subtest: G10/G11 main forms are reachable by Tab with visible focus
+    ok 13 - G10/G11 main forms are reachable by Tab with visible focus
+      ---
+      duration_ms: 2281.976986
+      type: 'test'
+      ...
+    # Subtest: G10 cancellation removes the booking from its previous status filter in place
+    ok 14 - G10 cancellation removes the booking from its previous status filter in place
+      ---
+      duration_ms: 1979.572882
+      type: 'test'
+      ...
+    1..14
+ok 1 - T14 integrated routes, F5, roles, viewports, and real mock modes
+  ---
+  duration_ms: 64465.241224
+  type: 'test'
+  ...
+1..1
+# tests 15
+# suites 0
+# pass 15
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 64830.159858

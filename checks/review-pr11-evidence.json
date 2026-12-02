@@ -1,0 +1,159 @@
+{
+  "reviewed_PR": 11,
+  "reviewed_head": "77c665e3b3ff73ff535f76ee5bb4daa8d8dd5986",
+  "pa3_at_review": "bd71c0541260bc5d81ba57f1bf41ffcef1428b3e",
+  "git_merge_base": "05376b38a696b46c0e3caa403558ab5ca9c60b3f",
+  "github_reported_base": "95da6d504f6777d8ca9e9e58ef6f6903c3926698",
+  "github_PR_files_count": 14,
+  "github_PR_client_files_count": 0,
+  "commit_compare_client_and_FRONTEND_files_count": 19,
+  "findings": [
+    {
+      "priority": 1,
+      "title": "GitHub PR comparison still omits G8 client changes",
+      "evidence": "pulls/11/files and gh pr diff --name-only return 14 documentation/evidence paths; compare bd71c05...77c665e includes StaffJobs, staff forms, validation and dependencies",
+      "suggestion": "Synchronize pa3 into the feature branch without rewriting history and verify GitHub Files changed lists G8 before peer review; do not merge until it does"
+    },
+    {
+      "priority": 2,
+      "title": "GET jobs HTTP400 fields.date is discarded",
+      "path": "client/src/staff/useStaffJobs.js",
+      "lines": [
+        19,
+        22
+      ],
+      "contract": "07-staff GET date 400 plus rubric field-level validation",
+      "fixture": {
+        "status": 400,
+        "error": {
+          "code": "VALIDATION_ERROR",
+          "message": "Dữ liệu kiểm tra chưa hợp lệ.",
+          "fields": {
+            "date": "Lỗi date từ API kiểm tra."
+          }
+        }
+      },
+      "browser_observation": {
+        "date": "2026-10-24",
+        "ariaInvalid": "false",
+        "inlineError": null,
+        "fieldMessageVisible": false,
+        "genericMessageVisible": true
+      },
+      "suggestion": "Preserve error fields in the hook and call setError for date in the filter form while retaining generic error/Retry for other failures"
+    }
+  ],
+  "fresh_checks": {
+    "build": "PASS; rebuilt dist matches tracked dist",
+    "logic_and_mock_tests": {
+      "pass": 29,
+      "fail": 0
+    },
+    "browser_cases": [
+      {
+        "name": "Tuan direct URL login and own jobs",
+        "pass": true
+      },
+      {
+        "name": "responsive 360",
+        "pass": true
+      },
+      {
+        "name": "responsive 768",
+        "pass": true
+      },
+      {
+        "name": "responsive 1280",
+        "pass": true
+      },
+      {
+        "name": "tap targets at 360",
+        "pass": true
+      },
+      {
+        "name": "F5 preserves Staff session",
+        "pass": true
+      },
+      {
+        "name": "date filter uses API",
+        "pass": true
+      },
+      {
+        "name": "status response updates without reload",
+        "pass": true
+      },
+      {
+        "name": "status 400 maps inline and keeps input",
+        "pass": true
+      },
+      {
+        "name": "client rejects wrong.pdf",
+        "pass": true
+      },
+      {
+        "name": "client rejects empty.png",
+        "pass": true
+      },
+      {
+        "name": "client rejects large.png",
+        "pass": true
+      },
+      {
+        "name": "upload 400 maps file and retains selection",
+        "pass": true
+      },
+      {
+        "name": "exact 5 MiB upload and response preview",
+        "pass": true
+      },
+      {
+        "name": "error has Retry",
+        "pass": true
+      },
+      {
+        "name": "Retry without F5 after restart",
+        "pass": true
+      },
+      {
+        "name": "empty state is explicit",
+        "pass": true
+      },
+      {
+        "name": "slow loading and filter disabled",
+        "pass": true
+      },
+      {
+        "name": "slow status disables fieldset",
+        "pass": true
+      },
+      {
+        "name": "Mai only receives own jobs",
+        "pass": true
+      },
+      {
+        "name": "Customer forbidden Staff route",
+        "pass": true
+      }
+    ],
+    "keyboard_typography": {
+      "pass": true,
+      "minimum_font": 16
+    },
+    "runtime_exceptions": [],
+    "contract": {
+      "examples": 121,
+      "endpoints": 33,
+      "covered": 33,
+      "fails": 0
+    },
+    "mutation": "Changing file size > to >= in a temp copy fails the exact-5MiB test; repository source unchanged",
+    "additional_date400_case": "FAIL: expected visible inline date error; got only generic error"
+  },
+  "Nu": {
+    "fresh_remote_submission": "Rejected by automatic approval review; not sent",
+    "user_instruction": "Dùng bằng chứng Nu đã lưu, không gửi HTML ra ngoài",
+    "historical_evidence": "checks/t13-browser/nu-summary.json, six snapshots errors0",
+    "source_identity": "Reviewed client/FRONTEND/dist byte-identical to historical G8 f7b7c4c; no new Nu result claimed"
+  },
+  "scope": "Review only; no application/contract/mock changes or PR merge. Reports and required logs recorded on QA branch."
+}

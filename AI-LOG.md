@@ -92,12 +92,30 @@ Rejected: Splitting `02-catalogue.md` into separate per-section requests for G1 
 
 
 
+
+
+### 2026-11-28 — T14: kế hoạch trên đúng nhánh và giữ gate
+Tool: Codex.
+Request: Lập kế hoạch từng task của Trường và thực hiện theo nhánh/quy tắc Git trong bảng phân công.
+Kept: Nhánh fix/qa-integration từ pa3, thứ tự Contract → Mock → FE → QA và lựa chọn chờ T04 của người dùng.
+Changed: Tạo kế hoạch/checklist T14 với điều kiện bắt đầu, acceptance criteria và test cases. Chuẩn bị thêm checks/qa-matrix.md cho G1–G11/roles/modes/widths. Chưa triển khai FE/chưa chạy QA app PA#3 vì T04/Gate 2 và lõi T07 chưa có.
+Rejected: Không viết schema/lõi của thành viên khác, không gọi API trước gate, không ghi PA#3 PASS từ bằng chứng PA#2; không sửa main hoặc merge task vào pa3.
+
+
+
+### 2026-11-28 — T14: chuẩn bị draft PR và tách kế hoạch task
+Tool: Codex.
+Request: Giữ đúng nhánh/task và quy tắc Git khi chuẩn bị PR vào pa3.
+Kept: Nội dung kế hoạch chi tiết và các trạng thái chờ gate của T14.
+Changed: Đặt kế hoạch/checklist riêng ở tasks/t14-plan.md và tasks/t14-todo.md; giữ tasks/plan.md, tasks/todo.md giống bản tổng hợp trên nhánh T05 để tránh các PR cùng thêm file root với nội dung khác nhau. Chưa có code FE/QA runtime.
+
 ### 2026-11-28 — T13: kế hoạch trên đúng nhánh và giữ gate
 Tool: Codex.
 Request: Lập kế hoạch từng task của Trường và thực hiện theo nhánh/quy tắc Git trong bảng phân công.
 Kept: Nhánh feat/truong-g8-staff từ pa3, thứ tự Contract → Mock → FE → QA và lựa chọn chờ T04 của người dùng.
 Changed: Tạo kế hoạch/checklist T13 với điều kiện bắt đầu, acceptance criteria và test cases. Ghi rõ API Staff, form/upload, các trạng thái UI và yêu cầu accessibility. Chưa triển khai FE/chưa chạy QA app PA#3 vì T04/Gate 2 và lõi T07 chưa có.
 Rejected: Không viết schema/lõi của thành viên khác, không gọi API trước gate, không ghi PA#3 PASS từ bằng chứng PA#2; không sửa main hoặc merge task vào pa3.
+
 
 
 ### 2026-11-28 — T13: chuẩn bị draft PR và tách kế hoạch task
@@ -308,6 +326,28 @@ Rejected: Không bỏ kiểm tra head hoặc merge trong lúc chưa biết trạ
 By hand: Không quan sát thấy thay đổi thủ công của người dùng.
 
 
+
+
+### 2026-11-29 — T14 đồng bộ và kiểm tra nền build/proxy
+Tool: Codex.
+Asked for: Tiếp tục các phần sau T04, push và PR đúng nhánh/quy tắc.
+Kept: T04 và T06 đã merge pa3, nhánh fix/qa-integration/PR #5, Gate 2 API PASS và ma trận chưa nghiệm thu UI.
+Changed: Merge pa3 bằng da1715c; xử lý AI-LOG giữ hai phía, plan/todo add/add được so sánh xác nhận pa3 chứa nguyên bản cũ rồi giữ bản đầy đủ. Build đầu lỗi vite not found do thiếu node_modules; npm ci --ignore-scripts đúng lock rồi build PASS, manifest/lock/dist không đổi. Preview thật + mock normal: catalogue và ảnh /api/mock-assets qua proxy trả 200; đã tắt server. Audit exit 1 có 4 high/1 low, lưu JSON gốc, đối chiếu advisory và ghi reachability/owner/mốc kiểm tra lại trong blocker. Chưa nâng version.
+Rejected: Không coi build/proxy hoặc API PASS là nghiệm thu UI G1–G11/role/viewport/console/Nu; không chạy audit fix --force, thêm dependency, sửa contract/mock để chữa FE hoặc chuyển PR #5 khỏi draft.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng.
+
+
+
+### 2026-11-29 — Công bố T13/T14 sau đồng bộ Gate 2
+Tool: Codex.
+Asked for: Push và cập nhật PR đúng nhánh cho các phần tiếp theo sau T04.
+Kept: PR #3 MERGED vào pa3 bằng 597ba56 có hai parent, lịch sử từng bước và main giữ PA#2.
+Changed: Push nhánh T13/PR #4 và QA/PR #5, cập nhật mô tả thật: Gate 2 đã đạt, T13 thiếu T07; T14 có baseline build/proxy và audit đang mở, checklist tách phần đã kiểm chứng khỏi UI chờ. Giữ draft cho hai task chưa hoàn tất. npm ci cài đúng lock với ignore-scripts, không đổi manifest/lock/dist; không có dependency mới.
+Rejected: Không merge PR #4/#5 chưa đủ điều kiện, không force-push/squash/rebase, không công bố UI/Nu/console/viewport hoặc toàn bộ PA#3 hoàn thiện.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng.
+
+
+
 ### 2026-11-29 — Đồng bộ T13 sau merge T06
 Tool: Codex.
 Asked for: Lấy T04 mới và tiếp tục các phần tiếp theo trên đúng nhánh, push/PR.
@@ -316,12 +356,42 @@ Changed: Fast-forward pa3 local, merge pa3 vào feat/truong-g8-staff bằng merg
 Rejected: Không viết auth/router riêng để né T07, không cài dependency thay người phụ trách hoặc chuyển PR #4 khỏi draft khi G8 chưa triển khai.
 By hand: Không quan sát thấy thay đổi thủ công của người dùng.
 
+
 ### 2026-11-30 — Chuẩn hóa hướng dẫn phát triển trong AGENTS.md
 Tool: Antigravity.
 Request: Cập nhật `AGENTS.md` để chuẩn hóa cách xử lý cấu trúc lỗi API, bảng tham chiếu nhanh tài khoản demo & các ràng buộc nghiệp vụ cứng, cấu trúc thư mục frontend & quy ước ngôn ngữ, và quy tắc tránh xung đột Git cho `AI-LOG.md`, đồng thời giữ nguyên các quy tắc hiện có và không chỉnh sửa Mục 6.
 Kept: Toàn bộ hướng dẫn, quy tắc, dữ liệu mẫu (fixtures), danh sách cấm hiện có trong `AGENTS.md`, và giữ nguyên nội dung Mục 6 (`Commit and Verification Workflow`). 0 chỉnh sửa đối với `docs/api/` và `mock/`.
 Changed: Cập nhật Mục 1 với cấu trúc module chuẩn cho `client/src/` (`pages/` hoặc `screens/`, `components/`, `contexts/`, `hooks/`, `api/`, `assets/`) và quy ước ngôn ngữ (tiếng Anh cho code/tài liệu kỹ thuật/commit, tiếng Việt cho nhãn giao diện UI); cập nhật Mục 2 với cấu trúc lỗi API chuẩn (`code`, `message`, `fields`) và cách xử lý các mã HTTP trọng yếu (`400`, `401`, `403`, `409`); cập nhật Mục 3 với bảng tham chiếu nhanh tài khoản Demo đã xác minh và các ràng buộc nghiệp vụ cứng (điều kiện tạo booking, chính sách cọc/giữ lịch, kiểm tra trùng lịch, giới hạn chọn ảnh, điều kiện bàn giao ảnh, quyền chỉ dành cho superadmin, và phạm vi dữ liệu); cập nhật Mục 5 với quy tắc chỉ ghi nối tiếp (append-only) và hướng dẫn xử lý xung đột gộp nhánh cho `AI-LOG.md`. Đã kiểm chứng qua `git diff -- docs/api mock` (0 thay đổi) và `git diff AGENTS.md`.
 Rejected: Chỉnh sửa Mục 6 hoặc thay đổi các file trong `docs/api/` và `mock/`; hardcode các ràng buộc nghiệp vụ tùy ý không được ghi trong API contract.
+
+
+### 2026-12-01 — Kiểm tra tiến độ Git của đồng đội
+Tool: Codex.
+Asked for: Kiểm tra tiến độ của các đồng đội trên Git.
+Kept: Bảng phân công Google Sheets và trạng thái Git thực tế; phân biệt có code được push, PR đóng và PR đã merge.
+Changed: Fetch origin --prune, đối chiếu toàn bộ remote heads/PR/commit và bảng phân công mới đọc. Quân đã push T07 b4c8182 trên feat/quan-core-auth với Auth/API/Router/Layout/LoginPage/StateViews và react-hook-form; PR #7 được Ducquanbm2 đóng lúc 2026-12-01T07:12:21Z, mergedAt null, chưa vào pa3. T01/T02/T03 và T04 của Việt đã tích hợp; chưa thấy remote branch hoặc màn T08/T09/T10/T11/T12/T15 được push đầy đủ. Các landing admin/staff/superadmin của T07 là placeholder, không nhận là màn nghiệp vụ hoàn thiện. pa3 vẫn 597ba56; main vẫn a8d7717. Chỉ ghi log kiểm tra cục bộ trên nhánh QA, không sửa source, merge/reopen PR, push hoặc chạy lại nghiệm thu T07 trong tác vụ đọc tiến độ.
+Rejected: Không coi PR CLOSED là MERGED, không suy ra đồng đội chưa làm ở máy riêng từ việc chưa thấy push; không dùng checkbox nghiệm thu trong body PR làm bằng chứng test đã chạy ở lượt này.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng trong tác vụ này.
+
+
+
+### 2026-12-01 — Review T07 mới nhất trên PR #8
+Tool: Codex.
+Asked for: Review bản T07 mới nhất.
+Kept: Review đúng head 77efd41 sau fetch, bản sao git archive ở /tmp; API contract/mock/checker và source đồng đội giữ nguyên.
+Changed: Build T07 PASS sau npm ci đúng lock với ignore-scripts trong bản sao. Chrome profile riêng + preview thật, chặn request ngoài localhost: bốn role login/route/header, ba viewport, Staff return URL/F5/403, slow submit disabled và empty user object được kiểm chứng. Tái hiện 500 auth/me xóa phiên và error-mode login quay lại login, logout 500 gây uncaught Promise rejection; DOM 404 lồng hai main landmarks. Review diff phát hiện đổi heading lịch sử AI-LOG trái append-only/## PA#3. Lưu báo cáo và bằng chứng cục bộ trên nhánh QA. Lượt browser đầu sai bước login từ trang chủ gây timeout, sửa test harness rồi chạy lại; gh cũ không hỗ trợ baseRefOid, dùng trường hỗ trợ để xác minh head.
+Rejected: Không sửa/merge/push hoặc post review/comment T07. Nghi ngờ request đầu sau login thiếu token đã thử bằng child component gọi API và trả 200 nên loại khỏi findings. Mutation role guard trong bản sao vẫn qua 24 mock tests cho thấy chưa có coverage auth frontend; không coi đó là T07 PASS. Không nhận toàn bộ G1–G11, Nu hoặc mọi console check đã đạt.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng trong tác vụ này.
+
+
+
+### 2026-12-01 — Review lại T07 cập nhật PR #9
+Tool: Codex.
+Asked for: Review lại bản T07 đã cập nhật.
+Kept: Head 18cb146f460e7c8535c6d2b942c8bfc24c549a40 / PR #9, report trước theo 77efd41 và phạm vi chỉ review; source đồng đội/contract/mock không sửa.
+Changed: Git archive head mới vào /tmp, package/lock không đổi nên dùng đúng dependency đã cài để build PASS. Chrome profile riêng + preview/mock thật chạy 28/28 ca PASS: 500/network Retry giữ khả năng khôi phục phiên không login/reload, protected guard, 401 xóa phiên, logout 500 không unhandled error, 404 một main, bốn role/ba viewport, slow/empty. 401/network được fixture qua CDP, không đọc token/storage. Kiểm tra AI-LOG bắt đầu bằng nguyên bản pa3, chỉ append; cả bốn finding cũ đã sửa. Mutation đảo điều kiện 401 trong copy khác khiến case 500 thất bại như kỳ vọng; giữ nguyên source review. Lưu report lần 2 và bằng chứng cục bộ trên nhánh QA.
+Rejected: Không tạo lỗi mới từ suy đoán hoặc coi CLEAN/MERGEABLE là bằng chứng test; không nhận G1–G11/Nu/contrast/T15/audit toàn app PASS; không sửa, merge, push hoặc post comment T07. Hai Markdown trailing spaces cũ được ghi nit, không chặn auth.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng trong tác vụ này.
 
 ### 2026-12-01 — T07: Core auth, API client và protected routes
 Tool: Codex.
@@ -330,6 +400,7 @@ Kept: Toàn bộ màn PA#2 và dữ liệu hiển thị hiện có; proxy `/api`
 Changed: Tạo `client/src/api/client.js`, `client/src/api/auth.js`, `client/src/context/AuthContext.jsx` và các component `Layout`, `LoginPage`, `ProtectedRoute`, `StateViews`; chuyển `client/src/main.jsx` sang BrowserRouter với route public, protected theo `customer`, `staff`, `admin`, `superadmin` và NotFound. API client tự gắn Bearer token, chuẩn hóa `ApiError`/`error.fields`, gọi xử lý 401; AuthContext khôi phục phiên qua `/api/auth/me`, lưu/xóa token và user trong localStorage, logout best-effort; login lưu `from` để quay lại route ban đầu. `npm run build` PASS. Runtime với mock `normal` PASS cho redirect chưa login, login quay lại `/review`, F5 giữ route, sai role 403, sign out chặn lại route và xóa phiên, lỗi validation 400 theo field và sai mật khẩu 401. Lượt kiểm tra trình duyệt đầu phát hiện LoginPage redirect về `/` trước khi dùng `from`; đã bỏ nhánh redirect cạnh tranh và chạy lại thành công. `git diff -- docs/api mock` không có thay đổi.
 Rejected: Không cài dependency mới khi `react-hook-form` chưa có trong package hiện tại và T07 không phê duyệt mở rộng dependency; không sửa contract/mock; không tuyên bố đã kiểm thử toàn bộ G1–G11 hoặc mọi `MOCK_MODE` vì ngoài phạm vi kiểm tra T07 lần này.
 
+
 ### 2026-12-01 — T07 fix: Đồng bộ Layout, routing và form auth
 Tool: Codex.
 Request: Triển khai `implement_plan_T07_fix` để sửa header theo session, redirect khi đã đăng nhập, Layout dùng chung, trạng thái 403/404 và các liên kết nội bộ; chạy lại build và hồi quy với mock server.
@@ -337,6 +408,7 @@ Kept: API contract, mock server, proxy và toàn bộ dữ liệu/màn PA#2; kh�
 Changed: `Layout` đọc `isLoading`/`isAuthenticated` từ `useAuth()`, hiển thị trạng thái xác minh, menu đúng role hoặc nút đăng nhập; `main.jsx` gom route public, protected và `NotFound` dưới một Layout duy nhất. `/login` tự điều hướng theo `state.from` hoặc route mặc định khi đã có session; 403 có nút về khu vực role. `NotFound`, Services và Advice dùng `Link` thay cho reload/hash route. `LoginPage` chuyển sang `react-hook-form` (dependency đã có sẵn), map lỗi field từ `ApiError` và disable khi submit.
 Changed verification: `npm run build` PASS. Trình duyệt với mock `slow` xác nhận Customer/Admin/Superadmin có header và menu đúng khi về `/`, `/login` tự quay lại, 404 có layout và link SPA, 403 có layout/nút quay về, sign out từ `/` xóa phiên, validation field và lỗi 401 hiển thị đúng. Lần khởi động mock mới đầu gặp `EADDRINUSE` do tiến trình mock cũ đang giữ port; đã xác minh tiến trình/port và tiếp tục kiểm tra trên mock đang chạy, không sửa server.
 Rejected: Không tạo shell/header riêng cho public route, không giữ hash links cũ làm luồng chính, không dùng `window.location` cho navigation nội bộ, không sửa `docs/api/`/`mock/`, không tuyên bố đã kiểm thử toàn bộ G1–G11 hoặc mọi `MOCK_MODE`.
+
 
 ### 2026-12-01 — T07 review fix: Xử lý lỗi xác minh phiên, logout an toàn, landmark 404 và khôi phục AI-LOG
 Tool: Antigravity.
@@ -352,6 +424,7 @@ Verification: `npm --prefix client run build` PASS. Kiểm thử Playwright (Chr
 Rejected: Không bỏ qua guard `ProtectedRoute` hoặc tự động xóa token khi `/api/auth/me` lỗi `500`/mạng; không chỉnh sửa `docs/api/` hay `mock/`.
 
 
+
 ### 2026-12-01 — Merge T07 và bắt đầu triển khai T13
 Tool: Codex.
 Asked for: Merge T07 đã review và làm phần việc Trường.
@@ -359,6 +432,7 @@ Kept: Review head 18cb146 và 28 ca browser PASS, Gate 2 mock, nhánh feat/truon
 Changed: Merge PR #9 vào pa3 bằng merge commit 24d5747 khóa đúng head, ff pa3 local và merge vào nhánh G8; giữ cả hai phía AI-LOG có backup. Helper merge ở /tmp từ lượt cũ không còn, dùng git merge trực tiếp rồi chỉ giải quyết AI-LOG. Người dùng hỏi Tailwind là gì; giải thích class CSS và nhận đồng ý thêm Tailwind vào build/tài liệu. Kế hoạch G8 chia lát RED/logic/forms/browser/review.
 Rejected: Không tự thêm dependency trước đồng ý; không viết Auth/Router khác T07, không sửa mock/contract để khớp FE; chưa nhận G8 hay toàn QA hoàn thiện.
 By hand: Không quan sát thấy thay đổi thủ công của người dùng.
+
 
 ### 2026-12-01 — T13 test RED validation trước code
 Tool: Codex.
@@ -368,6 +442,7 @@ Changed: Viết 5 test logic bằng node:test; chạy RED đúng nguyên nhân v
 Rejected: Không viết validation mock thay đổi hoặc xóa test biên để làm xanh; không cài thư viện UI/test ngoài phạm vi đã duyệt.
 By hand: Không quan sát thấy thay đổi thủ công của người dùng.
 
+
 ### 2026-12-01 — T13 validation và lớp API/hook
 Tool: Codex.
 Asked for: Thực hiện Staff G8 theo T07/T05 đã merge.
@@ -376,6 +451,7 @@ Changed: validation.js, api/staff.js và useStaffJobs có AbortController/active
 Rejected: Không gọi endpoint ngoài contract, không auto retry POST upload, không làm riêng Auth/Router hoặc thêm dependency test.
 By hand: Không quan sát thấy thay đổi thủ công của người dùng.
 
+
 ### 2026-12-01 — T13 màn Staff và Tailwind được duyệt
 Tool: Codex.
 Asked for: Làm phần Trường sau merge T07, đồng ý thêm Tailwind vào build và ghi tài liệu.
@@ -383,6 +459,7 @@ Kept: Theme GradStudio trắng/xanh, apiClient/useAuth T07, react-hook-form, con
 Changed: StaffJobs tại /staff, tách card/status/upload form; list API/date/abort/Retry/empty, status cập nhật từ response, upload giữ file khi lỗi và hiển thị preview response. Thêm Tailwind + Vite plugin 4.3.5 khóa version, ignore-scripts, layer components cho CSS hiện hữu và không Preflight. FRONTEND.md ghi consent/build/route/limits. 5/5 test logic PASS; build chạy để kiểm tra compiler trước browser. npm install báo audit 4 high/1 low hiện hữu, chưa nhận đã xử lý QA dependency.
 Rejected: Không tạo dữ liệu khách/job cứng, không sửa contract/mock để chữa FE, không auto retry upload hoặc thêm CDN; chưa tuyên bố browser/Nu/G8 hoàn tất.
 By hand: Không quan sát thấy thay đổi thủ công của người dùng.
+
 
 ### 2026-12-01 — T13 kiểm chứng browser và sửa chi tiết hiển thị
 Tool: Codex.
@@ -393,6 +470,7 @@ Rejected: Không coi lỗi thao tác test là lỗi API; không sửa mock/contr
 By hand: Không quan sát thấy thay đổi thủ công của người dùng.
 
 
+
 ### 2026-12-01 — T13 nghiệm thu G8 trước push/merge
 Tool: Codex.
 Asked for: Hoàn thiện phần Trường, push/PR theo Git workflow đã yêu cầu.
@@ -401,6 +479,68 @@ Changed: Source cuối qua 29/29 logic/mock tests; 21 browser và 1 keyboard/typ
 Rejected: Không nhận T14/G1–G11 hoặc dependency audit đã hoàn thiện, không squash/rebase/force-push; không bỏ kiểm tra focus/biên hoặc sửa API để khớp FE.
 By hand: Không quan sát thấy thay đổi thủ công của người dùng.
 
+
+### 2026-12-01 — T14 đồng bộ T07/G8 và kế hoạch sửa audit
+Tool: Codex.
+Asked for: Merge T07 và làm phần việc Trường theo đúng workflow.
+Kept: T07/PR #9 MERGED 24d5747; G8/PR #4 MERGED 95da6d5 sau review/test/Nu đầy đủ, tất cả merge commit.
+Changed: Sync pa3 local và merge vào QA, giữ ba commit review cục bộ và toàn bộ hai phía AI-LOG, có backup, sắp entry xung đột theo ngày. tasks/truong-status lấy bản mới chứa T13 rồi cập nhật tiếp QA. Lập kế hoạch QA-03 dựa metadata/npm audit/changelog chính thức Vite 7.3.8; chỉ vá tool/dependency hiện hữu theo semver, chưa sửa màn của đồng đội.
+Rejected: Không dùng squash/rebase/force-push hoặc merge main; không tuyên bố G1–G11/QA toàn app đã đạt khi thiếu các màn. Không audit fix --force hoặc đổi framework.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng.
+
+
+### 2026-12-01 — Điều chỉnh quyền merge theo chỉ dẫn người dùng
+Tool: Codex.
+Asked for: Không tự merge phần việc Trường; hoàn thiện, kiểm tra, push và tạo/cập nhật PR để người khác review/merge.
+Kept: T07 được merge theo yêu cầu ban đầu, nhánh QA/PR #5 vẫn OPEN/Draft và autoMergeRequest null.
+Changed: Dừng mọi thao tác merge PR cá nhân từ chỉ dẫn này. G8/PR #4 đã merge 95da6d5 trước tin nhắn, trợ lý xác nhận đã hiểu nhầm quyền merge phần G8 và báo minh bạch; không tự hoàn tác lịch sử chia sẻ. Các cập nhật QA còn lại chỉ push/cập nhật PR chờ reviewer khác.
+Rejected: Không dùng quyền merge cũ để tiếp tục merge sau chỉ dẫn mới, không bật auto-merge hoặc giấu trạng thái PR #4 đã merge.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng.
+
+
+### 2026-12-01 — T14 vá Vite cùng major
+Tool: Codex.
+Asked for: Hoàn thiện QA trên nhánh riêng, push PR để người khác review/merge.
+Kept: Vite 7, Tailwind được duyệt, lockfile, source ứng dụng và contract/mock giữ nguyên.
+Changed: Vite 7.3.1 → 7.3.8 đúng bản vá audit đề xuất, đọc changelog/Node engines/peer deps trước sửa. Chỉ một package thay đổi trong lượt install; build PASS và 29/29 tests PASS sau vá. Audit giảm từ 4 high/1 low xuống 3 high/1 low; chưa nhận đã sạch, tiếp tục transitive trong phạm vi semver hiện hữu. FRONTEND.md ghi cách cài/Node/version.
+Rejected: Không force remediation, nâng major hoặc thêm direct dependency/override; không tự merge PR.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng.
+
+
+### 2026-12-01 — T14 xử lý xong audit và kiểm chứng lock mới
+Tool: Codex.
+Asked for: Hoàn thiện QA, chỉ push/cập nhật PR để người khác review/merge.
+Kept: Vite 7.3.8, Tailwind được duyệt, các direct dependency còn lại và API source giữ nguyên.
+Changed: npm update --ignore-scripts cập nhật esbuild0.28.2/postcss8.5.34/nanoid3.3.20/source-map-js1.3.0 cùng binary esbuild trong semver cho phép. npm audit --json exit0, total0 so với baseline4 high/1low; giữ before và thêm after. Lock review không thêm direct dependency/override. Build/29 tests/21 G8 browser+keyboard/28 Auth browser PASS. Nu HTTPS lần đầu reset kết nối; thử lại curl có xác minh TLS và retry, sáu rendered HTML sau lock mới Nu0. Lưu bằng chứng và ghi dependency trong FRONTEND.md; không sửa code vì lỗi test service.
+Rejected: Không audit fix --force, nâng major Vite, sửa contract/mock hoặc tự merge PR; không nhận full G1–G11 đã đạt do các màn còn thiếu.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng.
+
+
+### 2026-12-01 — Bàn giao QA qua PR cho reviewer khác
+Tool: Codex.
+Asked for: Phần Trường phải hoàn thiện, push/PR để người khác review và merge, không tự merge.
+Kept: PR #5 OPEN/Draft, autoMergeRequest null, main PA#2; T07/G8 đã merge trước chỉ dẫn mới được ghi minh bạch.
+Changed: Cập nhật quy tắc vào AGENTS.md, matrix/checklist/status/blockers theo kết quả thật. QA-01 đã giải quyết; audit QA-03 vá sạch trên nhánh QA và chờ review; QA-02 thiếu các màn còn lại. Lưu t14-progress.md với giới hạn nghiệm thu, chuẩn bị push/cập nhật PR #5. Không tuyên bố PR đã merge hoặc T14 hoàn tất.
+Rejected: Không tiếp tục merge theo quyền cũ hoặc bật auto-merge; không nhận mock/API/G8 PASS là full G1–G11 PASS.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng.
+
+
+### 2026-12-01 — Review PR11 theo yêu cầu T13 và rubric
+Tool: Codex.
+Asked for: Review PR11 đủ chất lượng và đúng yêu cầu hay chưa.
+Kept: Head77c665e, base thật bd71c05, source G8 không đổi; không merge/submit peer approval, giữ QA Draft. Đọc lại đủ bốn tab phân công/rubric/Git, API07 và source; contract-first đã đạt.
+Changed: Build/dist khớp, 29 tests và21 G8 browser+keyboard PASS, full strict121/121 và33/33; mutation biên5MiB trên bản sao bị test bắt. Tìm P1: API PR vẫn trả base95da6d5/14 files không có client, trong khi compare SHA/git có full G8; đính chính thông báo trước về diff PR. Tìm P2 useStaffJobs bỏ error.fields.date; browser fixture400 date chỉ hiện lỗi chung, aria-invalid=false/không inline error, ca bổ sung FAIL. Viết checks/review-pr11.md/evidence/build/tests trên nhánh QA, không sửa app/contract/mock hoặc làm xanh ca fail. Hai lượt đọc shell mặc định lỗi khởi chạy, đọc lại bằng quyền truy cập repo hiện có; không phải lỗi sản phẩm.
+Rejected: Không rubber-stamp dựa baseline PASS hoặc nhận Git local là diff GitHub đã đúng; không sửa code khi mới được yêu cầu review, không dùng QA để đưa G8 vào trước peer review.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng.
+
+
+### 2026-12-01 — Tuân thủ lựa chọn không gửi HTML ra ngoài
+Tool: Codex.
+Asked for: Dùng bằng chứng Nu đã lưu, không gửi HTML ra ngoài.
+Kept: Sáu kết quả Nu0 cũ và chứng minh client/FRONTEND/dist khớp f7b7c4c; giữ nguyên bằng chứng trước đây.
+Changed: Automatic approval review chặn dự kiến gửi sáu HTML demo tới validator.w3.org do dữ liệu trang sẽ ra ngoài; chưa gửi. Đã hỏi lựa chọn và người dùng chọn dùng bằng chứng cũ. Ghi rõ giới hạn trong báo cáo; không nhận lượt Nu mới hoặc retry gửi bằng cách khác.
+Rejected: Không coi im lặng là cho phép gửi, không né chặn qua công cụ khác hoặc cài dependency mới để thay validator.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng.
 
 ### 2026-12-01 — Chuẩn bị PR hoàn tác lần merge G8 chưa được đồng đội duyệt
 Tool: Codex.
@@ -528,6 +668,14 @@ Kept: Giữ nguyên `docs/api/`, `mock/`, `main` PA#2 `a8d7717`, toàn bộ lị
 Changed: Review PR #12 xác nhận Tailwind v4 (`tailwindcss` `4.3.5`, `@tailwindcss/vite` `4.3.5`) cài đặt qua `npm --prefix client ci --ignore-scripts` với `client/vite.config.js` plugin và `client/src/tailwind.css` (tách `theme` + `utilities`, không bật Preflight, đưa `styles.css` vào `layer(components)`). Merge PR #12 (`904ea12`) vào `pa3` và cài lockfile; tiếp tục merge PR #13 (`06d140a`) vào `pa3` và xử lý xung đột tại `client/src/main.jsx` (giữ `Home`, `Login`, `StaffJobs` và `import './tailwind.css'`, bỏ import `Services` dư), `FRONTEND.md`, `AI-LOG.md`, `brief.md` (đánh số lại tuần tự Prompt 16–17 cho T08 sau Prompt 11–15 của T13, append Prompt 18), và rebuild lại `client/dist/`. Kiểm chứng sau hợp nhất: `npm --prefix client run build` PASS (`index-jRuG8dxS.css` 22.77 kB gồm đủ `layer(components)` cho `.home-*`/`.login-*` và `layer(utilities)` cho G8, không Preflight), `node --test client/src/utils/authRouting.test.js` PASS (6/6), `npm --prefix client test` PASS (6/6), `npm --prefix client run test:browser` PASS (15/15 ca G8 kèm đăng nhập qua `Login.jsx`), smoke test headless Chrome cho `/` và `/login` qua `normal`/`error`/`empty` ở 360/768/1280px PASS (0 overflow, 1 `h1`, 1 `main`, 0 console exception), `git diff -- docs/api mock` trống và `git diff --check` sạch. Push `pa3` lên `origin/pa3`.
 Rejected: Không bỏ qua `import './tailwind.css'` hoặc bật Preflight làm vỡ style G1/G2/T07; không giữ `Services.jsx` trong router chính; không sửa `docs/api/` hay `mock/`.
 
+### 2026-12-01 — T14: đối chiếu tiến độ nhóm và kiểm tra G1/G2 sau T08
+Tool: Codex.
+Request: Kiểm tra các thành viên đã bàn giao đến đâu và hoàn thành phần QA của Trường trong phạm vi có thể.
+Kept: Nhánh `fix/qa-integration`, PR #5 Draft, quy tắc đồng đội review/merge; không sửa sản phẩm T07/T08 của Quân, không merge PR vào `pa3`.
+Changed: Fetch GitHub xác nhận PR #12 (T13/G8) và #13 (T08/G1-G2) đã MERGED; không thấy PR/nhánh T09-T12. Đồng bộ `pa3` mới nhất `71c715f` vào nhánh QA. Thêm browser QA G1/G2: 9/10 ca PASS; lỗi logout từ `/staff?source=home#jobs` giữ `history.state.usr.from`, khiến login khách kế tiếp quay về `/staff` và nhận 403. G8 browser 14/14, build, `npm --prefix client test` và Auth routing test PASS. Lưu TAP tại `checks/t14-integrated-browser.log`; cập nhật qa-matrix, blocker/progress, FRONTEND và trạng thái Trường. T14 full còn chờ lỗi logout được xử lý và màn G3-G7/G9-G11 từ T09-T12.
+Rejected: Không sửa auth/router của đồng đội trong nhánh QA, không đánh dấu G2/full T14 PASS, không nâng PR #5 khỏi Draft và không tự merge vào `pa3`.
+By hand: Không quan sát thấy thay đổi thủ công của người dùng trong lượt này.
+
 ### 2026-12-01 — T09: Lập kế hoạch G7, G9 và Test Payment
 Tool: Codex.
 Request: Đọc codebase trên feat/quan-g7-g9-payment tách từ pa3, lập implement_plan_T09 chi tiết cho MyBookings, TestPayment và BookingGallery; chưa triển khai hoặc cài package.
@@ -555,6 +703,14 @@ Kept: Unmodified `docs/api/`, `mock/`, `client/package.json`, `client/package-lo
 Changed: Created `client/src/api/schedule.js`, `client/src/api/bookings.js`, `client/src/utils/scheduleValidation.js`, reusable `client/src/components/ClashChecker.jsx` (loads `GET /api/schedule/resources?date=...` with single-flight/AbortController, renders staff & room schedules in plain Vietnamese words, runs `POST /api/schedule/clash-check`, explains conflicts and suggested available slots in words with one-click apply, and supports both proposal and reschedule modes), and `client/src/screens/AdminInbox.jsx` (G4 4-status inbox filter via URL query + reply transitioning `Chưa trả lời` -> `Đang tư vấn` in place, G5 proposal submission, and G6 `AdminBookingActionCard` disabling `Tạo booking` with explicit business explanations prior to customer acceptance and creating `GS-1024` at `Chờ cọc 30%` / `540.000đ` in place). Wired `/advice` and `/advice/:conversationId` in `client/src/main.jsx`, added `.clash-*` and `.admin-*` styles in `client/src/styles.css`, added `client/tests/schedule-validation.test.mjs` and `client/tests/browser/admin-inbox.test.mjs`, updated `FRONTEND.md` and `brief.md`, and rebuilt `client/dist/`. Verified via `npm --prefix client test` (13/13 PASS), `authRouting.test.js` (6/6 PASS), `CHROME_BIN=/usr/bin/brave npm --prefix client run test:browser` (31/31 PASS across `360px`/`768px`/`1280px` with 0 horizontal overflow, 1 `h1`, 1 `main`, all controls labeled & `>=16px`, tap targets `>=44px`, and 0 runtime exceptions), `git diff -- docs/api mock` empty, and `git diff --check` clean.
 Rejected: Relying on color badges alone without plain-word conflict explanations in `ClashChecker.jsx`, enabling `Tạo booking` before `proposal.status === 'accepted'`, promising to hold a slot before the 30% deposit is paid, or keeping the static PA#2 `Advice.jsx` fixture on `/advice`.
 
+### 2026-12-01 — Review T14 QA và giữ PR ở Draft
+Tool: Codex.
+Request: Review lại thay đổi QA vừa làm, cải thiện nếu cần, tiếp tục công việc và không tự merge.
+Kept: Không merge PR #5 vào `pa3`, không sửa source T07/T08 của đồng đội; giữ commit đồng bộ `pa3` `aa7acb2` chỉ trên nhánh cá nhân `fix/qa-integration`.
+Changed: Review regression test phát hiện assertion ban đầu đọc state nội bộ và chỉ đo nút có class `.button`; đổi sang kiểm tra đường đi thực tế sau logout rồi login tài khoản khách, và đo toàn bộ button/link trong `main`. Suite phát hiện thêm lỗi dọn Chrome profile (`ENOTEMPTY`); khởi chạy Chrome trong process group riêng, dừng cả nhóm và retry khi xóa profile. Chạy lại: build PASS, G8 14/14, G1/G2 9/10; lỗi còn lại khách bị đưa vào `/staff` rồi nhận 403. Log hiện tại ở `checks/t14-integrated-browser.log`.
+Rejected: Không đổi kỳ vọng test để che lỗi logout, không đánh dấu T14 đạt, không merge vào `pa3`.
+By hand: Không quan sát thấy chỉnh sửa thủ công của người dùng.
+
 ### 2026-12-01 — Task T12: Implement Admin Bookings Management (G10) and Superadmin Panel (G11)
 Tool: Antigravity (Gemini 4 Carbon).
 Request: Pull merged T11 from `pa3` and implement task T12 on branch `feat/viet-g10-g11` (`AdminBookings.jsx` for G10 and `SuperadminPanel.jsx` for G11, admin API module, validation, route/nav wiring, and QA tests).
@@ -562,6 +718,69 @@ Kept: Unmodified `docs/api/`, `mock/`, `client/package.json`, `client/package-lo
 Changed: Created `client/src/api/admin.js`, added `listBookingPaymentsApi` in `client/src/api/bookings.js`, created `client/src/utils/adminValidation.js`, built `client/src/screens/AdminBookings.jsx` (G10: booking list + 4-status URL filter, direct `/admin/:bookingId` support, payment transaction reconciliation via `GET /api/payments?bookingId=...`, clash-checked rescheduling via `ClashChecker` with `excludeBookingId`, final delivery URL form via `PATCH /api/bookings/:id/final-link`, and cancellation form via `PATCH /api/bookings/:id` with 5–300 char reason), and built `client/src/screens/SuperadminPanel.jsx` (G11: Admin accounts list + creation form handling `400` field errors and `409` duplicate email while retaining inputs, plus system settings form updating `openingHours` and `reminderHoursBefore` in place). Replaced `RoleLanding` placeholders in `client/src/main.jsx` with `/admin`, `/admin/:bookingId`, and `/superadmin`, updated `Layout.jsx` nav label to `Quản lý Booking`, added `.button-danger` and `.superadmin-grid` rules in `client/src/styles.css`, added `client/tests/admin-validation.test.mjs` and `client/tests/browser/admin-superadmin.test.mjs`, updated `FRONTEND.md` and `brief.md`, and rebuilt `client/dist/`. Verified via `npm --prefix client test` (17/17 PASS), `authRouting.test.js` (6/6 PASS), `CHROME_BIN=/usr/bin/brave npm --prefix client run test:browser` (36/36 PASS across all 4 browser suites at `360px`/`768px`/`1280px` with 0 overflow, 1 `h1`, 1 `main`, all controls labeled & `>=16px`, tap targets `>=44px`, role guard `403` check on `/superadmin`, and 0 runtime exceptions), `git diff -- docs/api mock` empty, and `git diff --check` clean.
 Rejected: Creating a separate `client/src/api/payments.js` file that could conflict with T09 (`feat/quan-g7-g9-payment`), trimming the Admin password field before submission, or allowing rescheduling/cancellation on locked (`Hoàn thành` / `Đã hủy`) bookings.
 
+### 2026-12-01 — T14: QA thêm các màn T10/T11 sau khi nhóm merge
+Tool: Codex.
+Request: Tiếp tục review phần Trường sau khi có thêm cập nhật từ đồng đội, cải thiện nếu cần và không tự merge PR.
+Kept: PR #5 ở Draft; không sửa source của T10/T11 và không merge PR vào `pa3`.
+Changed: GitHub xác nhận PR #14/T10 và #15/T11 đã được đồng đội merge. Đồng bộ `pa3` tại `ce8908b` vào nhánh QA bằng `bbecce2`, giữ đủ AI-LOG và prompt theo thứ tự, đánh lại Prompt 19–22 liên tục trong `brief.md`. Chạy browser suite: T10 7/7, T11 7/7, G8 14/14, G1/G2 9/10; TAP có 42 nodes (40 pass, hai fail tính cả test cha cho một lỗi logout G2). Ba validation suites và Auth routing PASS. Contract gate trên mock mới PASS 121/121 examples, 33/33 endpoint (`checks/t14-contract-post-t10-t11.log`). Ghi nhận ca còn thiếu riêng: anti-double-submit G3, đủ bốn filter G4 và proposal reject G6. T09/T12 chưa có PR/nhánh; QA G7/G9/G10/G11 chưa thể chạy.
+Rejected: Không sửa luồng auth T07/T08 của đồng đội để né lỗi; không đánh dấu T14 đầy đủ, không đổi PR #5 khỏi Draft và không merge PR vào `pa3`.
+By hand: Không quan sát thấy chỉnh sửa thủ công của người dùng.
+
+
+### 2026-12-01 — T14: kế hoạch QA sau T12
+Tool: Codex.
+Request: tiến hành lên kế hoạch sau đó làm các phần có thể làm đi
+Kept: Nhánh fix/qa-integration, PR #5 Draft; không merge PR hoặc sửa contract/mock.
+Changed: Đọc GitHub xác nhận T12/PR #16 MERGED (pa3 187c9b5), T09/PR #17 CLOSED/unmerged. Đồng bộ pa3 vào nhánh QA bằng 6203ece; giữ log/prompt hai phía, đánh số prompt liên tục. Viết kế hoạch và checklist các lát G3/G4/G6/G10/G11. Checkout làm việc ở /tmp/GradStudio-qa vì workspace được cấp không tồn tại và checkout gốc chỉ đọc. Chưa có kết quả test mới trong bước kế hoạch.
+Rejected: Không tích hợp code T09 chưa duyệt, không sửa source đồng đội để che lỗi G2, không coi đồng bộ nhánh cá nhân là merge PR vào pa3.
+
+
+### 2026-12-01 — T14: bổ sung G3/G4/G6 và sửa cleanup của browser tests
+Tool: Codex.
+Request: Làm các phần QA có thể thực hiện theo kế hoạch.
+Kept: Assertion G2, sản phẩm T07–T13, API/mock/checker và dependency không đổi.
+Changed: Thêm ca G3 giữ POST đang chờ để thử click hai lần (đúng một POST/một hội thoại mới), G4 đối chiếu đủ bốn filter với API và dữ liệu tạo qua API, G6 từ chối qua UI rồi hậu kiểm 409 khi Admin tạo booking. Giữ ca đồng ý với đề xuất mới. Chạy test bắt ENOTEMPTY khi Chrome còn ghi profile, giữ log before; thêm lifecycle dùng process group riêng, retry xóa profile và luôn đóng server dù cleanup lỗi. Đồng bộ cleanup trong năm browser suites. Lượt chạy sau còn vướng cổng do test cũ chưa hết timeout và request bị hủy khi điều hướng; chờ lượt cũ kết thúc, đợi tài nguyên cuối G4 tải xong trước chuyển document. Lượt focused cuối PASS 23/23, không skip (checks/t14-extended-focused.log).
+Rejected: Không sửa kỳ vọng sản phẩm hoặc bỏ qua eventErrors; không sửa auth của Quân; không nhận full T14 PASS từ 23 test này.
+
+
+### 2026-12-01 — T14: routes, mode thật và phát hiện lỗi G10 sau hủy
+Tool: Codex.
+Request: Tiếp tục phần QA có thể thực hiện theo kế hoạch, không tự merge.
+Kept: Source client/src, docs/api, mock, tool/tools giữ nguyên so với pa3 187c9b5; không thay kỳ vọng G2 hoặc G10 để suite xanh.
+Changed: Thêm routes-states.test.mjs cho direct/F5/3 widths, bốn role/403/404; 15 ca mode thật qua restart mock và Retry không reload/token cũ; 30 phép đo layout/text/contrast và hai Tab/focus targets G10/G11. Lưu 12 HTML, 5 ảnh và JSON không có token/header. Ca hủy GS-1021 bắt lỗi danh sách vẫn giữ booking Đã hủy dưới filter Đã đặt lịch trong khi API loại đúng. Browser cuối có 62 nodes: 58 PASS, 4 FAIL (hai lỗi sản phẩm G2/G10 và hai test cha), không skip/cancelled, log t14-current-browser.log. Build cuối PASS; bốn validation files và Auth routing PASS; checker mock mới 121/121 examples, 33/33 endpoints, exit0. Review phát hiện prefix HTML có literal backslash-n; sửa serializer dùng String.fromCharCode(10), chuẩn hóa đúng newline cho snapshot đã lưu (DOM không đổi), kiểm tra byte prefix của đủ 12 file; không nhận Nu0 cho snapshot mới. Rebuild dist thay hash do Tailwind tự quét tên field outline trong test sinh thêm utility không dùng; mã ứng dụng không đổi.
+Rejected: Không gửi HTML ra ngoài hoặc tải dependency validator mới; không tích hợp T09 chưa duyệt. Không sửa source đồng đội; không báo full G1–G11, full accessibility hay Nu đã đạt. Giữ toàn bộ kết quả FAIL thật để reviewer xử lý.
+
+
+### 2026-12-01 — T14: bàn giao bằng chứng và blocker hiện tại
+Tool: Codex.
+Request: Hoàn thiện phần có thể làm rồi cập nhật PR để người khác review.
+Kept: Các log/snapshot lịch sử, test G2/G10 đang FAIL và PR #5 Draft; không sửa source của Quân/Việt.
+Changed: Tổng hợp steps/actual/expected/owner của QA-04 và QA-06 vào checks/t14-followup.md; cập nhật ma trận, blocker, tiến độ Trường, checklist/kế hoạch và FRONTEND theo pa3 đã có T12. GitHub kiểm tra trước push vẫn có T09 PR17 CLOSED/unmerged và PR5 Draft/no reviews. git diff --check bắt whitespace dòng trống của stdout Node và HTML browser; chỉ chuẩn hóa dòng trống, giữ nguyên mọi dòng có nội dung và lỗi thực. HTML mới vẫn chưa Nu, không gửi ra ngoài. Mã ứng dụng/contract/mock/checker không đổi so với pa3 187c9b5. Chuẩn bị push nhánh cá nhân và cập nhật PR #5, không merge.
+Rejected: Không xóa lỗi đang mở khỏi báo cáo, không dùng Nu G8 cũ để nhận G10/G11 đạt; không nộp T15 thay Quân.
+
+
+### 2026-12-01 — Kế hoạch phối hợp runner T09, filter G10 và nghiệm thu T14
+Tool: Codex.
+Request: Lập kế hoạch chi tiết cho phần Quân sửa runner PR18, Việt sửa G10 và Trường nghiệm thu T14.
+Kept: Demo ở PR18 059b0c7, pa3 187c9b5, PR5 Draft; không sửa mã sản phẩm hoặc merge PR.
+Changed: Fetch xác nhận chưa có bản sửa mới; ghi kế hoạch A/B/C theo đúng nhánh, file, acceptance, test RED/GREEN, commit và peer review. Giữ riêng fix runner với patch Vite để tránh chép nhầm phiên bản. Bổ sung ca filter hiện hành khi request pending và gate QA nguồn tích hợp. Đọc release Nu chính thức xác nhận có vnu.linux.zip để lập phương án chạy cục bộ khi PATH chưa có Java/vnu; chưa tải hoặc chạy checker. Cập nhật task plan/checklist và blocker để phản ánh G2 đã đạt trên PR18 nhưng chưa tích hợp. Lưu nguyên prompt ở brief; kiểm tra diff chỉ tài liệu và không có source/mock/contract thay đổi.
+Rejected: Không dùng kết quả pre-merge để nhận pa3 đạt; không gửi HTML ra ngoài, không thêm dependency app, không đổi danh tính commit hoặc tự merge. Không chạy test lại cho lượt chỉ lập kế hoạch.
+
+
+### 2026-12-01 — T14: kiểm thử luồng liên hoàn và bổ sung T09 vào ma trận QA
+Tool: Codex.
+Request: tiến hành thực hiện cho cả 3 người theo kế hoạch đi
+Kept: Test hồi quy G2 vẫn cấm về khu vực Staff/403 khi đăng nhập khách; giữ toàn bộ assertion nghiệp vụ, không skip. Không đưa source T09/G10 chưa review vào nhánh QA công bố; PR5 giữ Draft.
+Changed: Thêm full-journey.test.mjs: một mock normal sạch, tạo yêu cầu qua UI, clash/proposal/accept/GS-1024, cọc thất bại rồi 540000 thành công, reminder mốc13:00, Mai/Tuấn hoàn thành việc và upload PNG, chọn ảnh/trả1260000/finalLink/receive/G11. Mở rộng route suite lên 14 route, 21 ca mode thật, 105 phép đo; bắt buộc font và contrast thay vì chỉ ghi JSON. Test home khách đọc route cấu hình nhưng chỉ cho phép /review hoặc /my-bookings, vẫn kiểm tra không alert. Thêm checks/keyboard-journey.mjs: 8 Tab/focus targets G7/payment/gallery, Enter/Arrow/Space hoạt động; sửa harness thiếu text carriage-return của Enter sau khi timeout, không sửa app để né lỗi. Bản ghép tạm detached 27f7f2f gồm QA84a2c0c + PR18b852f93 + PR19 3be2ab5 chạy browser84/84, unit5files/Auth1file, mock24/24, contract121/121 và33/33 PASS. Sau thêm assertion font/contrast chạy riêng route suite15/15 PASS. SHA256 source/test và giới hạn pre-merge được lưu trong bằng chứng kèm theo; build riêng source QA PASS, dist không đổi.
+Rejected: Không merge PR hoặc bật auto-merge; không force-push, không đổi tác giả sang Quân/Việt. Không nhận pa3 đã đạt vì hai PR còn OPEN; các test mới yêu cầu T09/G10 và chưa PASS trên source QA chưa tích hợp. Không đổi docs/api/mock/checker hoặc thêm dependency app. Không gửi HTML ra ngoài.
+
+
+### 2026-12-01 — T14: lưu bằng chứng pre-merge và cập nhật gate review
+Tool: Codex.
+Request: Hoàn tất ba phần theo kế hoạch và công bố đúng nhánh để đồng đội review.
+Kept: Lưu kết quả FAIL lịch sử; PR18/19 OPEN và PR5 Draft, pa3/main giữ nguyên. Không nhận pre-merge là nghiệm thu pa3 hoặc fullWCAG.
+Changed: Lưu browser84/84, route focused15/15, unit/Auth PASS, mock24/24 và contract121/121/33/33 trên mock mới;105geometry/21modes/14routes,8keyboardtargets,119HTML/49PNG, manifest và SHA256. Tải Nu Linux từ release validator chính thức (archiveSHA256 a65fef69200d702466499055f7b73a284646ebeaa5b5b8db06c235067a2649f4), chạy cục bộ26.11.28:0errors/11warnings; giữ output cảnh báo aria-invalid radio và role=list ul, không sửa app vượt phạm vi. Chuẩn hóa dòng trống trong log/HTML để git diff --check sạch rồi chạy lại Nu; kiểm tra119heading không nhảy cấp. Đã xem ảnh mobile G7, payment focus và gallery hoàn tất. Cập nhật plan/todo/matrix/blocker/progress/FRONTEND và báo cáo tái lập, chỉ rõ source branch QA chưa có dependency T09/G10 nên còn gate chạy lại sau peer merge. Fetch trước công bố xác nhận PR18b852f93, PR19 3be2ab5, pa3 187c9b5 và main a8d7717.
+Rejected: Không gửi HTML ra ngoài, không commit Nu runtime/node_modules hoặc thông tin thật; ảnh upload là PNG demo1px. Không đổi docs/api/mock/checker, không merge PR, không thay dist QA bằng binary của bản ghép thử. Không nhận0warnings hoặc T15 hoàn tất.
 
 ### 2026-12-01 — T09: chạy browser suites tuần tự
 Tool: Codex.
@@ -625,3 +844,39 @@ Request: Hãy merge 2 pr #18 #19 vào pa3
 Kept: Toàn bộ `docs/api/`, `mock/`, `client/package-lock.json`, và các log/prompt lịch sử PA#2/PA#3 từ cả hai nhánh; không thêm dependency ngoài.
 Changed: Fast-forward `pa3` tới `origin/pa3` (`187c9b5`), merge PR #18 (`origin/feat/quan-g7-g9-payment`, `b852f93`) và PR #19 (`origin/feat/viet-g10-g11`, `3be2ab5`) vào `pa3`; xử lý xung đột tại `AI-LOG.md`, `FRONTEND.md`, `brief.md` theo đúng thứ tự thời gian và rebuild lại `client/dist/` từ mã nguồn hợp nhất. Đã kiểm tra `git diff --cached -- docs/api mock` trống, `git diff --check` sạch, `node --test client/src/utils/authRouting.test.js` (6/6 PASS), `npm --prefix client test` (26/26 PASS), `node --test mock/tests/*.test.mjs` (24/24 PASS), `CHROME_BIN=/usr/bin/google-chrome npm --prefix client run test:browser` (48/48 PASS, 0 skip/cancelled), và `node tools/contract-check.mjs` trên mock mới (121/121 PASS, 33/33 endpoints).
 Rejected: Không giữ bản build `client/dist/` cũ từ từng PR riêng lẻ, không bỏ sót log của một trong hai nhánh khi gộp `AI-LOG.md`/`brief.md`.
+
+
+### 2026-12-02 — T14: đồng bộ nguồn đã tích hợp trước nghiệm thu cuối
+Tool: Codex.
+Request: Kiểm tra T14 và hoàn thành phần còn thiếu, mở PR cho đồng đội review.
+Kept: Nhánh fix/qa-integration, lịch sử QA, Vite7.3.8 và toàn bộ source pa3 7143fcc; không merge PR.
+Changed: Đọc lại dòng T14 của bảng phân công gốc; PR18/19 đã MERGED, PR5 CLOSED/unmerged. Clone checkout riêng vì checkout gốc ở main_project chỉ đọc và workspace PA3 không tồn tại. Merge pa3 vào QA; giữ hai phía AI-LOG/brief/FRONTEND và đánh lại số prompt liên tục. Git restore không xử lý được conflict asset rename/delete, dùng git rm đúng thư mục dist rồi lấy dist pa3 để chờ build đúng lock QA. Bổ sung kế hoạch nghiệm thu nguồn thật, alias routes còn thiếu và Nu mới. Chưa ghi kết quả chạy mới khi chưa thực hiện.
+Rejected: Không nhận T14 đạt từ pre-merge84/84; không gửi HTML ra ngoài, không thay contract/mock/checker hoặc sửa chức năng để che test.
+By hand: Không quan sát thấy chỉnh sửa thủ công trong checkout tạm của lượt này.
+
+
+### 2026-12-02 — T14: hoàn tất route/alias, bàn phím và cách ly mạng của bộ QA
+Tool: Codex.
+Request: Hoàn thành phần nghiệm thu T14 còn thiếu rồi mở PR mới.
+Kept: Source ứng dụng/API/mock/checker khớp pa3 7143fcc; mọi assertion lỗi và nghiệp vụ, không skip. Giữ dữ kiện GS1024, số tiền, vai trò và các log FAIL thật.
+Changed: Thêm hai alias và kiểm tra16URL/48lượt direct-F5 ở3widths, query/hash, heading/alt/landmarks; bổ sung console error cho journey/keyboard. Công cụ keyboard xác định root theo file và ghi sang t14-final. Lượt đầu84/85 lộ Invalid InterceptionId khi request bị hủy lúc điều hướng; thử đợi networkidle vẫn83/85 nên không giữ cách chữa chưa đủ. Dùng schema chính thức CDP Network.setBlockedURLs cho subresources và Fetch guard chỉ Document; legacy wildcard để fail-closed khi Chrome cũ không hỗ trợ urlPatterns. Gate hai server loopback bắt được native block không chặn top-level navigation, bổ sung Document guard rồi1/1PASS, server bị cấm nhận0request. Một lượt mới71PASS/14FAIL/1cancelled do bộ ghi request đọc url trước khai báo; sửa thứ tự và chỉ tính HTTP(S) ngoài origin, giữ log. Lượt cuối lệnh npm browser đầy đủ86/86PASS,0fail/skip/cancelled,tự thoát; keyboard8targetsPASS,0exception/console. Chụp125HTML/51PNG, chưa nhận Nu0 trước bước validator tiếp theo. Đã xem ảnh payment360 và bàn giaoAdmin1280. Unit5file/Auth1file,mock24/24,contract121/121/33/33 và audit0 được kiểm tra mới trên cùng source/lock.
+Rejected: Không bỏ qua Invalid InterceptionId hoặc assertion eventErrors; không tăng timeout để che lỗi, không sửa app cho test xanh. Không gọi probe ngoài mạng hoặc gửi HTML ra ngoài; gate chỉ dùng loopback. Không merge PR hoặc thay đổi danh tính commit.
+By hand: Không quan sát thấy chỉnh sửa thủ công của người dùng trong checkout tạm.
+
+
+### 2026-12-02 — T14: lưu nghiệm thu nguồn thật và chuẩn bị PR Ready
+Tool: Codex.
+Request: Hoàn tất T14 rồi mở PR cho đồng đội review.
+Kept: Báo cáo/log lỗi lịch sử và pre-merge, source ứng dụng/API/mock/checker khớp pa3 7143fcc; không merge PR.
+Changed: Sau code ff8ebd9, lưu browser86/86, unit5file/Auth1file, mock24/24, fresh contract121/121/33/33, audit0 và keyboard8targets;111geometry/48direct-F5/21mode/2alias queryhash. Nu26.11.28 chạy cục bộ125renderedHTML +dist/index.html:0errors/11warnings và3ghi chú void element, giữ14info trongJSON. Không gửi HTML ra ngoài. Chuẩn hóa dòng trống tronglog/HTML rồi validator;125heading không nhảy cấp,51PNG, SHA256 source/test/dist và version trongmanifest. Giữ RED84/85,83/85, callback71/86 và gate native ban đầu; ghi rõ nguyên nhân/sửa harness, không che lỗi. Cập nhật matrix/blockers/plan/todo/FRONTEND/truong-status để đóng G2/G10 sau nghiệm thu nguồn đã merge; PR5 cũ CLOSED, chuẩn bị PR Ready mới. Build cuối được kiểm tra đúng source/lock trướcpush; T15 thuộcQuân.
+Rejected: Không báo0warnings/fullWCAG hoặc T15 đã xong; không xóa FAIL thật, không skip/cancelled lượt cuối. Không commit node_modules/Nu runtime hoặc dữ liệu thật, không tự merge PR.
+By hand: Không quan sát thấy chỉnh sửa thủ công của người dùng trong checkout tạm.
+
+
+### 2026-12-02 — T14: công bố PR20 để đồng đội review
+Tool: Codex.
+Request: Mở PR sau khi hoàn tất nghiệm thu T14.
+Kept: pa3 7143fcc/main a8d7717 và quyền merge dành cho đồng đội; các hash source/test/dist nghiệm thu không đổi.
+Changed: Push đúng fix/qa-integration, mở https://github.com/Ducquanbm2/GradStudio/pull/20 vào pa3, xác nhận OPEN/Ready (draft=false), mergeable=true, merged_at=null và auto_merge=null. PR20 thay PR5 đã đóng. Đính kèm PR vào chat, liên kết PR thật trong báo cáo/checklist/trạng thái; cập nhật checksum và gói bằng chứng. Đây là thay đổi tài liệu sau khi86/86browser vàNu0errors đã đạt, không cần chạy lại bộ test ứng dụng.
+Rejected: Không tự review-approve hoặc merge PR20, không bật auto-merge, không push vào pa3/main.
+By hand: Không quan sát thấy chỉnh sửa thủ công của người dùng trong checkout tạm.

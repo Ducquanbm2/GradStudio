@@ -1,0 +1,1340 @@
+[
+  {
+    "file": "admin-_admin-empty-1280.html",
+    "levels": [
+      1,
+      2,
+      3,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "admin-_admin-empty-360.html",
+    "levels": [
+      1,
+      2,
+      3,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "admin-_admin-empty-768.html",
+    "levels": [
+      1,
+      2,
+      3,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "admin-_admin-error-1280.html",
+    "levels": [
+      1,
+      2,
+      3,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "admin-_admin-error-360.html",
+    "levels": [
+      1,
+      2,
+      3,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "admin-_admin-error-768.html",
+    "levels": [
+      1,
+      2,
+      3,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "admin-_admin-normal-1280.html",
+    "levels": [
+      1,
+      2,
+      2,
+      3,
+      3,
+      2,
+      3
+    ],
+    "gaps": []
+  },
+  {
+    "file": "admin-_admin-normal-360.html",
+    "levels": [
+      1,
+      2,
+      2,
+      3,
+      3,
+      2,
+      3
+    ],
+    "gaps": []
+  },
+  {
+    "file": "admin-_admin-normal-768.html",
+    "levels": [
+      1,
+      2,
+      2,
+      3,
+      3,
+      2,
+      3
+    ],
+    "gaps": []
+  },
+  {
+    "file": "admin-_admin-slow-1280.html",
+    "levels": [
+      1,
+      2,
+      2,
+      3,
+      3,
+      2,
+      3
+    ],
+    "gaps": []
+  },
+  {
+    "file": "admin-_admin-slow-360.html",
+    "levels": [
+      1,
+      2,
+      2,
+      3,
+      3,
+      2,
+      3
+    ],
+    "gaps": []
+  },
+  {
+    "file": "admin-_admin-slow-768.html",
+    "levels": [
+      1,
+      2,
+      2,
+      3,
+      3,
+      2,
+      3
+    ],
+    "gaps": []
+  },
+  {
+    "file": "admin-_admin_GS-1022-normal-1280.html",
+    "levels": [
+      1,
+      2,
+      2,
+      3,
+      4,
+      3,
+      2,
+      3
+    ],
+    "gaps": []
+  },
+  {
+    "file": "admin-_admin_GS-1022-normal-360.html",
+    "levels": [
+      1,
+      2,
+      2,
+      3,
+      4,
+      3,
+      2,
+      3
+    ],
+    "gaps": []
+  },
+  {
+    "file": "admin-_admin_GS-1022-normal-768.html",
+    "levels": [
+      1,
+      2,
+      2,
+      3,
+      4,
+      3,
+      2,
+      3
+    ],
+    "gaps": []
+  },
+  {
+    "file": "admin-_advice-empty-1280.html",
+    "levels": [
+      1,
+      2,
+      3,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "admin-_advice-empty-360.html",
+    "levels": [
+      1,
+      2,
+      3,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "admin-_advice-empty-768.html",
+    "levels": [
+      1,
+      2,
+      3,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "admin-_advice-error-1280.html",
+    "levels": [
+      1,
+      2,
+      3,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "admin-_advice-error-360.html",
+    "levels": [
+      1,
+      2,
+      3,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "admin-_advice-error-768.html",
+    "levels": [
+      1,
+      2,
+      3,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "admin-_advice-normal-1280.html",
+    "levels": [
+      1,
+      2,
+      2,
+      3,
+      3,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "admin-_advice-normal-360.html",
+    "levels": [
+      1,
+      2,
+      2,
+      3,
+      3,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "admin-_advice-normal-768.html",
+    "levels": [
+      1,
+      2,
+      2,
+      3,
+      3,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "admin-_advice-slow-1280.html",
+    "levels": [
+      1,
+      2,
+      2,
+      3,
+      3,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "admin-_advice-slow-360.html",
+    "levels": [
+      1,
+      2,
+      2,
+      3,
+      3,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "admin-_advice-slow-768.html",
+    "levels": [
+      1,
+      2,
+      2,
+      3,
+      3,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "admin-_advice_CONV-1024-normal-1280.html",
+    "levels": [
+      1,
+      2,
+      2,
+      3,
+      3,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "admin-_advice_CONV-1024-normal-360.html",
+    "levels": [
+      1,
+      2,
+      2,
+      3,
+      3,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "admin-_advice_CONV-1024-normal-768.html",
+    "levels": [
+      1,
+      2,
+      2,
+      3,
+      3,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "admin-cancel-filter.html",
+    "levels": [
+      1,
+      2,
+      2,
+      3,
+      4,
+      3,
+      2,
+      3
+    ],
+    "gaps": []
+  },
+  {
+    "file": "customer-_bookings_GS-1023_gallery-empty-1280.html",
+    "levels": [
+      1,
+      2,
+      2,
+      2,
+      3
+    ],
+    "gaps": []
+  },
+  {
+    "file": "customer-_bookings_GS-1023_gallery-empty-360.html",
+    "levels": [
+      1,
+      2,
+      2,
+      2,
+      3
+    ],
+    "gaps": []
+  },
+  {
+    "file": "customer-_bookings_GS-1023_gallery-empty-768.html",
+    "levels": [
+      1,
+      2,
+      2,
+      2,
+      3
+    ],
+    "gaps": []
+  },
+  {
+    "file": "customer-_bookings_GS-1023_gallery-error-1280.html",
+    "levels": [
+      1,
+      2,
+      3,
+      2,
+      3
+    ],
+    "gaps": []
+  },
+  {
+    "file": "customer-_bookings_GS-1023_gallery-error-360.html",
+    "levels": [
+      1,
+      2,
+      3,
+      2,
+      3
+    ],
+    "gaps": []
+  },
+  {
+    "file": "customer-_bookings_GS-1023_gallery-error-768.html",
+    "levels": [
+      1,
+      2,
+      3,
+      2,
+      3
+    ],
+    "gaps": []
+  },
+  {
+    "file": "customer-_bookings_GS-1023_gallery-normal-1280.html",
+    "levels": [
+      1,
+      2,
+      2,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "customer-_bookings_GS-1023_gallery-normal-360.html",
+    "levels": [
+      1,
+      2,
+      2,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "customer-_bookings_GS-1023_gallery-normal-768.html",
+    "levels": [
+      1,
+      2,
+      2,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "customer-_bookings_GS-1023_gallery-slow-1280.html",
+    "levels": [
+      1,
+      2,
+      2,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "customer-_bookings_GS-1023_gallery-slow-360.html",
+    "levels": [
+      1,
+      2,
+      2,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "customer-_bookings_GS-1023_gallery-slow-768.html",
+    "levels": [
+      1,
+      2,
+      2,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "customer-_chat-empty-1280.html",
+    "levels": [
+      1,
+      2,
+      3,
+      2,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "customer-_chat-empty-360.html",
+    "levels": [
+      1,
+      2,
+      3,
+      2,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "customer-_chat-empty-768.html",
+    "levels": [
+      1,
+      2,
+      3,
+      2,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "customer-_chat-error-1280.html",
+    "levels": [
+      1,
+      2,
+      3,
+      2,
+      3,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "customer-_chat-error-360.html",
+    "levels": [
+      1,
+      2,
+      3,
+      2,
+      3,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "customer-_chat-error-768.html",
+    "levels": [
+      1,
+      2,
+      3,
+      2,
+      3,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "customer-_chat-normal-1280.html",
+    "levels": [
+      1,
+      2,
+      2,
+      2,
+      3
+    ],
+    "gaps": []
+  },
+  {
+    "file": "customer-_chat-normal-360.html",
+    "levels": [
+      1,
+      2,
+      2,
+      2,
+      3
+    ],
+    "gaps": []
+  },
+  {
+    "file": "customer-_chat-normal-768.html",
+    "levels": [
+      1,
+      2,
+      2,
+      2,
+      3
+    ],
+    "gaps": []
+  },
+  {
+    "file": "customer-_chat-slow-1280.html",
+    "levels": [
+      1,
+      2,
+      2,
+      2,
+      3
+    ],
+    "gaps": []
+  },
+  {
+    "file": "customer-_chat-slow-360.html",
+    "levels": [
+      1,
+      2,
+      2,
+      2,
+      3
+    ],
+    "gaps": []
+  },
+  {
+    "file": "customer-_chat-slow-768.html",
+    "levels": [
+      1,
+      2,
+      2,
+      2,
+      3
+    ],
+    "gaps": []
+  },
+  {
+    "file": "customer-_chat_CONV-1024-normal-1280.html",
+    "levels": [
+      1,
+      2,
+      2,
+      2,
+      3
+    ],
+    "gaps": []
+  },
+  {
+    "file": "customer-_chat_CONV-1024-normal-360.html",
+    "levels": [
+      1,
+      2,
+      2,
+      2,
+      3
+    ],
+    "gaps": []
+  },
+  {
+    "file": "customer-_chat_CONV-1024-normal-768.html",
+    "levels": [
+      1,
+      2,
+      2,
+      2,
+      3
+    ],
+    "gaps": []
+  },
+  {
+    "file": "customer-_my-bookings-empty-1280.html",
+    "levels": [
+      1,
+      2,
+      3,
+      2,
+      3
+    ],
+    "gaps": []
+  },
+  {
+    "file": "customer-_my-bookings-empty-360.html",
+    "levels": [
+      1,
+      2,
+      3,
+      2,
+      3
+    ],
+    "gaps": []
+  },
+  {
+    "file": "customer-_my-bookings-empty-768.html",
+    "levels": [
+      1,
+      2,
+      3,
+      2,
+      3
+    ],
+    "gaps": []
+  },
+  {
+    "file": "customer-_my-bookings-error-1280.html",
+    "levels": [
+      1,
+      2,
+      3,
+      2,
+      3
+    ],
+    "gaps": []
+  },
+  {
+    "file": "customer-_my-bookings-error-360.html",
+    "levels": [
+      1,
+      2,
+      3,
+      2,
+      3
+    ],
+    "gaps": []
+  },
+  {
+    "file": "customer-_my-bookings-error-768.html",
+    "levels": [
+      1,
+      2,
+      3,
+      2,
+      3
+    ],
+    "gaps": []
+  },
+  {
+    "file": "customer-_my-bookings-normal-1280.html",
+    "levels": [
+      1,
+      2,
+      3,
+      4,
+      3,
+      4,
+      3,
+      4,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "customer-_my-bookings-normal-360.html",
+    "levels": [
+      1,
+      2,
+      3,
+      4,
+      3,
+      4,
+      3,
+      4,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "customer-_my-bookings-normal-768.html",
+    "levels": [
+      1,
+      2,
+      3,
+      4,
+      3,
+      4,
+      3,
+      4,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "customer-_my-bookings-slow-1280.html",
+    "levels": [
+      1,
+      2,
+      3,
+      4,
+      3,
+      4,
+      3,
+      4,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "customer-_my-bookings-slow-360.html",
+    "levels": [
+      1,
+      2,
+      3,
+      4,
+      3,
+      4,
+      3,
+      4,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "customer-_my-bookings-slow-768.html",
+    "levels": [
+      1,
+      2,
+      3,
+      4,
+      3,
+      4,
+      3,
+      4,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "customer-_test-payment-normal-1280.html",
+    "levels": [
+      1,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "customer-_test-payment-normal-360.html",
+    "levels": [
+      1,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "customer-_test-payment-normal-768.html",
+    "levels": [
+      1,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "customer-_test-payment_PAY-1023-DEP-normal-1280.html",
+    "levels": [
+      1,
+      2,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "customer-_test-payment_PAY-1023-DEP-normal-360.html",
+    "levels": [
+      1,
+      2,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "customer-_test-payment_PAY-1023-DEP-normal-768.html",
+    "levels": [
+      1,
+      2,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "guest-_-normal-1280.html",
+    "levels": [
+      1,
+      2,
+      2,
+      3,
+      3,
+      3,
+      2,
+      3,
+      4,
+      2,
+      3,
+      2,
+      2,
+      3
+    ],
+    "gaps": []
+  },
+  {
+    "file": "guest-_-normal-360.html",
+    "levels": [
+      1,
+      2,
+      2,
+      3,
+      3,
+      3,
+      2,
+      3,
+      4,
+      2,
+      3,
+      2,
+      2,
+      3
+    ],
+    "gaps": []
+  },
+  {
+    "file": "guest-_-normal-768.html",
+    "levels": [
+      1,
+      2,
+      2,
+      3,
+      3,
+      3,
+      2,
+      3,
+      4,
+      2,
+      3,
+      2,
+      2,
+      3
+    ],
+    "gaps": []
+  },
+  {
+    "file": "guest-_login-normal-1280.html",
+    "levels": [
+      1,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "guest-_login-normal-360.html",
+    "levels": [
+      1,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "guest-_login-normal-768.html",
+    "levels": [
+      1,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "journey/01-home.html",
+    "levels": [
+      1,
+      2,
+      2,
+      3,
+      3,
+      3,
+      2,
+      3,
+      4,
+      2,
+      3,
+      2,
+      2,
+      3
+    ],
+    "gaps": []
+  },
+  {
+    "file": "journey/02-booking-request.html",
+    "levels": [
+      1,
+      2,
+      2,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "journey/03-clash.html",
+    "levels": [
+      1,
+      2,
+      2,
+      3,
+      3,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "journey/04-waiting-deposit.html",
+    "levels": [
+      1,
+      2,
+      2,
+      3,
+      3,
+      3,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "journey/05-payment-pending.html",
+    "levels": [
+      1,
+      2,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "journey/06-booked.html",
+    "levels": [
+      1,
+      2,
+      3,
+      4,
+      3,
+      4,
+      3,
+      4,
+      3,
+      4,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "journey/07-preview-upload.html",
+    "levels": [
+      1,
+      2,
+      2,
+      2,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "journey/08-gallery-paid.html",
+    "levels": [
+      1,
+      2,
+      2,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "journey/09-admin-delivery.html",
+    "levels": [
+      1,
+      2,
+      2,
+      3,
+      3,
+      2,
+      3
+    ],
+    "gaps": []
+  },
+  {
+    "file": "journey/10-completed.html",
+    "levels": [
+      1,
+      2,
+      2,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "journey/11-superadmin.html",
+    "levels": [
+      1,
+      2,
+      3,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "keyboard/gallery-keyboard.html",
+    "levels": [
+      1,
+      2,
+      2,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "keyboard/payment-focus.html",
+    "levels": [
+      1,
+      2,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "staff-_staff-empty-1280.html",
+    "levels": [
+      1,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "staff-_staff-empty-360.html",
+    "levels": [
+      1,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "staff-_staff-empty-768.html",
+    "levels": [
+      1,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "staff-_staff-error-1280.html",
+    "levels": [
+      1,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "staff-_staff-error-360.html",
+    "levels": [
+      1,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "staff-_staff-error-768.html",
+    "levels": [
+      1,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "staff-_staff-normal-1280.html",
+    "levels": [
+      1,
+      2,
+      2,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "staff-_staff-normal-360.html",
+    "levels": [
+      1,
+      2,
+      2,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "staff-_staff-normal-768.html",
+    "levels": [
+      1,
+      2,
+      2,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "staff-_staff-slow-1280.html",
+    "levels": [
+      1,
+      2,
+      2,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "staff-_staff-slow-360.html",
+    "levels": [
+      1,
+      2,
+      2,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "staff-_staff-slow-768.html",
+    "levels": [
+      1,
+      2,
+      2,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "superadmin-_superadmin-empty-1280.html",
+    "levels": [
+      1,
+      2,
+      3,
+      3,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "superadmin-_superadmin-empty-360.html",
+    "levels": [
+      1,
+      2,
+      3,
+      3,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "superadmin-_superadmin-empty-768.html",
+    "levels": [
+      1,
+      2,
+      3,
+      3,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "superadmin-_superadmin-error-1280.html",
+    "levels": [
+      1,
+      2,
+      3,
+      3,
+      2,
+      3
+    ],
+    "gaps": []
+  },
+  {
+    "file": "superadmin-_superadmin-error-360.html",
+    "levels": [
+      1,
+      2,
+      3,
+      3,
+      2,
+      3
+    ],
+    "gaps": []
+  },
+  {
+    "file": "superadmin-_superadmin-error-768.html",
+    "levels": [
+      1,
+      2,
+      3,
+      3,
+      2,
+      3
+    ],
+    "gaps": []
+  },
+  {
+    "file": "superadmin-_superadmin-normal-1280.html",
+    "levels": [
+      1,
+      2,
+      3,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "superadmin-_superadmin-normal-360.html",
+    "levels": [
+      1,
+      2,
+      3,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "superadmin-_superadmin-normal-768.html",
+    "levels": [
+      1,
+      2,
+      3,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "superadmin-_superadmin-slow-1280.html",
+    "levels": [
+      1,
+      2,
+      3,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "superadmin-_superadmin-slow-360.html",
+    "levels": [
+      1,
+      2,
+      3,
+      2
+    ],
+    "gaps": []
+  },
+  {
+    "file": "superadmin-_superadmin-slow-768.html",
+    "levels": [
+      1,
+      2,
+      3,
+      2
+    ],
+    "gaps": []
+  }
+]

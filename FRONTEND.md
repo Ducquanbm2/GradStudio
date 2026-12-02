@@ -101,7 +101,7 @@ Helper lifecycle đóng group Chrome riêng, retry xóa profile và luôn đóng
 không dùng profile người dùng. Test nhắc lịch chờ đúng trạng thái tải độc lập của
 notifications trước khi đọc nội dung G7. Lệnh gốc cuối PASS 38/38, không skip/cancelled,
 tự kết thúc; unit năm file và Auth routing PASS. Bằng chứng ở checks/t09-runner-*.
-Đây là kết quả nhánh T09, chưa thay thế nghiệm thu pa3 hoặc xác nhận G10 đã sửa.
+Lượt T09 này là lịch sử; xem nghiệm thu nguồn tích hợp T14 bên dưới.
 
 
 ## Sửa G10 — danh sách sau hủy và response đến muộn
@@ -111,4 +111,28 @@ trực tiếp từ danh sách. Hủy trong Đã đặt lịch loại đúng book
 đổi filter trong lúc chờ vẫn nhận kết quả khớp. Response của booking cũ không thay chi tiết
 booking đang mở. Không F5 hoặc đổi API. Test focused 10/10, browser gốc trên nhánh T12
 46/46, bốn unit files PASS. Xem checks/g10-filter-*.log; commit dùng danh tính Trường
-là người thực hiện theo yêu cầu làm cả ba phần, PR sửa mới cần đồng đội review.
+là người thực hiện theo yêu cầu làm cả ba phần, bản sửa đã merge qua PR19; xem kết quả T14 mới bên dưới.
+
+
+## T14 — nghiệm thu nguồn đã tích hợp (02/12/2026)
+
+PR18/T09 và PR19/G10 đã merge vào pa3 7143fcc. Nhánh fix/qa-integration đã đồng bộ,
+source client/src/API/mock/checker khớp pa3; giữ patch QA Vite7.3.8 và lockfile để sửa
+audit từ trước. Node yêu cầu ^20.19.0 hoặc>=22.12.0; môi trường mới Node22.22.1.
+Không thêm direct dependency/override/framework hoặc dùng audit fix --force.
+Audit mới exit0,total0 tại checks/t14-final/npm-audit.json.
+
+Build và browser86/86TAPnodes PASS, unit5file/Auth1file, mock24/24, fresh contract
+121/121 và33/33PASS.16URL đủ mọi mẫu route kể cả /review và /bookings/:id đã
+mở trực tiếp/F5 ở360/768/1280;111phép đo,21ca mode thật, token qua restart/Retry
+không reload. G2logout/G10filter đã đạt trên nguồn tích hợp. Có luồngG1–G11 quaUI,
+keyboard,125renderedHTML/51PNG và Nu cục bộ126file0errors/11warnings. Không gửi HTML ra ngoài.
+
+Báo cáo, giới hạn, nguồn/hash và output thật: checks/t14-final/report.md.
+Lệnh kiểm tra keyboard: node checks/keyboard-journey.mjs (tự xác định root khi gọi từ client/).
+Bộ QA native urlPatterns được kiểm chứng trên Chrome155 (xem manifest),
+Chrome cũ không hỗ trợ sẽ fail-closed và cần kiểm tra gate network-boundary.
+Toàn bộ test mới chạy qua npm --prefix client run test:browser; dùng QA_ARTIFACT_DIR
+và QA_SOURCE_COMMIT nếu cần lưu bộ chụp mới. Contract checker dùng mock mới riêng.
+Dist cuối được build từ đúng source/lock của PR. T14 sẵn sàng peer review/merge PR mới
+thay PR5 đã đóng; T15/7mục tài liệu/self-assessment/zip nộp cuối vẫn do Quân phụ trách.

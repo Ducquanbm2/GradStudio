@@ -245,6 +245,40 @@ test('admin inbox G4, clash check G5, and create booking G6 flows + 4 mock modes
       assert.equal(await browser.read('performance.timeOrigin'), initialTimeOrigin);
     });
 
+    await context.test('G4 all four filters match API results and preserve the document', async () => {
+      const request = async (path, method = 'GET', payload, role = 'thao') => {
+        const response = await fetch(`http://127.0.0.1:3003/api${path}`, {
+          method,
+          headers: { Authorization: `Bearer token-u-${role}`, 'Content-Type': 'application/json' },
+          ...(payload ? { body: JSON.stringify(payload) } : {}),
+        });
+        assert.ok(response.ok, `${method} ${path} returned ${response.status}`);
+        return response.json();
+      };
+      const payload = {
+        packageId: 'pkg-grad-premium', preferredDate: '2026-10-25', preferredTime: '14:00',
+        extraIds: ['ext-makeup'], message: 'Mình cần tư vấn khung giờ chụp tốt nghiệp.',
+      };
+      await request('/conversations', 'POST', payload, 'linh');
+      const consulting = await request('/conversations', 'POST', payload, 'linh');
+      await request(`/conversations/${consulting.conversation.id}/messages`, 'POST', {
+        content: 'Studio đang tư vấn khung giờ phù hợp cho bạn.',
+      });
+      for (const status of ['Chưa trả lời', 'Đang tư vấn', 'Đã chốt lịch', 'Hoàn thành']) {
+        const { conversations } = await request(`/conversations?status=${encodeURIComponent(status)}`);
+        const expected = conversations.map(item => item.id).sort();
+        assert.ok(expected.length > 0, `Fixture must exercise a nonempty ${status} filter`);
+        const selector = `nav[aria-label="Lọc trạng thái hội thoại"] a[href$="status=${encodeURIComponent(status)}"]`;
+        await browser.click(selector);
+        await browser.wait(`new URLSearchParams(location.search).get('status') === ${JSON.stringify(status)}`);
+        await browser.wait(`JSON.stringify([...document.querySelectorAll('.chat-conv-list a')].map(a => new URL(a.href).pathname.split('/').pop()).sort()) === ${JSON.stringify(JSON.stringify(expected))}`);
+        assert.deepEqual(await browser.read(`[...document.querySelectorAll('.chat-conv-list a .status')].map(node => node.textContent)`), expected.map(() => status));
+        assert.equal(await browser.read('performance.timeOrigin'), initialTimeOrigin);
+      }
+      await browser.wait('Boolean(document.querySelector(".clash-resources-box"))');
+      await browser.send('Runtime.evaluate', { expression: 'new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))', awaitPromise: true });
+    });
+
     await context.test('error + in-place Retry and empty mode work cleanly on /advice', async () => {
       simulateErrorMode = true;
       await browser.send('Page.navigate', { url: `${baseUrl}/advice` });

@@ -159,6 +159,7 @@ tiến hành merger vào và làm phần của mình đi
 
 G8/PR #4 đã merge trước chỉ dẫn mới của bạn. Sau chỉ dẫn đó, mình chưa merge thêm PR nào; `main` giữ nguyên. cái này hoàn lại để chỉ tạo pr để người khác duyệt được không vì nhóm trưởng quy định ch dducojw review thì k dc merger
 
+
 ## Prompt 11 (Cho phép merge riêng PR hoàn tác G8)
 
 tự merger cái 10 đó để về trạng thái cũ đi
@@ -171,8 +172,6 @@ review xem cái pr11 đủ chất lượng vfa đúng yêu cầu chưa
 ### Lựa chọn về kiểm tra HTML
 
 Dùng bằng chứng Nu đã lưu, không gửi HTML ra ngoài
-
-
 ## Prompt 13 (Cải tiến PR G8 sau review)
 
 tiến hành đánh pr và cải tiến code cho tòan diện và đúng đầy đủ đi
@@ -244,7 +243,13 @@ Sau khi hoàn tất, hãy tự chạy các bước sau và báo cáo ngắn gọ
 
 Hãy review rồi merge 2 pr vào nhánh PA#3 giúp tôi. Đặc biệt để ý chỗ cái đặt tailwind nhé
 
-## Prompt 19 (Lập kế hoạch T09 — G7, G9 và Payment)
+## Prompt 19 (Kiểm tra tiến độ nhóm để tiếp tục T14)
+
+kiểm tra tình hình xem các người khác đã làm đủ chưa để hoàn thành nốt phần việc của mình
+
+## Prompt 20 (Kiểm tra tiến độ pa3 và triển khai Task T10 — G3, G6 Customer Chat)
+
+## Prompt 21 (Lập kế hoạch T09 — G7, G9 và Payment)
 
 Tôi sắp triển khai task \*\*T09 (GĐ 2 · Customer · G7, G9 · Payment)\*\* trên nhánh \`feat/quan-g7-g9-payment\` (tách từ \`pa3\`).\
 \
@@ -280,11 +285,11 @@ Trình bày plan rõ ràng gồm:\
 \
 Viết implement_plan_T09 cho tôi nhé.
 
-## Prompt 20 (Triển khai T09 — G7, G9 và Payment)
+## Prompt 22 (Triển khai T09 — G7, G9 và Payment)
 
 Thực hiện implement_plan_T09. Và tuần thủ các quy tắc ở trên nhé
 
-## Prompt 21 (Sửa lỗi treo và fail bộ test trình duyệt T09)
+## Prompt 23 (Sửa lỗi treo và fail bộ test trình duyệt T09)
 
 Background task chạy `client/tests/browser/*.test.mjs` vừa bị treo suốt 1 tiếng sau dòng 14 (test 1 `T09 customer G7, TestPayment, and G9 full flows in normal mode` bị FAIL, test 2 PASS rồi treo không thoát).
 
@@ -292,31 +297,67 @@ Hãy làm 3 việc:
 1. Kiểm tra lại file `client/tests/browser/customer-payment.test.mjs`, đảm bảo luôn đóng sạch (close/kill) browser, mock server và vite preview trong khối `finally` hoặc `after` để `node --test` không bị treo tiến trình.
 2. Chạy riêng `node --test client/tests/browser/customer-payment.test.mjs` để xem chi tiết lỗi của test 1 rồi sửa lỗi đó.
 3. Sau khi pass, kiểm tra lại `npm run build` trong `client/` và báo cáo kết quả cho tôi.
-## Prompt 22 (Kiểm tra tiến độ pa3 và triển khai Task T10 — G3, G6 Customer Chat)
+## Prompt 24 (Kiểm tra tiến độ pa3 và triển khai Task T10 — G3, G6 Customer Chat)
 
 oke tôi đã tự làm tay thấy khá ổn rồi, bạn hãy kiểm tra lại lần nữa giúp tôi để tiếp tục làm task của mình
 
 Oke bắt đầu làm đi, nhớ sau khi làm xong phải tự review và báo cáo lại những gì đã thực hiện cho tôi để tránh sai sót
 
-## Prompt 23 (Triển khai Task T11 — G4 Admin Inbox, G5 Clash Check và G6 Admin Tạo Booking)
+## Prompt 25 (Triển khai Task T11 — G4 Admin Inbox, G5 Clash Check và G6 Admin Tạo Booking)
 
 Đã merge t10 rồi, tiếp tục t11 thôi
 
-## Prompt 24 (Triển khai Task T12 — G10 Admin Bookings và G11 Superadmin Panel)
+## Prompt 26 (Review T14 và không tự merge)
+
+review lại xem nãy giờ luna làm gì rồi tiến hành chỉnh sửa cải tiến nếu cần sau đó tiến hành làm tiếp, kh dc tự ý merger gì nhé
+
+## Prompt 27 (Triển khai Task T12 — G10 Admin Bookings và G11 Superadmin Panel)
+
+oke merged, tiếp tục thôi nào
+
+## Prompt 28 (Tiếp tục phần QA có thể làm)
+
+tiến hành lên kế hoạch sau đó làm các phần có thể làm đi
+
+## Prompt 29 (Lập kế hoạch phối hợp runner, G10 và T14)
+
+| Thành viên       | Việc cần làm tiếp                                                                                                                                              |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Quân**         | Sửa lệnh browser test trong PR #18 để chạy tuần tự bằng `--test-concurrency=1`, tránh tranh chấp cổng. Chạy lại, bổ sung kết quả vào PR và nhờ đồng đội review |
+| **Việt**         | Sửa G10: sau khi hủy booking, loại booking khỏi danh sách lọc “Đã đặt lịch” và cập nhật số lượng ngay. Tạo PR sửa lỗi riêng để review                          |
+| **Trường — bạn** | Kiểm tra lại hai bản sửa; sau khi T09 tích hợp, chạy nghiệm thu G1–G11 trên `pa3`, hoàn tất HTML/Nu và cập nhật PR #5                                          |
+
+&#x20;tiến hành lên kế hoạch chi tiết để triển 3 cái này luôn đi
+
+
+## Prompt 30 (Triển khai ba phần Quân, Việt và Trường)
+
+tiến hành thực hiện cho cả 3 người theo kế hoạch đi
+
+## Prompt 31 (Triển khai Task T11 — G4 Admin Inbox, G5 Clash Check và G6 Admin Tạo Booking)
+
+Đã merge t10 rồi, tiếp tục t11 thôi
+
+## Prompt 32 (Triển khai Task T12 — G10 Admin Bookings và G11 Superadmin Panel)
 
 oke merged, tiếp tục thôi nào
 
 
-## Prompt 25 (Triển khai runner T09, G10 và QA T14)
+## Prompt 33 (Triển khai runner T09, G10 và QA T14)
 
 tiến hành thực hiện cho cả 3 người theo kế hoạch đi
 
 
-## Prompt 26 (Triển khai sửa G10 theo kế hoạch)
+## Prompt 34 (Triển khai sửa G10 theo kế hoạch)
 
 tiến hành thực hiện cho cả 3 người theo kế hoạch đi
 
 
-## Prompt 27 (Merge PR #18 và PR #19 vào nhánh `pa3`)
+## Prompt 35 (Merge PR #18 và PR #19 vào nhánh `pa3`)
 
 Hãy merge 2 pr #18 #19 vào pa3
+
+
+## Prompt 36 (Hoàn tất nghiệm thu T14 và mở PR mới)
+
+tiến hành kiểm tra xem task này đã hoàn thành chưa, nếu chưa thì làm tiếp cho xong sau đó mở pr
