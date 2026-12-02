@@ -1,0 +1,28 @@
+{
+  "purpose": "Review-only rollback of premature G8/PR4 integration; shared pa3 is unchanged until a peer merges the rollback PR",
+  "reverted_merge": "95da6d504f6777d8ca9e9e58ef6f6903c3926698",
+  "retained_parent": "24d5747b48fc5160fca3bc80f85b276990ee0e95",
+  "client_and_FRONTEND_match_retained_parent": true,
+  "rebuilt_dist_matches_retained_parent": true,
+  "docs_api_mock_checker_unchanged": true,
+  "prior_AI_LOG_and_brief_preserved": true,
+  "mock_tests": {
+    "pass": 24,
+    "fail": 0
+  },
+  "auth_browser_cases": {
+    "pass": 29,
+    "runtime_exceptions": 0
+  },
+  "browser_checks_include": [
+    "staff placeholder restored; no G8 endpoint call",
+    "roles and direct URL",
+    "360/768/1280 widths",
+    "auth errors and Retry",
+    "normal/slow/error/empty"
+  ],
+  "build": "PASS; T07 lockfile, Vite 7.3.1",
+  "install_note": "Stopped this task npm ci while automatic audit was waiting; reinstalled the same lock from cache with --offline --ignore-scripts --no-audit --no-fund. Existing dependency findings remain a separate patch in draft PR5; no clean audit is claimed for this rollback.",
+  "G8_implementation_evidence": "Historical checks/t13-* retained; does not certify G8 exists on rollback branch",
+  "full_G1_to_G11": "Not certified; remaining screens pending"
+}

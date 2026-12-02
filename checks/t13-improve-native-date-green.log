@@ -1,0 +1,56 @@
+
+> gradstudio@1.0.0 test:browser
+> npm run build && node --test tests/browser/*.test.mjs
+
+
+> gradstudio@1.0.0 build
+> vite build
+
+vite v7.3.1 building client environment for production...
+transforming...
+node_modules/react-router/dist/development/index.mjs (11:0): Module level directives cause errors when bundled, "use client" in "node_modules/react-router/dist/development/index.mjs" was ignored.
+node_modules/react-router/dist/development/dom-export.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/react-router/dist/development/dom-export.mjs" was ignored.
+✓ 62 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                0.53 kB │ gzip:   0.35 kB
+dist/assets/studio-still-life-CImBjntx.webp   64.14 kB
+dist/assets/index-DoIh4x0n.css                19.77 kB │ gzip:   4.55 kB
+dist/assets/index-DPVg8oqB.js                311.07 kB │ gzip: 100.61 kB
+✓ built in 1.51s
+TAP version 13
+# Subtest: staff date filter handles server errors, retry and native invalid dates
+    # Subtest: HTTP400 keeps the date and links the field message
+    ok 1 - HTTP400 keeps the date and links the field message
+      ---
+      duration_ms: 114.807282
+      type: 'test'
+      ...
+    # Subtest: Retry clears stale field errors without reloading or signing in again
+    ok 2 - Retry clears stale field errors without reloading or signing in again
+      ---
+      duration_ms: 177.753333
+      type: 'test'
+      ...
+# Native date fixture: {"value":"","badInput":true}
+    # Subtest: native impossible dates are rejected before a list request
+    ok 3 - native impossible dates are rejected before a list request
+      ---
+      duration_ms: 58.832965
+      type: 'test'
+      ...
+    1..3
+ok 1 - staff date filter handles server errors, retry and native invalid dates
+  ---
+  duration_ms: 1481.426187
+  type: 'test'
+  ...
+1..1
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1836.138674

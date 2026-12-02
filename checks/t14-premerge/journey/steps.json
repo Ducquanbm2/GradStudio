@@ -1,0 +1,60 @@
+{
+  "steps": [
+    {
+      "name": "01-home",
+      "role": "guest",
+      "path": "/"
+    },
+    {
+      "name": "02-booking-request",
+      "role": "customer",
+      "path": "/chat/CONV-1025"
+    },
+    {
+      "name": "03-clash",
+      "role": "admin",
+      "path": "/advice/CONV-1025"
+    },
+    {
+      "name": "04-waiting-deposit",
+      "role": "admin",
+      "path": "/advice/CONV-1025"
+    },
+    {
+      "name": "05-payment-pending",
+      "role": "customer",
+      "path": "/test-payment/PAY-1024-DEP"
+    },
+    {
+      "name": "06-booked",
+      "role": "customer",
+      "path": "/my-bookings"
+    },
+    {
+      "name": "07-preview-upload",
+      "role": "staff",
+      "path": "/staff"
+    },
+    {
+      "name": "08-gallery-paid",
+      "role": "customer",
+      "path": "/bookings/GS-1024/gallery"
+    },
+    {
+      "name": "09-admin-delivery",
+      "role": "admin",
+      "path": "/admin/GS-1024"
+    },
+    {
+      "name": "10-completed",
+      "role": "customer",
+      "path": "/bookings/GS-1024/gallery"
+    },
+    {
+      "name": "11-superadmin",
+      "role": "superadmin",
+      "path": "/superadmin"
+    }
+  ],
+  "exceptions": []
+}

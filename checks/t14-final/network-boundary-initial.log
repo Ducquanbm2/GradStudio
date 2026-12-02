@@ -1,0 +1,27 @@
+TAP version 13
+# Subtest: QA network boundary allows the app origin and blocks another origin before delivery
+not ok 1 - QA network boundary allows the app origin and blocks another origin before delivery
+  ---
+  duration_ms: 450.61261
+  type: 'test'
+  location: '/tmp/GradStudio-t14-final/client/tests/browser/network-boundary.test.mjs:12:1'
+  failureType: 'testCodeFailure'
+  error: 'The "string" argument must be of type string. Received type undefined (undefined)'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/GradStudio-t14-final/client/tests/browser/network-boundary.test.mjs:37:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 684.60087

@@ -1,0 +1,311 @@
+
+> gradstudio@1.0.0 test:browser
+> npm run build && node --test tests/browser/*.test.mjs
+
+
+> gradstudio@1.0.0 build
+> vite build
+
+vite v7.3.1 building client environment for production...
+transforming...
+../../GradStudio-qa/client/node_modules/react-router/dist/development/index.mjs (11:0): Module level directives cause errors when bundled, "use client" in "../../GradStudio-qa/client/node_modules/react-router/dist/development/index.mjs" was ignored.
+../../GradStudio-qa/client/node_modules/react-router/dist/development/dom-export.mjs (1:0): Module level directives cause errors when bundled, "use client" in "../../GradStudio-qa/client/node_modules/react-router/dist/development/dom-export.mjs" was ignored.
+✓ 77 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.53 kB │ gzip:   0.35 kB
+dist/assets/index-h5xR6_F0.css   27.64 kB │ gzip:   5.67 kB
+dist/assets/index-3h_fNgmb.js   402.28 kB │ gzip: 120.27 kB
+✓ built in 1.69s
+TAP version 13
+# Subtest: admin inbox G4, clash check G5, and create booking G6 flows + 4 mock modes + a11y
+    # Subtest: direct access to /advice/CONV-1024 redirects to login and lands on CONV-1024
+    ok 1 - direct access to /advice/CONV-1024 redirects to login and lands on CONV-1024
+      ---
+      duration_ms: 1102.817612
+      type: 'test'
+      ...
+    # Subtest: responsive 360/768/1280px, 1 h1, 1 main, all controls labeled & >=16px, tap targets >=44px
+    ok 2 - responsive 360/768/1280px, 1 h1, 1 main, all controls labeled & >=16px, tap targets >=44px
+      ---
+      duration_ms: 297.287975
+      type: 'test'
+      ...
+    # Subtest: G6 Admin: Create Booking button is disabled with clear explanation before agreement
+    ok 3 - G6 Admin: Create Booking button is disabled with clear explanation before agreement
+      ---
+      duration_ms: 1.912
+      type: 'test'
+      ...
+    # Subtest: G4 Admin reply moves CONV-1024 from Chưa trả lời to Đang tư vấn in place
+    ok 4 - G4 Admin reply moves CONV-1024 from Chưa trả lời to Đang tư vấn in place
+      ---
+      duration_ms: 224.19241
+      type: 'test'
+      ...
+    # Subtest: G5 Clash check explains Mai 08:00–12:00 clash in words, applies suggested 13:00–16:00 slot, and sends proposal
+    ok 5 - G5 Clash check explains Mai 08:00–12:00 clash in words, applies suggested 13:00–16:00 slot, and sends proposal
+      ---
+      duration_ms: 581.540538
+      type: 'test'
+      ...
+    # Subtest: G6 Admin: after Linh accepts proposal, Create Booking unlocks and creates GS-1024 (Chờ cọc 30%) in place
+    ok 6 - G6 Admin: after Linh accepts proposal, Create Booking unlocks and creates GS-1024 (Chờ cọc 30%) in place
+      ---
+      duration_ms: 729.811288
+      type: 'test'
+      ...
+    # Subtest: error + in-place Retry and empty mode work cleanly on /advice
+    ok 7 - error + in-place Retry and empty mode work cleanly on /advice
+      ---
+      duration_ms: 712.167268
+      type: 'test'
+      ...
+    1..7
+ok 1 - admin inbox G4, clash check G5, and create booking G6 flows + 4 mock modes + a11y
+  ---
+  duration_ms: 4602.712675
+  type: 'test'
+  ...
+# Subtest: G10 AdminBookings and G11 SuperadminPanel flows, validation, role guards, 4 mock modes, and a11y
+    # Subtest: G10: direct open /admin/GS-1022 logs in as Admin Thảo and shows booking + payment status
+    ok 1 - G10: direct open /admin/GS-1022 logs in as Admin Thảo and shows booking + payment status
+      ---
+      duration_ms: 1224.843768
+      type: 'test'
+      ...
+    # Subtest: G10: attach final delivery link on GS-1022 in place, reschedule & cancel GS-1021 in place
+    ok 2 - G10: attach final delivery link on GS-1022 in place, reschedule & cancel GS-1021 in place
+      ---
+      duration_ms: 682.56997
+      type: 'test'
+      ...
+    # Subtest: G10: error + Retry and empty mode work cleanly; Admin accessing /superadmin is denied
+    ok 3 - G10: error + Retry and empty mode work cleanly; Admin accessing /superadmin is denied
+      ---
+      duration_ms: 754.026199
+      type: 'test'
+      ...
+    # Subtest: G11: sign out Admin, sign in Superadmin, create Admin account (+409 duplicate check) and update settings
+    ok 4 - G11: sign out Admin, sign in Superadmin, create Admin account (+409 duplicate check) and update settings
+      ---
+      duration_ms: 2195.65359
+      type: 'test'
+      ...
+    1..4
+ok 2 - G10 AdminBookings and G11 SuperadminPanel flows, validation, role guards, 4 mock modes, and a11y
+  ---
+  duration_ms: 6039.950903
+  type: 'test'
+  ...
+# Subtest: G10 keeps booking filters and active details consistent after mutations
+    # Subtest: cancel removes the booking from the active scheduled filter without reloading
+    ok 1 - cancel removes the booking from the active scheduled filter without reloading
+      ---
+      duration_ms: 1404.73382
+      type: 'test'
+      ...
+    # Subtest: all filter retains the cancelled booking and cancelled filter shows it once
+    ok 2 - all filter retains the cancelled booking and cancelled filter shows it once
+      ---
+      duration_ms: 1086.903933
+      type: 'test'
+      ...
+    # Subtest: cancelling the last scheduled item shows an empty list and preserves its detail
+    ok 3 - cancelling the last scheduled item shows an empty list and preserves its detail
+      ---
+      duration_ms: 1634.061515
+      type: 'test'
+      ...
+    # Subtest: failed cancellation 400 retains the booking and input
+    ok 4 - failed cancellation 400 retains the booking and input
+      ---
+      duration_ms: 636.687012
+      type: 'test'
+      ...
+    # Subtest: failed cancellation 409 retains the booking and input
+    ok 5 - failed cancellation 409 retains the booking and input
+      ---
+      duration_ms: 627.469521
+      type: 'test'
+      ...
+    # Subtest: failed cancellation 500 retains the booking and input
+    ok 6 - failed cancellation 500 retains the booking and input
+      ---
+      duration_ms: 629.982093
+      type: 'test'
+      ...
+    # Subtest: failed cancellation network retains the booking and input
+    ok 7 - failed cancellation network retains the booking and input
+      ---
+      duration_ms: 628.266141
+      type: 'test'
+      ...
+    # Subtest: a pending cancellation uses the latest filter and inserts its matching result
+    ok 8 - a pending cancellation uses the latest filter and inserts its matching result
+      ---
+      duration_ms: 1117.581201
+      type: 'test'
+      ...
+    # Subtest: a late cancellation does not replace another selected booking
+    ok 9 - a late cancellation does not replace another selected booking
+      ---
+      duration_ms: 1012.334348
+      type: 'test'
+      ...
+    1..9
+ok 3 - G10 keeps booking filters and active details consistent after mutations
+  ---
+  duration_ms: 9637.512637
+  type: 'test'
+  ...
+# Subtest: customer chat G3 & G6 flows, 4 mock modes, validation, and responsive/a11y gates
+    # Subtest: unauthenticated direct access to /chat/CONV-1024 redirects to login and back
+    ok 1 - unauthenticated direct access to /chat/CONV-1024 redirects to login and back
+      ---
+      duration_ms: 1118.898983
+      type: 'test'
+      ...
+    # Subtest: responsive 360/768/1280px, landmarks, 1 h1, labels, font >=16px, tap targets >=44px
+    ok 2 - responsive 360/768/1280px, landmarks, 1 h1, labels, font >=16px, tap targets >=44px
+      ---
+      duration_ms: 288.89539
+      type: 'test'
+      ...
+    # Subtest: HTTP 400 maps field error, focuses field, and retains entered input
+    ok 3 - HTTP 400 maps field error, focuses field, and retains entered input
+      ---
+      duration_ms: 74.799226
+      type: 'test'
+      ...
+    # Subtest: submitting Booking Request creates CONV-1025 and updates list + thread in place
+    ok 4 - submitting Booking Request creates CONV-1025 and updates list + thread in place
+      ---
+      duration_ms: 181.56759
+      type: 'test'
+      ...
+    # Subtest: sending chat message appends message in place without page reload
+    ok 5 - sending chat message appends message in place without page reload
+      ---
+      duration_ms: 190.684509
+      type: 'test'
+      ...
+    # Subtest: G6 customer accepts studio proposal on CONV-1024 in place -> Đã chốt lịch
+    ok 6 - G6 customer accepts studio proposal on CONV-1024 in place -> Đã chốt lịch
+      ---
+      duration_ms: 628.457368
+      type: 'test'
+      ...
+    # Subtest: error mode shows Retry and recovers in place; unknown ID shows clear 404; empty mode shows empty & disabled reason
+    ok 7 - error mode shows Retry and recovers in place; unknown ID shows clear 404; empty mode shows empty & disabled reason
+      ---
+      duration_ms: 1246.787202
+      type: 'test'
+      ...
+    1..7
+ok 4 - customer chat G3 & G6 flows, 4 mock modes, validation, and responsive/a11y gates
+  ---
+  duration_ms: 4694.698663
+  type: 'test'
+  ...
+# Subtest: staff job forms recover from validation, network and session failures
+    # Subtest: HTTP400 keeps the date and links the field message
+    ok 1 - HTTP400 keeps the date and links the field message
+      ---
+      duration_ms: 136.789675
+      type: 'test'
+      ...
+    # Subtest: Retry clears stale field errors without reloading or signing in again
+    ok 2 - Retry clears stale field errors without reloading or signing in again
+      ---
+      duration_ms: 227.280342
+      type: 'test'
+      ...
+# Native date fixture: {"value":"","badInput":true}
+    # Subtest: native impossible dates are rejected before a list request
+    ok 3 - native impossible dates are rejected before a list request
+      ---
+      duration_ms: 80.278134
+      type: 'test'
+      ...
+    # Subtest: View all clears native and server validation errors
+    ok 4 - View all clears native and server validation errors
+      ---
+      duration_ms: 196.638763
+      type: 'test'
+      ...
+    # Subtest: network failures have a Vietnamese message and no automatic retry
+    ok 5 - network failures have a Vietnamese message and no automatic retry
+      ---
+      duration_ms: 65.436114
+      type: 'test'
+      ...
+    # Subtest: Retry recovers the same session from a network failure
+    ok 6 - Retry recovers the same session from a network failure
+      ---
+      duration_ms: 177.342557
+      type: 'test'
+      ...
+    # Subtest: HTTP500 stays a general error and does not mark the date invalid
+    ok 7 - HTTP500 stays a general error and does not mark the date invalid
+      ---
+      duration_ms: 311.148225
+      type: 'test'
+      ...
+    # Subtest: failed status requests keep the selection and use a Vietnamese error
+    ok 8 - failed status requests keep the selection and use a Vietnamese error
+      ---
+      duration_ms: 22.559162
+      type: 'test'
+      ...
+    # Subtest: status HTTP403 keeps values and displays the server explanation
+    ok 9 - status HTTP403 keeps values and displays the server explanation
+      ---
+      duration_ms: 72.996948
+      type: 'test'
+      ...
+    # Subtest: status HTTP404 keeps values and displays the server explanation
+    ok 10 - status HTTP404 keeps values and displays the server explanation
+      ---
+      duration_ms: 76.488637
+      type: 'test'
+      ...
+    # Subtest: status HTTP409 keeps values and displays the server explanation
+    ok 11 - status HTTP409 keeps values and displays the server explanation
+      ---
+      duration_ms: 68.140682
+      type: 'test'
+      ...
+    # Subtest: network upload failures retain the file and never retry automatically
+    ok 12 - network upload failures retain the file and never retry automatically
+      ---
+      duration_ms: 90.88786
+      type: 'test'
+      ...
+    # Subtest: pending uploads block double submit and update from the successful response
+    ok 13 - pending uploads block double submit and update from the successful response
+      ---
+      duration_ms: 255.478703
+      type: 'test'
+      ...
+    # Subtest: HTTP401 clears the protected session and remains signed out after F5
+    ok 14 - HTTP401 clears the protected session and remains signed out after F5
+      ---
+      duration_ms: 157.198886
+      type: 'test'
+      ...
+    1..14
+ok 5 - staff job forms recover from validation, network and session failures
+  ---
+  duration_ms: 3783.280673
+  type: 'test'
+  ...
+1..5
+# tests 46
+# suites 0
+# pass 46
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10036.483001

@@ -1,0 +1,46 @@
+{
+  "source": "77efd41",
+  "checks": [
+    {
+      "case": "first protected child API request after login",
+      "snapshot": {
+        "path": "/staff",
+        "search": "",
+        "hash": "",
+        "text": "GradStudio\nCông việc của tôi\nMai · Nhân sự\nĐăng xuất\nFirst protected request probe\n\nloaded\n\nGradStudio\nStudio ảnh tốt nghiệp và chân dung",
+        "headingCount": 1,
+        "mainCount": 1,
+        "viewport": 360,
+        "width": 360,
+        "buttons": [
+          {
+            "text": "Đăng xuất",
+            "disabled": false,
+            "height": 44
+          }
+        ]
+      }
+    }
+  ],
+  "observations": [
+    {
+      "path": "/api/auth/login",
+      "status": 200
+    },
+    {
+      "path": "/api/staff/jobs",
+      "status": 200
+    },
+    {
+      "path": "/api/auth/me",
+      "status": 200
+    }
+  ],
+  "errors": [],
+  "requests": [
+    "POST /api/auth/login 200",
+    "GET /api/staff/jobs 200",
+    "GET /api/auth/me 200"
+  ],
+  "completed": true
+}

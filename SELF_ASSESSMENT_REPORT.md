@@ -1,25 +1,25 @@
-# Tự đánh giá — PA#2
+# Tự đánh giá — PA#3
 
-- 24120218 — Nguyễn Đức Quân
-- 24120245 — Trần Lê Đức Việt
-- 24120486 — Trần Nhật Trường
+- `24120218` — Nguyễn Đức Quân
+- `24120245` — Trần Lê Đức Việt
+- `24120486` — Trần Nhật Trường
 
-**Tổng tự đánh giá 98 / 100**
+**Tổng tự đánh giá: 98 / 100**
 
-| Tiêu chí | Tối đa | Tự chấm | Bằng chứng |
-|---|---:|---:|---|
-| Ba màn liên kết theo brief | 20 | 20 | Bảng route trong [PROTOTYPE.md](PROTOTYPE.md), dữ liệu chung trong [src/data.js](src/data.js) và lượt chạy xuyên luồng trong [production-qa.txt](checks/production-qa.txt). |
-| Responsive ở 360, 768 và 1280 px | 25 | 25 | Chín [ảnh toàn trang](screenshots/) và kiểm tra chiều rộng, tràn, cắt, vùng bấm trong [production-qa.txt](checks/production-qa.txt). |
-| HTML ngữ nghĩa và hợp lệ | 20 | 19 | Ba kết quả Nu HTML Checker chạy cục bộ có 0 lỗi ([index](checks/validator-index.txt), [advice](checks/validator-advice.txt), [review](checks/validator-review.txt)). Kiểm tra nhãn, heading, landmark, focus và tên ngày trong [production-qa.txt](checks/production-qa.txt). |
-| Hệ thống thiết kế | 10 | 9 | Token và breakpoint trong [styles.css](src/styles.css), kết quả đo chữ tối thiểu 16px và tỷ lệ tương phản thấp nhất 5,17:1 trong [production-qa.txt](checks/production-qa.txt). |
-| Brief và tệp quy tắc | 10 | 10 | [brief.md](brief.md) ghi prompt thật và [AGENTS.md](AGENTS.md) ghi quy tắc, ràng buộc và kiểm chứng. |
-| AI log | 10 | 10 | [AI-LOG.md](AI-LOG.md) có mục riêng cho phân tích, nền tảng, ba màn, QA và tài liệu. Mục QA ghi lỗi nhãn trạng thái ở 768px, tên ngày trong cây accessibility và bản sửa `5885bab`. Mục redesign ghi phép đo khoảng cách dòng hero và điều chỉnh header ở 360px. |
-| Lịch sử commit | 5 | 5 | `2d26c17` thêm quy tắc và nền tảng. `861c2c4`, `0a703b2` và `65cf185` triển khai ba màn riêng. `5885bab` sửa responsive và accessibility. |
+| # | Tiêu chí | Tối đa | Tự chấm | Bằng chứng |
+|---|---|---:|---:|---|
+| 1 | The whole main flow, in React | 25 | 24 | Toàn bộ G1–G11 chạy trên `client/dist/` qua link và nút thật (`/` → `/login` → `/chat` → `/advice` → `/my-bookings` → `/test-payment/:id` → `/staff` → `/bookings/:id/gallery` → `/admin` → `/superadmin`) trong [`client/src/main.jsx`](client/src/main.jsx), [`client/tests/browser/full-journey.test.mjs`](client/tests/browser/full-journey.test.mjs) và [`checks/t14-final/report.md`](checks/t14-final/report.md) (86/86 TAP nodes PASS với kịch bản `Linh`, `Thảo`, `Mai`, `Tuấn`, `Phòng B`, `GS-1024`, `1.800.000đ`/`540.000đ`/`1.260.000đ`, thanh toán thành công & thất bại). Trừ 1 điểm thận trọng cho 2 tiện ích nhỏ ở mục *Phần chưa làm được*. |
+| 2 | Routing, sign-in and shared state | 10 | 10 | `BrowserRouter`, [`AuthContext.jsx`](client/src/context/AuthContext.jsx), `useAuth`, [`ProtectedRoute.jsx`](client/src/components/ProtectedRoute.jsx) và [`authRouting.js`](client/src/utils/authRouting.js) (6/6 PASS). Tự kiểm chứng mở trực tiếp & F5 16 URL × 3 kích thước (48 lượt), 403 cross-role, 404 [`NotFound`](client/src/components/StateViews.jsx), lưu/xóa token & header `Authorization: Bearer` và cập nhật UI tại chỗ không reload trong [`client/tests/browser/routes-states.test.mjs`](client/tests/browser/routes-states.test.mjs) và [`checks/t14-final/routes-states.json`](checks/t14-final/routes-states.json). |
+| 3 | Data from the API: loading, errors, empty lists | 10 | 10 | Không hardcode dữ liệu nghiệp vụ trên các màn chính; mọi dữ liệu lấy từ [`client/src/api/`](client/src/api/client.js) và [`mock/data/seed.mjs`](mock/data/seed.mjs). Kiểm chứng cả 4 chế độ `MOCK_MODE` (`normal`, `slow`, `error`, `empty`) trên 7 màn dữ liệu chính (21 ca), giữ token qua restart mock và bấm **Retry** tải lại không reload trang trong [`checks/t14-final/routes-states.json`](checks/t14-final/routes-states.json). |
+| 4 | Forms | 10 | 10 | Dùng `react-hook-form` cho mọi form luồng chính; mọi control có `<label>` hiển thị, validate client theo contract, map lỗi `400` (`error.fields`) vào từng trường, giữ giá trị nhập khi lỗi, khóa submit chống gửi trùng và kiểm tra định dạng/kích thước JPEG/PNG `<= 5 MiB` trước upload. Kiểm chứng qua 5 file unit test (`npm --prefix client test`, 26/26 PASS) và browser tests. |
+| 5 | The contract and the mock | 15 | 15 | [`docs/api/README.md`](docs/api/README.md) và 9 file tài nguyên (`01-auth.md`–`09-notifications.md`) mô tả đủ field, giới hạn, error shape, ví dụ `http`/`sh` và mục `## Changes`; đã commit trước code frontend (các mốc T03, T04, T05 trước T07–T13). [`mock/server.mjs`](mock/server.mjs) chỉ dùng Node built-in, hỗ trợ 4 `MOCK_MODE`; `node tools/contract-check.mjs --base http://localhost:3001` đạt **121/121 ví dụ / 33/33 endpoint** và `mock/tests/*.test.mjs` đạt **24/24 PASS**. |
+| 6 | Responsive, semantic, valid | 5 | 4 | 111 phép đo ở `360px`, `768px`, `1280px` đạt 0 tràn ngang, 1 `<h1>` và 1 `<main>` mỗi màn, heading liên tục, nút/link chính ở `360px` cao `>= 44px`, cỡ chữ `>= 16px`, contrast `>= 4.5:1`. Nu HTML Checker cục bộ (26.11.28) trên 125 rendered HTML + `dist/index.html` đạt **0 errors** ([`checks/t14-final/nu-summary.json`](checks/t14-final/nu-summary.json)). Tự trừ 1 điểm do còn 11 cảnh báo `info` lặp lại (`aria-invalid` trên radio và `role="list"` trên `<ul>`) và chưa kiểm tra bằng screen reader. |
+| 7 | The brief and the rules file | 10 | 10 | [`brief.md`](brief.md) lưu đầy đủ nguyên văn các prompt đã giao cho trợ lý AI theo đúng thứ tự PA#3; [`AGENTS.md`](AGENTS.md) cập nhật đầy đủ stack React/Vite/Tailwind/RHF, quy tắc contract-first, bảng tài khoản demo, các bất biến nghiệp vụ và `never` list. |
+| 8 | `AI-LOG.md` | 10 | 10 | [`AI-LOG.md`](AI-LOG.md) có mục `## PA#3` riêng tách biệt với PA#2, ghi rõ từng task với `Tool`, `Request`, `Kept`, `Changed`, `Rejected`; nhiều mục ghi cụ thể lỗi AI phát hiện được và check nào đã bắt (ví dụ race condition `from` khi logout tại T07/T09, tranh chấp cổng 3001 ở T10, `badInput` ngày `2026-02-30` ở T13, lọc danh sách sau hủy G10 ở PR #19, và `Invalid InterceptionId` / `network-boundary` ở T14). |
+| 9 | Commit history | 5 | 5 | Thứ tự commit chuẩn Contract (`T03`/`T04`/`T05`) → Mock (`T06`) → Frontend (`T07`–`T13`) → QA (`T14`) → Tài liệu nộp (`T15`), mỗi task/PR có diff tách bạch, không squash/rewrite history, giữ đúng danh tính Git từng thành viên (`Nguyễn Đức Quân`, `Trần Lê Đức Việt`, `Trần Nhật Trường`). |
 
 ## Phần chưa làm được
 
-Kiểm thử khả năng tiếp cận đã dùng cây accessibility và bàn phím Chromium. Chưa chạy trình đọc màn hình riêng. Trên điện thoại, nút Tạo booking nằm sau toàn bộ hội thoại và phần thông tin điền sẵn, nên cần cuộn để tới thao tác cuối.
-
-## Lần sau
-
-Kiểm tra độ cao nhãn trên tablet và cách lịch tuần được công bố trong cây accessibility ngay khi phát triển từng màn.
+- Chưa thêm nút hiện/ẩn mật khẩu ở màn `/login` và chưa hỗ trợ lọc catalogue theo tham số `?serviceId=` trên `/` (tất cả 3 dịch vụ, gói chụp, extras, ảnh mẫu và reviews vẫn hiển thị đầy đủ trên `/`).
+- Kết quả Nu HTML Checker có **0 errors** nhưng còn **11 cảnh báo `info`** (`aria-invalid` trên nhóm radio và `role="list"` dư thừa trên thẻ `<ul>`), và nhóm chưa kiểm thử thực tế trên phần mềm đọc màn hình (screen reader) riêng.
+- Chức năng gửi email nhắc lịch và cổng thanh toán ngoài chỉ mô phỏng qua API mock và `/test-payment/:id` theo phạm vi PA#3 (sẽ thay bằng backend Express ở PA#4).

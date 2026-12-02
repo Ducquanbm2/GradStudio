@@ -1,0 +1,810 @@
+{
+  "source": "G8 rollback candidate: T07 baseline lock, G8 removed",
+  "checks": [
+    {
+      "case": "normal login restores full intended URL",
+      "pass": true,
+      "snapshot": {
+        "path": "/staff",
+        "search": "?source=rereview",
+        "hash": "#details",
+        "text": "GradStudio\nCông việc của tôi\nMai · Nhân sự\nĐăng xuất\n\nKHU VỰC NHÂN SỰ\n\nCông việc của tôi\n\nDanh sách công việc được giao cho nhân sự sẽ được tích hợp tại đây.\n\nGradStudio\nStudio ảnh tốt nghiệp và chân dung",
+        "headingCount": 1,
+        "mainCount": 1,
+        "viewport": 360,
+        "width": 360,
+        "buttons": [
+          {
+            "text": "Đăng xuất",
+            "disabled": false,
+            "height": 44
+          }
+        ]
+      }
+    },
+    {
+      "case": "G8 rollback restores the T07 staff placeholder",
+      "pass": true,
+      "snapshot": {
+        "path": "/staff",
+        "search": "?source=rereview",
+        "hash": "#details",
+        "text": "GradStudio\nCông việc của tôi\nMai · Nhân sự\nĐăng xuất\n\nKHU VỰC NHÂN SỰ\n\nCông việc của tôi\n\nDanh sách công việc được giao cho nhân sự sẽ được tích hợp tại đây.\n\nGradStudio\nStudio ảnh tốt nghiệp và chân dung",
+        "headingCount": 1,
+        "mainCount": 1,
+        "viewport": 360,
+        "width": 360,
+        "buttons": [
+          {
+            "text": "Đăng xuất",
+            "disabled": false,
+            "height": 44
+          }
+        ]
+      }
+    },
+    {
+      "case": "500 preserves protected route and shows Retry without protected contents",
+      "pass": true,
+      "snapshot": {
+        "path": "/staff",
+        "search": "?source=rereview",
+        "hash": "#details",
+        "text": "GradStudio\nLỗi xác minh phiên\nThử lại\nĐăng xuất\nĐã xảy ra lỗi\n\nMock đang mô phỏng lỗi hệ thống.\n\nThử lại\nGradStudio\nStudio ảnh tốt nghiệp và chân dung",
+        "headingCount": 1,
+        "mainCount": 1,
+        "viewport": 360,
+        "width": 360,
+        "buttons": [
+          {
+            "text": "Thử lại",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Đăng xuất",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Thử lại",
+            "disabled": false,
+            "height": 44
+          }
+        ]
+      }
+    },
+    {
+      "case": "Retry 500 restores same session without login or document reload",
+      "pass": true,
+      "snapshot": {
+        "path": "/staff",
+        "search": "?source=rereview",
+        "hash": "#details",
+        "text": "GradStudio\nCông việc của tôi\nMai · Nhân sự\nĐăng xuất\n\nKHU VỰC NHÂN SỰ\n\nCông việc của tôi\n\nDanh sách công việc được giao cho nhân sự sẽ được tích hợp tại đây.\n\nGradStudio\nStudio ảnh tốt nghiệp và chân dung",
+        "headingCount": 1,
+        "mainCount": 1,
+        "viewport": 360,
+        "width": 360,
+        "buttons": [
+          {
+            "text": "Đăng xuất",
+            "disabled": false,
+            "height": 44
+          }
+        ]
+      }
+    },
+    {
+      "case": "SPA navigation does not reissue auth/me",
+      "pass": true,
+      "snapshot": {
+        "path": "/staff",
+        "search": "",
+        "hash": "",
+        "text": "GradStudio\nCông việc của tôi\nMai · Nhân sự\nĐăng xuất\n\nKHU VỰC NHÂN SỰ\n\nCông việc của tôi\n\nDanh sách công việc được giao cho nhân sự sẽ được tích hợp tại đây.\n\nGradStudio\nStudio ảnh tốt nghiệp và chân dung",
+        "headingCount": 1,
+        "mainCount": 1,
+        "viewport": 360,
+        "width": 360,
+        "buttons": [
+          {
+            "text": "Đăng xuất",
+            "disabled": false,
+            "height": 44
+          }
+        ]
+      }
+    },
+    {
+      "case": "public F5 500 has header Retry",
+      "pass": true,
+      "snapshot": {
+        "path": "/",
+        "search": "",
+        "hash": "",
+        "text": "GradStudio\nLỗi xác minh phiên\nThử lại\nĐăng xuất\n\nSTUDIO ẢNH TỐT NGHIỆP VÀ CHÂN DUNG\n\nLưu ngày tốt nghiệp\ntheo cách của bạn\n\nChọn gói chụp của GradStudio rồi hỏi studio về giờ chụp phù hợp. Mọi thỏa thuận được ghi lại trong cùng một cuộc trò chuyện.\n\nGóc studio · Ảnh minh họa\n\nGÓI CHỤP\n\nDịch vụ chụp ảnh\n\nGiá tham khảo theo từng gói.\n\nKỷ yếu lớp\n\nMột bộ ảnh chung để cả lớp lưu lại những năm tháng bên nhau.\n\nTừ 350.000đ/người\n\nTốt nghiệp\n\nẢnh tốt nghiệp cá nhân với lịch make-up và buổi chụp rõ ràng.\n\nTừ 1.800.000đ\n\nChân dung/CV\n\nẢnh chân dung dùng cho CV, hồ sơ nghề nghiệp hoặc portfolio.\n\nTừ 690.000đ\n\nTư vấn với GradStudio\n\nĐang tư vấn\n\nL\n\nLinh\n09:18\n\nGói tốt nghiệp có makeup còn lịch 24/10 lúc 09:00 không?\n\nG\n\nGradStudio\n09:20\n\nĐể mình kiểm tra lịch make-up, thợ chụp và phòng cho bạn nhé.\n\nTin nhắn mới\nGửi tin nhắn\n\nTính năng gửi tin nhắn chưa khả dụng trong bản mẫu.\n\nAdmin studio · Mở hội thoại của Linh\nTừ tư vấn đến giữ lịch\n1\nChọn gói và hỏi studio\n\nXem giá tham khảo rồi trao đổi về gói chụp, make-up và giờ mong muốn.\n\n2\nThống nhất giờ trong chat\n\nStudio kiểm tra lịch nhân sự và phòng trước khi đề xuất giờ chụp.\n\n3\nĐặt cọc để giữ lịch\n\nLịch được giữ sau khi thanh toán cọc thành công và hệ thống kiểm tra lại tài nguyên.\n\nGradStudio\nStudio ảnh tốt nghiệp và chân dung",
+        "headingCount": 1,
+        "mainCount": 1,
+        "viewport": 360,
+        "width": 345,
+        "buttons": [
+          {
+            "text": "Thử lại",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Đăng xuất",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Gửi tin nhắn",
+            "disabled": true,
+            "height": 44
+          }
+        ]
+      }
+    },
+    {
+      "case": "public Retry restores session",
+      "pass": true,
+      "snapshot": {
+        "path": "/",
+        "search": "",
+        "hash": "",
+        "text": "GradStudio\nCông việc của tôi\nMai · Nhân sự\nĐăng xuất\n\nSTUDIO ẢNH TỐT NGHIỆP VÀ CHÂN DUNG\n\nLưu ngày tốt nghiệp\ntheo cách của bạn\n\nChọn gói chụp của GradStudio rồi hỏi studio về giờ chụp phù hợp. Mọi thỏa thuận được ghi lại trong cùng một cuộc trò chuyện.\n\nGóc studio · Ảnh minh họa\n\nGÓI CHỤP\n\nDịch vụ chụp ảnh\n\nGiá tham khảo theo từng gói.\n\nKỷ yếu lớp\n\nMột bộ ảnh chung để cả lớp lưu lại những năm tháng bên nhau.\n\nTừ 350.000đ/người\n\nTốt nghiệp\n\nẢnh tốt nghiệp cá nhân với lịch make-up và buổi chụp rõ ràng.\n\nTừ 1.800.000đ\n\nChân dung/CV\n\nẢnh chân dung dùng cho CV, hồ sơ nghề nghiệp hoặc portfolio.\n\nTừ 690.000đ\n\nTư vấn với GradStudio\n\nĐang tư vấn\n\nL\n\nLinh\n09:18\n\nGói tốt nghiệp có makeup còn lịch 24/10 lúc 09:00 không?\n\nG\n\nGradStudio\n09:20\n\nĐể mình kiểm tra lịch make-up, thợ chụp và phòng cho bạn nhé.\n\nTin nhắn mới\nGửi tin nhắn\n\nTính năng gửi tin nhắn chưa khả dụng trong bản mẫu.\n\nAdmin studio · Mở hội thoại của Linh\nTừ tư vấn đến giữ lịch\n1\nChọn gói và hỏi studio\n\nXem giá tham khảo rồi trao đổi về gói chụp, make-up và giờ mong muốn.\n\n2\nThống nhất giờ trong chat\n\nStudio kiểm tra lịch nhân sự và phòng trước khi đề xuất giờ chụp.\n\n3\nĐặt cọc để giữ lịch\n\nLịch được giữ sau khi thanh toán cọc thành công và hệ thống kiểm tra lại tài nguyên.\n\nGradStudio\nStudio ảnh tốt nghiệp và chân dung",
+        "headingCount": 1,
+        "mainCount": 1,
+        "viewport": 360,
+        "width": 345,
+        "buttons": [
+          {
+            "text": "Đăng xuất",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Gửi tin nhắn",
+            "disabled": true,
+            "height": 44
+          }
+        ]
+      }
+    },
+    {
+      "case": "network error blocks protected content and offers Retry",
+      "pass": true,
+      "snapshot": {
+        "path": "/staff",
+        "search": "",
+        "hash": "",
+        "text": "GradStudio\nLỗi xác minh phiên\nThử lại\nĐăng xuất\nĐã xảy ra lỗi\n\nKhông thể kết nối máy chủ để xác minh phiên đăng nhập.\n\nThử lại\nGradStudio\nStudio ảnh tốt nghiệp và chân dung",
+        "headingCount": 1,
+        "mainCount": 1,
+        "viewport": 360,
+        "width": 360,
+        "buttons": [
+          {
+            "text": "Thử lại",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Đăng xuất",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Thử lại",
+            "disabled": false,
+            "height": 44
+          }
+        ]
+      }
+    },
+    {
+      "case": "network Retry retains same session",
+      "pass": true,
+      "snapshot": {
+        "path": "/staff",
+        "search": "",
+        "hash": "",
+        "text": "GradStudio\nCông việc của tôi\nMai · Nhân sự\nĐăng xuất\n\nKHU VỰC NHÂN SỰ\n\nCông việc của tôi\n\nDanh sách công việc được giao cho nhân sự sẽ được tích hợp tại đây.\n\nGradStudio\nStudio ảnh tốt nghiệp và chân dung",
+        "headingCount": 1,
+        "mainCount": 1,
+        "viewport": 360,
+        "width": 360,
+        "buttons": [
+          {
+            "text": "Đăng xuất",
+            "disabled": false,
+            "height": 44
+          }
+        ]
+      }
+    },
+    {
+      "case": "401 invalidates session and returns login",
+      "pass": true,
+      "snapshot": {
+        "path": "/login",
+        "search": "",
+        "hash": "",
+        "text": "GradStudio\nĐăng nhập\n\nGRADSTUDIO\n\nĐăng nhập\n\nĐăng nhập để tiếp tục theo đúng vai trò của bạn.\n\nEmail\nMật khẩu\nĐăng nhập\nGradStudio\nStudio ảnh tốt nghiệp và chân dung",
+        "headingCount": 1,
+        "mainCount": 1,
+        "viewport": 360,
+        "width": 360,
+        "buttons": [
+          {
+            "text": "Đăng nhập",
+            "disabled": false,
+            "height": 44
+          }
+        ]
+      }
+    },
+    {
+      "case": "401 cleared persistence; F5 stays logged out",
+      "pass": true,
+      "snapshot": {
+        "path": "/login",
+        "search": "",
+        "hash": "",
+        "text": "GradStudio\nĐăng nhập\n\nGRADSTUDIO\n\nĐăng nhập\n\nĐăng nhập để tiếp tục theo đúng vai trò của bạn.\n\nEmail\nMật khẩu\nĐăng nhập\nGradStudio\nStudio ảnh tốt nghiệp và chân dung",
+        "headingCount": 1,
+        "mainCount": 1,
+        "viewport": 360,
+        "width": 360,
+        "buttons": [
+          {
+            "text": "Đăng nhập",
+            "disabled": false,
+            "height": 44
+          }
+        ]
+      }
+    },
+    {
+      "case": "login stays authenticated in error mode",
+      "pass": true,
+      "snapshot": {
+        "path": "/staff",
+        "search": "",
+        "hash": "",
+        "text": "GradStudio\nCông việc của tôi\nMai · Nhân sự\nĐăng xuất\n\nKHU VỰC NHÂN SỰ\n\nCông việc của tôi\n\nDanh sách công việc được giao cho nhân sự sẽ được tích hợp tại đây.\n\nGradStudio\nStudio ảnh tốt nghiệp và chân dung",
+        "headingCount": 1,
+        "mainCount": 1,
+        "viewport": 360,
+        "width": 360,
+        "buttons": [
+          {
+            "text": "Đăng xuất",
+            "disabled": false,
+            "height": 44
+          }
+        ]
+      }
+    },
+    {
+      "case": "logout 500 clears session without unhandled rejection",
+      "pass": true,
+      "snapshot": {
+        "path": "/login",
+        "search": "",
+        "hash": "",
+        "text": "GradStudio\nĐăng nhập\n\nGRADSTUDIO\n\nĐăng nhập\n\nĐăng nhập để tiếp tục theo đúng vai trò của bạn.\n\nEmail\nMật khẩu\nĐăng nhập\nGradStudio\nStudio ảnh tốt nghiệp và chân dung",
+        "headingCount": 1,
+        "mainCount": 1,
+        "viewport": 360,
+        "width": 360,
+        "buttons": [
+          {
+            "text": "Đăng nhập",
+            "disabled": false,
+            "height": 44
+          }
+        ]
+      }
+    },
+    {
+      "case": "404 exactly one main landmark",
+      "pass": true,
+      "snapshot": {
+        "path": "/not-found-review",
+        "search": "",
+        "hash": "",
+        "text": "GradStudio\nCông việc của tôi\nMai · Nhân sự\nĐăng xuất\n\n404\n\nKhông tìm thấy trang\n\nĐường dẫn bạn mở không tồn tại hoặc đã được thay đổi.\n\nVề trang chủ\nGradStudio\nStudio ảnh tốt nghiệp và chân dung",
+        "headingCount": 1,
+        "mainCount": 1,
+        "viewport": 360,
+        "width": 360,
+        "buttons": [
+          {
+            "text": "Đăng xuất",
+            "disabled": false,
+            "height": 44
+          }
+        ]
+      }
+    },
+    {
+      "case": "normal linh landing width 360",
+      "pass": true,
+      "snapshot": {
+        "path": "/review",
+        "search": "",
+        "hash": "",
+        "text": "GradStudio\nLịch chụp của tôi\nLinh · Khách hàng\nĐăng xuất\n\nLỊCH HẸN CỦA LINH\n\nLịch chụp của tôi\n\nXem lại giờ make-up, giờ chụp và số tiền cọc của lịch đã thống nhất với studio.\n\nLịch tuần\n\nNgày đã thống nhất · Thứ Bảy, 24/10/2026\n\nT2\n19\nT3\n20\nT4\n21\nT5\n22\nT6\n23\nT7\n24\nCN\n25\nCác mốc trong ngày chụp\n\n09:00\n\nGiờ yêu cầu ban đầu · Đã thay bằng giờ chiều\n\n13:00–14:00\n\nMake-up với Mai\n\n14:00–16:00\n\nChụp ảnh với Tuấn tại Phòng B\n\nGS-1024\n\nGói Tốt nghiệp Premium\n\nĐã thống nhất lịch · Chờ cọc 30%\n\nTốt nghiệp cá nhân · 2 giờ · 30 ảnh chỉnh\n\nGiá gói\n1.800.000đ\nCọc 30%\n540.000đ\nCòn lại 70%\n1.260.000đ\n\nBooking đang chờ cọc. Lịch được giữ sau khi thanh toán cọc thành công và hệ thống kiểm tra lại tài nguyên.\n\nThanh toán cọc 30%\n\nThanh toán trực tuyến chưa khả dụng trong bản mẫu.\n\nGradStudio\nStudio ảnh tốt nghiệp và chân dung",
+        "headingCount": 1,
+        "mainCount": 1,
+        "viewport": 360,
+        "width": 345,
+        "buttons": [
+          {
+            "text": "Đăng xuất",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Thanh toán cọc 30%",
+            "disabled": true,
+            "height": 44
+          }
+        ]
+      }
+    },
+    {
+      "case": "normal linh landing width 768",
+      "pass": true,
+      "snapshot": {
+        "path": "/review",
+        "search": "",
+        "hash": "",
+        "text": "GradStudio\nLịch chụp của tôi\nLinh · Khách hàng\nĐăng xuất\n\nLỊCH HẸN CỦA LINH\n\nLịch chụp của tôi\n\nXem lại giờ make-up, giờ chụp và số tiền cọc của lịch đã thống nhất với studio.\n\nLịch tuần\n\nNgày đã thống nhất · Thứ Bảy, 24/10/2026\n\nT2\n19\nT3\n20\nT4\n21\nT5\n22\nT6\n23\nT7\n24\nCN\n25\nCác mốc trong ngày chụp\n\n09:00\n\nGiờ yêu cầu ban đầu · Đã thay bằng giờ chiều\n\n13:00–14:00\n\nMake-up với Mai\n\n14:00–16:00\n\nChụp ảnh với Tuấn tại Phòng B\n\nGS-1024\n\nGói Tốt nghiệp Premium\n\nĐã thống nhất lịch · Chờ cọc 30%\n\nTốt nghiệp cá nhân · 2 giờ · 30 ảnh chỉnh\n\nGiá gói\n1.800.000đ\nCọc 30%\n540.000đ\nCòn lại 70%\n1.260.000đ\n\nBooking đang chờ cọc. Lịch được giữ sau khi thanh toán cọc thành công và hệ thống kiểm tra lại tài nguyên.\n\nThanh toán cọc 30%\n\nThanh toán trực tuyến chưa khả dụng trong bản mẫu.\n\nGradStudio\nStudio ảnh tốt nghiệp và chân dung",
+        "headingCount": 1,
+        "mainCount": 1,
+        "viewport": 768,
+        "width": 753,
+        "buttons": [
+          {
+            "text": "Đăng xuất",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Thanh toán cọc 30%",
+            "disabled": true,
+            "height": 44
+          }
+        ]
+      }
+    },
+    {
+      "case": "normal linh landing width 1280",
+      "pass": true,
+      "snapshot": {
+        "path": "/review",
+        "search": "",
+        "hash": "",
+        "text": "GradStudio\nLịch chụp của tôi\nLinh · Khách hàng\nĐăng xuất\n\nLỊCH HẸN CỦA LINH\n\nLịch chụp của tôi\n\nXem lại giờ make-up, giờ chụp và số tiền cọc của lịch đã thống nhất với studio.\n\nLịch tuần\n\nNgày đã thống nhất · Thứ Bảy, 24/10/2026\n\nT2\n19\nT3\n20\nT4\n21\nT5\n22\nT6\n23\nT7\n24\nCN\n25\nCác mốc trong ngày chụp\n\n09:00\n\nGiờ yêu cầu ban đầu · Đã thay bằng giờ chiều\n\n13:00–14:00\n\nMake-up với Mai\n\n14:00–16:00\n\nChụp ảnh với Tuấn tại Phòng B\n\nGS-1024\n\nGói Tốt nghiệp Premium\n\nĐã thống nhất lịch · Chờ cọc 30%\n\nTốt nghiệp cá nhân · 2 giờ · 30 ảnh chỉnh\n\nGiá gói\n1.800.000đ\nCọc 30%\n540.000đ\nCòn lại 70%\n1.260.000đ\n\nBooking đang chờ cọc. Lịch được giữ sau khi thanh toán cọc thành công và hệ thống kiểm tra lại tài nguyên.\n\nThanh toán cọc 30%\n\nThanh toán trực tuyến chưa khả dụng trong bản mẫu.\n\nGradStudio\nStudio ảnh tốt nghiệp và chân dung",
+        "headingCount": 1,
+        "mainCount": 1,
+        "viewport": 1280,
+        "width": 1265,
+        "buttons": [
+          {
+            "text": "Đăng xuất",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Thanh toán cọc 30%",
+            "disabled": true,
+            "height": 44
+          }
+        ]
+      }
+    },
+    {
+      "case": "normal thao landing width 360",
+      "pass": true,
+      "snapshot": {
+        "path": "/advice",
+        "search": "",
+        "hash": "",
+        "text": "GradStudio\nTư vấn và lịch\nKhu vực Admin\nThảo · Admin\nĐăng xuất\n\nĐIỀU PHỐI STUDIO\n\nTư vấn và lịch tài nguyên\n\nThảo xem giờ đã thống nhất với Linh trước khi tạo booking chờ cọc.\n\nThứ Bảy, 24/10/2026\n\nLịch tài nguyên\n\n09:00 · Trùng lịch\nMai bận 08:00–12:00. Khung giờ yêu cầu không đủ người làm make-up.\n\n13:00–14:00 · Make-up\n\nMai có lịch trống.\n\n14:00–16:00 · Chụp ảnh\n\nTuấn và Phòng B có lịch trống.\n\nGiờ đề xuất\n14:00 đã chọn\n\nMake-up từ 13:00. Linh đã đồng ý trong chat.\n\n15:00\n\nKhung giờ thay thế trong danh sách đề xuất.\n\nDanh sách hội thoại\nL\n\nLinh · Đang mở\n\nGói tốt nghiệp có makeup còn lịch 24/10 lúc 09:00 không?\n\nĐã chốt lịch\n\nN\n\nNguyễn Hoàng Minh Châu Anh\n\nLớp mình cần tư vấn gói chụp kỷ yếu kết hợp ảnh tập thể ngoài trời và thuê trang phục.\n\nChưa trả lời\n\nM\n\nMinh Khang\n\nMình muốn hỏi về gói chụp chân dung để làm CV.\n\nĐang tư vấn\n\nHội thoại với Linh\n\nĐã chốt lịch\n\nL\n\nLinh\n09:18\n\nGói tốt nghiệp có makeup còn lịch 24/10 lúc 09:00 không?\n\nG\n\nGradStudio\n09:20\n\nĐể mình kiểm tra lịch make-up, thợ chụp và phòng cho bạn nhé.\n\nT\n\nThảo\n09:24\n\n09:00 bị trùng lịch vì Mai bận 08:00–12:00. Studio đề xuất make-up 13:00–14:00 với Mai, sau đó chụp 14:00–16:00 với Tuấn tại Phòng B.\n\nL\n\nLinh\n09:29\n\nDạ em đồng ý make-up lúc 13:00 và chụp lúc 14:00 ạ.\n\nTin nhắn mới\nGửi tin nhắn\n\nTính năng gửi tin nhắn chưa khả dụng trong bản mẫu.\n\nBooking mới\n\nGS-1024\n\nThông tin điền sẵn từ hội thoại đã chốt với Linh.\n\nKhách hàng\nLinh\nLoại buổi chụp\nTốt nghiệp cá nhân\nGói\nGói Tốt nghiệp Premium · 2 giờ · 30 ảnh chỉnh\nNgày\nThứ Bảy, 24/10/2026\nGiờ chụp\n14:00–16:00\nMake-up\n13:00–14:00 · Mai\nThợ chụp và phòng\nTuấn · Phòng B\nGiá gói\n1.800.000đ\nCọc 30% và phần còn lại\n540.000đ / 1.260.000đ\n\nBooking bắt đầu ở trạng thái Chờ cọc 30%. Linh tiếp tục ở mục Lịch chụp của tôi.\n\nTạo booking\nGradStudio\nStudio ảnh tốt nghiệp và chân dung",
+        "headingCount": 1,
+        "mainCount": 1,
+        "viewport": 360,
+        "width": 345,
+        "buttons": [
+          {
+            "text": "Đăng xuất",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Gửi tin nhắn",
+            "disabled": true,
+            "height": 44
+          }
+        ]
+      }
+    },
+    {
+      "case": "normal thao landing width 768",
+      "pass": true,
+      "snapshot": {
+        "path": "/advice",
+        "search": "",
+        "hash": "",
+        "text": "GradStudio\nTư vấn và lịch\nKhu vực Admin\nThảo · Admin\nĐăng xuất\n\nĐIỀU PHỐI STUDIO\n\nTư vấn và lịch tài nguyên\n\nThảo xem giờ đã thống nhất với Linh trước khi tạo booking chờ cọc.\n\nThứ Bảy, 24/10/2026\n\nLịch tài nguyên\n\n09:00 · Trùng lịch\nMai bận 08:00–12:00. Khung giờ yêu cầu không đủ người làm make-up.\n\n13:00–14:00 · Make-up\n\nMai có lịch trống.\n\n14:00–16:00 · Chụp ảnh\n\nTuấn và Phòng B có lịch trống.\n\nGiờ đề xuất\n14:00 đã chọn\n\nMake-up từ 13:00. Linh đã đồng ý trong chat.\n\n15:00\n\nKhung giờ thay thế trong danh sách đề xuất.\n\nDanh sách hội thoại\nL\n\nLinh · Đang mở\n\nGói tốt nghiệp có makeup còn lịch 24/10 lúc 09:00 không?\n\nĐã chốt lịch\n\nN\n\nNguyễn Hoàng Minh Châu Anh\n\nLớp mình cần tư vấn gói chụp kỷ yếu kết hợp ảnh tập thể ngoài trời và thuê trang phục.\n\nChưa trả lời\n\nM\n\nMinh Khang\n\nMình muốn hỏi về gói chụp chân dung để làm CV.\n\nĐang tư vấn\n\nHội thoại với Linh\n\nĐã chốt lịch\n\nL\n\nLinh\n09:18\n\nGói tốt nghiệp có makeup còn lịch 24/10 lúc 09:00 không?\n\nG\n\nGradStudio\n09:20\n\nĐể mình kiểm tra lịch make-up, thợ chụp và phòng cho bạn nhé.\n\nT\n\nThảo\n09:24\n\n09:00 bị trùng lịch vì Mai bận 08:00–12:00. Studio đề xuất make-up 13:00–14:00 với Mai, sau đó chụp 14:00–16:00 với Tuấn tại Phòng B.\n\nL\n\nLinh\n09:29\n\nDạ em đồng ý make-up lúc 13:00 và chụp lúc 14:00 ạ.\n\nTin nhắn mới\nGửi tin nhắn\n\nTính năng gửi tin nhắn chưa khả dụng trong bản mẫu.\n\nBooking mới\n\nGS-1024\n\nThông tin điền sẵn từ hội thoại đã chốt với Linh.\n\nKhách hàng\nLinh\nLoại buổi chụp\nTốt nghiệp cá nhân\nGói\nGói Tốt nghiệp Premium · 2 giờ · 30 ảnh chỉnh\nNgày\nThứ Bảy, 24/10/2026\nGiờ chụp\n14:00–16:00\nMake-up\n13:00–14:00 · Mai\nThợ chụp và phòng\nTuấn · Phòng B\nGiá gói\n1.800.000đ\nCọc 30% và phần còn lại\n540.000đ / 1.260.000đ\n\nBooking bắt đầu ở trạng thái Chờ cọc 30%. Linh tiếp tục ở mục Lịch chụp của tôi.\n\nTạo booking\nGradStudio\nStudio ảnh tốt nghiệp và chân dung",
+        "headingCount": 1,
+        "mainCount": 1,
+        "viewport": 768,
+        "width": 753,
+        "buttons": [
+          {
+            "text": "Đăng xuất",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Gửi tin nhắn",
+            "disabled": true,
+            "height": 44
+          }
+        ]
+      }
+    },
+    {
+      "case": "normal thao landing width 1280",
+      "pass": true,
+      "snapshot": {
+        "path": "/advice",
+        "search": "",
+        "hash": "",
+        "text": "GradStudio\nTư vấn và lịch\nKhu vực Admin\nThảo · Admin\nĐăng xuất\n\nĐIỀU PHỐI STUDIO\n\nTư vấn và lịch tài nguyên\n\nThảo xem giờ đã thống nhất với Linh trước khi tạo booking chờ cọc.\n\nThứ Bảy, 24/10/2026\n\nLịch tài nguyên\n\n09:00 · Trùng lịch\nMai bận 08:00–12:00. Khung giờ yêu cầu không đủ người làm make-up.\n\n13:00–14:00 · Make-up\n\nMai có lịch trống.\n\n14:00–16:00 · Chụp ảnh\n\nTuấn và Phòng B có lịch trống.\n\nGiờ đề xuất\n14:00 đã chọn\n\nMake-up từ 13:00. Linh đã đồng ý trong chat.\n\n15:00\n\nKhung giờ thay thế trong danh sách đề xuất.\n\nDanh sách hội thoại\nL\n\nLinh · Đang mở\n\nGói tốt nghiệp có makeup còn lịch 24/10 lúc 09:00 không?\n\nĐã chốt lịch\n\nN\n\nNguyễn Hoàng Minh Châu Anh\n\nLớp mình cần tư vấn gói chụp kỷ yếu kết hợp ảnh tập thể ngoài trời và thuê trang phục.\n\nChưa trả lời\n\nM\n\nMinh Khang\n\nMình muốn hỏi về gói chụp chân dung để làm CV.\n\nĐang tư vấn\n\nHội thoại với Linh\n\nĐã chốt lịch\n\nL\n\nLinh\n09:18\n\nGói tốt nghiệp có makeup còn lịch 24/10 lúc 09:00 không?\n\nG\n\nGradStudio\n09:20\n\nĐể mình kiểm tra lịch make-up, thợ chụp và phòng cho bạn nhé.\n\nT\n\nThảo\n09:24\n\n09:00 bị trùng lịch vì Mai bận 08:00–12:00. Studio đề xuất make-up 13:00–14:00 với Mai, sau đó chụp 14:00–16:00 với Tuấn tại Phòng B.\n\nL\n\nLinh\n09:29\n\nDạ em đồng ý make-up lúc 13:00 và chụp lúc 14:00 ạ.\n\nTin nhắn mới\nGửi tin nhắn\n\nTính năng gửi tin nhắn chưa khả dụng trong bản mẫu.\n\nBooking mới\n\nGS-1024\n\nThông tin điền sẵn từ hội thoại đã chốt với Linh.\n\nKhách hàng\nLinh\nLoại buổi chụp\nTốt nghiệp cá nhân\nGói\nGói Tốt nghiệp Premium · 2 giờ · 30 ảnh chỉnh\nNgày\nThứ Bảy, 24/10/2026\nGiờ chụp\n14:00–16:00\nMake-up\n13:00–14:00 · Mai\nThợ chụp và phòng\nTuấn · Phòng B\nGiá gói\n1.800.000đ\nCọc 30% và phần còn lại\n540.000đ / 1.260.000đ\n\nBooking bắt đầu ở trạng thái Chờ cọc 30%. Linh tiếp tục ở mục Lịch chụp của tôi.\n\nTạo booking\nGradStudio\nStudio ảnh tốt nghiệp và chân dung",
+        "headingCount": 1,
+        "mainCount": 1,
+        "viewport": 1280,
+        "width": 1265,
+        "buttons": [
+          {
+            "text": "Đăng xuất",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Gửi tin nhắn",
+            "disabled": true,
+            "height": 44
+          }
+        ]
+      }
+    },
+    {
+      "case": "normal mai landing width 360",
+      "pass": true,
+      "snapshot": {
+        "path": "/staff",
+        "search": "",
+        "hash": "",
+        "text": "GradStudio\nCông việc của tôi\nMai · Nhân sự\nĐăng xuất\n\nKHU VỰC NHÂN SỰ\n\nCông việc của tôi\n\nDanh sách công việc được giao cho nhân sự sẽ được tích hợp tại đây.\n\nGradStudio\nStudio ảnh tốt nghiệp và chân dung",
+        "headingCount": 1,
+        "mainCount": 1,
+        "viewport": 360,
+        "width": 360,
+        "buttons": [
+          {
+            "text": "Đăng xuất",
+            "disabled": false,
+            "height": 44
+          }
+        ]
+      }
+    },
+    {
+      "case": "normal mai landing width 768",
+      "pass": true,
+      "snapshot": {
+        "path": "/staff",
+        "search": "",
+        "hash": "",
+        "text": "GradStudio\nCông việc của tôi\nMai · Nhân sự\nĐăng xuất\n\nKHU VỰC NHÂN SỰ\n\nCông việc của tôi\n\nDanh sách công việc được giao cho nhân sự sẽ được tích hợp tại đây.\n\nGradStudio\nStudio ảnh tốt nghiệp và chân dung",
+        "headingCount": 1,
+        "mainCount": 1,
+        "viewport": 768,
+        "width": 768,
+        "buttons": [
+          {
+            "text": "Đăng xuất",
+            "disabled": false,
+            "height": 44
+          }
+        ]
+      }
+    },
+    {
+      "case": "normal mai landing width 1280",
+      "pass": true,
+      "snapshot": {
+        "path": "/staff",
+        "search": "",
+        "hash": "",
+        "text": "GradStudio\nCông việc của tôi\nMai · Nhân sự\nĐăng xuất\n\nKHU VỰC NHÂN SỰ\n\nCông việc của tôi\n\nDanh sách công việc được giao cho nhân sự sẽ được tích hợp tại đây.\n\nGradStudio\nStudio ảnh tốt nghiệp và chân dung",
+        "headingCount": 1,
+        "mainCount": 1,
+        "viewport": 1280,
+        "width": 1280,
+        "buttons": [
+          {
+            "text": "Đăng xuất",
+            "disabled": false,
+            "height": 44
+          }
+        ]
+      }
+    },
+    {
+      "case": "wrong role denied",
+      "pass": true,
+      "snapshot": {
+        "path": "/admin",
+        "search": "",
+        "hash": "",
+        "text": "GradStudio\nCông việc của tôi\nMai · Nhân sự\nĐăng xuất\n\n403\n\nKhông có quyền truy cập\n\nTài khoản hiện tại không được phép mở khu vực này.\n\nVề khu vực của tôi\nGradStudio\nStudio ảnh tốt nghiệp và chân dung",
+        "headingCount": 1,
+        "mainCount": 1,
+        "viewport": 1280,
+        "width": 1280,
+        "buttons": [
+          {
+            "text": "Đăng xuất",
+            "disabled": false,
+            "height": 44
+          }
+        ]
+      }
+    },
+    {
+      "case": "normal superadmin landing width 360",
+      "pass": true,
+      "snapshot": {
+        "path": "/superadmin",
+        "search": "",
+        "hash": "",
+        "text": "GradStudio\nQuản trị hệ thống\nQuản trị viên cấp cao · Quản trị viên cấp cao\nĐăng xuất\n\nQUẢN TRỊ HỆ THỐNG\n\nCấu hình hệ thống\n\nQuản lý tài khoản Admin và cài đặt hệ thống sẽ được tích hợp tại đây.\n\nGradStudio\nStudio ảnh tốt nghiệp và chân dung",
+        "headingCount": 1,
+        "mainCount": 1,
+        "viewport": 360,
+        "width": 360,
+        "buttons": [
+          {
+            "text": "Đăng xuất",
+            "disabled": false,
+            "height": 44
+          }
+        ]
+      }
+    },
+    {
+      "case": "normal superadmin landing width 768",
+      "pass": true,
+      "snapshot": {
+        "path": "/superadmin",
+        "search": "",
+        "hash": "",
+        "text": "GradStudio\nQuản trị hệ thống\nQuản trị viên cấp cao · Quản trị viên cấp cao\nĐăng xuất\n\nQUẢN TRỊ HỆ THỐNG\n\nCấu hình hệ thống\n\nQuản lý tài khoản Admin và cài đặt hệ thống sẽ được tích hợp tại đây.\n\nGradStudio\nStudio ảnh tốt nghiệp và chân dung",
+        "headingCount": 1,
+        "mainCount": 1,
+        "viewport": 768,
+        "width": 768,
+        "buttons": [
+          {
+            "text": "Đăng xuất",
+            "disabled": false,
+            "height": 44
+          }
+        ]
+      }
+    },
+    {
+      "case": "normal superadmin landing width 1280",
+      "pass": true,
+      "snapshot": {
+        "path": "/superadmin",
+        "search": "",
+        "hash": "",
+        "text": "GradStudio\nQuản trị hệ thống\nQuản trị viên cấp cao · Quản trị viên cấp cao\nĐăng xuất\n\nQUẢN TRỊ HỆ THỐNG\n\nCấu hình hệ thống\n\nQuản lý tài khoản Admin và cài đặt hệ thống sẽ được tích hợp tại đây.\n\nGradStudio\nStudio ảnh tốt nghiệp và chân dung",
+        "headingCount": 1,
+        "mainCount": 1,
+        "viewport": 1280,
+        "width": 1280,
+        "buttons": [
+          {
+            "text": "Đăng xuất",
+            "disabled": false,
+            "height": 44
+          }
+        ]
+      }
+    },
+    {
+      "case": "slow login prevents duplicate submit",
+      "pass": true,
+      "snapshot": {
+        "path": "/login",
+        "search": "",
+        "hash": "",
+        "text": "GradStudio\nĐăng nhập\n\nGRADSTUDIO\n\nĐăng nhập\n\nĐăng nhập để tiếp tục theo đúng vai trò của bạn.\n\nEmail\nMật khẩu\nĐang đăng nhập…\nGradStudio\nStudio ảnh tốt nghiệp và chân dung",
+        "headingCount": 1,
+        "mainCount": 1,
+        "viewport": 1280,
+        "width": 1280,
+        "buttons": [
+          {
+            "text": "Đang đăng nhập…",
+            "disabled": true,
+            "height": 44
+          }
+        ]
+      }
+    },
+    {
+      "case": "empty login retains user object",
+      "pass": true,
+      "snapshot": {
+        "path": "/staff",
+        "search": "",
+        "hash": "",
+        "text": "GradStudio\nCông việc của tôi\nMai · Nhân sự\nĐăng xuất\n\nKHU VỰC NHÂN SỰ\n\nCông việc của tôi\n\nDanh sách công việc được giao cho nhân sự sẽ được tích hợp tại đây.\n\nGradStudio\nStudio ảnh tốt nghiệp và chân dung",
+        "headingCount": 1,
+        "mainCount": 1,
+        "viewport": 1280,
+        "width": 1280,
+        "buttons": [
+          {
+            "text": "Đăng xuất",
+            "disabled": false,
+            "height": 44
+          }
+        ]
+      }
+    }
+  ],
+  "observations": [
+    {
+      "path": "/api/auth/login",
+      "status": 200
+    },
+    {
+      "path": "/api/auth/me",
+      "status": 500
+    },
+    {
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "path": "/api/auth/me",
+      "status": 500
+    },
+    {
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "path": "/api/auth/me",
+      "status": 401
+    },
+    {
+      "path": "/api/auth/login",
+      "status": 200
+    },
+    {
+      "path": "/api/auth/logout",
+      "status": 500
+    },
+    {
+      "path": "/api/auth/login",
+      "status": 200
+    },
+    {
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "path": "/api/auth/logout",
+      "status": 200
+    },
+    {
+      "path": "/api/auth/login",
+      "status": 200
+    },
+    {
+      "path": "/api/auth/logout",
+      "status": 200
+    },
+    {
+      "path": "/api/auth/login",
+      "status": 200
+    },
+    {
+      "path": "/api/auth/logout",
+      "status": 200
+    },
+    {
+      "path": "/api/auth/login",
+      "status": 200
+    },
+    {
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "path": "/api/auth/logout",
+      "status": 200
+    },
+    {
+      "path": "/api/auth/login",
+      "status": 200
+    },
+    {
+      "path": "/api/auth/logout",
+      "status": 200
+    },
+    {
+      "path": "/api/auth/login",
+      "status": 200
+    },
+    {
+      "path": "/api/auth/logout",
+      "status": 200
+    },
+    {
+      "path": "/api/auth/login",
+      "status": 200
+    }
+  ],
+  "completed": true,
+  "errors": [],
+  "requests": [
+    "POST /api/auth/login 200",
+    "GET /api/auth/me 500",
+    "GET /api/auth/me 200",
+    "GET /api/auth/me 500",
+    "GET /api/auth/me 200",
+    "GET /api/auth/me 200",
+    "GET /api/auth/me 200",
+    "POST /api/auth/login 200",
+    "POST /api/auth/logout 500",
+    "POST /api/auth/login 200",
+    "GET /api/auth/me 200",
+    "POST /api/auth/logout 200",
+    "POST /api/auth/login 200",
+    "POST /api/auth/logout 200",
+    "POST /api/auth/login 200",
+    "POST /api/auth/logout 200",
+    "POST /api/auth/login 200",
+    "GET /api/auth/me 200",
+    "POST /api/auth/logout 200",
+    "POST /api/auth/login 200",
+    "POST /api/auth/logout 200",
+    "POST /api/auth/login 200",
+    "POST /api/auth/logout 200",
+    "POST /api/auth/login 200"
+  ],
+  "documentNavigations": 23
+}

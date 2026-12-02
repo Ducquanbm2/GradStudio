@@ -1,0 +1,23 @@
+{
+  "date": "2026-11-29",
+  "sourceCommit": "da1715cfa35a9e2853c8157ec79dcf8b8a7b1b65",
+  "mockMode": "normal",
+  "preview": "http://127.0.0.1:4173",
+  "checks": [
+    {
+      "path": "/api/catalogue",
+      "status": 200,
+      "packageId": "pkg-grad-premium"
+    },
+    {
+      "path": "/api/mock-assets/studio.webp",
+      "status": 200,
+      "contentType": "image/webp"
+    }
+  ],
+  "requests": [
+    "GET /api/catalogue 200",
+    "GET /api/mock-assets/studio.webp 200"
+  ],
+  "scope": "HTTP proxy smoke only; no browser/UI/role/direct-route/viewport/Nu/console result"
+}

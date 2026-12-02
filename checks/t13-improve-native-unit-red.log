@@ -1,0 +1,72 @@
+
+> gradstudio@1.0.0 test
+> node --test tests/*.test.mjs
+
+TAP version 13
+# Subtest: upload accepts JPEG/PNG including exact 5 MiB and uppercase extensions
+ok 1 - upload accepts JPEG/PNG including exact 5 MiB and uppercase extensions
+  ---
+  duration_ms: 2.783916
+  type: 'test'
+  ...
+# Subtest: upload rejects missing, multiple, empty and oversized files before HTTP
+ok 2 - upload rejects missing, multiple, empty and oversized files before HTTP
+  ---
+  duration_ms: 0.529056
+  type: 'test'
+  ...
+# Subtest: upload rejects unsupported types, extension mismatches and unsafe names
+ok 3 - upload rejects unsupported types, extension mismatches and unsafe names
+  ---
+  duration_ms: 0.35864
+  type: 'test'
+  ...
+# Subtest: date filter accepts blank/all and real calendar days only
+ok 4 - date filter accepts blank/all and real calendar days only
+  ---
+  duration_ms: 0.966828
+  type: 'test'
+  ...
+# Subtest: job statuses advance one step and completed has no further transition
+ok 5 - job statuses advance one step and completed has no further transition
+  ---
+  duration_ms: 0.313802
+  type: 'test'
+  ...
+# Subtest: date filter rejects native invalid or incomplete entries reported as an empty value
+not ok 6 - date filter rejects native invalid or incomplete entries reported as an empty value
+  ---
+  duration_ms: 2.031574
+  type: 'test'
+  location: '/home/tran-nhat-truong/TranNhatTruong/TranNhatTruong_2026-2027/HK1_2026-2027/Web/main_project/GradStudio/client/tests/staff-validation.test.mjs:25:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + 'boolean'
+    - 'string'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'string'
+  actual: 'boolean'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/tran-nhat-truong/TranNhatTruong/TranNhatTruong_2026-2027/HK1_2026-2027/Web/main_project/GradStudio/client/tests/staff-validation.test.mjs:26:9)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 5
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 199.347611

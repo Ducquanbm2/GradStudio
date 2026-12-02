@@ -1,0 +1,926 @@
+# 05 · Bookings & Gallery API
+
+Đặc tả các endpoint quản lý booking, tạo booking từ hội thoại đã chốt lịch, đổi/hủy lịch có kiểm tra trùng, xem gallery preview, chọn ảnh chỉnh sửa, gắn link file cuối và bấm `Nhận ảnh` (phục vụ luồng **G6**, **G7**, **G9**, **G10**).
+
+Quy ước chung, `Authorization: Bearer <token>`, tên trạng thái và error shape tuân theo [README.md](README.md).
+
+---
+
+## 0. Quy tắc nghiệp vụ, Schema và Tiền đề Fixture
+
+- **Phạm vi quyền:**
+  - `customer`: chỉ xem booking/gallery của chính mình, lưu danh sách ảnh chọn và bấm `Nhận ảnh`.
+  - `staff`: chỉ xem chi tiết/gallery của booking mà mình có ít nhất một công việc được phân công.
+  - `admin`: xem toàn bộ booking/gallery, tạo booking mới, đổi lịch/hủy lịch và gắn link file hoàn chỉnh.
+  - `superadmin`: không truy cập các endpoint vận hành booking (`403 FORBIDDEN`).
+- **Trạng thái booking (`status`):** `Chờ cọc 30%`, `Đã đặt lịch`, `Hoàn thành`, `Đã hủy`.
+- **Trạng thái thanh toán (`paymentStatus`):** `Chờ cọc 30%`, `Đã cọc 30%`, `Đã thanh toán đủ`.
+- **Chính sách tạo booking:** Chỉ được tạo booking khi hội thoại đã có đề xuất ở trạng thái `accepted` (`conversation.status = "Đã chốt lịch"`). Booking mới khởi tạo ở `status = "Chờ cọc 30%"`, `paymentStatus = "Chờ cọc 30%"` và **chưa giữ slot chính thức** cho đến khi cọc 30% thành công ở `06-payments.md`.
+- **Fixture ban đầu (cho `T06`) để không xung đột với `06-payments.md`, `07-staff.md`, `09-notifications.md`:**
+  - `GS-1023`: booking của `Linh` (`u-linh`), `pkg-grad-premium`, ngày `2026-10-18`, `status = "Đã đặt lịch"`, `paymentStatus = "Đã cọc 30%"`, đã có 2 ảnh preview (`PREV-1023-01`, `PREV-1023-02`), `selectedPhotoIds = []`, `finalLink = null`. Giữ nguyên trạng thái `Đã đặt lịch` / `Đã cọc 30%` sau file này để `06-payments.md` tạo giao dịch 70% còn lại.
+  - `GS-1022`: booking của `Linh` (`u-linh`), `pkg-grad-premium`, ngày `2026-10-10`, `status = "Đã đặt lịch"`, `paymentStatus = "Đã thanh toán đủ"`, đã có ảnh preview và ảnh đã chọn, `finalLink = null` (dùng cho ví dụ gắn `finalLink` và `POST /api/bookings/GS-1022/receive`).
+  - `GS-1021`: booking của `Linh` (`u-linh`), `pkg-grad-premium`, ngày `2026-10-28`, `status = "Đã đặt lịch"`, `paymentStatus = "Đã cọc 30%"`, chụp `10:00–12:00` với Tuấn tại `Phòng B` (dùng cho ví dụ đổi lịch và hủy lịch ở `PATCH /api/bookings/:id`).
+  - `GS-1024`: **chưa tồn tại** khi khởi động mock; được tạo ở mục 1 của file này từ `CONV-1024` (đã `Đã chốt lịch` ở `03-chat.md`) với `status = "Chờ cọc 30%"`, `paymentStatus = "Chờ cọc 30%"` để bàn giao cho `06-payments.md`.
+  - `GS-9999`: ID không tồn tại.
+
+### Schema Booking
+
+| Trường | Kiểu | Giới hạn & Mô tả |
+|---|---|---|
+| `id` | `string` | Mã booking (`[A-Za-z0-9-]{1,40}`, ví dụ `GS-1024`) |
+| `conversationId` | `string \| null` | Mã hội thoại nguồn (`CONV-1024`) |
+| `customerId` | `string` | ID khách hàng (`u-linh`) |
+| `customerName` | `string` | Tên khách hàng (`Linh`) |
+| `packageId` | `string` | Mã gói chụp (`pkg-grad-premium`) |
+| `packageName` | `string` | Tên gói chụp (`Gói Tốt nghiệp Premium`) |
+| `shootType` | `string` | Loại chụp (`Tốt nghiệp cá nhân`) |
+| `editedPhotosLimit` | `integer` | Số ảnh chỉnh sửa tối đa theo gói (`30`) |
+| `price` | `integer` | Tổng giá trị gói tính bằng VNĐ (`1800000`) |
+| `depositAmount` | `integer` | Tiền cọc 30% (`540000`) |
+| `remainingAmount` | `integer` | Tiền còn lại 70% (`1260000`) |
+| `date` | `string` | Ngày chụp (`YYYY-MM-DD`) |
+| `makeupStart` | `string \| null` | Giờ bắt đầu make-up (`HH:mm`), `null` nếu không có |
+| `makeupEnd` | `string \| null` | Giờ kết thúc make-up (`HH:mm`), `null` nếu không có |
+| `makeupStaffId` | `string \| null` | ID nhân sự make-up (`u-mai`), `null` nếu không có |
+| `makeupStaffName` | `string \| null` | Tên nhân sự make-up (`Mai`), `null` nếu không có |
+| `shootStart` | `string` | Giờ bắt đầu chụp (`HH:mm`) |
+| `shootEnd` | `string` | Giờ kết thúc chụp (`HH:mm`) |
+| `photographerId` | `string` | ID thợ chụp (`u-tuan`) |
+| `photographerName` | `string` | Tên thợ chụp (`Tuấn`) |
+| `roomId` | `string` | ID phòng studio (`room-b`) |
+| `roomName` | `string` | Tên phòng studio (`Phòng B`) |
+| `status` | `string` | `Chờ cọc 30%`, `Đã đặt lịch`, `Hoàn thành`, `Đã hủy` |
+| `paymentStatus` | `string` | `Chờ cọc 30%`, `Đã cọc 30%`, `Đã thanh toán đủ` |
+| `holdPolicy` | `string` | Ghi chú chính sách giữ lịch sau cọc 30% |
+| `finalLink` | `string \| null` | Link file ảnh hoàn chỉnh do Admin gắn, `null` nếu chưa có |
+| `cancelReason` | `string \| null` | Lý do hủy nếu `status = "Đã hủy"`, ngược lại `null` |
+| `createdAt` | `string` | ISO 8601 timestamp |
+| `updatedAt` | `string` | ISO 8601 timestamp |
+
+### Schema Preview (khớp `07-staff.md`)
+
+Mỗi phần tử trong `previews` của `GET /api/bookings/:id/gallery` dùng đúng schema `Preview` đã đặc tả trong [07-staff.md](07-staff.md): `id`, `bookingId`, `fileName`, `mimeType`, `size`, `imageUrl`, `uploadedBy`, `uploadedAt`.
+
+---
+
+## 1. `POST /api/bookings`
+
+- **Roles được phép:** `admin`.
+- **Mô tả:** Tạo booking mới từ một hội thoại đã chốt lịch (`proposal.status === "accepted"`). Booking mới có `status = "Chờ cọc 30%"`, `paymentStatus = "Chờ cọc 30%"`, gắn `conversation.bookingId` và kiểm tra lại trùng lịch trước khi tạo.
+
+### Request Body
+
+| Trường | Kiểu | Bắt buộc | Giới hạn & Ràng buộc |
+|---|---|---|---|
+| `conversationId` | `string` | Có | Mã hội thoại đã `Đã chốt lịch` (`[A-Za-z0-9-]{1,40}`) |
+
+### Ví dụ lỗi xung đột khi khách chưa đồng ý đề xuất (`409 Conflict`)
+
+```http
+POST /api/bookings
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{
+  "conversationId": "CONV-1025"
+}
+```
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json
+
+{
+  "error": {
+    "code": "CONFLICT",
+    "message": "Không thể tạo booking vì khách hàng chưa đồng ý khung giờ đề xuất trong hội thoại.",
+    "fields": {}
+  }
+}
+```
+
+### Ví dụ thành công — Tạo booking `GS-1024` từ `CONV-1024` (`201 Created`)
+
+```http
+POST /api/bookings
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{
+  "conversationId": "CONV-1024"
+}
+```
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{
+  "booking": {
+    "id": "GS-1024",
+    "conversationId": "CONV-1024",
+    "customerId": "u-linh",
+    "customerName": "Linh",
+    "packageId": "pkg-grad-premium",
+    "packageName": "Gói Tốt nghiệp Premium",
+    "shootType": "Tốt nghiệp cá nhân",
+    "editedPhotosLimit": 30,
+    "price": 1800000,
+    "depositAmount": 540000,
+    "remainingAmount": 1260000,
+    "date": "2026-10-24",
+    "makeupStart": "13:00",
+    "makeupEnd": "14:00",
+    "makeupStaffId": "u-mai",
+    "makeupStaffName": "Mai",
+    "shootStart": "14:00",
+    "shootEnd": "16:00",
+    "photographerId": "u-tuan",
+    "photographerName": "Tuấn",
+    "roomId": "room-b",
+    "roomName": "Phòng B",
+    "status": "Chờ cọc 30%",
+    "paymentStatus": "Chờ cọc 30%",
+    "holdPolicy": "Lịch được giữ sau khi thanh toán cọc 30% thành công và hệ thống kiểm tra lại tài nguyên.",
+    "finalLink": null,
+    "cancelReason": null,
+    "createdAt": "…",
+    "updatedAt": "…"
+  }
+}
+```
+
+### Ví dụ lỗi Validation (`400 Bad Request`)
+
+```http
+POST /api/bookings
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{
+  "conversationId": ""
+}
+```
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Thông tin tạo booking chưa hợp lệ.",
+    "fields": {
+      "conversationId": "Vui lòng chọn hội thoại đã chốt lịch."
+    }
+  }
+}
+```
+
+### Ví dụ lỗi sai vai trò (`403 Forbidden`)
+
+```http
+POST /api/bookings
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{
+  "conversationId": "CONV-1024"
+}
+```
+
+```http
+HTTP/1.1 403 Forbidden
+Content-Type: application/json
+
+{
+  "error": {
+    "code": "FORBIDDEN",
+    "message": "Chỉ Admin mới được tạo booking từ hội thoại.",
+    "fields": {}
+  }
+}
+```
+
+### Ví dụ lỗi hội thoại đã có booking (`409 Conflict`)
+
+```http
+POST /api/bookings
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{
+  "conversationId": "CONV-1024"
+}
+```
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json
+
+{
+  "error": {
+    "code": "CONFLICT",
+    "message": "Hội thoại CONV-1024 đã được tạo booking GS-1024 trước đó.",
+    "fields": {}
+  }
+}
+```
+
+---
+
+## 2. `GET /api/bookings`
+
+- **Roles được phép:** `customer`, `admin`.
+- **Mô tả:** Lấy danh sách booking theo quyền (`customer` chỉ thấy booking của mình, `admin` thấy toàn bộ). Hỗ trợ lọc `?status=...`. Trong `MOCK_MODE=empty`, `bookings` trả về `[]`.
+
+### Query Parameters
+
+| Tham số | Kiểu | Bắt buộc | Giới hạn & Ràng buộc |
+|---|---|---|---|
+| `status` | `string` | Không | Một trong: `Chờ cọc 30%`, `Đã đặt lịch`, `Hoàn thành`, `Đã hủy` |
+
+### Ví dụ thành công — Customer xem lịch chụp của mình (`200 OK`)
+
+```http
+GET /api/bookings
+Authorization: Bearer {{token:linh}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "bookings": [
+    {
+      "id": "GS-1024",
+      "conversationId": "CONV-1024",
+      "customerId": "u-linh",
+      "customerName": "Linh",
+      "packageId": "pkg-grad-premium",
+      "packageName": "Gói Tốt nghiệp Premium",
+      "shootType": "Tốt nghiệp cá nhân",
+      "editedPhotosLimit": 30,
+      "price": 1800000,
+      "depositAmount": 540000,
+      "remainingAmount": 1260000,
+      "date": "2026-10-24",
+      "makeupStart": "13:00",
+      "makeupEnd": "14:00",
+      "makeupStaffId": "u-mai",
+      "makeupStaffName": "Mai",
+      "shootStart": "14:00",
+      "shootEnd": "16:00",
+      "photographerId": "u-tuan",
+      "photographerName": "Tuấn",
+      "roomId": "room-b",
+      "roomName": "Phòng B",
+      "status": "Chờ cọc 30%",
+      "paymentStatus": "Chờ cọc 30%",
+      "holdPolicy": "…",
+      "finalLink": null,
+      "cancelReason": null,
+      "createdAt": "…",
+      "updatedAt": "…"
+    },
+    …
+  ]
+}
+```
+
+### Ví dụ lỗi trạng thái lọc không hợp lệ (`400 Bad Request`)
+
+```http
+GET /api/bookings?status=pending
+Authorization: Bearer {{token:thao}}
+```
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Tham số lọc booking không hợp lệ.",
+    "fields": {
+      "status": "Trạng thái phải là Chờ cọc 30%, Đã đặt lịch, Hoàn thành hoặc Đã hủy."
+    }
+  }
+}
+```
+
+### Ví dụ lỗi chưa đăng nhập (`401 Unauthorized`)
+
+```http
+GET /api/bookings
+```
+
+```http
+HTTP/1.1 401 Unauthorized
+Content-Type: application/json
+
+{
+  "error": {
+    "code": "UNAUTHORIZED",
+    "message": "Bạn cần đăng nhập để xem danh sách booking.",
+    "fields": {}
+  }
+}
+```
+
+---
+
+## 3. `GET /api/bookings/:id`
+
+- **Roles được phép:** `customer` (chủ booking), `staff` (được phân công vào booking), `admin`.
+- **Mô tả:** Xem chi tiết một booking theo mã `id`.
+
+### Ví dụ thành công (`200 OK`)
+
+```http
+GET /api/bookings/GS-1024
+Authorization: Bearer {{token:linh}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "booking": {
+    "id": "GS-1024",
+    "conversationId": "CONV-1024",
+    "customerId": "u-linh",
+    "customerName": "Linh",
+    "packageId": "pkg-grad-premium",
+    "packageName": "Gói Tốt nghiệp Premium",
+    "shootType": "Tốt nghiệp cá nhân",
+    "editedPhotosLimit": 30,
+    "price": 1800000,
+    "depositAmount": 540000,
+    "remainingAmount": 1260000,
+    "date": "2026-10-24",
+    "makeupStart": "13:00",
+    "makeupEnd": "14:00",
+    "makeupStaffId": "u-mai",
+    "makeupStaffName": "Mai",
+    "shootStart": "14:00",
+    "shootEnd": "16:00",
+    "photographerId": "u-tuan",
+    "photographerName": "Tuấn",
+    "roomId": "room-b",
+    "roomName": "Phòng B",
+    "status": "Chờ cọc 30%",
+    "paymentStatus": "Chờ cọc 30%",
+    "holdPolicy": "…",
+    "finalLink": null,
+    "cancelReason": null,
+    "createdAt": "…",
+    "updatedAt": "…"
+  }
+}
+```
+
+### Ví dụ không tìm thấy booking (`404 Not Found`)
+
+```http
+GET /api/bookings/GS-9999
+Authorization: Bearer {{token:linh}}
+```
+
+```http
+HTTP/1.1 404 Not Found
+Content-Type: application/json
+
+{
+  "error": {
+    "code": "NOT_FOUND",
+    "message": "Không tìm thấy booking GS-9999.",
+    "fields": {}
+  }
+}
+```
+
+---
+
+## 4. `PATCH /api/bookings/:id`
+
+- **Roles được phép:** `admin`.
+- **Mô tả:** Đổi lịch (`action = "reschedule"`, server chạy lại clash check tự động, loại trừ chính booking đang sửa; cập nhật reminder chưa gửi nếu có) hoặc hủy booking (`action = "cancel"`, chuyển `status = "Đã hủy"` và loại reminder chưa gửi). Booking đã `Hoàn thành` hoặc `Đã hủy` không thể chỉnh sửa (`409 CONFLICT`).
+
+### Request Body
+
+| Trường | Kiểu | Bắt buộc | Giới hạn & Ràng buộc |
+|---|---|---|---|
+| `action` | `string` | Có | Một trong: `reschedule`, `cancel` |
+| `date` | `string` | Khi `reschedule` | `YYYY-MM-DD` |
+| `makeupStart` | `string \| null` | Không | `HH:mm` |
+| `makeupEnd` | `string \| null` | Không | `HH:mm` |
+| `makeupStaffId` | `string \| null` | Không | ID nhân sự make-up |
+| `shootStart` | `string` | Khi `reschedule` | `HH:mm` |
+| `shootEnd` | `string` | Khi `reschedule` | `HH:mm`, `shootStart < shootEnd` |
+| `photographerId` | `string` | Khi `reschedule` | ID thợ chụp |
+| `roomId` | `string` | Khi `reschedule` | ID phòng studio |
+| `cancelReason` | `string` | Khi `cancel` | Lý do hủy (`5–300` ký tự sau khi trim) |
+
+### Ví dụ đổi lịch bị trùng tài nguyên (`409 Conflict`)
+
+```http
+PATCH /api/bookings/GS-1021
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{
+  "action": "reschedule",
+  "date": "2026-10-24",
+  "makeupStart": "08:00",
+  "makeupEnd": "09:00",
+  "makeupStaffId": "u-mai",
+  "shootStart": "09:00",
+  "shootEnd": "11:00",
+  "photographerId": "u-tuan",
+  "roomId": "room-b"
+}
+```
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json
+
+{
+  "error": {
+    "code": "SCHEDULE_CLASH",
+    "message": "Không thể đổi lịch vì trùng tài nguyên: Mai bận 08:00–12:00 ngày 2026-10-24.",
+    "fields": {}
+  }
+}
+```
+
+### Ví dụ đổi lịch thành công (`200 OK`)
+
+```http
+PATCH /api/bookings/GS-1021
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{
+  "action": "reschedule",
+  "date": "2026-10-29",
+  "makeupStart": null,
+  "makeupEnd": null,
+  "makeupStaffId": null,
+  "shootStart": "10:00",
+  "shootEnd": "12:00",
+  "photographerId": "u-tuan",
+  "roomId": "room-b"
+}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "booking": {
+    "id": "GS-1021",
+    "conversationId": null,
+    "customerId": "u-linh",
+    "customerName": "Linh",
+    "packageId": "pkg-grad-premium",
+    "packageName": "Gói Tốt nghiệp Premium",
+    "shootType": "Tốt nghiệp cá nhân",
+    "editedPhotosLimit": 30,
+    "price": 1800000,
+    "depositAmount": 540000,
+    "remainingAmount": 1260000,
+    "date": "2026-10-29",
+    "makeupStart": null,
+    "makeupEnd": null,
+    "makeupStaffId": null,
+    "makeupStaffName": null,
+    "shootStart": "10:00",
+    "shootEnd": "12:00",
+    "photographerId": "u-tuan",
+    "photographerName": "Tuấn",
+    "roomId": "room-b",
+    "roomName": "Phòng B",
+    "status": "Đã đặt lịch",
+    "paymentStatus": "Đã cọc 30%",
+    "holdPolicy": "…",
+    "finalLink": null,
+    "cancelReason": null,
+    "createdAt": "…",
+    "updatedAt": "…"
+  }
+}
+```
+
+### Ví dụ hủy booking thành công (`200 OK`)
+
+```http
+PATCH /api/bookings/GS-1021
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{
+  "action": "cancel",
+  "cancelReason": "Khách yêu cầu hủy buổi chụp dự phòng."
+}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "booking": {
+    "id": "GS-1021",
+    "conversationId": null,
+    "customerId": "u-linh",
+    "customerName": "Linh",
+    "packageId": "pkg-grad-premium",
+    "packageName": "Gói Tốt nghiệp Premium",
+    "shootType": "Tốt nghiệp cá nhân",
+    "editedPhotosLimit": 30,
+    "price": 1800000,
+    "depositAmount": 540000,
+    "remainingAmount": 1260000,
+    "date": "2026-10-29",
+    "makeupStart": null,
+    "makeupEnd": null,
+    "makeupStaffId": null,
+    "makeupStaffName": null,
+    "shootStart": "10:00",
+    "shootEnd": "12:00",
+    "photographerId": "u-tuan",
+    "photographerName": "Tuấn",
+    "roomId": "room-b",
+    "roomName": "Phòng B",
+    "status": "Đã hủy",
+    "paymentStatus": "Đã cọc 30%",
+    "holdPolicy": "…",
+    "finalLink": null,
+    "cancelReason": "Khách yêu cầu hủy buổi chụp dự phòng.",
+    "createdAt": "…",
+    "updatedAt": "…"
+  }
+}
+```
+
+### Ví dụ lỗi Validation (`400 Bad Request`)
+
+```http
+PATCH /api/bookings/GS-1024
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{
+  "action": "cancel",
+  "cancelReason": "Hủy"
+}
+```
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Thông tin cập nhật booking chưa hợp lệ.",
+    "fields": {
+      "cancelReason": "Vui lòng nhập lý do hủy tối thiểu 5 ký tự."
+    }
+  }
+}
+```
+
+---
+
+## 5. `GET /api/bookings/:id/gallery`
+
+- **Roles được phép:** `customer` (chủ booking), `staff` (được phân công), `admin`.
+- **Mô tả:** Lấy danh sách ảnh preview, danh sách ID ảnh khách đã chọn, giới hạn số ảnh theo gói (`editedPhotosLimit`), link file ảnh hoàn chỉnh (`finalLink`) và cờ `canReceive` cho màn G9. Trong `MOCK_MODE=empty`, `previews` và `selectedPhotoIds` trả về `[]`.
+
+### Ví dụ thành công (`200 OK`)
+
+```http
+GET /api/bookings/GS-1023/gallery
+Authorization: Bearer {{token:linh}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "bookingId": "GS-1023",
+  "status": "Đã đặt lịch",
+  "paymentStatus": "Đã cọc 30%",
+  "editedPhotosLimit": 30,
+  "previews": [
+    {
+      "id": "PREV-1023-01",
+      "bookingId": "GS-1023",
+      "fileName": "gs1023-preview-01.jpg",
+      "mimeType": "image/jpeg",
+      "size": 245760,
+      "imageUrl": "…",
+      "uploadedBy": "u-tuan",
+      "uploadedAt": "…"
+    },
+    …
+  ],
+  "selectedPhotoIds": [],
+  "finalLink": null,
+  "canReceive": false
+}
+```
+
+### Ví dụ không tìm thấy booking (`404 Not Found`)
+
+```http
+GET /api/bookings/GS-9999/gallery
+Authorization: Bearer {{token:linh}}
+```
+
+```http
+HTTP/1.1 404 Not Found
+Content-Type: application/json
+
+{
+  "error": {
+    "code": "NOT_FOUND",
+    "message": "Không tìm thấy gallery cho booking GS-9999.",
+    "fields": {}
+  }
+}
+```
+
+---
+
+## 6. `PUT /api/bookings/:id/gallery/selection`
+
+- **Roles được phép:** `customer` (chủ booking).
+- **Mô tả:** Lưu danh sách `selectedPhotoIds` khách chọn để studio chỉnh sửa. Mọi ID phải thuộc `previews` của chính booking đó và không vượt quá `editedPhotosLimit` (30 ảnh với `Gói Tốt nghiệp Premium`).
+
+### Request Body
+
+| Trường | Kiểu | Bắt buộc | Giới hạn & Ràng buộc |
+|---|---|---|---|
+| `selectedPhotoIds` | `string[]` | Có | Mảng ID ảnh preview hợp lệ, không trùng lặp, độ dài `1..editedPhotosLimit` |
+
+### Ví dụ thành công (`200 OK`)
+
+```http
+PUT /api/bookings/GS-1023/gallery/selection
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{
+  "selectedPhotoIds": ["PREV-1023-01", "PREV-1023-02"]
+}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "bookingId": "GS-1023",
+  "editedPhotosLimit": 30,
+  "selectedPhotoIds": ["PREV-1023-01", "PREV-1023-02"],
+  "selectedCount": 2
+}
+```
+
+### Ví dụ lỗi danh sách chọn rỗng (`400 Bad Request`)
+
+```http
+PUT /api/bookings/GS-1023/gallery/selection
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{
+  "selectedPhotoIds": []
+}
+```
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Danh sách ảnh chọn chưa hợp lệ.",
+    "fields": {
+      "selectedPhotoIds": "Vui lòng chọn ít nhất 1 ảnh preview."
+    }
+  }
+}
+```
+
+### Ví dụ lỗi sai vai trò (`403 Forbidden`)
+
+```http
+PUT /api/bookings/GS-1023/gallery/selection
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{
+  "selectedPhotoIds": ["PREV-1023-01"]
+}
+```
+
+```http
+HTTP/1.1 403 Forbidden
+Content-Type: application/json
+
+{
+  "error": {
+    "code": "FORBIDDEN",
+    "message": "Chỉ khách hàng sở hữu booking mới được chọn ảnh chỉnh sửa.",
+    "fields": {}
+  }
+}
+```
+
+---
+
+## 7. `PATCH /api/bookings/:id/final-link`
+
+- **Roles được phép:** `admin`.
+- **Mô tả:** Admin gắn hoặc cập nhật đường dẫn tải bộ ảnh hoàn chỉnh (`finalLink`) cho booking (màn G10). Chỉ cho phép URL hợp lệ bắt đầu bằng `https://` hoặc `http://`, tối đa `500` ký tự.
+
+### Request Body
+
+| Trường | Kiểu | Bắt buộc | Giới hạn & Ràng buộc |
+|---|---|---|---|
+| `finalLink` | `string` | Có | URL hợp lệ (`http://` hoặc `https://`), độ dài `10–500` ký tự |
+
+### Ví dụ thành công (`200 OK`)
+
+```http
+PATCH /api/bookings/GS-1022/final-link
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{
+  "finalLink": "https://drive.gradstudio.test/final/GS-1022"
+}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "booking": {
+    "id": "GS-1022",
+    "status": "Đã đặt lịch",
+    "paymentStatus": "Đã thanh toán đủ",
+    "finalLink": "https://drive.gradstudio.test/final/GS-1022",
+    "updatedAt": "…"
+  }
+}
+```
+
+### Ví dụ lỗi URL không hợp lệ (`400 Bad Request`)
+
+```http
+PATCH /api/bookings/GS-1022/final-link
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{
+  "finalLink": "khong-phai-url"
+}
+```
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Đường dẫn ảnh hoàn chỉnh không hợp lệ.",
+    "fields": {
+      "finalLink": "Vui lòng nhập URL hợp lệ bắt đầu bằng https:// hoặc http://."
+    }
+  }
+}
+```
+
+### Ví dụ lỗi sai vai trò (`403 Forbidden`)
+
+```http
+PATCH /api/bookings/GS-1022/final-link
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{
+  "finalLink": "https://drive.gradstudio.test/final/GS-1022"
+}
+```
+
+```http
+HTTP/1.1 403 Forbidden
+Content-Type: application/json
+
+{
+  "error": {
+    "code": "FORBIDDEN",
+    "message": "Chỉ Admin mới được gắn link file ảnh hoàn chỉnh.",
+    "fields": {}
+  }
+}
+```
+
+---
+
+## 8. `POST /api/bookings/:id/receive`
+
+- **Roles được phép:** `customer` (chủ booking).
+- **Mô tả:** Khách hàng bấm **Nhận ảnh** ở màn G9 để xác nhận nhận bộ ảnh hoàn chỉnh và chuyển trạng thái booking sang `Hoàn thành`.
+- **Điều kiện nghiệp vụ (`409 Conflict`):** Booking phải đang ở trạng thái `Đã đặt lịch`, có `paymentStatus = "Đã thanh toán đủ"` và `finalLink` khác `null`.
+
+### Ví dụ lỗi chưa thanh toán đủ 70% (`409 Conflict`)
+
+```http
+POST /api/bookings/GS-1023/receive
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{}
+```
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json
+
+{
+  "error": {
+    "code": "CONFLICT",
+    "message": "Booking GS-1023 cần thanh toán đủ 70% còn lại và có link ảnh hoàn chỉnh trước khi nhận ảnh.",
+    "fields": {}
+  }
+}
+```
+
+### Ví dụ thành công — Linh nhận ảnh cho `GS-1022` (`200 OK`)
+
+```http
+POST /api/bookings/GS-1022/receive
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "booking": {
+    "id": "GS-1022",
+    "status": "Hoàn thành",
+    "paymentStatus": "Đã thanh toán đủ",
+    "finalLink": "https://drive.gradstudio.test/final/GS-1022",
+    "updatedAt": "…"
+  }
+}
+```
+
+### Ví dụ lỗi sai vai trò (`403 Forbidden`)
+
+```http
+POST /api/bookings/GS-1022/receive
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{}
+```
+
+```http
+HTTP/1.1 403 Forbidden
+Content-Type: application/json
+
+{
+  "error": {
+    "code": "FORBIDDEN",
+    "message": "Chỉ khách hàng sở hữu booking mới được xác nhận nhận ảnh.",
+    "fields": {}
+  }
+}
+```
+
+---
+
+## Changes
+
+- `2026-11-29`: Khởi tạo contract cho `05-bookings.md` (Task T04) với 8 endpoint quản lý booking & gallery, bảo toàn trạng thái `GS-1024` (`Chờ cọc 30%`) và `GS-1023` (`Đã đặt lịch` / `Đã cọc 30%`) cho `06-payments.md`, `07-staff.md`, `09-notifications.md`.

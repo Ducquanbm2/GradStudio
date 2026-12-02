@@ -1,0 +1,22 @@
+PASS Tuan direct URL login and own jobs
+PASS responsive 360
+PASS responsive 768
+PASS responsive 1280
+PASS tap targets at 360
+PASS F5 preserves Staff session
+PASS date filter uses API
+PASS status response updates without reload
+PASS status 400 maps inline and keeps input
+PASS client rejects wrong.pdf
+PASS client rejects empty.png
+PASS client rejects large.png
+PASS upload 400 maps file and retains selection
+PASS exact 5 MiB upload and response preview
+PASS error has Retry
+PASS Retry without F5 after restart
+PASS empty state is explicit
+PASS slow loading and filter disabled
+PASS slow status disables fieldset
+PASS Mai only receives own jobs
+PASS Customer forbidden Staff route
+ALL 21 G8 browser cases PASS

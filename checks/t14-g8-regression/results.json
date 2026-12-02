@@ -1,0 +1,1051 @@
+{
+  "source": "G8 production preview",
+  "cases": [
+    {
+      "name": "Tuan direct URL login and own jobs",
+      "pass": true,
+      "snapshot": {
+        "path": "/staff",
+        "search": "",
+        "hash": "",
+        "text": "GradStudio\nCông việc của tôi\nTuấn · Nhân sự\nĐăng xuất\n\nLỊCH LÀM VIỆC\n\nCông việc được giao\n\nTuấn, xem thời gian, địa điểm và cập nhật tiến độ từng công việc. Ảnh preview được gửi vào booking tương ứng.\n\nLọc công việc\nNgày làm việc (không bắt buộc)\nÁp dụng ngày\nXem tất cả\n\nĐể trống ngày để xem toàn bộ công việc của bạn.\n\n10/10/2026\n· 14:00–16:00\n\nChụp ảnh tốt nghiệp\n\nHoàn thành\n\nKhách hàng\nLinh\nĐịa điểm\nPhòng B\nNhân sự\nTuấn\nBooking\nGS-1022\n\nCông việc đã hoàn thành. Bạn có thể thêm ảnh khi booking đủ điều kiện.\n\nThêm ảnh preview\nẢnh cho booking GS-1022\n\nMột ảnh JPEG hoặc PNG, tối đa 5 MiB. Booking phải đã cọc và hoàn thành công việc chụp.\n\nGửi ảnh preview\n\n18/10/2026\n· 14:00–16:00\n\nChụp ảnh tốt nghiệp\n\nHoàn thành\n\nKhách hàng\nLinh\nĐịa điểm\nPhòng B\nNhân sự\nTuấn\nBooking\nGS-1023\n\nCông việc đã hoàn thành. Bạn có thể thêm ảnh khi booking đủ điều kiện.\n\nThêm ảnh preview\nẢnh cho booking GS-1023\n\nMột ảnh JPEG hoặc PNG, tối đa 5 MiB. Booking phải đã cọc và hoàn thành công việc chụp.\n\nGửi ảnh preview\n\n24/10/2026\n· 14:00–16:00\n\nChụp ảnh tốt nghiệp\n\nChưa thực hiện\n\nKhách hàng\nLinh\nĐịa điểm\nPhòng B\nNhân sự\nTuấn\nBooking\nGS-1024\nCập nhật tiến độ\nTrạng thái mới\nChưa thực hiện\nĐang thực hiện\nLưu trạng thái\nThêm ảnh preview\nẢnh cho booking GS-1024\n\nMột ảnh JPEG hoặc PNG, tối đa 5 MiB. Booking phải đã cọc và hoàn thành công việc chụp.\n\nGửi ảnh preview\n\n28/10/2026\n· 10:00–12:00\n\nChụp ảnh tốt nghiệp\n\nChưa thực hiện\n\nKhách hàng\nLinh\nĐịa điểm\nPhòng B\nNhân sự\nTuấn\nBooking\nGS-1021\nCập nhật tiến độ\nTrạng thái mới\nChưa thực hiện\nĐang thực hiện\nLưu trạng thái\nThêm ảnh preview\nẢnh cho booking GS-1021\n\nMột ảnh JPEG hoặc PNG, tối đa 5 MiB. Booking phải đã cọc và hoàn thành công việc chụp.\n\nGửi ảnh preview\nGradStudio\nStudio ảnh tốt nghiệp và chân dung",
+        "headingCount": 1,
+        "mainCount": 1,
+        "viewport": 360,
+        "width": 345,
+        "buttons": [
+          {
+            "text": "Đăng xuất",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Áp dụng ngày",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Xem tất cả",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Gửi ảnh preview",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Gửi ảnh preview",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Lưu trạng thái",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Gửi ảnh preview",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Lưu trạng thái",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Gửi ảnh preview",
+            "disabled": false,
+            "height": 44
+          }
+        ]
+      }
+    },
+    {
+      "name": "responsive 360",
+      "pass": true,
+      "snapshot": {
+        "path": "/staff",
+        "search": "",
+        "hash": "",
+        "text": "GradStudio\nCông việc của tôi\nTuấn · Nhân sự\nĐăng xuất\n\nLỊCH LÀM VIỆC\n\nCông việc được giao\n\nTuấn, xem thời gian, địa điểm và cập nhật tiến độ từng công việc. Ảnh preview được gửi vào booking tương ứng.\n\nLọc công việc\nNgày làm việc (không bắt buộc)\nÁp dụng ngày\nXem tất cả\n\nĐể trống ngày để xem toàn bộ công việc của bạn.\n\n10/10/2026\n· 14:00–16:00\n\nChụp ảnh tốt nghiệp\n\nHoàn thành\n\nKhách hàng\nLinh\nĐịa điểm\nPhòng B\nNhân sự\nTuấn\nBooking\nGS-1022\n\nCông việc đã hoàn thành. Bạn có thể thêm ảnh khi booking đủ điều kiện.\n\nThêm ảnh preview\nẢnh cho booking GS-1022\n\nMột ảnh JPEG hoặc PNG, tối đa 5 MiB. Booking phải đã cọc và hoàn thành công việc chụp.\n\nGửi ảnh preview\n\n18/10/2026\n· 14:00–16:00\n\nChụp ảnh tốt nghiệp\n\nHoàn thành\n\nKhách hàng\nLinh\nĐịa điểm\nPhòng B\nNhân sự\nTuấn\nBooking\nGS-1023\n\nCông việc đã hoàn thành. Bạn có thể thêm ảnh khi booking đủ điều kiện.\n\nThêm ảnh preview\nẢnh cho booking GS-1023\n\nMột ảnh JPEG hoặc PNG, tối đa 5 MiB. Booking phải đã cọc và hoàn thành công việc chụp.\n\nGửi ảnh preview\n\n24/10/2026\n· 14:00–16:00\n\nChụp ảnh tốt nghiệp\n\nChưa thực hiện\n\nKhách hàng\nLinh\nĐịa điểm\nPhòng B\nNhân sự\nTuấn\nBooking\nGS-1024\nCập nhật tiến độ\nTrạng thái mới\nChưa thực hiện\nĐang thực hiện\nLưu trạng thái\nThêm ảnh preview\nẢnh cho booking GS-1024\n\nMột ảnh JPEG hoặc PNG, tối đa 5 MiB. Booking phải đã cọc và hoàn thành công việc chụp.\n\nGửi ảnh preview\n\n28/10/2026\n· 10:00–12:00\n\nChụp ảnh tốt nghiệp\n\nChưa thực hiện\n\nKhách hàng\nLinh\nĐịa điểm\nPhòng B\nNhân sự\nTuấn\nBooking\nGS-1021\nCập nhật tiến độ\nTrạng thái mới\nChưa thực hiện\nĐang thực hiện\nLưu trạng thái\nThêm ảnh preview\nẢnh cho booking GS-1021\n\nMột ảnh JPEG hoặc PNG, tối đa 5 MiB. Booking phải đã cọc và hoàn thành công việc chụp.\n\nGửi ảnh preview\nGradStudio\nStudio ảnh tốt nghiệp và chân dung",
+        "headingCount": 1,
+        "mainCount": 1,
+        "viewport": 360,
+        "width": 345,
+        "buttons": [
+          {
+            "text": "Đăng xuất",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Áp dụng ngày",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Xem tất cả",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Gửi ảnh preview",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Gửi ảnh preview",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Lưu trạng thái",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Gửi ảnh preview",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Lưu trạng thái",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Gửi ảnh preview",
+            "disabled": false,
+            "height": 44
+          }
+        ]
+      }
+    },
+    {
+      "name": "responsive 768",
+      "pass": true,
+      "snapshot": {
+        "path": "/staff",
+        "search": "",
+        "hash": "",
+        "text": "GradStudio\nCông việc của tôi\nTuấn · Nhân sự\nĐăng xuất\n\nLỊCH LÀM VIỆC\n\nCông việc được giao\n\nTuấn, xem thời gian, địa điểm và cập nhật tiến độ từng công việc. Ảnh preview được gửi vào booking tương ứng.\n\nLọc công việc\nNgày làm việc (không bắt buộc)\nÁp dụng ngày\nXem tất cả\n\nĐể trống ngày để xem toàn bộ công việc của bạn.\n\n10/10/2026\n· 14:00–16:00\n\nChụp ảnh tốt nghiệp\n\nHoàn thành\n\nKhách hàng\nLinh\nĐịa điểm\nPhòng B\nNhân sự\nTuấn\nBooking\nGS-1022\n\nCông việc đã hoàn thành. Bạn có thể thêm ảnh khi booking đủ điều kiện.\n\nThêm ảnh preview\nẢnh cho booking GS-1022\n\nMột ảnh JPEG hoặc PNG, tối đa 5 MiB. Booking phải đã cọc và hoàn thành công việc chụp.\n\nGửi ảnh preview\n\n18/10/2026\n· 14:00–16:00\n\nChụp ảnh tốt nghiệp\n\nHoàn thành\n\nKhách hàng\nLinh\nĐịa điểm\nPhòng B\nNhân sự\nTuấn\nBooking\nGS-1023\n\nCông việc đã hoàn thành. Bạn có thể thêm ảnh khi booking đủ điều kiện.\n\nThêm ảnh preview\nẢnh cho booking GS-1023\n\nMột ảnh JPEG hoặc PNG, tối đa 5 MiB. Booking phải đã cọc và hoàn thành công việc chụp.\n\nGửi ảnh preview\n\n24/10/2026\n· 14:00–16:00\n\nChụp ảnh tốt nghiệp\n\nChưa thực hiện\n\nKhách hàng\nLinh\nĐịa điểm\nPhòng B\nNhân sự\nTuấn\nBooking\nGS-1024\nCập nhật tiến độ\nTrạng thái mới\nChưa thực hiện\nĐang thực hiện\nLưu trạng thái\nThêm ảnh preview\nẢnh cho booking GS-1024\n\nMột ảnh JPEG hoặc PNG, tối đa 5 MiB. Booking phải đã cọc và hoàn thành công việc chụp.\n\nGửi ảnh preview\n\n28/10/2026\n· 10:00–12:00\n\nChụp ảnh tốt nghiệp\n\nChưa thực hiện\n\nKhách hàng\nLinh\nĐịa điểm\nPhòng B\nNhân sự\nTuấn\nBooking\nGS-1021\nCập nhật tiến độ\nTrạng thái mới\nChưa thực hiện\nĐang thực hiện\nLưu trạng thái\nThêm ảnh preview\nẢnh cho booking GS-1021\n\nMột ảnh JPEG hoặc PNG, tối đa 5 MiB. Booking phải đã cọc và hoàn thành công việc chụp.\n\nGửi ảnh preview\nGradStudio\nStudio ảnh tốt nghiệp và chân dung",
+        "headingCount": 1,
+        "mainCount": 1,
+        "viewport": 768,
+        "width": 753,
+        "buttons": [
+          {
+            "text": "Đăng xuất",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Áp dụng ngày",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Xem tất cả",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Gửi ảnh preview",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Gửi ảnh preview",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Lưu trạng thái",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Gửi ảnh preview",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Lưu trạng thái",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Gửi ảnh preview",
+            "disabled": false,
+            "height": 44
+          }
+        ]
+      }
+    },
+    {
+      "name": "responsive 1280",
+      "pass": true,
+      "snapshot": {
+        "path": "/staff",
+        "search": "",
+        "hash": "",
+        "text": "GradStudio\nCông việc của tôi\nTuấn · Nhân sự\nĐăng xuất\n\nLỊCH LÀM VIỆC\n\nCông việc được giao\n\nTuấn, xem thời gian, địa điểm và cập nhật tiến độ từng công việc. Ảnh preview được gửi vào booking tương ứng.\n\nLọc công việc\nNgày làm việc (không bắt buộc)\nÁp dụng ngày\nXem tất cả\n\nĐể trống ngày để xem toàn bộ công việc của bạn.\n\n10/10/2026\n· 14:00–16:00\n\nChụp ảnh tốt nghiệp\n\nHoàn thành\n\nKhách hàng\nLinh\nĐịa điểm\nPhòng B\nNhân sự\nTuấn\nBooking\nGS-1022\n\nCông việc đã hoàn thành. Bạn có thể thêm ảnh khi booking đủ điều kiện.\n\nThêm ảnh preview\nẢnh cho booking GS-1022\n\nMột ảnh JPEG hoặc PNG, tối đa 5 MiB. Booking phải đã cọc và hoàn thành công việc chụp.\n\nGửi ảnh preview\n\n18/10/2026\n· 14:00–16:00\n\nChụp ảnh tốt nghiệp\n\nHoàn thành\n\nKhách hàng\nLinh\nĐịa điểm\nPhòng B\nNhân sự\nTuấn\nBooking\nGS-1023\n\nCông việc đã hoàn thành. Bạn có thể thêm ảnh khi booking đủ điều kiện.\n\nThêm ảnh preview\nẢnh cho booking GS-1023\n\nMột ảnh JPEG hoặc PNG, tối đa 5 MiB. Booking phải đã cọc và hoàn thành công việc chụp.\n\nGửi ảnh preview\n\n24/10/2026\n· 14:00–16:00\n\nChụp ảnh tốt nghiệp\n\nChưa thực hiện\n\nKhách hàng\nLinh\nĐịa điểm\nPhòng B\nNhân sự\nTuấn\nBooking\nGS-1024\nCập nhật tiến độ\nTrạng thái mới\nChưa thực hiện\nĐang thực hiện\nLưu trạng thái\nThêm ảnh preview\nẢnh cho booking GS-1024\n\nMột ảnh JPEG hoặc PNG, tối đa 5 MiB. Booking phải đã cọc và hoàn thành công việc chụp.\n\nGửi ảnh preview\n\n28/10/2026\n· 10:00–12:00\n\nChụp ảnh tốt nghiệp\n\nChưa thực hiện\n\nKhách hàng\nLinh\nĐịa điểm\nPhòng B\nNhân sự\nTuấn\nBooking\nGS-1021\nCập nhật tiến độ\nTrạng thái mới\nChưa thực hiện\nĐang thực hiện\nLưu trạng thái\nThêm ảnh preview\nẢnh cho booking GS-1021\n\nMột ảnh JPEG hoặc PNG, tối đa 5 MiB. Booking phải đã cọc và hoàn thành công việc chụp.\n\nGửi ảnh preview\nGradStudio\nStudio ảnh tốt nghiệp và chân dung",
+        "headingCount": 1,
+        "mainCount": 1,
+        "viewport": 1280,
+        "width": 1265,
+        "buttons": [
+          {
+            "text": "Đăng xuất",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Áp dụng ngày",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Xem tất cả",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Gửi ảnh preview",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Gửi ảnh preview",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Lưu trạng thái",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Gửi ảnh preview",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Lưu trạng thái",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Gửi ảnh preview",
+            "disabled": false,
+            "height": 44
+          }
+        ]
+      }
+    },
+    {
+      "name": "tap targets at 360",
+      "pass": true,
+      "snapshot": {
+        "path": "/staff",
+        "search": "",
+        "hash": "",
+        "text": "GradStudio\nCông việc của tôi\nTuấn · Nhân sự\nĐăng xuất\n\nLỊCH LÀM VIỆC\n\nCông việc được giao\n\nTuấn, xem thời gian, địa điểm và cập nhật tiến độ từng công việc. Ảnh preview được gửi vào booking tương ứng.\n\nLọc công việc\nNgày làm việc (không bắt buộc)\nÁp dụng ngày\nXem tất cả\n\nĐể trống ngày để xem toàn bộ công việc của bạn.\n\n10/10/2026\n· 14:00–16:00\n\nChụp ảnh tốt nghiệp\n\nHoàn thành\n\nKhách hàng\nLinh\nĐịa điểm\nPhòng B\nNhân sự\nTuấn\nBooking\nGS-1022\n\nCông việc đã hoàn thành. Bạn có thể thêm ảnh khi booking đủ điều kiện.\n\nThêm ảnh preview\nẢnh cho booking GS-1022\n\nMột ảnh JPEG hoặc PNG, tối đa 5 MiB. Booking phải đã cọc và hoàn thành công việc chụp.\n\nGửi ảnh preview\n\n18/10/2026\n· 14:00–16:00\n\nChụp ảnh tốt nghiệp\n\nHoàn thành\n\nKhách hàng\nLinh\nĐịa điểm\nPhòng B\nNhân sự\nTuấn\nBooking\nGS-1023\n\nCông việc đã hoàn thành. Bạn có thể thêm ảnh khi booking đủ điều kiện.\n\nThêm ảnh preview\nẢnh cho booking GS-1023\n\nMột ảnh JPEG hoặc PNG, tối đa 5 MiB. Booking phải đã cọc và hoàn thành công việc chụp.\n\nGửi ảnh preview\n\n24/10/2026\n· 14:00–16:00\n\nChụp ảnh tốt nghiệp\n\nChưa thực hiện\n\nKhách hàng\nLinh\nĐịa điểm\nPhòng B\nNhân sự\nTuấn\nBooking\nGS-1024\nCập nhật tiến độ\nTrạng thái mới\nChưa thực hiện\nĐang thực hiện\nLưu trạng thái\nThêm ảnh preview\nẢnh cho booking GS-1024\n\nMột ảnh JPEG hoặc PNG, tối đa 5 MiB. Booking phải đã cọc và hoàn thành công việc chụp.\n\nGửi ảnh preview\n\n28/10/2026\n· 10:00–12:00\n\nChụp ảnh tốt nghiệp\n\nChưa thực hiện\n\nKhách hàng\nLinh\nĐịa điểm\nPhòng B\nNhân sự\nTuấn\nBooking\nGS-1021\nCập nhật tiến độ\nTrạng thái mới\nChưa thực hiện\nĐang thực hiện\nLưu trạng thái\nThêm ảnh preview\nẢnh cho booking GS-1021\n\nMột ảnh JPEG hoặc PNG, tối đa 5 MiB. Booking phải đã cọc và hoàn thành công việc chụp.\n\nGửi ảnh preview\nGradStudio\nStudio ảnh tốt nghiệp và chân dung",
+        "headingCount": 1,
+        "mainCount": 1,
+        "viewport": 360,
+        "width": 345,
+        "buttons": [
+          {
+            "text": "Đăng xuất",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Áp dụng ngày",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Xem tất cả",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Gửi ảnh preview",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Gửi ảnh preview",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Lưu trạng thái",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Gửi ảnh preview",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Lưu trạng thái",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Gửi ảnh preview",
+            "disabled": false,
+            "height": 44
+          }
+        ]
+      }
+    },
+    {
+      "name": "F5 preserves Staff session",
+      "pass": true,
+      "snapshot": {
+        "path": "/staff",
+        "search": "",
+        "hash": "",
+        "text": "GradStudio\nCông việc của tôi\nTuấn · Nhân sự\nĐăng xuất\n\nLỊCH LÀM VIỆC\n\nCông việc được giao\n\nTuấn, xem thời gian, địa điểm và cập nhật tiến độ từng công việc. Ảnh preview được gửi vào booking tương ứng.\n\nLọc công việc\nNgày làm việc (không bắt buộc)\nÁp dụng ngày\nXem tất cả\n\nĐể trống ngày để xem toàn bộ công việc của bạn.\n\n10/10/2026\n· 14:00–16:00\n\nChụp ảnh tốt nghiệp\n\nHoàn thành\n\nKhách hàng\nLinh\nĐịa điểm\nPhòng B\nNhân sự\nTuấn\nBooking\nGS-1022\n\nCông việc đã hoàn thành. Bạn có thể thêm ảnh khi booking đủ điều kiện.\n\nThêm ảnh preview\nẢnh cho booking GS-1022\n\nMột ảnh JPEG hoặc PNG, tối đa 5 MiB. Booking phải đã cọc và hoàn thành công việc chụp.\n\nGửi ảnh preview\n\n18/10/2026\n· 14:00–16:00\n\nChụp ảnh tốt nghiệp\n\nHoàn thành\n\nKhách hàng\nLinh\nĐịa điểm\nPhòng B\nNhân sự\nTuấn\nBooking\nGS-1023\n\nCông việc đã hoàn thành. Bạn có thể thêm ảnh khi booking đủ điều kiện.\n\nThêm ảnh preview\nẢnh cho booking GS-1023\n\nMột ảnh JPEG hoặc PNG, tối đa 5 MiB. Booking phải đã cọc và hoàn thành công việc chụp.\n\nGửi ảnh preview\n\n24/10/2026\n· 14:00–16:00\n\nChụp ảnh tốt nghiệp\n\nChưa thực hiện\n\nKhách hàng\nLinh\nĐịa điểm\nPhòng B\nNhân sự\nTuấn\nBooking\nGS-1024\nCập nhật tiến độ\nTrạng thái mới\nChưa thực hiện\nĐang thực hiện\nLưu trạng thái\nThêm ảnh preview\nẢnh cho booking GS-1024\n\nMột ảnh JPEG hoặc PNG, tối đa 5 MiB. Booking phải đã cọc và hoàn thành công việc chụp.\n\nGửi ảnh preview\n\n28/10/2026\n· 10:00–12:00\n\nChụp ảnh tốt nghiệp\n\nChưa thực hiện\n\nKhách hàng\nLinh\nĐịa điểm\nPhòng B\nNhân sự\nTuấn\nBooking\nGS-1021\nCập nhật tiến độ\nTrạng thái mới\nChưa thực hiện\nĐang thực hiện\nLưu trạng thái\nThêm ảnh preview\nẢnh cho booking GS-1021\n\nMột ảnh JPEG hoặc PNG, tối đa 5 MiB. Booking phải đã cọc và hoàn thành công việc chụp.\n\nGửi ảnh preview\nGradStudio\nStudio ảnh tốt nghiệp và chân dung",
+        "headingCount": 1,
+        "mainCount": 1,
+        "viewport": 360,
+        "width": 345,
+        "buttons": [
+          {
+            "text": "Đăng xuất",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Áp dụng ngày",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Xem tất cả",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Gửi ảnh preview",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Gửi ảnh preview",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Lưu trạng thái",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Gửi ảnh preview",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Lưu trạng thái",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Gửi ảnh preview",
+            "disabled": false,
+            "height": 44
+          }
+        ]
+      }
+    },
+    {
+      "name": "date filter uses API",
+      "pass": true,
+      "snapshot": {
+        "path": "/staff",
+        "search": "",
+        "hash": "",
+        "text": "GradStudio\nCông việc của tôi\nTuấn · Nhân sự\nĐăng xuất\n\nLỊCH LÀM VIỆC\n\nCông việc được giao\n\nTuấn, xem thời gian, địa điểm và cập nhật tiến độ từng công việc. Ảnh preview được gửi vào booking tương ứng.\n\nLọc công việc\nNgày làm việc (không bắt buộc)\nÁp dụng ngày\nXem tất cả\n\nĐể trống ngày để xem toàn bộ công việc của bạn.\n\n24/10/2026\n· 14:00–16:00\n\nChụp ảnh tốt nghiệp\n\nChưa thực hiện\n\nKhách hàng\nLinh\nĐịa điểm\nPhòng B\nNhân sự\nTuấn\nBooking\nGS-1024\nCập nhật tiến độ\nTrạng thái mới\nChưa thực hiện\nĐang thực hiện\nLưu trạng thái\nThêm ảnh preview\nẢnh cho booking GS-1024\n\nMột ảnh JPEG hoặc PNG, tối đa 5 MiB. Booking phải đã cọc và hoàn thành công việc chụp.\n\nGửi ảnh preview\nGradStudio\nStudio ảnh tốt nghiệp và chân dung",
+        "headingCount": 1,
+        "mainCount": 1,
+        "viewport": 360,
+        "width": 345,
+        "buttons": [
+          {
+            "text": "Đăng xuất",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Áp dụng ngày",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Xem tất cả",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Lưu trạng thái",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Gửi ảnh preview",
+            "disabled": false,
+            "height": 44
+          }
+        ]
+      }
+    },
+    {
+      "name": "status response updates without reload",
+      "pass": true,
+      "snapshot": {
+        "path": "/staff",
+        "search": "",
+        "hash": "",
+        "text": "GradStudio\nCông việc của tôi\nTuấn · Nhân sự\nĐăng xuất\n\nLỊCH LÀM VIỆC\n\nCông việc được giao\n\nTuấn, xem thời gian, địa điểm và cập nhật tiến độ từng công việc. Ảnh preview được gửi vào booking tương ứng.\n\nLọc công việc\nNgày làm việc (không bắt buộc)\nÁp dụng ngày\nXem tất cả\n\nĐể trống ngày để xem toàn bộ công việc của bạn.\n\nChụp ảnh tốt nghiệp: Đang thực hiện.\n\n24/10/2026\n· 14:00–16:00\n\nChụp ảnh tốt nghiệp\n\nĐang thực hiện\n\nKhách hàng\nLinh\nĐịa điểm\nPhòng B\nNhân sự\nTuấn\nBooking\nGS-1024\nCập nhật tiến độ\nTrạng thái mới\nĐang thực hiện\nHoàn thành\nLưu trạng thái\nThêm ảnh preview\nẢnh cho booking GS-1024\n\nMột ảnh JPEG hoặc PNG, tối đa 5 MiB. Booking phải đã cọc và hoàn thành công việc chụp.\n\nGửi ảnh preview\nGradStudio\nStudio ảnh tốt nghiệp và chân dung",
+        "headingCount": 1,
+        "mainCount": 1,
+        "viewport": 360,
+        "width": 345,
+        "buttons": [
+          {
+            "text": "Đăng xuất",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Áp dụng ngày",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Xem tất cả",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Lưu trạng thái",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Gửi ảnh preview",
+            "disabled": false,
+            "height": 44
+          }
+        ]
+      }
+    },
+    {
+      "name": "status 400 maps inline and keeps input",
+      "pass": true,
+      "snapshot": {
+        "path": "/staff",
+        "search": "",
+        "hash": "",
+        "text": "GradStudio\nCông việc của tôi\nTuấn · Nhân sự\nĐăng xuất\n\nLỊCH LÀM VIỆC\n\nCông việc được giao\n\nTuấn, xem thời gian, địa điểm và cập nhật tiến độ từng công việc. Ảnh preview được gửi vào booking tương ứng.\n\nLọc công việc\nNgày làm việc (không bắt buộc)\nÁp dụng ngày\nXem tất cả\n\nĐể trống ngày để xem toàn bộ công việc của bạn.\n\nChụp ảnh tốt nghiệp: Đang thực hiện.\n\n24/10/2026\n· 14:00–16:00\n\nChụp ảnh tốt nghiệp\n\nĐang thực hiện\n\nKhách hàng\nLinh\nĐịa điểm\nPhòng B\nNhân sự\nTuấn\nBooking\nGS-1024\nCập nhật tiến độ\nTrạng thái mới\nĐang thực hiện\nHoàn thành\nLưu trạng thái\n\nLỗi status từ API kiểm tra.\n\nDữ liệu kiểm tra chưa hợp lệ.\n\nThêm ảnh preview\nẢnh cho booking GS-1024\n\nMột ảnh JPEG hoặc PNG, tối đa 5 MiB. Booking phải đã cọc và hoàn thành công việc chụp.\n\nGửi ảnh preview\nGradStudio\nStudio ảnh tốt nghiệp và chân dung",
+        "headingCount": 1,
+        "mainCount": 1,
+        "viewport": 360,
+        "width": 345,
+        "buttons": [
+          {
+            "text": "Đăng xuất",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Áp dụng ngày",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Xem tất cả",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Lưu trạng thái",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Gửi ảnh preview",
+            "disabled": false,
+            "height": 44
+          }
+        ]
+      }
+    },
+    {
+      "name": "client rejects wrong.pdf",
+      "pass": true,
+      "snapshot": {
+        "path": "/staff",
+        "search": "",
+        "hash": "",
+        "text": "GradStudio\nCông việc của tôi\nTuấn · Nhân sự\nĐăng xuất\n\nLỊCH LÀM VIỆC\n\nCông việc được giao\n\nTuấn, xem thời gian, địa điểm và cập nhật tiến độ từng công việc. Ảnh preview được gửi vào booking tương ứng.\n\nLọc công việc\nNgày làm việc (không bắt buộc)\nÁp dụng ngày\nXem tất cả\n\nĐể trống ngày để xem toàn bộ công việc của bạn.\n\nChụp ảnh tốt nghiệp: Hoàn thành.\n\n24/10/2026\n· 14:00–16:00\n\nChụp ảnh tốt nghiệp\n\nHoàn thành\n\nKhách hàng\nLinh\nĐịa điểm\nPhòng B\nNhân sự\nTuấn\nBooking\nGS-1024\n\nCông việc đã hoàn thành. Bạn có thể thêm ảnh khi booking đủ điều kiện.\n\nThêm ảnh preview\nẢnh cho booking GS-1024\n\nMột ảnh JPEG hoặc PNG, tối đa 5 MiB. Booking phải đã cọc và hoàn thành công việc chụp.\n\nChọn ảnh JPEG (.jpg, .jpeg) hoặc PNG (.png) có loại file khớp tên ảnh.\n\nGửi ảnh preview\nGradStudio\nStudio ảnh tốt nghiệp và chân dung",
+        "headingCount": 1,
+        "mainCount": 1,
+        "viewport": 360,
+        "width": 345,
+        "buttons": [
+          {
+            "text": "Đăng xuất",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Áp dụng ngày",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Xem tất cả",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Gửi ảnh preview",
+            "disabled": false,
+            "height": 44
+          }
+        ]
+      }
+    },
+    {
+      "name": "client rejects empty.png",
+      "pass": true,
+      "snapshot": {
+        "path": "/staff",
+        "search": "",
+        "hash": "",
+        "text": "GradStudio\nCông việc của tôi\nTuấn · Nhân sự\nĐăng xuất\n\nLỊCH LÀM VIỆC\n\nCông việc được giao\n\nTuấn, xem thời gian, địa điểm và cập nhật tiến độ từng công việc. Ảnh preview được gửi vào booking tương ứng.\n\nLọc công việc\nNgày làm việc (không bắt buộc)\nÁp dụng ngày\nXem tất cả\n\nĐể trống ngày để xem toàn bộ công việc của bạn.\n\nChụp ảnh tốt nghiệp: Hoàn thành.\n\n24/10/2026\n· 14:00–16:00\n\nChụp ảnh tốt nghiệp\n\nHoàn thành\n\nKhách hàng\nLinh\nĐịa điểm\nPhòng B\nNhân sự\nTuấn\nBooking\nGS-1024\n\nCông việc đã hoàn thành. Bạn có thể thêm ảnh khi booking đủ điều kiện.\n\nThêm ảnh preview\nẢnh cho booking GS-1024\n\nMột ảnh JPEG hoặc PNG, tối đa 5 MiB. Booking phải đã cọc và hoàn thành công việc chụp.\n\nẢnh được chọn đang rỗng. Vui lòng chọn ảnh khác.\n\nGửi ảnh preview\nGradStudio\nStudio ảnh tốt nghiệp và chân dung",
+        "headingCount": 1,
+        "mainCount": 1,
+        "viewport": 360,
+        "width": 345,
+        "buttons": [
+          {
+            "text": "Đăng xuất",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Áp dụng ngày",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Xem tất cả",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Gửi ảnh preview",
+            "disabled": false,
+            "height": 44
+          }
+        ]
+      }
+    },
+    {
+      "name": "client rejects large.png",
+      "pass": true,
+      "snapshot": {
+        "path": "/staff",
+        "search": "",
+        "hash": "",
+        "text": "GradStudio\nCông việc của tôi\nTuấn · Nhân sự\nĐăng xuất\n\nLỊCH LÀM VIỆC\n\nCông việc được giao\n\nTuấn, xem thời gian, địa điểm và cập nhật tiến độ từng công việc. Ảnh preview được gửi vào booking tương ứng.\n\nLọc công việc\nNgày làm việc (không bắt buộc)\nÁp dụng ngày\nXem tất cả\n\nĐể trống ngày để xem toàn bộ công việc của bạn.\n\nChụp ảnh tốt nghiệp: Hoàn thành.\n\n24/10/2026\n· 14:00–16:00\n\nChụp ảnh tốt nghiệp\n\nHoàn thành\n\nKhách hàng\nLinh\nĐịa điểm\nPhòng B\nNhân sự\nTuấn\nBooking\nGS-1024\n\nCông việc đã hoàn thành. Bạn có thể thêm ảnh khi booking đủ điều kiện.\n\nThêm ảnh preview\nẢnh cho booking GS-1024\n\nMột ảnh JPEG hoặc PNG, tối đa 5 MiB. Booking phải đã cọc và hoàn thành công việc chụp.\n\nẢnh không được vượt quá 5 MiB (5.242.880 byte).\n\nGửi ảnh preview\nGradStudio\nStudio ảnh tốt nghiệp và chân dung",
+        "headingCount": 1,
+        "mainCount": 1,
+        "viewport": 360,
+        "width": 345,
+        "buttons": [
+          {
+            "text": "Đăng xuất",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Áp dụng ngày",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Xem tất cả",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Gửi ảnh preview",
+            "disabled": false,
+            "height": 44
+          }
+        ]
+      }
+    },
+    {
+      "name": "upload 400 maps file and retains selection",
+      "pass": true,
+      "snapshot": {
+        "path": "/staff",
+        "search": "",
+        "hash": "",
+        "text": "GradStudio\nCông việc của tôi\nTuấn · Nhân sự\nĐăng xuất\n\nLỊCH LÀM VIỆC\n\nCông việc được giao\n\nTuấn, xem thời gian, địa điểm và cập nhật tiến độ từng công việc. Ảnh preview được gửi vào booking tương ứng.\n\nLọc công việc\nNgày làm việc (không bắt buộc)\nÁp dụng ngày\nXem tất cả\n\nĐể trống ngày để xem toàn bộ công việc của bạn.\n\nChụp ảnh tốt nghiệp: Hoàn thành.\n\n24/10/2026\n· 14:00–16:00\n\nChụp ảnh tốt nghiệp\n\nHoàn thành\n\nKhách hàng\nLinh\nĐịa điểm\nPhòng B\nNhân sự\nTuấn\nBooking\nGS-1024\n\nCông việc đã hoàn thành. Bạn có thể thêm ảnh khi booking đủ điều kiện.\n\nThêm ảnh preview\nẢnh cho booking GS-1024\n\nMột ảnh JPEG hoặc PNG, tối đa 5 MiB. Booking phải đã cọc và hoàn thành công việc chụp.\n\nLỗi file từ API kiểm tra.\n\nDữ liệu kiểm tra chưa hợp lệ.\n\nGửi ảnh preview\nGradStudio\nStudio ảnh tốt nghiệp và chân dung",
+        "headingCount": 1,
+        "mainCount": 1,
+        "viewport": 360,
+        "width": 345,
+        "buttons": [
+          {
+            "text": "Đăng xuất",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Áp dụng ngày",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Xem tất cả",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Gửi ảnh preview",
+            "disabled": false,
+            "height": 44
+          }
+        ]
+      }
+    },
+    {
+      "name": "exact 5 MiB upload and response preview",
+      "pass": true,
+      "snapshot": {
+        "path": "/staff",
+        "search": "",
+        "hash": "",
+        "text": "GradStudio\nCông việc của tôi\nTuấn · Nhân sự\nĐăng xuất\n\nLỊCH LÀM VIỆC\n\nCông việc được giao\n\nTuấn, xem thời gian, địa điểm và cập nhật tiến độ từng công việc. Ảnh preview được gửi vào booking tương ứng.\n\nLọc công việc\nNgày làm việc (không bắt buộc)\nÁp dụng ngày\nXem tất cả\n\nĐể trống ngày để xem toàn bộ công việc của bạn.\n\nChụp ảnh tốt nghiệp: Hoàn thành.\n\n24/10/2026\n· 14:00–16:00\n\nChụp ảnh tốt nghiệp\n\nHoàn thành\n\nKhách hàng\nLinh\nĐịa điểm\nPhòng B\nNhân sự\nTuấn\nBooking\nGS-1024\n\nCông việc đã hoàn thành. Bạn có thể thêm ảnh khi booking đủ điều kiện.\n\nThêm ảnh preview\nẢnh cho booking GS-1024\n\nMột ảnh JPEG hoặc PNG, tối đa 5 MiB. Booking phải đã cọc và hoàn thành công việc chụp.\n\nGửi ảnh preview\n\nĐã thêm ảnh vào booking GS-1024.\n\nboundary.png · 5.242.880 byte\nGradStudio\nStudio ảnh tốt nghiệp và chân dung",
+        "headingCount": 1,
+        "mainCount": 1,
+        "viewport": 360,
+        "width": 345,
+        "buttons": [
+          {
+            "text": "Đăng xuất",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Áp dụng ngày",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Xem tất cả",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Gửi ảnh preview",
+            "disabled": false,
+            "height": 44
+          }
+        ]
+      }
+    },
+    {
+      "name": "error has Retry",
+      "pass": true,
+      "snapshot": {
+        "path": "/staff",
+        "search": "",
+        "hash": "",
+        "text": "GradStudio\nCông việc của tôi\nTuấn · Nhân sự\nĐăng xuất\n\nLỊCH LÀM VIỆC\n\nCông việc được giao\n\nTuấn, xem thời gian, địa điểm và cập nhật tiến độ từng công việc. Ảnh preview được gửi vào booking tương ứng.\n\nLọc công việc\nNgày làm việc (không bắt buộc)\nÁp dụng ngày\nXem tất cả\n\nĐể trống ngày để xem toàn bộ công việc của bạn.\n\nKhông thể tải công việc\n\nMock đang mô phỏng lỗi hệ thống.\n\nThử lại\nGradStudio\nStudio ảnh tốt nghiệp và chân dung",
+        "headingCount": 1,
+        "mainCount": 1,
+        "viewport": 360,
+        "width": 345,
+        "buttons": [
+          {
+            "text": "Đăng xuất",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Áp dụng ngày",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Xem tất cả",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Thử lại",
+            "disabled": false,
+            "height": 44
+          }
+        ]
+      }
+    },
+    {
+      "name": "Retry without F5 after restart",
+      "pass": true,
+      "snapshot": {
+        "path": "/staff",
+        "search": "",
+        "hash": "",
+        "text": "GradStudio\nCông việc của tôi\nTuấn · Nhân sự\nĐăng xuất\n\nLỊCH LÀM VIỆC\n\nCông việc được giao\n\nTuấn, xem thời gian, địa điểm và cập nhật tiến độ từng công việc. Ảnh preview được gửi vào booking tương ứng.\n\nLọc công việc\nNgày làm việc (không bắt buộc)\nÁp dụng ngày\nXem tất cả\n\nĐể trống ngày để xem toàn bộ công việc của bạn.\n\n10/10/2026\n· 14:00–16:00\n\nChụp ảnh tốt nghiệp\n\nHoàn thành\n\nKhách hàng\nLinh\nĐịa điểm\nPhòng B\nNhân sự\nTuấn\nBooking\nGS-1022\n\nCông việc đã hoàn thành. Bạn có thể thêm ảnh khi booking đủ điều kiện.\n\nThêm ảnh preview\nẢnh cho booking GS-1022\n\nMột ảnh JPEG hoặc PNG, tối đa 5 MiB. Booking phải đã cọc và hoàn thành công việc chụp.\n\nGửi ảnh preview\n\n18/10/2026\n· 14:00–16:00\n\nChụp ảnh tốt nghiệp\n\nHoàn thành\n\nKhách hàng\nLinh\nĐịa điểm\nPhòng B\nNhân sự\nTuấn\nBooking\nGS-1023\n\nCông việc đã hoàn thành. Bạn có thể thêm ảnh khi booking đủ điều kiện.\n\nThêm ảnh preview\nẢnh cho booking GS-1023\n\nMột ảnh JPEG hoặc PNG, tối đa 5 MiB. Booking phải đã cọc và hoàn thành công việc chụp.\n\nGửi ảnh preview\n\n28/10/2026\n· 10:00–12:00\n\nChụp ảnh tốt nghiệp\n\nChưa thực hiện\n\nKhách hàng\nLinh\nĐịa điểm\nPhòng B\nNhân sự\nTuấn\nBooking\nGS-1021\nCập nhật tiến độ\nTrạng thái mới\nChưa thực hiện\nĐang thực hiện\nLưu trạng thái\nThêm ảnh preview\nẢnh cho booking GS-1021\n\nMột ảnh JPEG hoặc PNG, tối đa 5 MiB. Booking phải đã cọc và hoàn thành công việc chụp.\n\nGửi ảnh preview\nGradStudio\nStudio ảnh tốt nghiệp và chân dung",
+        "headingCount": 1,
+        "mainCount": 1,
+        "viewport": 360,
+        "width": 345,
+        "buttons": [
+          {
+            "text": "Đăng xuất",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Áp dụng ngày",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Xem tất cả",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Gửi ảnh preview",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Gửi ảnh preview",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Lưu trạng thái",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Gửi ảnh preview",
+            "disabled": false,
+            "height": 44
+          }
+        ]
+      }
+    },
+    {
+      "name": "empty state is explicit",
+      "pass": true,
+      "snapshot": {
+        "path": "/staff",
+        "search": "",
+        "hash": "",
+        "text": "GradStudio\nCông việc của tôi\nTuấn · Nhân sự\nĐăng xuất\n\nLỊCH LÀM VIỆC\n\nCông việc được giao\n\nTuấn, xem thời gian, địa điểm và cập nhật tiến độ từng công việc. Ảnh preview được gửi vào booking tương ứng.\n\nLọc công việc\nNgày làm việc (không bắt buộc)\nÁp dụng ngày\nXem tất cả\n\nĐể trống ngày để xem toàn bộ công việc của bạn.\n\nChưa có công việc\n\nBạn chưa được phân công công việc. Hãy quay lại khi lịch đã được studio xác nhận.\n\nGradStudio\nStudio ảnh tốt nghiệp và chân dung",
+        "headingCount": 1,
+        "mainCount": 1,
+        "viewport": 360,
+        "width": 345,
+        "buttons": [
+          {
+            "text": "Đăng xuất",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Áp dụng ngày",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Xem tất cả",
+            "disabled": false,
+            "height": 44
+          }
+        ]
+      }
+    },
+    {
+      "name": "slow loading and filter disabled",
+      "pass": true,
+      "snapshot": {
+        "path": "/staff",
+        "search": "",
+        "hash": "",
+        "text": "GradStudio\nCông việc của tôi\nTuấn · Nhân sự\nĐăng xuất\n\nLỊCH LÀM VIỆC\n\nCông việc được giao\n\nTuấn, xem thời gian, địa điểm và cập nhật tiến độ từng công việc. Ảnh preview được gửi vào booking tương ứng.\n\nLọc công việc\nNgày làm việc (không bắt buộc)\nÁp dụng ngày\nXem tất cả\n\nĐể trống ngày để xem toàn bộ công việc của bạn.\n\nĐang tải công việc…\n\nVui lòng chờ trong giây lát.\n\nGradStudio\nStudio ảnh tốt nghiệp và chân dung",
+        "headingCount": 1,
+        "mainCount": 1,
+        "viewport": 360,
+        "width": 345,
+        "buttons": [
+          {
+            "text": "Đăng xuất",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Áp dụng ngày",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Xem tất cả",
+            "disabled": false,
+            "height": 44
+          }
+        ]
+      }
+    },
+    {
+      "name": "slow status disables fieldset",
+      "pass": true,
+      "snapshot": {
+        "path": "/staff",
+        "search": "",
+        "hash": "",
+        "text": "GradStudio\nCông việc của tôi\nTuấn · Nhân sự\nĐăng xuất\n\nLỊCH LÀM VIỆC\n\nCông việc được giao\n\nTuấn, xem thời gian, địa điểm và cập nhật tiến độ từng công việc. Ảnh preview được gửi vào booking tương ứng.\n\nLọc công việc\nNgày làm việc (không bắt buộc)\nÁp dụng ngày\nXem tất cả\n\nĐể trống ngày để xem toàn bộ công việc của bạn.\n\n10/10/2026\n· 14:00–16:00\n\nChụp ảnh tốt nghiệp\n\nHoàn thành\n\nKhách hàng\nLinh\nĐịa điểm\nPhòng B\nNhân sự\nTuấn\nBooking\nGS-1022\n\nCông việc đã hoàn thành. Bạn có thể thêm ảnh khi booking đủ điều kiện.\n\nThêm ảnh preview\nẢnh cho booking GS-1022\n\nMột ảnh JPEG hoặc PNG, tối đa 5 MiB. Booking phải đã cọc và hoàn thành công việc chụp.\n\nGửi ảnh preview\n\n18/10/2026\n· 14:00–16:00\n\nChụp ảnh tốt nghiệp\n\nHoàn thành\n\nKhách hàng\nLinh\nĐịa điểm\nPhòng B\nNhân sự\nTuấn\nBooking\nGS-1023\n\nCông việc đã hoàn thành. Bạn có thể thêm ảnh khi booking đủ điều kiện.\n\nThêm ảnh preview\nẢnh cho booking GS-1023\n\nMột ảnh JPEG hoặc PNG, tối đa 5 MiB. Booking phải đã cọc và hoàn thành công việc chụp.\n\nGửi ảnh preview\n\n28/10/2026\n· 10:00–12:00\n\nChụp ảnh tốt nghiệp\n\nChưa thực hiện\n\nKhách hàng\nLinh\nĐịa điểm\nPhòng B\nNhân sự\nTuấn\nBooking\nGS-1021\nCập nhật tiến độ\nTrạng thái mới\nChưa thực hiện\nĐang thực hiện\nĐang cập nhật…\nThêm ảnh preview\nẢnh cho booking GS-1021\n\nMột ảnh JPEG hoặc PNG, tối đa 5 MiB. Booking phải đã cọc và hoàn thành công việc chụp.\n\nGửi ảnh preview\nGradStudio\nStudio ảnh tốt nghiệp và chân dung",
+        "headingCount": 1,
+        "mainCount": 1,
+        "viewport": 360,
+        "width": 345,
+        "buttons": [
+          {
+            "text": "Đăng xuất",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Áp dụng ngày",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Xem tất cả",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Gửi ảnh preview",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Gửi ảnh preview",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Đang cập nhật…",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Gửi ảnh preview",
+            "disabled": false,
+            "height": 44
+          }
+        ]
+      }
+    },
+    {
+      "name": "Mai only receives own jobs",
+      "pass": true,
+      "snapshot": {
+        "path": "/staff",
+        "search": "",
+        "hash": "",
+        "text": "GradStudio\nCông việc của tôi\nMai · Nhân sự\nĐăng xuất\n\nLỊCH LÀM VIỆC\n\nCông việc được giao\n\nMai, xem thời gian, địa điểm và cập nhật tiến độ từng công việc. Ảnh preview được gửi vào booking tương ứng.\n\nLọc công việc\nNgày làm việc (không bắt buộc)\nÁp dụng ngày\nXem tất cả\n\nĐể trống ngày để xem toàn bộ công việc của bạn.\n\n10/10/2026\n· 13:00–14:00\n\nMake-up tốt nghiệp\n\nHoàn thành\n\nKhách hàng\nLinh\nĐịa điểm\nPhòng B\nNhân sự\nMai\nBooking\nGS-1022\n\nCông việc đã hoàn thành. Bạn có thể thêm ảnh khi booking đủ điều kiện.\n\nThêm ảnh preview\nẢnh cho booking GS-1022\n\nMột ảnh JPEG hoặc PNG, tối đa 5 MiB. Booking phải đã cọc và hoàn thành công việc chụp.\n\nGửi ảnh preview\n\n18/10/2026\n· 13:00–14:00\n\nMake-up tốt nghiệp\n\nHoàn thành\n\nKhách hàng\nLinh\nĐịa điểm\nPhòng B\nNhân sự\nMai\nBooking\nGS-1023\n\nCông việc đã hoàn thành. Bạn có thể thêm ảnh khi booking đủ điều kiện.\n\nThêm ảnh preview\nẢnh cho booking GS-1023\n\nMột ảnh JPEG hoặc PNG, tối đa 5 MiB. Booking phải đã cọc và hoàn thành công việc chụp.\n\nGửi ảnh preview\nGradStudio\nStudio ảnh tốt nghiệp và chân dung",
+        "headingCount": 1,
+        "mainCount": 1,
+        "viewport": 360,
+        "width": 345,
+        "buttons": [
+          {
+            "text": "Đăng xuất",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Áp dụng ngày",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Xem tất cả",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Gửi ảnh preview",
+            "disabled": false,
+            "height": 44
+          },
+          {
+            "text": "Gửi ảnh preview",
+            "disabled": false,
+            "height": 44
+          }
+        ]
+      }
+    },
+    {
+      "name": "Customer forbidden Staff route",
+      "pass": true,
+      "snapshot": {
+        "path": "/staff",
+        "search": "",
+        "hash": "",
+        "text": "GradStudio\nLịch chụp của tôi\nLinh · Khách hàng\nĐăng xuất\n\n403\n\nKhông có quyền truy cập\n\nTài khoản hiện tại không được phép mở khu vực này.\n\nVề khu vực của tôi\nGradStudio\nStudio ảnh tốt nghiệp và chân dung",
+        "headingCount": 1,
+        "mainCount": 1,
+        "viewport": 360,
+        "width": 360,
+        "buttons": [
+          {
+            "text": "Đăng xuất",
+            "disabled": false,
+            "height": 44
+          }
+        ]
+      }
+    }
+  ],
+  "complete": true,
+  "errors": [],
+  "calls": [
+    {
+      "method": "POST",
+      "path": "/api/auth/login"
+    },
+    {
+      "method": "GET",
+      "path": "/api/staff/jobs"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/staff/jobs"
+    },
+    {
+      "method": "GET",
+      "path": "/api/staff/jobs"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/staff/jobs/JOB-1024-SHOOT"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/staff/jobs/JOB-1024-SHOOT"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/staff/jobs/JOB-1024-SHOOT"
+    },
+    {
+      "method": "POST",
+      "path": "/api/bookings/GS-1024/previews"
+    },
+    {
+      "method": "POST",
+      "path": "/api/bookings/GS-1024/previews"
+    },
+    {
+      "method": "GET",
+      "path": "/api/mock-assets/preview.svg"
+    },
+    {
+      "method": "GET",
+      "path": "/api/staff/jobs"
+    },
+    {
+      "method": "GET",
+      "path": "/api/staff/jobs"
+    },
+    {
+      "method": "GET",
+      "path": "/api/staff/jobs"
+    },
+    {
+      "method": "GET",
+      "path": "/api/staff/jobs"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/staff/jobs/JOB-1021-SHOOT"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/logout"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login"
+    },
+    {
+      "method": "GET",
+      "path": "/api/staff/jobs"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/logout"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login"
+    }
+  ],
+  "requests": [
+    "POST /api/conversations/CONV-1024/proposal 200",
+    "POST /api/conversations/CONV-1024/proposal/respond 200",
+    "POST /api/bookings 201",
+    "POST /api/payments 201",
+    "POST /api/payments/PAY-1024-DEP/confirm 200",
+    "POST /api/auth/login 200",
+    "GET /api/staff/jobs 200",
+    "GET /api/auth/me 200",
+    "GET /api/staff/jobs 200",
+    "GET /api/staff/jobs 200",
+    "PATCH /api/staff/jobs/JOB-1024-SHOOT 200",
+    "PATCH /api/staff/jobs/JOB-1024-SHOOT 200",
+    "POST /api/bookings/GS-1024/previews 201",
+    "GET /api/mock-assets/preview.svg 200",
+    "GET /api/bookings/GS-1024/gallery 200",
+    "GET /api/staff/jobs 500",
+    "GET /api/staff/jobs 200",
+    "GET /api/staff/jobs 200",
+    "GET /api/staff/jobs 200",
+    "PATCH /api/staff/jobs/JOB-1021-SHOOT 200",
+    "POST /api/auth/logout 200",
+    "POST /api/auth/login 200",
+    "GET /api/staff/jobs 200",
+    "POST /api/auth/logout 200",
+    "POST /api/auth/login 200"
+  ]
+}

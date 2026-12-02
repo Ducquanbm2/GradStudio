@@ -1,0 +1,78 @@
+{
+  "results": [
+    {
+      "label": "G7 payment action",
+      "focus": {
+        "tag": "BUTTON",
+        "id": "",
+        "outline": "solid",
+        "width": "3px"
+      }
+    },
+    {
+      "label": "Payment outcome radio",
+      "focus": {
+        "tag": "INPUT",
+        "id": "outcome-success",
+        "outline": "solid",
+        "width": "3px"
+      }
+    },
+    {
+      "label": "Payment confirmation",
+      "focus": {
+        "tag": "BUTTON",
+        "id": "",
+        "outline": "solid",
+        "width": "3px"
+      }
+    },
+    {
+      "label": "Return to paid booking gallery",
+      "focus": {
+        "tag": "A",
+        "id": "",
+        "outline": "solid",
+        "width": "3px"
+      }
+    },
+    {
+      "label": "Return to booking list",
+      "focus": {
+        "tag": "A",
+        "id": "",
+        "outline": "solid",
+        "width": "3px"
+      }
+    },
+    {
+      "label": "Open seeded photo gallery",
+      "focus": {
+        "tag": "A",
+        "id": "",
+        "outline": "solid",
+        "width": "3px"
+      }
+    },
+    {
+      "label": "Gallery selection checkbox",
+      "focus": {
+        "tag": "INPUT",
+        "id": "preview-select-PREV-1023-01",
+        "outline": "solid",
+        "width": "3px"
+      }
+    },
+    {
+      "label": "Save selected previews",
+      "focus": {
+        "tag": "BUTTON",
+        "id": "",
+        "outline": "solid",
+        "width": "3px"
+      }
+    }
+  ],
+  "exceptions": [],
+  "consoleErrors": []
+}

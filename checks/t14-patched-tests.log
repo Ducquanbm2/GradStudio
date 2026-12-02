@@ -1,0 +1,184 @@
+TAP version 13
+# Subtest: upload accepts JPEG/PNG including exact 5 MiB and uppercase extensions
+ok 1 - upload accepts JPEG/PNG including exact 5 MiB and uppercase extensions
+  ---
+  duration_ms: 2.549246
+  type: 'test'
+  ...
+# Subtest: upload rejects missing, multiple, empty and oversized files before HTTP
+ok 2 - upload rejects missing, multiple, empty and oversized files before HTTP
+  ---
+  duration_ms: 0.270989
+  type: 'test'
+  ...
+# Subtest: upload rejects unsupported types, extension mismatches and unsafe names
+ok 3 - upload rejects unsupported types, extension mismatches and unsafe names
+  ---
+  duration_ms: 0.433511
+  type: 'test'
+  ...
+# Subtest: date filter accepts blank/all and real calendar days only
+ok 4 - date filter accepts blank/all and real calendar days only
+  ---
+  duration_ms: 0.792711
+  type: 'test'
+  ...
+# Subtest: job statuses advance one step and completed has no further transition
+ok 5 - job statuses advance one step and completed has no further transition
+  ---
+  duration_ms: 0.475697
+  type: 'test'
+  ...
+# Subtest: login validates fields, filters credentials and keeps demo token valid after logout
+ok 6 - login validates fields, filters credentials and keeps demo token valid after logout
+  ---
+  duration_ms: 111.231923
+  type: 'test'
+  ...
+# Subtest: catalogue comes from seed, filters services and validates paths
+ok 7 - catalogue comes from seed, filters services and validates paths
+  ---
+  duration_ms: 45.515987
+  type: 'test'
+  ...
+# Subtest: incorrect demo password uses the exact auth contract error code
+ok 8 - incorrect demo password uses the exact auth contract error code
+  ---
+  duration_ms: 11.028039
+  type: 'test'
+  ...
+# Subtest: prototype-like query keys and booking IDs cannot bypass validation or lookup
+ok 9 - prototype-like query keys and booking IDs cannot bypass validation or lookup
+  ---
+  duration_ms: 27.936874
+  type: 'test'
+  ...
+# Subtest: oversized multipart bodies return field errors rather than reset the connection
+ok 10 - oversized multipart bodies return field errors rather than reset the connection
+  ---
+  duration_ms: 110.291077
+  type: 'test'
+  ...
+# Subtest: deposit creates jobs, resource assignments and reminder only after success
+ok 11 - deposit creates jobs, resource assignments and reminder only after success
+  ---
+  duration_ms: 36.103542
+  type: 'test'
+  ...
+# Subtest: failed payment preserves booking; duplicate confirmation is rejected
+ok 12 - failed payment preserves booking; duplicate confirmation is rejected
+  ---
+  duration_ms: 19.134782
+  type: 'test'
+  ...
+# Subtest: deposit rechecks resource overlap before confirming
+ok 13 - deposit rechecks resource overlap before confirming
+  ---
+  duration_ms: 22.312818
+  type: 'test'
+  ...
+# Subtest: Staff ownership, real calendar validation and status transitions are enforced
+ok 14 - Staff ownership, real calendar validation and status transitions are enforced
+  ---
+  duration_ms: 75.020055
+  type: 'test'
+  ...
+# Subtest: upload requires a finished shoot and validates MIME, size and duplicate file fields
+ok 15 - upload requires a finished shoot and validates MIME, size and duplicate file fields
+  ---
+  duration_ms: 144.52878
+  type: 'test'
+  ...
+# Subtest: notification list is scoped and GET never changes email state
+ok 16 - notification list is scoped and GET never changes email state
+  ---
+  duration_ms: 61.54942
+  type: 'test'
+  ...
+# Subtest: empty mode clears nested arrays while keeping individual objects
+ok 17 - empty mode clears nested arrays while keeping individual objects
+  ---
+  duration_ms: 14.664522
+  type: 'test'
+  ...
+# Subtest: error mode permits login but returns standard 500 for other API requests
+ok 18 - error mode permits login but returns standard 500 for other API requests
+  ---
+  duration_ms: 8.596407
+  type: 'test'
+  ...
+# Subtest: the same token works after server restart and state resets
+ok 19 - the same token works after server restart and state resets
+  ---
+  duration_ms: 24.235858
+  type: 'test'
+  ...
+# Subtest: normal and slow use documented default delays
+ok 20 - normal and slow use documented default delays
+  ---
+  duration_ms: 2159.121081
+  type: 'test'
+  ...
+# Subtest: malformed JSON and unsupported routes have controlled errors without stack traces
+ok 21 - malformed JSON and unsupported routes have controlled errors without stack traces
+  ---
+  duration_ms: 8.625741
+  type: 'test'
+  ...
+# Subtest: T04 chat creates trimmed messages, proposal rejection/replacement and accepted booking without holding resources
+ok 22 - T04 chat creates trimmed messages, proposal rejection/replacement and accepted booking without holding resources
+  ---
+  duration_ms: 191.056993
+  type: 'test'
+  ...
+# Subtest: schedule validates time/resource triples, excludes current booking and suggests only genuinely free slots
+ok 23 - schedule validates time/resource triples, excludes current booking and suggests only genuinely free slots
+  ---
+  duration_ms: 59.555839
+  type: 'test'
+  ...
+# Subtest: reschedule updates assignments, jobs and pending reminders; cancellation frees resources and locks edits
+ok 24 - reschedule updates assignments, jobs and pending reminders; cancellation frees resources and locks edits
+  ---
+  duration_ms: 23.607766
+  type: 'test'
+  ...
+# Subtest: gallery validates ownership, membership, duplicates, limits, final URL and paid delivery
+ok 25 - gallery validates ownership, membership, duplicates, limits, final URL and paid delivery
+  ---
+  duration_ms: 75.397833
+  type: 'test'
+  ...
+# Subtest: superadmin creates sanitized admin accounts and settings recalculate only pending reminders
+ok 26 - superadmin creates sanitized admin accounts and settings recalculate only pending reminders
+  ---
+  duration_ms: 33.492416
+  type: 'test'
+  ...
+# Subtest: all T04 collections honor empty mode; new routes honor error mode
+ok 27 - all T04 collections honor empty mode; new routes honor error mode
+  ---
+  duration_ms: 33.851196
+  type: 'test'
+  ...
+# Subtest: cancelling a booking invalidates its already-created payment session
+ok 28 - cancelling a booking invalidates its already-created payment session
+  ---
+  duration_ms: 23.819039
+  type: 'test'
+  ...
+# Subtest: new pending reminders use current settings and the actual first milestone after rescheduling
+ok 29 - new pending reminders use current settings and the actual first milestone after rescheduling
+  ---
+  duration_ms: 32.460215
+  type: 'test'
+  ...
+1..29
+# tests 29
+# suites 0
+# pass 29
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3210.330338

@@ -1,0 +1,151 @@
+
+> gradstudio@1.0.0 test:browser
+> npm run build && node --test tests/browser/*.test.mjs
+
+
+> gradstudio@1.0.0 build
+> vite build
+
+vite v7.3.1 building client environment for production...
+transforming...
+node_modules/react-router/dist/development/index.mjs (11:0): Module level directives cause errors when bundled, "use client" in "node_modules/react-router/dist/development/index.mjs" was ignored.
+node_modules/react-router/dist/development/dom-export.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/react-router/dist/development/dom-export.mjs" was ignored.
+✓ 86 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.53 kB │ gzip:   0.35 kB
+dist/assets/index-DJ3y6Gg3.css   28.12 kB │ gzip:   5.75 kB
+dist/assets/index-CGEg2dED.js   452.63 kB │ gzip: 131.17 kB
+✓ built in 1.96s
+TAP version 13
+# Subtest: admin inbox G4, clash check G5, and create booking G6 flows + 4 mock modes + a11y
+not ok 1 - admin inbox G4, clash check G5, and create booking G6 flows + 4 mock modes + a11y
+  ---
+  duration_ms: 234.83999
+  type: 'test'
+  location: '/tmp/GradStudio-qa/client/tests/browser/admin-inbox.test.mjs:16:1'
+  failureType: 'testCodeFailure'
+  error: 'Port 4177 is already in use'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    Server.onError$1 (file:///tmp/GradStudio-qa/client/node_modules/vite/dist/node/chunks/config.js:14933:28)
+    Server.emit (node:events:519:28)
+    emitErrorNT (node:net:1970:8)
+    process.processTicksAndRejections (node:internal/process/task_queues:89:21)
+  ...
+# Subtest: G10 AdminBookings and G11 SuperadminPanel flows, validation, role guards, 4 mock modes, and a11y
+    # Subtest: G10: direct open /admin/GS-1022 logs in as Admin Thảo and shows booking + payment status
+    ok 1 - G10: direct open /admin/GS-1022 logs in as Admin Thảo and shows booking + payment status
+      ---
+      duration_ms: 1267.979624
+      type: 'test'
+      ...
+    # Subtest: G10: attach final delivery link on GS-1022 in place, reschedule & cancel GS-1021 in place
+    ok 2 - G10: attach final delivery link on GS-1022 in place, reschedule & cancel GS-1021 in place
+      ---
+      duration_ms: 620.187217
+      type: 'test'
+      ...
+    # Subtest: G10: error + Retry and empty mode work cleanly; Admin accessing /superadmin is denied
+    ok 3 - G10: error + Retry and empty mode work cleanly; Admin accessing /superadmin is denied
+      ---
+      duration_ms: 744.897268
+      type: 'test'
+      ...
+    # Subtest: G11: sign out Admin, sign in Superadmin, create Admin account (+409 duplicate check) and update settings
+    ok 4 - G11: sign out Admin, sign in Superadmin, create Admin account (+409 duplicate check) and update settings
+      ---
+      duration_ms: 2172.276086
+      type: 'test'
+      ...
+    1..4
+ok 2 - G10 AdminBookings and G11 SuperadminPanel flows, validation, role guards, 4 mock modes, and a11y
+  ---
+  duration_ms: 5682.997454
+  type: 'test'
+  ...
+# Subtest: customer chat G3 & G6 flows, 4 mock modes, validation, and responsive/a11y gates
+    # Subtest: unauthenticated direct access to /chat/CONV-1024 redirects to login and back
+    ok 1 - unauthenticated direct access to /chat/CONV-1024 redirects to login and back
+      ---
+      duration_ms: 967.66881
+      type: 'test'
+      ...
+    # Subtest: responsive 360/768/1280px, landmarks, 1 h1, labels, font >=16px, tap targets >=44px
+    ok 2 - responsive 360/768/1280px, landmarks, 1 h1, labels, font >=16px, tap targets >=44px
+      ---
+      duration_ms: 288.575862
+      type: 'test'
+      ...
+    # Subtest: HTTP 400 maps field error, focuses field, and retains entered input
+    ok 3 - HTTP 400 maps field error, focuses field, and retains entered input
+      ---
+      duration_ms: 74.318432
+      type: 'test'
+      ...
+    # Subtest: submitting Booking Request creates CONV-1025 and updates list + thread in place
+    ok 4 - submitting Booking Request creates CONV-1025 and updates list + thread in place
+      ---
+      duration_ms: 183.874337
+      type: 'test'
+      ...
+    # Subtest: sending chat message appends message in place without page reload
+    ok 5 - sending chat message appends message in place without page reload
+      ---
+      duration_ms: 174.337598
+      type: 'test'
+      ...
+    # Subtest: G6 customer accepts studio proposal on CONV-1024 in place -> Đã chốt lịch
+    ok 6 - G6 customer accepts studio proposal on CONV-1024 in place -> Đã chốt lịch
+      ---
+      duration_ms: 567.353286
+      type: 'test'
+      ...
+    # Subtest: error mode shows Retry and recovers in place; unknown ID shows clear 404; empty mode shows empty & disabled reason
+    ok 7 - error mode shows Retry and recovers in place; unknown ID shows clear 404; empty mode shows empty & disabled reason
+      ---
+      duration_ms: 1258.252704
+      type: 'test'
+      ...
+    1..7
+ok 3 - customer chat G3 & G6 flows, 4 mock modes, validation, and responsive/a11y gates
+  ---
+  duration_ms: 4385.552813
+  type: 'test'
+  ...
+# Subtest: T09 customer G7, TestPayment, and G9 full flows in normal mode
+ok 4 - T09 customer G7, TestPayment, and G9 full flows in normal mode
+  ---
+  duration_ms: 12542.582203
+  type: 'test'
+  ...
+# Subtest: T09 handles slow, error+Retry without reload, and empty MOCK_MODE
+ok 5 - T09 handles slow, error+Retry without reload, and empty MOCK_MODE
+  ---
+  duration_ms: 2447.832738
+  type: 'test'
+  ...
+# Subtest: staff job forms recover from validation, network and session failures
+not ok 6 - staff job forms recover from validation, network and session failures
+  ---
+  duration_ms: 25.760309
+  type: 'test'
+  location: '/tmp/GradStudio-qa/client/tests/browser/staff-jobs.test.mjs:16:1'
+  failureType: 'testCodeFailure'
+  error: 'listen EADDRINUSE: address already in use 127.0.0.1:3001'
+  code: 'EADDRINUSE'
+  stack: |-
+    Server.setupListenHandle [as _listen2] (node:net:1934:16)
+    listenInCluster (node:net:1991:12)
+    node:net:2200:7
+    process.processTicksAndRejections (node:internal/process/task_queues:89:21)
+  ...
+1..6
+# tests 17
+# suites 0
+# pass 15
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 15445.874006

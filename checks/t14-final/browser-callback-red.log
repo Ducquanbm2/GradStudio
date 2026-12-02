@@ -1,0 +1,653 @@
+
+> gradstudio@1.0.0 test:browser
+> npm run build && node --test --test-concurrency=1 tests/browser/*.test.mjs
+
+
+> gradstudio@1.0.0 build
+> vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+node_modules/react-router/dist/development/index.mjs (11:0): Module level directives cause errors when bundled, "use client" in "node_modules/react-router/dist/development/index.mjs" was ignored.
+node_modules/react-router/dist/development/dom-export.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/react-router/dist/development/dom-export.mjs" was ignored.
+✓ 86 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.53 kB │ gzip:   0.35 kB
+dist/assets/index-obMMEiCy.css   28.19 kB │ gzip:   5.75 kB
+dist/assets/index-CH1yqRwg.js   452.96 kB │ gzip: 131.63 kB
+✓ built in 1.81s
+TAP version 13
+# Subtest: admin inbox G4, clash check G5, and create booking G6 flows + 4 mock modes + a11y
+    # Subtest: direct access to /advice/CONV-1024 redirects to login and lands on CONV-1024
+    ok 1 - direct access to /advice/CONV-1024 redirects to login and lands on CONV-1024
+      ---
+      duration_ms: 833.400685
+      type: 'test'
+      ...
+    # Subtest: responsive 360/768/1280px, 1 h1, 1 main, all controls labeled & >=16px, tap targets >=44px
+    ok 2 - responsive 360/768/1280px, 1 h1, 1 main, all controls labeled & >=16px, tap targets >=44px
+      ---
+      duration_ms: 294.307614
+      type: 'test'
+      ...
+    # Subtest: G6 Admin: Create Booking button is disabled with clear explanation before agreement
+    ok 3 - G6 Admin: Create Booking button is disabled with clear explanation before agreement
+      ---
+      duration_ms: 2.578298
+      type: 'test'
+      ...
+    # Subtest: G4 Admin reply moves CONV-1024 from Chưa trả lời to Đang tư vấn in place
+    ok 4 - G4 Admin reply moves CONV-1024 from Chưa trả lời to Đang tư vấn in place
+      ---
+      duration_ms: 225.263841
+      type: 'test'
+      ...
+    # Subtest: G5 Clash check explains Mai 08:00–12:00 clash in words, applies suggested 13:00–16:00 slot, and sends proposal
+    ok 5 - G5 Clash check explains Mai 08:00–12:00 clash in words, applies suggested 13:00–16:00 slot, and sends proposal
+      ---
+      duration_ms: 588.450469
+      type: 'test'
+      ...
+    # Subtest: G6 Admin: after Linh accepts proposal, Create Booking unlocks and creates GS-1024 (Chờ cọc 30%) in place
+    ok 6 - G6 Admin: after Linh accepts proposal, Create Booking unlocks and creates GS-1024 (Chờ cọc 30%) in place
+      ---
+      duration_ms: 719.892523
+      type: 'test'
+      ...
+    # Subtest: G4 all four filters match API results and preserve the document
+    ok 7 - G4 all four filters match API results and preserve the document
+      ---
+      duration_ms: 2292.216284
+      type: 'test'
+      ...
+    # Subtest: error + in-place Retry and empty mode work cleanly on /advice
+    ok 8 - error + in-place Retry and empty mode work cleanly on /advice
+      ---
+      duration_ms: 647.347417
+      type: 'test'
+      ...
+    1..8
+ok 1 - admin inbox G4, clash check G5, and create booking G6 flows + 4 mock modes + a11y
+  ---
+  duration_ms: 6231.854172
+  type: 'test'
+  ...
+# Subtest: G10 AdminBookings and G11 SuperadminPanel flows, validation, role guards, 4 mock modes, and a11y
+    # Subtest: G10: direct open /admin/GS-1022 logs in as Admin Thảo and shows booking + payment status
+    ok 1 - G10: direct open /admin/GS-1022 logs in as Admin Thảo and shows booking + payment status
+      ---
+      duration_ms: 1064.581634
+      type: 'test'
+      ...
+    # Subtest: G10: attach final delivery link on GS-1022 in place, reschedule & cancel GS-1021 in place
+    ok 2 - G10: attach final delivery link on GS-1022 in place, reschedule & cancel GS-1021 in place
+      ---
+      duration_ms: 608.748871
+      type: 'test'
+      ...
+    # Subtest: G10: error + Retry and empty mode work cleanly; Admin accessing /superadmin is denied
+    ok 3 - G10: error + Retry and empty mode work cleanly; Admin accessing /superadmin is denied
+      ---
+      duration_ms: 670.893973
+      type: 'test'
+      ...
+    # Subtest: G11: sign out Admin, sign in Superadmin, create Admin account (+409 duplicate check) and update settings
+    ok 4 - G11: sign out Admin, sign in Superadmin, create Admin account (+409 duplicate check) and update settings
+      ---
+      duration_ms: 2114.520065
+      type: 'test'
+      ...
+    1..4
+ok 2 - G10 AdminBookings and G11 SuperadminPanel flows, validation, role guards, 4 mock modes, and a11y
+  ---
+  duration_ms: 5002.769176
+  type: 'test'
+  ...
+# Subtest: G10 keeps booking filters and active details consistent after mutations
+    # Subtest: cancel removes the booking from the active scheduled filter without reloading
+    ok 1 - cancel removes the booking from the active scheduled filter without reloading
+      ---
+      duration_ms: 964.255504
+      type: 'test'
+      ...
+    # Subtest: all filter retains the cancelled booking and cancelled filter shows it once
+    ok 2 - all filter retains the cancelled booking and cancelled filter shows it once
+      ---
+      duration_ms: 977.898285
+      type: 'test'
+      ...
+    # Subtest: cancelling the last scheduled item shows an empty list and preserves its detail
+    ok 3 - cancelling the last scheduled item shows an empty list and preserves its detail
+      ---
+      duration_ms: 1593.864238
+      type: 'test'
+      ...
+    # Subtest: failed cancellation 400 retains the booking and input
+    ok 4 - failed cancellation 400 retains the booking and input
+      ---
+      duration_ms: 634.274758
+      type: 'test'
+      ...
+    # Subtest: failed cancellation 409 retains the booking and input
+    ok 5 - failed cancellation 409 retains the booking and input
+      ---
+      duration_ms: 635.959633
+      type: 'test'
+      ...
+    # Subtest: failed cancellation 500 retains the booking and input
+    ok 6 - failed cancellation 500 retains the booking and input
+      ---
+      duration_ms: 626.185555
+      type: 'test'
+      ...
+    # Subtest: failed cancellation network retains the booking and input
+    ok 7 - failed cancellation network retains the booking and input
+      ---
+      duration_ms: 629.585059
+      type: 'test'
+      ...
+    # Subtest: a pending cancellation uses the latest filter and inserts its matching result
+    ok 8 - a pending cancellation uses the latest filter and inserts its matching result
+      ---
+      duration_ms: 1110.53946
+      type: 'test'
+      ...
+    # Subtest: a late cancellation does not replace another selected booking
+    ok 9 - a late cancellation does not replace another selected booking
+      ---
+      duration_ms: 951.135981
+      type: 'test'
+      ...
+    1..9
+ok 3 - G10 keeps booking filters and active details consistent after mutations
+  ---
+  duration_ms: 8673.619959
+  type: 'test'
+  ...
+# Subtest: customer chat G3 & G6 flows, 4 mock modes, validation, and responsive/a11y gates
+    # Subtest: unauthenticated direct access to /chat/CONV-1024 redirects to login and back
+    ok 1 - unauthenticated direct access to /chat/CONV-1024 redirects to login and back
+      ---
+      duration_ms: 793.473948
+      type: 'test'
+      ...
+    # Subtest: responsive 360/768/1280px, landmarks, 1 h1, labels, font >=16px, tap targets >=44px
+    ok 2 - responsive 360/768/1280px, landmarks, 1 h1, labels, font >=16px, tap targets >=44px
+      ---
+      duration_ms: 285.37744
+      type: 'test'
+      ...
+    # Subtest: HTTP 400 maps field error, focuses field, and retains entered input
+    ok 3 - HTTP 400 maps field error, focuses field, and retains entered input
+      ---
+      duration_ms: 70.384744
+      type: 'test'
+      ...
+    # Subtest: G3 duplicate Booking Request is blocked while pending and creates one conversation in place
+    ok 4 - G3 duplicate Booking Request is blocked while pending and creates one conversation in place
+      ---
+      duration_ms: 393.649806
+      type: 'test'
+      ...
+    # Subtest: sending chat message appends message in place without page reload
+    ok 5 - sending chat message appends message in place without page reload
+      ---
+      duration_ms: 178.602424
+      type: 'test'
+      ...
+    # Subtest: G6 customer rejection updates in place and keeps Admin booking creation locked
+    ok 6 - G6 customer rejection updates in place and keeps Admin booking creation locked
+      ---
+      duration_ms: 878.071517
+      type: 'test'
+      ...
+    # Subtest: G6 customer accepts studio proposal on CONV-1024 in place -> Đã chốt lịch
+    ok 7 - G6 customer accepts studio proposal on CONV-1024 in place -> Đã chốt lịch
+      ---
+      duration_ms: 777.491199
+      type: 'test'
+      ...
+    # Subtest: error mode shows Retry and recovers in place; unknown ID shows clear 404; empty mode shows empty & disabled reason
+    ok 8 - error mode shows Retry and recovers in place; unknown ID shows clear 404; empty mode shows empty & disabled reason
+      ---
+      duration_ms: 1179.119345
+      type: 'test'
+      ...
+    1..8
+ok 4 - customer chat G3 & G6 flows, 4 mock modes, validation, and responsive/a11y gates
+  ---
+  duration_ms: 5106.752267
+  type: 'test'
+  ...
+# Subtest: T09 customer G7, TestPayment, and G9 full flows in normal mode
+ok 5 - T09 customer G7, TestPayment, and G9 full flows in normal mode
+  ---
+  duration_ms: 11968.116582
+  type: 'test'
+  ...
+# Subtest: T09 handles slow, error+Retry without reload, and empty MOCK_MODE
+ok 6 - T09 handles slow, error+Retry without reload, and empty MOCK_MODE
+  ---
+  duration_ms: 2342.384495
+  type: 'test'
+  ...
+# Subtest: G1–G11 customer, admin, staff and superadmin journey on one fresh mock
+    # Subtest: G1/G2/G3: public catalogue, customer login and real booking request
+    ok 1 - G1/G2/G3: public catalogue, customer login and real booking request
+      ---
+      duration_ms: 1372.264109
+      type: 'test'
+      ...
+    # Subtest: G4/G5: admin reply, clash explanation and available-slot proposal
+    ok 2 - G4/G5: admin reply, clash explanation and available-slot proposal
+      ---
+      duration_ms: 1774.417539
+      type: 'test'
+      ...
+    # Subtest: G6: customer accepts and admin creates GS-1024 without holding staff before deposit
+    ok 3 - G6: customer accepts and admin creates GS-1024 without holding staff before deposit
+      ---
+      duration_ms: 2565.618218
+      type: 'test'
+      ...
+    # Subtest: G7: failed deposit followed by successful 540000 payment and correct reminder
+    ok 4 - G7: failed deposit followed by successful 540000 payment and correct reminder
+      ---
+      duration_ms: 2860.760641
+      type: 'test'
+      ...
+    # Subtest: G8: both staff complete their assigned jobs and Tuan uploads a real preview
+    ok 5 - G8: both staff complete their assigned jobs and Tuan uploads a real preview
+      ---
+      duration_ms: 2681.317955
+      type: 'test'
+      ...
+    # Subtest: G9/G10: selection, remaining payment, admin delivery and receipt completion
+    ok 6 - G9/G10: selection, remaining payment, admin delivery and receipt completion
+      ---
+      duration_ms: 4452.670186
+      type: 'test'
+      ...
+    # Subtest: G11: superadmin creates an Admin and updates studio hours and reminder lead time
+    ok 7 - G11: superadmin creates an Admin and updates studio hours and reminder lead time
+      ---
+      duration_ms: 1256.591751
+      type: 'test'
+      ...
+    1..7
+ok 7 - G1–G11 customer, admin, staff and superadmin journey on one fresh mock
+  ---
+  duration_ms: 17545.27346
+  type: 'test'
+  ...
+# Subtest: G1 Home catalogue and G2 Login work across available modes and roles
+    # Subtest: G1 is public and renders catalogue data from the API
+    ok 1 - G1 is public and renders catalogue data from the API
+      ---
+      duration_ms: 2.697099
+      type: 'test'
+      ...
+    # Subtest: G1 keeps one main and one h1 with no horizontal overflow at 360/768/1280px
+    ok 2 - G1 keeps one main and one h1 with no horizontal overflow at 360/768/1280px
+      ---
+      duration_ms: 158.196946
+      type: 'test'
+      ...
+    # Subtest: G1 empty mode shows explicit empty states for API collections
+    ok 3 - G1 empty mode shows explicit empty states for API collections
+      ---
+      duration_ms: 239.490491
+      type: 'test'
+      ...
+    # Subtest: G1 error mode offers Retry and recovers in place after the mock returns to normal
+    ok 4 - G1 error mode offers Retry and recovers in place after the mock returns to normal
+      ---
+      duration_ms: 466.110098
+      type: 'test'
+      ...
+    # Subtest: G1 slow mode shows loading and sends one catalogue request
+    ok 5 - G1 slow mode shows loading and sends one catalogue request
+      ---
+      duration_ms: 2059.463912
+      type: 'test'
+      ...
+    # Subtest: G2 protected direct URL returns to the requested route after login
+    ok 6 - G2 protected direct URL returns to the requested route after login
+      ---
+      duration_ms: 739.622298
+      type: 'test'
+      ...
+    # Subtest: G2 next account after logout uses its own home, not the previous protected route
+    ok 7 - G2 next account after logout uses its own home, not the previous protected route
+      ---
+      duration_ms: 590.413005
+      type: 'test'
+      ...
+    # Subtest: G2 successful demo login routes each role to its default home
+    ok 8 - G2 successful demo login routes each role to its default home
+      ---
+      duration_ms: 2083.831952
+      type: 'test'
+      ...
+    # Subtest: G2 slow login disables submit and sends only one login request
+    ok 9 - G2 slow login disables submit and sends only one login request
+      ---
+      duration_ms: 2126.145126
+      type: 'test'
+      ...
+    # Subtest: G2 Login has one main/h1 and no horizontal overflow at 360/768/1280px
+    ok 10 - G2 Login has one main/h1 and no horizontal overflow at 360/768/1280px
+      ---
+      duration_ms: 2252.094216
+      type: 'test'
+      ...
+    1..10
+ok 8 - G1 Home catalogue and G2 Login work across available modes and roles
+  ---
+  duration_ms: 11649.051923
+  type: 'test'
+  ...
+# Subtest: QA network boundary allows the app origin and blocks another origin before delivery
+ok 9 - QA network boundary allows the app origin and blocks another origin before delivery
+  ---
+  duration_ms: 465.194675
+  type: 'test'
+  ...
+# Subtest: T14 integrated routes, F5, roles, viewports, and real mock modes
+    # Subtest: public Home and Login: direct URL, reload, three widths; unknown URL is 404
+    ok 1 - public Home and Login: direct URL, reload, three widths; unknown URL is 404
+      ---
+      duration_ms: 2446.745337
+      type: 'test'
+      ...
+    # Subtest: customer: direct routes, F5, three widths and forbidden role
+    not ok 2 - customer: direct routes, F5, three widths and forbidden role
+      ---
+      duration_ms: 818.976253
+      type: 'test'
+      location: '/tmp/GradStudio-t14-final/client/tests/browser/routes-states.test.mjs:188:21'
+      failureType: 'cancelledByParent'
+      error: 'test did not finish before its parent and was cancelled'
+      code: 'ERR_TEST_FAILURE'
+      ...
+    1..2
+not ok 10 - T14 integrated routes, F5, roles, viewports, and real mock modes
+  ---
+  duration_ms: 3750.671712
+  type: 'test'
+  location: '/tmp/GradStudio-t14-final/client/tests/browser/routes-states.test.mjs:32:1'
+  failureType: 'uncaughtException'
+  error: "Cannot access 'url' before initialization"
+  code: 'ERR_TEST_FAILURE'
+  name: 'ReferenceError'
+  stack: |-
+    file:///tmp/GradStudio-t14-final/client/tests/browser/routes-states.test.mjs:174:113
+    WebSocket.<anonymous> (file:///tmp/GradStudio-t14-final/client/tests/browser/devtools.mjs:18:27)
+    [nodejs.internal.kHybridDispatch] (node:internal/event_target:843:20)
+    WebSocket.dispatchEvent (node:internal/event_target:776:26)
+    fireEvent (node:internal/deps/undici/undici:13189:14)
+    #onMessage (node:internal/deps/undici/undici:14418:9)
+    Object.onMessage (node:internal/deps/undici/undici:14131:76)
+    websocketMessageReceived (node:internal/deps/undici/undici:13193:15)
+    node:internal/deps/undici/undici:13850:19
+    node:internal/deps/undici/undici:13670:11
+  ...
+# Subtest: admin: direct routes, F5, three widths and forbidden role
+not ok 11 - admin: direct routes, F5, three widths and forbidden role
+  ---
+  duration_ms: 19009.639346
+  type: 'test'
+  location: '/tmp/GradStudio-t14-final/client/tests/browser/routes-states.test.mjs:188:21'
+  failureType: 'parentAlreadyFinished'
+  error: 'test could not be started because its parent finished'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/GradStudio-t14-final/client/tests/browser/routes-states.test.mjs:188:21)
+  ...
+# Subtest: staff: direct routes, F5, three widths and forbidden role
+not ok 12 - staff: direct routes, F5, three widths and forbidden role
+  ---
+  duration_ms: 3358.29208
+  type: 'test'
+  location: '/tmp/GradStudio-t14-final/client/tests/browser/routes-states.test.mjs:188:21'
+  failureType: 'parentAlreadyFinished'
+  error: 'test could not be started because its parent finished'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/GradStudio-t14-final/client/tests/browser/routes-states.test.mjs:188:21)
+  ...
+# Subtest: superadmin: direct routes, F5, three widths and forbidden role
+not ok 13 - superadmin: direct routes, F5, three widths and forbidden role
+  ---
+  duration_ms: 3347.382088
+  type: 'test'
+  location: '/tmp/GradStudio-t14-final/client/tests/browser/routes-states.test.mjs:188:21'
+  failureType: 'parentAlreadyFinished'
+  error: 'test could not be started because its parent finished'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/GradStudio-t14-final/client/tests/browser/routes-states.test.mjs:188:21)
+  ...
+# Subtest: customer aliases preserve query and hash after direct open and reload
+not ok 14 - customer aliases preserve query and hash after direct open and reload
+  ---
+  duration_ms: 1934.335956
+  type: 'test'
+  location: '/tmp/GradStudio-t14-final/client/tests/browser/routes-states.test.mjs:205:19'
+  failureType: 'parentAlreadyFinished'
+  error: 'test could not be started because its parent finished'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/GradStudio-t14-final/client/tests/browser/routes-states.test.mjs:205:19)
+  ...
+# Subtest: customer /chat: real slow/error/empty and Retry with the same token after mock restart
+not ok 15 - customer /chat: real slow/error/empty and Retry with the same token after mock restart
+  ---
+  duration_ms: 6659.599568
+  type: 'test'
+  location: '/tmp/GradStudio-t14-final/client/tests/browser/routes-states.test.mjs:215:21'
+  failureType: 'parentAlreadyFinished'
+  error: 'test could not be started because its parent finished'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/GradStudio-t14-final/client/tests/browser/routes-states.test.mjs:215:21)
+  ...
+# Subtest: admin /advice: real slow/error/empty and Retry with the same token after mock restart
+not ok 16 - admin /advice: real slow/error/empty and Retry with the same token after mock restart
+  ---
+  duration_ms: 8499.921395
+  type: 'test'
+  location: '/tmp/GradStudio-t14-final/client/tests/browser/routes-states.test.mjs:215:21'
+  failureType: 'parentAlreadyFinished'
+  error: 'test could not be started because its parent finished'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/GradStudio-t14-final/client/tests/browser/routes-states.test.mjs:215:21)
+  ...
+# Subtest: staff /staff: real slow/error/empty and Retry with the same token after mock restart
+not ok 17 - staff /staff: real slow/error/empty and Retry with the same token after mock restart
+  ---
+  duration_ms: 4231.192088
+  type: 'test'
+  location: '/tmp/GradStudio-t14-final/client/tests/browser/routes-states.test.mjs:215:21'
+  failureType: 'parentAlreadyFinished'
+  error: 'test could not be started because its parent finished'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/GradStudio-t14-final/client/tests/browser/routes-states.test.mjs:215:21)
+  ...
+# Subtest: superadmin /superadmin: real slow/error/empty and Retry with the same token after mock restart
+not ok 18 - superadmin /superadmin: real slow/error/empty and Retry with the same token after mock restart
+  ---
+  duration_ms: 4069.361388
+  type: 'test'
+  location: '/tmp/GradStudio-t14-final/client/tests/browser/routes-states.test.mjs:215:21'
+  failureType: 'parentAlreadyFinished'
+  error: 'test could not be started because its parent finished'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/GradStudio-t14-final/client/tests/browser/routes-states.test.mjs:215:21)
+  ...
+# Subtest: admin /admin: real slow/error/empty and Retry with the same token after mock restart
+not ok 19 - admin /admin: real slow/error/empty and Retry with the same token after mock restart
+  ---
+  duration_ms: 8506.135682
+  type: 'test'
+  location: '/tmp/GradStudio-t14-final/client/tests/browser/routes-states.test.mjs:215:21'
+  failureType: 'parentAlreadyFinished'
+  error: 'test could not be started because its parent finished'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/GradStudio-t14-final/client/tests/browser/routes-states.test.mjs:215:21)
+  ...
+# Subtest: customer /my-bookings: real slow/error/empty and Retry with the same token after mock restart
+not ok 20 - customer /my-bookings: real slow/error/empty and Retry with the same token after mock restart
+  ---
+  duration_ms: 4204.212366
+  type: 'test'
+  location: '/tmp/GradStudio-t14-final/client/tests/browser/routes-states.test.mjs:215:21'
+  failureType: 'parentAlreadyFinished'
+  error: 'test could not be started because its parent finished'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/GradStudio-t14-final/client/tests/browser/routes-states.test.mjs:215:21)
+  ...
+# Subtest: customer /bookings/GS-1023/gallery: real slow/error/empty and Retry with the same token after mock restart
+not ok 21 - customer /bookings/GS-1023/gallery: real slow/error/empty and Retry with the same token after mock restart
+  ---
+  duration_ms: 4669.474788
+  type: 'test'
+  location: '/tmp/GradStudio-t14-final/client/tests/browser/routes-states.test.mjs:215:21'
+  failureType: 'parentAlreadyFinished'
+  error: 'test could not be started because its parent finished'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/GradStudio-t14-final/client/tests/browser/routes-states.test.mjs:215:21)
+  ...
+# Subtest: G10/G11 main forms are reachable by Tab with visible focus
+not ok 22 - G10/G11 main forms are reachable by Tab with visible focus
+  ---
+  duration_ms: 2261.100308
+  type: 'test'
+  location: '/tmp/GradStudio-t14-final/client/tests/browser/routes-states.test.mjs:255:19'
+  failureType: 'parentAlreadyFinished'
+  error: 'test could not be started because its parent finished'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/GradStudio-t14-final/client/tests/browser/routes-states.test.mjs:255:19)
+  ...
+# Subtest: G10 cancellation removes the booking from its previous status filter in place
+not ok 23 - G10 cancellation removes the booking from its previous status filter in place
+  ---
+  duration_ms: 1994.058576
+  type: 'test'
+  location: '/tmp/GradStudio-t14-final/client/tests/browser/routes-states.test.mjs:274:19'
+  failureType: 'parentAlreadyFinished'
+  error: 'test could not be started because its parent finished'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/GradStudio-t14-final/client/tests/browser/routes-states.test.mjs:274:19)
+  ...
+# Error: Test "T14 integrated routes, F5, roles, viewports, and real mock modes" at tests/browser/routes-states.test.mjs:32:1 generated asynchronous activity after the test ended. This activity created the error "ReferenceError: Cannot access 'url' before initialization" and would have caused the test to fail, but instead triggered an uncaughtException event.
+# Subtest: staff job forms recover from validation, network and session failures
+    # Subtest: HTTP400 keeps the date and links the field message
+    ok 1 - HTTP400 keeps the date and links the field message
+      ---
+      duration_ms: 126.898945
+      type: 'test'
+      ...
+    # Subtest: Retry clears stale field errors without reloading or signing in again
+    ok 2 - Retry clears stale field errors without reloading or signing in again
+      ---
+      duration_ms: 178.287215
+      type: 'test'
+      ...
+# Native date fixture: {"value":"","badInput":true}
+    # Subtest: native impossible dates are rejected before a list request
+    ok 3 - native impossible dates are rejected before a list request
+      ---
+      duration_ms: 66.938373
+      type: 'test'
+      ...
+    # Subtest: View all clears native and server validation errors
+    ok 4 - View all clears native and server validation errors
+      ---
+      duration_ms: 181.004779
+      type: 'test'
+      ...
+    # Subtest: network failures have a Vietnamese message and no automatic retry
+    ok 5 - network failures have a Vietnamese message and no automatic retry
+      ---
+      duration_ms: 66.85582
+      type: 'test'
+      ...
+    # Subtest: Retry recovers the same session from a network failure
+    ok 6 - Retry recovers the same session from a network failure
+      ---
+      duration_ms: 175.536757
+      type: 'test'
+      ...
+    # Subtest: HTTP500 stays a general error and does not mark the date invalid
+    ok 7 - HTTP500 stays a general error and does not mark the date invalid
+      ---
+      duration_ms: 235.09406
+      type: 'test'
+      ...
+    # Subtest: failed status requests keep the selection and use a Vietnamese error
+    ok 8 - failed status requests keep the selection and use a Vietnamese error
+      ---
+      duration_ms: 69.972811
+      type: 'test'
+      ...
+    # Subtest: status HTTP403 keeps values and displays the server explanation
+    ok 9 - status HTTP403 keeps values and displays the server explanation
+      ---
+      duration_ms: 69.473719
+      type: 'test'
+      ...
+    # Subtest: status HTTP404 keeps values and displays the server explanation
+    ok 10 - status HTTP404 keeps values and displays the server explanation
+      ---
+      duration_ms: 67.546421
+      type: 'test'
+      ...
+    # Subtest: status HTTP409 keeps values and displays the server explanation
+    ok 11 - status HTTP409 keeps values and displays the server explanation
+      ---
+      duration_ms: 69.754205
+      type: 'test'
+      ...
+    # Subtest: network upload failures retain the file and never retry automatically
+    ok 12 - network upload failures retain the file and never retry automatically
+      ---
+      duration_ms: 75.978059
+      type: 'test'
+      ...
+    # Subtest: pending uploads block double submit and update from the successful response
+    ok 13 - pending uploads block double submit and update from the successful response
+      ---
+      duration_ms: 235.725434
+      type: 'test'
+      ...
+    # Subtest: HTTP401 clears the protected session and remains signed out after F5
+    ok 14 - HTTP401 clears the protected session and remains signed out after F5
+      ---
+      duration_ms: 147.683238
+      type: 'test'
+      ...
+    1..14
+ok 24 - staff job forms recover from validation, network and session failures
+  ---
+  duration_ms: 3051.462111
+  type: 'test'
+  ...
+1..24
+# tests 86
+# suites 0
+# pass 71
+# fail 14
+# cancelled 1
+# skipped 0
+# todo 0
+# duration_ms 152054.350022
