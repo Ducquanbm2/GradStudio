@@ -1,0 +1,4938 @@
+{
+  "source": "a887878",
+  "cases": [
+    {
+      "kind": "reload",
+      "role": "guest",
+      "route": "/",
+      "width": 360,
+      "path": "/",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "guest",
+      "route": "/",
+      "mode": "normal",
+      "width": 360,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/",
+      "overflow": 0,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "reload",
+      "role": "guest",
+      "route": "/",
+      "width": 768,
+      "path": "/",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "guest",
+      "route": "/",
+      "mode": "normal",
+      "width": 768,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/",
+      "overflow": -15,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "reload",
+      "role": "guest",
+      "route": "/",
+      "width": 1280,
+      "path": "/",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "guest",
+      "route": "/",
+      "mode": "normal",
+      "width": 1280,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/",
+      "overflow": -15,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "reload",
+      "role": "guest",
+      "route": "/login",
+      "width": 360,
+      "path": "/login",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "guest",
+      "route": "/login",
+      "mode": "normal",
+      "width": 360,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/login",
+      "overflow": 0,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "reload",
+      "role": "guest",
+      "route": "/login",
+      "width": 768,
+      "path": "/login",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "guest",
+      "route": "/login",
+      "mode": "normal",
+      "width": 768,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/login",
+      "overflow": -15,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "reload",
+      "role": "guest",
+      "route": "/login",
+      "width": 1280,
+      "path": "/login",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "guest",
+      "route": "/login",
+      "mode": "normal",
+      "width": 1280,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/login",
+      "overflow": 0,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "not-found",
+      "route": "/qa-not-a-route",
+      "pass": true
+    },
+    {
+      "kind": "reload",
+      "role": "customer",
+      "route": "/chat",
+      "width": 360,
+      "path": "/chat",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "customer",
+      "route": "/chat",
+      "mode": "normal",
+      "width": 360,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/chat",
+      "overflow": 0,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "reload",
+      "role": "customer",
+      "route": "/chat",
+      "width": 768,
+      "path": "/chat",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "customer",
+      "route": "/chat",
+      "mode": "normal",
+      "width": 768,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/chat",
+      "overflow": -15,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "reload",
+      "role": "customer",
+      "route": "/chat",
+      "width": 1280,
+      "path": "/chat",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "customer",
+      "route": "/chat",
+      "mode": "normal",
+      "width": 1280,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/chat",
+      "overflow": -15,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "reload",
+      "role": "customer",
+      "route": "/chat/CONV-1024",
+      "width": 360,
+      "path": "/chat/CONV-1024",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "customer",
+      "route": "/chat/CONV-1024",
+      "mode": "normal",
+      "width": 360,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/chat/CONV-1024",
+      "overflow": 0,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "reload",
+      "role": "customer",
+      "route": "/chat/CONV-1024",
+      "width": 768,
+      "path": "/chat/CONV-1024",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "customer",
+      "route": "/chat/CONV-1024",
+      "mode": "normal",
+      "width": 768,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/chat/CONV-1024",
+      "overflow": -15,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "reload",
+      "role": "customer",
+      "route": "/chat/CONV-1024",
+      "width": 1280,
+      "path": "/chat/CONV-1024",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "customer",
+      "route": "/chat/CONV-1024",
+      "mode": "normal",
+      "width": 1280,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/chat/CONV-1024",
+      "overflow": -15,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "reload",
+      "role": "customer",
+      "route": "/my-bookings",
+      "width": 360,
+      "path": "/my-bookings",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "customer",
+      "route": "/my-bookings",
+      "mode": "normal",
+      "width": 360,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/my-bookings",
+      "overflow": 0,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "reload",
+      "role": "customer",
+      "route": "/my-bookings",
+      "width": 768,
+      "path": "/my-bookings",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "customer",
+      "route": "/my-bookings",
+      "mode": "normal",
+      "width": 768,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/my-bookings",
+      "overflow": -15,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "reload",
+      "role": "customer",
+      "route": "/my-bookings",
+      "width": 1280,
+      "path": "/my-bookings",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "customer",
+      "route": "/my-bookings",
+      "mode": "normal",
+      "width": 1280,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/my-bookings",
+      "overflow": -15,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "reload",
+      "role": "customer",
+      "route": "/review",
+      "width": 360,
+      "path": "/my-bookings",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "customer",
+      "route": "/review",
+      "mode": "normal",
+      "width": 360,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/my-bookings",
+      "overflow": 0,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "reload",
+      "role": "customer",
+      "route": "/review",
+      "width": 768,
+      "path": "/my-bookings",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "customer",
+      "route": "/review",
+      "mode": "normal",
+      "width": 768,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/my-bookings",
+      "overflow": -15,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "reload",
+      "role": "customer",
+      "route": "/review",
+      "width": 1280,
+      "path": "/my-bookings",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "customer",
+      "route": "/review",
+      "mode": "normal",
+      "width": 1280,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/my-bookings",
+      "overflow": -15,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "reload",
+      "role": "customer",
+      "route": "/bookings/GS-1023",
+      "width": 360,
+      "path": "/bookings/GS-1023/gallery",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "customer",
+      "route": "/bookings/GS-1023",
+      "mode": "normal",
+      "width": 360,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/bookings/GS-1023/gallery",
+      "overflow": 0,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "reload",
+      "role": "customer",
+      "route": "/bookings/GS-1023",
+      "width": 768,
+      "path": "/bookings/GS-1023/gallery",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "customer",
+      "route": "/bookings/GS-1023",
+      "mode": "normal",
+      "width": 768,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/bookings/GS-1023/gallery",
+      "overflow": -15,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "reload",
+      "role": "customer",
+      "route": "/bookings/GS-1023",
+      "width": 1280,
+      "path": "/bookings/GS-1023/gallery",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "customer",
+      "route": "/bookings/GS-1023",
+      "mode": "normal",
+      "width": 1280,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/bookings/GS-1023/gallery",
+      "overflow": -15,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "reload",
+      "role": "customer",
+      "route": "/bookings/GS-1023/gallery",
+      "width": 360,
+      "path": "/bookings/GS-1023/gallery",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "customer",
+      "route": "/bookings/GS-1023/gallery",
+      "mode": "normal",
+      "width": 360,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/bookings/GS-1023/gallery",
+      "overflow": 0,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "reload",
+      "role": "customer",
+      "route": "/bookings/GS-1023/gallery",
+      "width": 768,
+      "path": "/bookings/GS-1023/gallery",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "customer",
+      "route": "/bookings/GS-1023/gallery",
+      "mode": "normal",
+      "width": 768,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/bookings/GS-1023/gallery",
+      "overflow": -15,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "reload",
+      "role": "customer",
+      "route": "/bookings/GS-1023/gallery",
+      "width": 1280,
+      "path": "/bookings/GS-1023/gallery",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "customer",
+      "route": "/bookings/GS-1023/gallery",
+      "mode": "normal",
+      "width": 1280,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/bookings/GS-1023/gallery",
+      "overflow": -15,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "reload",
+      "role": "customer",
+      "route": "/test-payment",
+      "width": 360,
+      "path": "/test-payment",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "customer",
+      "route": "/test-payment",
+      "mode": "normal",
+      "width": 360,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/test-payment",
+      "overflow": 0,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "reload",
+      "role": "customer",
+      "route": "/test-payment",
+      "width": 768,
+      "path": "/test-payment",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "customer",
+      "route": "/test-payment",
+      "mode": "normal",
+      "width": 768,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/test-payment",
+      "overflow": 0,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "reload",
+      "role": "customer",
+      "route": "/test-payment",
+      "width": 1280,
+      "path": "/test-payment",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "customer",
+      "route": "/test-payment",
+      "mode": "normal",
+      "width": 1280,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/test-payment",
+      "overflow": 0,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "reload",
+      "role": "customer",
+      "route": "/test-payment/PAY-1023-DEP",
+      "width": 360,
+      "path": "/test-payment/PAY-1023-DEP",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "customer",
+      "route": "/test-payment/PAY-1023-DEP",
+      "mode": "normal",
+      "width": 360,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/test-payment/PAY-1023-DEP",
+      "overflow": 0,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "reload",
+      "role": "customer",
+      "route": "/test-payment/PAY-1023-DEP",
+      "width": 768,
+      "path": "/test-payment/PAY-1023-DEP",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "customer",
+      "route": "/test-payment/PAY-1023-DEP",
+      "mode": "normal",
+      "width": 768,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/test-payment/PAY-1023-DEP",
+      "overflow": -15,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "reload",
+      "role": "customer",
+      "route": "/test-payment/PAY-1023-DEP",
+      "width": 1280,
+      "path": "/test-payment/PAY-1023-DEP",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "customer",
+      "route": "/test-payment/PAY-1023-DEP",
+      "mode": "normal",
+      "width": 1280,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/test-payment/PAY-1023-DEP",
+      "overflow": 0,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "forbidden",
+      "role": "customer",
+      "route": "/superadmin",
+      "pass": true
+    },
+    {
+      "kind": "reload",
+      "role": "admin",
+      "route": "/advice",
+      "width": 360,
+      "path": "/advice",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "admin",
+      "route": "/advice",
+      "mode": "normal",
+      "width": 360,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/advice",
+      "overflow": 0,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "reload",
+      "role": "admin",
+      "route": "/advice",
+      "width": 768,
+      "path": "/advice",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "admin",
+      "route": "/advice",
+      "mode": "normal",
+      "width": 768,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/advice",
+      "overflow": -15,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "reload",
+      "role": "admin",
+      "route": "/advice",
+      "width": 1280,
+      "path": "/advice",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "admin",
+      "route": "/advice",
+      "mode": "normal",
+      "width": 1280,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/advice",
+      "overflow": -15,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "reload",
+      "role": "admin",
+      "route": "/advice/CONV-1024",
+      "width": 360,
+      "path": "/advice/CONV-1024",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "admin",
+      "route": "/advice/CONV-1024",
+      "mode": "normal",
+      "width": 360,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/advice/CONV-1024",
+      "overflow": 0,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "reload",
+      "role": "admin",
+      "route": "/advice/CONV-1024",
+      "width": 768,
+      "path": "/advice/CONV-1024",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "admin",
+      "route": "/advice/CONV-1024",
+      "mode": "normal",
+      "width": 768,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/advice/CONV-1024",
+      "overflow": -15,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "reload",
+      "role": "admin",
+      "route": "/advice/CONV-1024",
+      "width": 1280,
+      "path": "/advice/CONV-1024",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "admin",
+      "route": "/advice/CONV-1024",
+      "mode": "normal",
+      "width": 1280,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/advice/CONV-1024",
+      "overflow": -15,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "reload",
+      "role": "admin",
+      "route": "/admin",
+      "width": 360,
+      "path": "/admin",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "admin",
+      "route": "/admin",
+      "mode": "normal",
+      "width": 360,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/admin",
+      "overflow": 0,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "reload",
+      "role": "admin",
+      "route": "/admin",
+      "width": 768,
+      "path": "/admin",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "admin",
+      "route": "/admin",
+      "mode": "normal",
+      "width": 768,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/admin",
+      "overflow": -15,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "reload",
+      "role": "admin",
+      "route": "/admin",
+      "width": 1280,
+      "path": "/admin",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "admin",
+      "route": "/admin",
+      "mode": "normal",
+      "width": 1280,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/admin",
+      "overflow": -15,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "reload",
+      "role": "admin",
+      "route": "/admin/GS-1022",
+      "width": 360,
+      "path": "/admin/GS-1022",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "admin",
+      "route": "/admin/GS-1022",
+      "mode": "normal",
+      "width": 360,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/admin/GS-1022",
+      "overflow": 0,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "reload",
+      "role": "admin",
+      "route": "/admin/GS-1022",
+      "width": 768,
+      "path": "/admin/GS-1022",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "admin",
+      "route": "/admin/GS-1022",
+      "mode": "normal",
+      "width": 768,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/admin/GS-1022",
+      "overflow": -15,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "reload",
+      "role": "admin",
+      "route": "/admin/GS-1022",
+      "width": 1280,
+      "path": "/admin/GS-1022",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "admin",
+      "route": "/admin/GS-1022",
+      "mode": "normal",
+      "width": 1280,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/admin/GS-1022",
+      "overflow": -15,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "forbidden",
+      "role": "admin",
+      "route": "/superadmin",
+      "pass": true
+    },
+    {
+      "kind": "reload",
+      "role": "staff",
+      "route": "/staff",
+      "width": 360,
+      "path": "/staff",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "staff",
+      "route": "/staff",
+      "mode": "normal",
+      "width": 360,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/staff",
+      "overflow": 0,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "reload",
+      "role": "staff",
+      "route": "/staff",
+      "width": 768,
+      "path": "/staff",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "staff",
+      "route": "/staff",
+      "mode": "normal",
+      "width": 768,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/staff",
+      "overflow": -15,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "reload",
+      "role": "staff",
+      "route": "/staff",
+      "width": 1280,
+      "path": "/staff",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "staff",
+      "route": "/staff",
+      "mode": "normal",
+      "width": 1280,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/staff",
+      "overflow": -15,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "forbidden",
+      "role": "staff",
+      "route": "/superadmin",
+      "pass": true
+    },
+    {
+      "kind": "reload",
+      "role": "superadmin",
+      "route": "/superadmin",
+      "width": 360,
+      "path": "/superadmin",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "superadmin",
+      "route": "/superadmin",
+      "mode": "normal",
+      "width": 360,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/superadmin",
+      "overflow": 0,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "reload",
+      "role": "superadmin",
+      "route": "/superadmin",
+      "width": 768,
+      "path": "/superadmin",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "superadmin",
+      "route": "/superadmin",
+      "mode": "normal",
+      "width": 768,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/superadmin",
+      "overflow": -15,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "reload",
+      "role": "superadmin",
+      "route": "/superadmin",
+      "width": 1280,
+      "path": "/superadmin",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "superadmin",
+      "route": "/superadmin",
+      "mode": "normal",
+      "width": 1280,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/superadmin",
+      "overflow": -15,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "forbidden",
+      "role": "superadmin",
+      "route": "/staff",
+      "pass": true
+    },
+    {
+      "kind": "alias",
+      "route": "/review",
+      "path": "/my-bookings",
+      "query": "?bookingId=GS-1023",
+      "hash": "#photos",
+      "pass": true
+    },
+    {
+      "kind": "alias",
+      "route": "/bookings/GS-1023",
+      "path": "/bookings/GS-1023/gallery",
+      "query": "?bookingId=GS-1023",
+      "hash": "#photos",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "customer",
+      "route": "/chat",
+      "mode": "slow",
+      "width": 360,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/chat",
+      "overflow": 0,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "geometry",
+      "role": "customer",
+      "route": "/chat",
+      "mode": "slow",
+      "width": 768,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/chat",
+      "overflow": -15,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "geometry",
+      "role": "customer",
+      "route": "/chat",
+      "mode": "slow",
+      "width": 1280,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/chat",
+      "overflow": -15,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "mode",
+      "role": "customer",
+      "route": "/chat",
+      "mode": "slow",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "customer",
+      "route": "/chat",
+      "mode": "error",
+      "width": 360,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/chat",
+      "overflow": 0,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "geometry",
+      "role": "customer",
+      "route": "/chat",
+      "mode": "error",
+      "width": 768,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/chat",
+      "overflow": -15,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "geometry",
+      "role": "customer",
+      "route": "/chat",
+      "mode": "error",
+      "width": 1280,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/chat",
+      "overflow": -15,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "mode",
+      "role": "customer",
+      "route": "/chat",
+      "mode": "error",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "customer",
+      "route": "/chat",
+      "mode": "empty",
+      "width": 360,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/chat",
+      "overflow": 0,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "geometry",
+      "role": "customer",
+      "route": "/chat",
+      "mode": "empty",
+      "width": 768,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/chat",
+      "overflow": -15,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "geometry",
+      "role": "customer",
+      "route": "/chat",
+      "mode": "empty",
+      "width": 1280,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/chat",
+      "overflow": -15,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "mode",
+      "role": "customer",
+      "route": "/chat",
+      "mode": "empty",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "admin",
+      "route": "/advice",
+      "mode": "slow",
+      "width": 360,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/advice",
+      "overflow": 0,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "geometry",
+      "role": "admin",
+      "route": "/advice",
+      "mode": "slow",
+      "width": 768,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/advice",
+      "overflow": -15,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "geometry",
+      "role": "admin",
+      "route": "/advice",
+      "mode": "slow",
+      "width": 1280,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/advice",
+      "overflow": -15,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "mode",
+      "role": "admin",
+      "route": "/advice",
+      "mode": "slow",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "admin",
+      "route": "/advice",
+      "mode": "error",
+      "width": 360,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/advice",
+      "overflow": 0,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "geometry",
+      "role": "admin",
+      "route": "/advice",
+      "mode": "error",
+      "width": 768,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/advice",
+      "overflow": -15,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "geometry",
+      "role": "admin",
+      "route": "/advice",
+      "mode": "error",
+      "width": 1280,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/advice",
+      "overflow": 0,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "mode",
+      "role": "admin",
+      "route": "/advice",
+      "mode": "error",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "admin",
+      "route": "/advice",
+      "mode": "empty",
+      "width": 360,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/advice",
+      "overflow": 0,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "geometry",
+      "role": "admin",
+      "route": "/advice",
+      "mode": "empty",
+      "width": 768,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/advice",
+      "overflow": 0,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "geometry",
+      "role": "admin",
+      "route": "/advice",
+      "mode": "empty",
+      "width": 1280,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/advice",
+      "overflow": 0,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "mode",
+      "role": "admin",
+      "route": "/advice",
+      "mode": "empty",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "staff",
+      "route": "/staff",
+      "mode": "slow",
+      "width": 360,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/staff",
+      "overflow": 0,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "geometry",
+      "role": "staff",
+      "route": "/staff",
+      "mode": "slow",
+      "width": 768,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/staff",
+      "overflow": -15,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "geometry",
+      "role": "staff",
+      "route": "/staff",
+      "mode": "slow",
+      "width": 1280,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/staff",
+      "overflow": -15,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "mode",
+      "role": "staff",
+      "route": "/staff",
+      "mode": "slow",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "staff",
+      "route": "/staff",
+      "mode": "error",
+      "width": 360,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/staff",
+      "overflow": 0,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "geometry",
+      "role": "staff",
+      "route": "/staff",
+      "mode": "error",
+      "width": 768,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/staff",
+      "overflow": 0,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "geometry",
+      "role": "staff",
+      "route": "/staff",
+      "mode": "error",
+      "width": 1280,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/staff",
+      "overflow": 0,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "mode",
+      "role": "staff",
+      "route": "/staff",
+      "mode": "error",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "staff",
+      "route": "/staff",
+      "mode": "empty",
+      "width": 360,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/staff",
+      "overflow": 0,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "geometry",
+      "role": "staff",
+      "route": "/staff",
+      "mode": "empty",
+      "width": 768,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/staff",
+      "overflow": 0,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "geometry",
+      "role": "staff",
+      "route": "/staff",
+      "mode": "empty",
+      "width": 1280,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/staff",
+      "overflow": 0,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "mode",
+      "role": "staff",
+      "route": "/staff",
+      "mode": "empty",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "superadmin",
+      "route": "/superadmin",
+      "mode": "slow",
+      "width": 360,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/superadmin",
+      "overflow": 0,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "geometry",
+      "role": "superadmin",
+      "route": "/superadmin",
+      "mode": "slow",
+      "width": 768,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/superadmin",
+      "overflow": -15,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "geometry",
+      "role": "superadmin",
+      "route": "/superadmin",
+      "mode": "slow",
+      "width": 1280,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/superadmin",
+      "overflow": -15,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "mode",
+      "role": "superadmin",
+      "route": "/superadmin",
+      "mode": "slow",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "superadmin",
+      "route": "/superadmin",
+      "mode": "error",
+      "width": 360,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/superadmin",
+      "overflow": 0,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "geometry",
+      "role": "superadmin",
+      "route": "/superadmin",
+      "mode": "error",
+      "width": 768,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/superadmin",
+      "overflow": -15,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "geometry",
+      "role": "superadmin",
+      "route": "/superadmin",
+      "mode": "error",
+      "width": 1280,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/superadmin",
+      "overflow": -15,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "mode",
+      "role": "superadmin",
+      "route": "/superadmin",
+      "mode": "error",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "superadmin",
+      "route": "/superadmin",
+      "mode": "empty",
+      "width": 360,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/superadmin",
+      "overflow": 0,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "geometry",
+      "role": "superadmin",
+      "route": "/superadmin",
+      "mode": "empty",
+      "width": 768,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/superadmin",
+      "overflow": -15,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "geometry",
+      "role": "superadmin",
+      "route": "/superadmin",
+      "mode": "empty",
+      "width": 1280,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/superadmin",
+      "overflow": -15,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "mode",
+      "role": "superadmin",
+      "route": "/superadmin",
+      "mode": "empty",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "admin",
+      "route": "/admin",
+      "mode": "slow",
+      "width": 360,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/admin",
+      "overflow": 0,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "geometry",
+      "role": "admin",
+      "route": "/admin",
+      "mode": "slow",
+      "width": 768,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/admin",
+      "overflow": -15,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "geometry",
+      "role": "admin",
+      "route": "/admin",
+      "mode": "slow",
+      "width": 1280,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/admin",
+      "overflow": -15,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "mode",
+      "role": "admin",
+      "route": "/admin",
+      "mode": "slow",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "admin",
+      "route": "/admin",
+      "mode": "error",
+      "width": 360,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/admin",
+      "overflow": 0,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "geometry",
+      "role": "admin",
+      "route": "/admin",
+      "mode": "error",
+      "width": 768,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/admin",
+      "overflow": -15,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "geometry",
+      "role": "admin",
+      "route": "/admin",
+      "mode": "error",
+      "width": 1280,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/admin",
+      "overflow": 0,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "mode",
+      "role": "admin",
+      "route": "/admin",
+      "mode": "error",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "admin",
+      "route": "/admin",
+      "mode": "empty",
+      "width": 360,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/admin",
+      "overflow": 0,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "geometry",
+      "role": "admin",
+      "route": "/admin",
+      "mode": "empty",
+      "width": 768,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/admin",
+      "overflow": 0,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "geometry",
+      "role": "admin",
+      "route": "/admin",
+      "mode": "empty",
+      "width": 1280,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/admin",
+      "overflow": 0,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "mode",
+      "role": "admin",
+      "route": "/admin",
+      "mode": "empty",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "customer",
+      "route": "/my-bookings",
+      "mode": "slow",
+      "width": 360,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/my-bookings",
+      "overflow": 0,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "geometry",
+      "role": "customer",
+      "route": "/my-bookings",
+      "mode": "slow",
+      "width": 768,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/my-bookings",
+      "overflow": -15,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "geometry",
+      "role": "customer",
+      "route": "/my-bookings",
+      "mode": "slow",
+      "width": 1280,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/my-bookings",
+      "overflow": -15,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "mode",
+      "role": "customer",
+      "route": "/my-bookings",
+      "mode": "slow",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "customer",
+      "route": "/my-bookings",
+      "mode": "error",
+      "width": 360,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/my-bookings",
+      "overflow": 0,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "geometry",
+      "role": "customer",
+      "route": "/my-bookings",
+      "mode": "error",
+      "width": 768,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/my-bookings",
+      "overflow": -15,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "geometry",
+      "role": "customer",
+      "route": "/my-bookings",
+      "mode": "error",
+      "width": 1280,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/my-bookings",
+      "overflow": 0,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "mode",
+      "role": "customer",
+      "route": "/my-bookings",
+      "mode": "error",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "customer",
+      "route": "/my-bookings",
+      "mode": "empty",
+      "width": 360,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/my-bookings",
+      "overflow": 0,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "geometry",
+      "role": "customer",
+      "route": "/my-bookings",
+      "mode": "empty",
+      "width": 768,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/my-bookings",
+      "overflow": -15,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "geometry",
+      "role": "customer",
+      "route": "/my-bookings",
+      "mode": "empty",
+      "width": 1280,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/my-bookings",
+      "overflow": 0,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "mode",
+      "role": "customer",
+      "route": "/my-bookings",
+      "mode": "empty",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "customer",
+      "route": "/bookings/GS-1023/gallery",
+      "mode": "slow",
+      "width": 360,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/bookings/GS-1023/gallery",
+      "overflow": 0,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "geometry",
+      "role": "customer",
+      "route": "/bookings/GS-1023/gallery",
+      "mode": "slow",
+      "width": 768,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/bookings/GS-1023/gallery",
+      "overflow": -15,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "geometry",
+      "role": "customer",
+      "route": "/bookings/GS-1023/gallery",
+      "mode": "slow",
+      "width": 1280,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/bookings/GS-1023/gallery",
+      "overflow": -15,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "mode",
+      "role": "customer",
+      "route": "/bookings/GS-1023/gallery",
+      "mode": "slow",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "customer",
+      "route": "/bookings/GS-1023/gallery",
+      "mode": "error",
+      "width": 360,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/bookings/GS-1023/gallery",
+      "overflow": 0,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "geometry",
+      "role": "customer",
+      "route": "/bookings/GS-1023/gallery",
+      "mode": "error",
+      "width": 768,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/bookings/GS-1023/gallery",
+      "overflow": -15,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "geometry",
+      "role": "customer",
+      "route": "/bookings/GS-1023/gallery",
+      "mode": "error",
+      "width": 1280,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/bookings/GS-1023/gallery",
+      "overflow": -15,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "mode",
+      "role": "customer",
+      "route": "/bookings/GS-1023/gallery",
+      "mode": "error",
+      "pass": true
+    },
+    {
+      "kind": "geometry",
+      "role": "customer",
+      "route": "/bookings/GS-1023/gallery",
+      "mode": "empty",
+      "width": 360,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/bookings/GS-1023/gallery",
+      "overflow": 0,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "geometry",
+      "role": "customer",
+      "route": "/bookings/GS-1023/gallery",
+      "mode": "empty",
+      "width": 768,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/bookings/GS-1023/gallery",
+      "overflow": -15,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "geometry",
+      "role": "customer",
+      "route": "/bookings/GS-1023/gallery",
+      "mode": "empty",
+      "width": 1280,
+      "contrastLow": [],
+      "contrastSkipped": [],
+      "headingGaps": [],
+      "missingAlt": [],
+      "header": true,
+      "footer": true,
+      "path": "/bookings/GS-1023/gallery",
+      "overflow": -15,
+      "h1": 1,
+      "main": 1,
+      "unlabeled": [],
+      "smallControls": [],
+      "smallTargets": [],
+      "smallText": []
+    },
+    {
+      "kind": "mode",
+      "role": "customer",
+      "route": "/bookings/GS-1023/gallery",
+      "mode": "empty",
+      "pass": true
+    },
+    {
+      "kind": "keyboard",
+      "role": "admin",
+      "route": "/admin/GS-1022",
+      "focus": {
+        "id": "final-link-input-GS-1022",
+        "tag": "INPUT",
+        "outline": "solid",
+        "width": "3px"
+      }
+    },
+    {
+      "kind": "keyboard",
+      "role": "superadmin",
+      "route": "/superadmin",
+      "focus": {
+        "id": "admin-acc-name",
+        "tag": "INPUT",
+        "outline": "solid",
+        "width": "3px"
+      }
+    },
+    {
+      "kind": "cancel-filter",
+      "role": "admin",
+      "route": "/admin/GS-1021",
+      "filter": "Đã đặt lịch",
+      "visibleIds": [
+        "GS-1022",
+        "GS-1023"
+      ],
+      "expectedIds": [
+        "GS-1022",
+        "GS-1023"
+      ],
+      "pass": true
+    }
+  ],
+  "exceptions": [],
+  "console": [],
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/api/catalogue"
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalogue"
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalogue"
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalogue"
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalogue"
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalogue"
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalogue"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings"
+    },
+    {
+      "method": "GET",
+      "path": "/api/notifications"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalogue"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations/CONV-1024"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalogue"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations/CONV-1024"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalogue"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations/CONV-1024"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalogue"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations/CONV-1024"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalogue"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations/CONV-1024"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalogue"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations/CONV-1024"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalogue"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations/CONV-1024"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations/CONV-1024"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalogue"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations/CONV-1024"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations/CONV-1024"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalogue"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations/CONV-1024"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations/CONV-1024"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalogue"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations/CONV-1024"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations/CONV-1024"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalogue"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations/CONV-1024"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations/CONV-1024"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalogue"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations/CONV-1024"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations/CONV-1024"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings"
+    },
+    {
+      "method": "GET",
+      "path": "/api/notifications"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings"
+    },
+    {
+      "method": "GET",
+      "path": "/api/notifications"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings"
+    },
+    {
+      "method": "GET",
+      "path": "/api/notifications"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings"
+    },
+    {
+      "method": "GET",
+      "path": "/api/notifications"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings"
+    },
+    {
+      "method": "GET",
+      "path": "/api/notifications"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings"
+    },
+    {
+      "method": "GET",
+      "path": "/api/notifications"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings"
+    },
+    {
+      "method": "GET",
+      "path": "/api/notifications"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings"
+    },
+    {
+      "method": "GET",
+      "path": "/api/notifications"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings"
+    },
+    {
+      "method": "GET",
+      "path": "/api/notifications"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings"
+    },
+    {
+      "method": "GET",
+      "path": "/api/notifications"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings"
+    },
+    {
+      "method": "GET",
+      "path": "/api/notifications"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings"
+    },
+    {
+      "method": "GET",
+      "path": "/api/notifications"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings/GS-1023"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings/GS-1023/gallery"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings/GS-1023"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings/GS-1023/gallery"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings/GS-1023"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings/GS-1023/gallery"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings/GS-1023"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings/GS-1023/gallery"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings/GS-1023"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings/GS-1023/gallery"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings/GS-1023"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings/GS-1023/gallery"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings/GS-1023"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings/GS-1023/gallery"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings/GS-1023"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings/GS-1023/gallery"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings/GS-1023"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings/GS-1023/gallery"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings/GS-1023"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings/GS-1023/gallery"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings/GS-1023"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings/GS-1023/gallery"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings/GS-1023"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings/GS-1023/gallery"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/payments/PAY-1023-DEP"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/payments/PAY-1023-DEP"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/payments/PAY-1023-DEP"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/payments/PAY-1023-DEP"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/payments/PAY-1023-DEP"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/payments/PAY-1023-DEP"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/logout"
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalogue"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations/CONV-1024"
+    },
+    {
+      "method": "GET",
+      "path": "/api/schedule/resources"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations/CONV-1024"
+    },
+    {
+      "method": "GET",
+      "path": "/api/schedule/resources"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations/CONV-1024"
+    },
+    {
+      "method": "GET",
+      "path": "/api/schedule/resources"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations/CONV-1024"
+    },
+    {
+      "method": "GET",
+      "path": "/api/schedule/resources"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations/CONV-1024"
+    },
+    {
+      "method": "GET",
+      "path": "/api/schedule/resources"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations/CONV-1024"
+    },
+    {
+      "method": "GET",
+      "path": "/api/schedule/resources"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations/CONV-1024"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations/CONV-1024"
+    },
+    {
+      "method": "GET",
+      "path": "/api/schedule/resources"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations/CONV-1024"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations/CONV-1024"
+    },
+    {
+      "method": "GET",
+      "path": "/api/schedule/resources"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations/CONV-1024"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations/CONV-1024"
+    },
+    {
+      "method": "GET",
+      "path": "/api/schedule/resources"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations/CONV-1024"
+    },
+    {
+      "method": "GET",
+      "path": "/api/schedule/resources"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations/CONV-1024"
+    },
+    {
+      "method": "GET",
+      "path": "/api/schedule/resources"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations/CONV-1024"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations/CONV-1024"
+    },
+    {
+      "method": "GET",
+      "path": "/api/schedule/resources"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations/CONV-1024"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations/CONV-1024"
+    },
+    {
+      "method": "GET",
+      "path": "/api/schedule/resources"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings/GS-1023"
+    },
+    {
+      "method": "GET",
+      "path": "/api/payments"
+    },
+    {
+      "method": "GET",
+      "path": "/api/schedule/resources"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings/GS-1023"
+    },
+    {
+      "method": "GET",
+      "path": "/api/payments"
+    },
+    {
+      "method": "GET",
+      "path": "/api/schedule/resources"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings/GS-1023"
+    },
+    {
+      "method": "GET",
+      "path": "/api/payments"
+    },
+    {
+      "method": "GET",
+      "path": "/api/schedule/resources"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings/GS-1023"
+    },
+    {
+      "method": "GET",
+      "path": "/api/payments"
+    },
+    {
+      "method": "GET",
+      "path": "/api/schedule/resources"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings/GS-1023"
+    },
+    {
+      "method": "GET",
+      "path": "/api/payments"
+    },
+    {
+      "method": "GET",
+      "path": "/api/schedule/resources"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings/GS-1023"
+    },
+    {
+      "method": "GET",
+      "path": "/api/payments"
+    },
+    {
+      "method": "GET",
+      "path": "/api/schedule/resources"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings/GS-1022"
+    },
+    {
+      "method": "GET",
+      "path": "/api/payments"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings/GS-1022"
+    },
+    {
+      "method": "GET",
+      "path": "/api/payments"
+    },
+    {
+      "method": "GET",
+      "path": "/api/schedule/resources"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings/GS-1022"
+    },
+    {
+      "method": "GET",
+      "path": "/api/payments"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings/GS-1022"
+    },
+    {
+      "method": "GET",
+      "path": "/api/payments"
+    },
+    {
+      "method": "GET",
+      "path": "/api/schedule/resources"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings/GS-1022"
+    },
+    {
+      "method": "GET",
+      "path": "/api/payments"
+    },
+    {
+      "method": "GET",
+      "path": "/api/schedule/resources"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings/GS-1022"
+    },
+    {
+      "method": "GET",
+      "path": "/api/payments"
+    },
+    {
+      "method": "GET",
+      "path": "/api/schedule/resources"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings/GS-1022"
+    },
+    {
+      "method": "GET",
+      "path": "/api/payments"
+    },
+    {
+      "method": "GET",
+      "path": "/api/schedule/resources"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings/GS-1022"
+    },
+    {
+      "method": "GET",
+      "path": "/api/payments"
+    },
+    {
+      "method": "GET",
+      "path": "/api/schedule/resources"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings/GS-1022"
+    },
+    {
+      "method": "GET",
+      "path": "/api/payments"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings/GS-1022"
+    },
+    {
+      "method": "GET",
+      "path": "/api/payments"
+    },
+    {
+      "method": "GET",
+      "path": "/api/schedule/resources"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings/GS-1022"
+    },
+    {
+      "method": "GET",
+      "path": "/api/payments"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings/GS-1022"
+    },
+    {
+      "method": "GET",
+      "path": "/api/payments"
+    },
+    {
+      "method": "GET",
+      "path": "/api/schedule/resources"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/logout"
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalogue"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login"
+    },
+    {
+      "method": "GET",
+      "path": "/api/staff/jobs"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/staff/jobs"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/staff/jobs"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/staff/jobs"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/staff/jobs"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/staff/jobs"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/staff/jobs"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/logout"
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalogue"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/accounts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/settings"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/accounts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/settings"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/accounts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/settings"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/accounts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/settings"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/accounts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/settings"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/accounts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/settings"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/accounts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/settings"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/logout"
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalogue"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings"
+    },
+    {
+      "method": "GET",
+      "path": "/api/notifications"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings"
+    },
+    {
+      "method": "GET",
+      "path": "/api/notifications"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings"
+    },
+    {
+      "method": "GET",
+      "path": "/api/notifications"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings/GS-1023"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings/GS-1023/gallery"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings/GS-1023"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings/GS-1023/gallery"
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalogue"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/logout"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings"
+    },
+    {
+      "method": "GET",
+      "path": "/api/notifications"
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalogue"
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalogue"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations/CONV-1024"
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalogue"
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalogue"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations"
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalogue"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations/CONV-1024"
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalogue"
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalogue"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/logout"
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalogue"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations"
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalogue"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations/CONV-1024"
+    },
+    {
+      "method": "GET",
+      "path": "/api/schedule/resources"
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalogue"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations/CONV-1024"
+    },
+    {
+      "method": "GET",
+      "path": "/api/schedule/resources"
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalogue"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/logout"
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalogue"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login"
+    },
+    {
+      "method": "GET",
+      "path": "/api/staff/jobs"
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalogue"
+    },
+    {
+      "method": "GET",
+      "path": "/api/staff/jobs"
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalogue"
+    },
+    {
+      "method": "GET",
+      "path": "/api/staff/jobs"
+    },
+    {
+      "method": "GET",
+      "path": "/api/staff/jobs"
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalogue"
+    },
+    {
+      "method": "GET",
+      "path": "/api/staff/jobs"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/logout"
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalogue"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/accounts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/settings"
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalogue"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/accounts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/settings"
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalogue"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/accounts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/settings"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/accounts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/settings"
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalogue"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/accounts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/settings"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/logout"
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalogue"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations"
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalogue"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings/GS-1023"
+    },
+    {
+      "method": "GET",
+      "path": "/api/payments"
+    },
+    {
+      "method": "GET",
+      "path": "/api/schedule/resources"
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalogue"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings/GS-1023"
+    },
+    {
+      "method": "GET",
+      "path": "/api/payments"
+    },
+    {
+      "method": "GET",
+      "path": "/api/schedule/resources"
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalogue"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/logout"
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalogue"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings"
+    },
+    {
+      "method": "GET",
+      "path": "/api/notifications"
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalogue"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings"
+    },
+    {
+      "method": "GET",
+      "path": "/api/notifications"
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalogue"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings"
+    },
+    {
+      "method": "GET",
+      "path": "/api/notifications"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings"
+    },
+    {
+      "method": "GET",
+      "path": "/api/notifications"
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalogue"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings"
+    },
+    {
+      "method": "GET",
+      "path": "/api/notifications"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/logout"
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalogue"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings"
+    },
+    {
+      "method": "GET",
+      "path": "/api/notifications"
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalogue"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings"
+    },
+    {
+      "method": "GET",
+      "path": "/api/notifications"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings/GS-1023"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings/GS-1023/gallery"
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalogue"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings"
+    },
+    {
+      "method": "GET",
+      "path": "/api/notifications"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings/GS-1023"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings/GS-1023/gallery"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings/GS-1023"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings/GS-1023/gallery"
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalogue"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings"
+    },
+    {
+      "method": "GET",
+      "path": "/api/notifications"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings/GS-1023"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings/GS-1023/gallery"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/logout"
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalogue"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings/GS-1022"
+    },
+    {
+      "method": "GET",
+      "path": "/api/payments"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings/GS-1022"
+    },
+    {
+      "method": "GET",
+      "path": "/api/payments"
+    },
+    {
+      "method": "GET",
+      "path": "/api/schedule/resources"
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalogue"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/logout"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/accounts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/settings"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/accounts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/settings"
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalogue"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/logout"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings/GS-1021"
+    },
+    {
+      "method": "GET",
+      "path": "/api/payments"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings/GS-1021"
+    },
+    {
+      "method": "GET",
+      "path": "/api/payments"
+    },
+    {
+      "method": "GET",
+      "path": "/api/schedule/resources"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/bookings/GS-1021"
+    }
+  ],
+  "blocked": []
+}

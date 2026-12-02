@@ -1,3 +1,7 @@
+> Cập nhật02/12: QA-04/G2 và QA-06/G10 đã được tái kiểm tra trên source pa3 7143fcc,
+> toàn browser86/86 và Nu125renderedHTML0errors. T14 sẵn sàng peer review PR mới.
+> [Báo cáo nghiệm thu hiện tại](t14-final/report.md); phần dưới là lịch sử tái hiện.
+
 > Cập nhật01/12: các lỗi dưới đây đã GREEN trên nhánh sửa PR18b852f93 và PR19 3be2ab5;
 > browser bản ghép84/84 và Nu119HTML0errors. Xem [báo cáo mới](t14-premerge/report.md).
 > pa3 vẫn187c9b5, chưa đóng acceptance trước peer review/tích hợp. Phần dưới giữ lịch sử tái hiện.

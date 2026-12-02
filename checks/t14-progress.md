@@ -1,5 +1,6 @@
 # T14 — Bàn giao phần QA đã hoàn thiện một phần, 2026-12-01
 
+> Cập nhật02/12/2026: đã nghiệm thu nguồn pa3 7143fcc, browser86/86 và Nu0errors; sẵn sàng peer review PR mới. Xem checks/t14-final/report.md (từ root). Các mốc cũ dưới đây là lịch sử.
 > **Cập nhật sau T12:** pa3 187c9b5 đã có G10/G11. Browser cuối 58/62 nodes PASS;
 > hai lỗi thật G2 và G10 (kèm hai test cha FAIL). G3/G4/G6 đã bổ sung. T09 chưa merge.
 > Báo cáo hiện tại: [t14-followup.md](t14-followup.md). Các mốc phía dưới là lịch sử.
@@ -68,3 +69,12 @@ route focused15/15,121/121 API,119HTML Nu0errors/11warnings và keyboard8targets
 Chi tiết nguồn/hash/ảnh/log ở t14-premerge/report.md. PR5 giữ Draft; không merge PR.
 pa3 vẫn187c9b5, main a8d7717. Còn đồng đội review/merge PR18+19 rồi Trường chạy lại
 nghiệm thu pa3 thực tế, cập nhật PR5 để đồng đội review. T15 thuộc Quân chưa đóng.
+
+
+## Tiến độ02/12/2026 — nghiệm thu nguồn tích hợp hoàn tất
+
+pa3 7143fcc đã có PR18/19; QA đồng bộ bằng a887878. G2/G10 và G1–G11 qua nguồn thật;
+browser86/86, unit/Auth/mock24/24 và contract121/121/33/33PASS.16URL/48direct-F5,
+111geometry/21mode, keyboard8targets,125renderedHTML Nu0errors/11warnings.
+Xem t14-final/report.md; các ghi chú thiếuT09/T12 hoặc chờfix ở trên là lịch sử.
+T14 đủ kỹ thuật để mở PR mới Ready; còn peer review/merge. T15 thuộc Quân.

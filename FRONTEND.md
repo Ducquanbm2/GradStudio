@@ -83,64 +83,6 @@ npm --prefix client run preview -- --host 127.0.0.1 --port 4173 --strictPort
 ```
 
 Kiểm thử tự động:
-- Helper điều hướng T08: `node --test client/src/utils/authRouting.test.js`
-- Logic validation T13: `npm --prefix client test` (`node --test tests/*.test.mjs`)
-- Browser G1/G2/G8 (khi đã build): `npm --prefix client run test:browser`; các browser test chạy tuần tự để dùng chung port mock an toàn.
-- Chuyển `MOCK_MODE` giữa `normal`, `slow`, `error`, `empty` để kiểm tra trạng thái chờ, Retry tại chỗ không reload trang và trạng thái rỗng. Bằng chứng browser G8 được lưu ở `checks/t13-*`.
-
-## Giới hạn tích hợp hiện tại
-
-- Chưa bao gồm nút hiện/ẩn mật khẩu, bộ lọc `?serviceId=` trên catalogue, và các màn nghiệp vụ G3–G7, G9–G11 ở các task khác.
-
-## T14 — Bản vá tooling và trạng thái QA
-
-Trên nhánh `fix/qa-integration`, Vite được cập nhật từ 7.3.1 lên 7.3.8 để xử lý advisory audit,
-không nâng major hoặc thêm framework. Node cần `^20.19.0` hoặc `>=22.12.0`; môi trường kiểm tra
-Node 22.22.1. Đã đối chiếu release/changelog chính thức và peer dependency Tailwind. Cài bản vá
-với `--ignore-scripts`, không dùng `audit fix --force`.
-
-Lockfile cập nhật dependency bắc cầu trong khoảng cho phép: postcss 8.5.34, nanoid 3.3.20,
-source-map-js 1.3.0, esbuild 0.28.2. Không thêm direct dependency/override. Audit sau cùng
-exit 0, total 0; before/after ở `checks/t14-npm-audit*.json`. Build, 29 test, G8 21 browser +
-keyboard và Auth 28 browser PASS trên lock QA. Đây là bằng chứng trên PR #5, chưa được review/merge.
-Full G1–G11 vẫn chờ G7/G9 của T09 và G10/G11 của T12; không coi FRONTEND handoff này là T15 hoàn tất.
-
-Sau khi T08 merge vào `pa3`, browser tích hợp mới kiểm tra G1/G2/G8: build PASS,
-G8 14/14 ca, G1/G2 9/10 ca. Lỗi còn lại: logout từ protected deep link làm lần login khách
-sau đó quay về `/staff` (403); chi tiết ở
-`checks/t14-integrated-browser.log`. Đây là QA một phần, không phải nghiệm thu G1–G11.
-
-Sau khi T10/T11 merge, browser suite kiểm tra T10 Customer Chat (7/7), T11 Admin
-Inbox/Clash/Booking (7/7), G8 Staff (14/14), và G1/G2 (9/10). Toàn lệnh có 42 TAP nodes,
-40 pass và 2 fail do một lỗi logout G2 cộng trạng thái fail của test cha. Contract gate
-trên mock mới PASS 121/121 examples và 33/33 endpoint entries. Log:
-`checks/t14-post-t10-t11-browser.log`; contract output ở
-`checks/t14-contract-post-t10-t11.log`.
-
-
-### Bằng chứng T14 sau T12 (01/12/2026)
-
-Nền pa3 187c9b5; PR #5 giữ Draft. Các ca G3/G4/G6 bổ sung và ma trận
-route/mode/viewport/G10/G11 được ghi tại checks/t14-followup.md. Build/unit PASS,
-contract 121/121 và 33/33 PASS. Browser 58/62 nodes PASS; hai lỗi thật là G2 logout
-và G10 filter sau hủy (cùng hai test cha FAIL). Có ảnh/HTML mới nhưng chưa Nu;
-không nghiệm thu full G1–G11 hoặc T15 vì T09 chưa tích hợp.
-
-
-### T14 — QA bản ghép thử sau hai bản sửa (01/12/2026)
-
-PR18 b852f93 và PR19 3be2ab5 đã push chờ peer review. Trên bản ghép tạm với
-QA84a2c0c (local27f7f2f), browser84/84 và route focused15/15PASS; fresh contract
-121/121,33/33; unit/Auth và mock24/24PASS. Có full journeyG1–G11 qua UI,14routes,
-21modecases/105geometry và8focus targets G7/payment/gallery; Nu cục bộ119HTML
-0errors/11warnings. Bằng chứng/version/hash/giới hạn: checks/t14-premerge/report.md.
-
-Nhánh QA chưa nhận source hai PR chưa duyệt; các test T09 mới cần hai dependency
-được tích hợp trước khi chạy nghiệm thu chính thức. Build riêng nguồn QA vẫn PASS,
-dist không đổi. Không chép dist bản ghép vào nguồn cũ. PR5 giữ Draft cho tới khi
-đồng đội merge PR18/19, Trường đồng bộ pa3 và tái chạy đầy đủ trên commit đó.
-Không gửi HTML ra ngoài, không thêm dependency app; Nu runtime ở ngoài repo.
-
 - Helper điều hướng T08/T09: `node --test client/src/utils/authRouting.test.js`
 - Logic validation T09 + T13: `npm --prefix client test` (`node --test client/tests/*.test.mjs`)
 - Browser G8 + T09 tuần tự (khi đã build): `node --test --test-concurrency=1 client/tests/browser/*.test.mjs`
@@ -159,7 +101,7 @@ Helper lifecycle đóng group Chrome riêng, retry xóa profile và luôn đóng
 không dùng profile người dùng. Test nhắc lịch chờ đúng trạng thái tải độc lập của
 notifications trước khi đọc nội dung G7. Lệnh gốc cuối PASS 38/38, không skip/cancelled,
 tự kết thúc; unit năm file và Auth routing PASS. Bằng chứng ở checks/t09-runner-*.
-Đây là kết quả nhánh T09, chưa thay thế nghiệm thu pa3 hoặc xác nhận G10 đã sửa.
+Lượt T09 này là lịch sử; xem nghiệm thu nguồn tích hợp T14 bên dưới.
 
 
 ## Sửa G10 — danh sách sau hủy và response đến muộn
@@ -169,4 +111,28 @@ trực tiếp từ danh sách. Hủy trong Đã đặt lịch loại đúng book
 đổi filter trong lúc chờ vẫn nhận kết quả khớp. Response của booking cũ không thay chi tiết
 booking đang mở. Không F5 hoặc đổi API. Test focused 10/10, browser gốc trên nhánh T12
 46/46, bốn unit files PASS. Xem checks/g10-filter-*.log; commit dùng danh tính Trường
-là người thực hiện theo yêu cầu làm cả ba phần, PR sửa mới cần đồng đội review.
+là người thực hiện theo yêu cầu làm cả ba phần, bản sửa đã merge qua PR19; xem kết quả T14 mới bên dưới.
+
+
+## T14 — nghiệm thu nguồn đã tích hợp (02/12/2026)
+
+PR18/T09 và PR19/G10 đã merge vào pa3 7143fcc. Nhánh fix/qa-integration đã đồng bộ,
+source client/src/API/mock/checker khớp pa3; giữ patch QA Vite7.3.8 và lockfile để sửa
+audit từ trước. Node yêu cầu ^20.19.0 hoặc>=22.12.0; môi trường mới Node22.22.1.
+Không thêm direct dependency/override/framework hoặc dùng audit fix --force.
+Audit mới exit0,total0 tại checks/t14-final/npm-audit.json.
+
+Build và browser86/86TAPnodes PASS, unit5file/Auth1file, mock24/24, fresh contract
+121/121 và33/33PASS.16URL đủ mọi mẫu route kể cả /review và /bookings/:id đã
+mở trực tiếp/F5 ở360/768/1280;111phép đo,21ca mode thật, token qua restart/Retry
+không reload. G2logout/G10filter đã đạt trên nguồn tích hợp. Có luồngG1–G11 quaUI,
+keyboard,125renderedHTML/51PNG và Nu cục bộ126file0errors/11warnings. Không gửi HTML ra ngoài.
+
+Báo cáo, giới hạn, nguồn/hash và output thật: checks/t14-final/report.md.
+Lệnh kiểm tra keyboard: node checks/keyboard-journey.mjs (tự xác định root khi gọi từ client/).
+Bộ QA native urlPatterns được kiểm chứng trên Chrome155 (xem manifest),
+Chrome cũ không hỗ trợ sẽ fail-closed và cần kiểm tra gate network-boundary.
+Toàn bộ test mới chạy qua npm --prefix client run test:browser; dùng QA_ARTIFACT_DIR
+và QA_SOURCE_COMMIT nếu cần lưu bộ chụp mới. Contract checker dùng mock mới riêng.
+Dist cuối được build từ đúng source/lock của PR. T14 sẵn sàng peer review/merge PR mới
+thay PR5 đã đóng; T15/7mục tài liệu/self-assessment/zip nộp cuối vẫn do Quân phụ trách.

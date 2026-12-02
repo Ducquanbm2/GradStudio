@@ -1,32 +1,32 @@
-# Ma trận QA PA#3 — 01/12/2026, bản ghép thử ba phần
+# Ma trận QA PA#3 — nghiệm thu T14 ngày02/12/2026
 
-Nguồn pre-merge: QA84a2c0c + PR18b852f93 + PR19 3be2ab5, local27f7f2f.
-Chi tiết/hash/log/ảnh/HTML: [t14-premerge/report.md](t14-premerge/report.md).
-**pa3 vẫn187c9b5; PR5 Draft, chưa nghiệm thu nguồn tích hợp chính thức.**
+Nguồn pa3 `7143fcc` đã được tích hợp vào QA, ứng dụng/API/mock/checker không đổi.
+[Báo cáo hiện tại](t14-final/report.md), manifest và log cùng thư mục.
 
-| Case | Kiểm tra đã đạt trên bản ghép thử | Gate còn lại |
-|---|---|---|
-| G1 | Catalogue/API, loading/error/empty/Retry, direct/F5 và ba widths | Tái chạy trên pa3 sau tích hợp |
-| G2 | Logout Staff → Linh về home khách, không403; deep-link/query/hash, login lỗi/slow/chống gửi đôi, bốn role | PR18 cần peer review/merge rồi kiểm tra pa3 |
-| G3 | Yêu cầu mới qua UI, chat, field errors, chống gửi đôi chỉ một POST | Tái chạy trên pa3 |
-| G4 | Đủ bốn status filter và reply; luồng mới Thảo trả lời Linh | Tái chạy trên pa3 |
-| G5 | Clash Mai08–12 bằng chữ, gợi ý13–14/14–16, gửi proposal | Tái chạy trên pa3 |
-| G6 | Từ chối/đồng ý; cấm tạo trước accepted; tạoGS-1024 Chờ cọc30%, không staff job trước cọc | Tái chạy trên pa3 |
-| G7 | Cọc fail rồi success540000, booking1800000, reminders từ mốc make-up13:00; bốn modes | PR18 peer review/merge |
-| G8 | Mai/Tuấn việc riêng, chuyển status, upload thật; valid/type/size/field/network/session regressions | Tái chạy trên pa3 |
-| G9 | 30/31 ảnh, chọn/lưu, trả1260000, không nhận trước finalLink, receive →Hoàn thành; bốn modes | PR18 peer review/merge |
-| G10 | Đổi lịch/clash, giao link, hủy loại khỏi filter/count; all/cancelled/empty/error và response đến muộn | PR19 peer review/merge |
-| G11 | Admin list/create/409, settings, quyền superadmin; luồng mới tạo Admin demo và đổi giờ/nhắc | Tái chạy trên pa3 |
-| Routes | 14 route đại diện ×360/768/1280;12 protected reloads, public reload,4 forbidden cases,404 | Không phải mọi role×route |
-| States | 21 ca slow/error/empty cho7màn, 63 geometry; giữ token qua restart và Retry không reload; các suite riêng kiểm tra payment | Không phải mọi request/state tổ hợp |
-| Geometry | 105 phép đo, không overflow; main control label/font>=16; tap>=44ở360; contrast chữ enabled>=4.5, không mục bỏ đo | Chưa audit placeholder/ảnh/screen reader toàn diện |
-| Keyboard | 2 targets G10/G11 và8 targets G7/payment/gallery; focus3px, Tab/Enter/Space/Arrow | Chưa duyệt mọi control bằng bàn phím |
-| Semantics/HTML | 119 renderedHTML có heading liên tục; Nu cục bộ0errors,11warnings;49PNG | Cảnh báo được giữ nguyên trong Nu output |
-| Console | Route suite0runtime exception/console error/request ngoài; journey0exception | Các lỗi API chủ động gây vẫn là ca âm tính |
-| Contract | Fresh mock121/121 examples,33/33 endpoint entries; mock regression24/24 | Contract/mock/checker không đổi |
-| Runner | PR18:38/38; PR19:46/46; bản ghép:84/84 TAPnodes; focused assertions15/15 | Count gồm test cha, không cộng lặp các lượt chạy |
+| Case | Kết quả mới trên nguồn tích hợp |
+|---|---|
+| G1 | PASS catalogue công khai từAPI, loading/error/Retry/empty, direct/F5/3widths |
+| G2 | PASS4role, deep-link/query/hash, login lỗi/chống gửi đôi, logout Staff→Linh không403 |
+| G3 | PASS yêu cầu mới/chat/400giữ input và chống gửi đôi |
+| G4 | PASS đủ4filter inbox và reply cập nhật ngay |
+| G5 | PASS clash Mai08–12, giải thích bằng chữ, gợi ý13–14/14–16 |
+| G6 | PASS từ chối/đồng ý, cấm tạo trướcaccepted, GS1024 Chờ cọc30%, không giữslot trước cọc |
+| G7 | PASS540000 cọc fail/success, booking1800000, reminder từ13:00 và bốnmode |
+| G8 | PASS Mai/Tuấn việc riêng, status, uploadPNG và type/size/field/network/session regressions |
+| G9 | PASS30/31ảnh, lưu selection,1260000, chặn nhận trước finalLink, receive→Hoàn thành |
+| G10 | PASS đổi lịch/clash/finalLink/hủy; filter/count, late-response, giữdetail/input khi lỗi |
+| G11 | PASS Admin list/create/409, settings và quyền Superadmin |
+| Routes | PASS16URL đại diện mọi route khai báo gồm2alias,48lượt direct/F5 ở3widths; query/hash/403/404 |
+| States | PASS21ca mode thật cho7màn/63phép đo, token qua restart, Retry không reload; Home/Login/payment có suite riêng |
+| Geometry | PASS111phép đo,0overflow, label/font/heading/alt/contrast/tap44px; xem giới hạn trong report |
+| Keyboard | PASS2focus targets G10/G11 +8targets G7/payment/gallery |
+| Console | 0runtime/console error trong ma trận, journey và keyboard |
+| HTML | Nu125renderedHTML +dist/index=126file:0errors/11warnings;51PNG |
+| Contract | 121/121examples,33/33endpoint entries;mock24/24;source không đổi |
+| Runner/tooling | 86/86TAPnodes,0skip/cancelled,tự thoát;unit5file/Auth1file; audit0 |
 
-Các mục dưới đây là **lịch sử**, không thay thế nguồn/hash của lượt mới.
+Không còn blocker kỹ thuật T14 đã biết. Chờ peer review/merge PR mới, không tự merge.
+Các mục dưới đây là lịch sử; kết quả pre-merge và FAIL cũ được giữ trong checks/.
 
 ## Kiểm tra nền đã chạy
 

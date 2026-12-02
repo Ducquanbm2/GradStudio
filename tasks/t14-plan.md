@@ -1,5 +1,6 @@
 # T14 — QA tích hợp
 
+> Cập nhật02/12/2026: đã nghiệm thu nguồn pa3 7143fcc, browser86/86 và Nu0errors; sẵn sàng peer review PR mới. Xem checks/t14-final/report.md (từ root). Các mốc cũ dưới đây là lịch sử.
 Nhánh bắt buộc: `fix/qa-integration`, khởi tạo từ `origin/pa3`.
 Ngày lập: 2026-11-28. Trạng thái: **đã lập kế hoạch, chưa QA app PA#3 đầy đủ**.
 
@@ -335,3 +336,12 @@ PR18/19 đã merge vào pa3 7143fcc. PR5 đã đóng chưa merge nên pre-merge 
    push đúng nhánh, mở PR mới Ready để đồng đội review/merge. T15 thuộc Quân.
 
 Không dùng pre-merge ngày01/12 thay cho bước2–3; không merge PR hoặc gửi HTML ra ngoài.
+
+
+## Kết quả nghiệm thu02/12/2026
+
+Đã đồng bộ pa3 7143fcc và thực hiện đủ4bước ở kế hoạch mới: mọi route/alias tại3widths,
+G1–G11,4mode, keyboard, unit/auth/mock/contract, audit0, Nu cục bộ và bằng chứng nguồn thật.
+Lượt đầu84/85 và thửidle83/85 lộ race interceptor; native filter +Document guard có regression riêng, GREEN86/86.
+Nu125renderedHTML+dist/index0errors/11warnings. Báo cáo checks/t14-final/report.md.
+Không còn blocker kỹ thuật T14; mở PR Ready để đồng đội review/merge. Không tự merge.

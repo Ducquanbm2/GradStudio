@@ -1,0 +1,53 @@
+TAP version 13
+# Subtest: authRouting
+    # Subtest: maps each role to its default route and falls back to / for unknown roles
+    ok 1 - maps each role to its default route and falls back to / for unknown roles
+      ---
+      duration_ms: 3.014093
+      type: 'test'
+      ...
+    # Subtest: returns role home CTA metadata when authenticated
+    ok 2 - returns role home CTA metadata when authenticated
+      ---
+      duration_ms: 0.244097
+      type: 'test'
+      ...
+    # Subtest: preserves pathname, search, and hash for valid internal locations
+    ok 3 - preserves pathname, search, and hash for valid internal locations
+      ---
+      duration_ms: 0.593446
+      type: 'test'
+      ...
+    # Subtest: keeps valid cross-role from paths so ProtectedRoute enforces 403
+    ok 4 - keeps valid cross-role from paths so ProtectedRoute enforces 403
+      ---
+      duration_ms: 0.188853
+      type: 'test'
+      ...
+    # Subtest: rejects external URLs, protocol-relative paths, backslashes, and control characters
+    ok 5 - rejects external URLs, protocol-relative paths, backslashes, and control characters
+      ---
+      duration_ms: 0.372606
+      type: 'test'
+      ...
+    # Subtest: rejects /login destinations to prevent redirect loops
+    ok 6 - rejects /login destinations to prevent redirect loops
+      ---
+      duration_ms: 0.336637
+      type: 'test'
+      ...
+    1..6
+ok 1 - authRouting
+  ---
+  duration_ms: 6.756707
+  type: 'suite'
+  ...
+1..1
+# tests 6
+# suites 1
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 234.065006
