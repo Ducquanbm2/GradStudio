@@ -9,6 +9,7 @@ import { preview } from 'vite';
 import { createMockServer } from '../../../mock/server.mjs';
 import { DevTools } from './devtools.mjs';
 import { closeTestResources } from './lifecycle.mjs';
+import { allowOnlyOrigin } from './network-boundary.mjs';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const base = 'http://127.0.0.1:4188';
@@ -17,7 +18,7 @@ const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 test('G1–G11 customer, admin, staff and superadmin journey on one fresh mock', { timeout: 120000 }, async context => {
   const app = createMockServer({ mode: 'normal', log: () => {} });
   let previewServer, chrome, browser, profile;
-  const exceptions = [], steps = [];
+  const exceptions = [], consoleErrors = [], steps = [];
   const output = process.env.QA_ARTIFACT_DIR ? join(process.env.QA_ARTIFACT_DIR, 'journey') : null;
   const readApi = async (path, user) => {
     const response = await fetch(`http://127.0.0.1:3008/api${path}`, { headers: { Authorization: `Bearer token-u-${user}` } });
@@ -75,10 +76,8 @@ test('G1–G11 customer, admin, staff and superadmin journey on one fresh mock',
     browser = await DevTools.connect(tab.webSocketDebuggerUrl);
     for (const method of ['Page.enable', 'Runtime.enable', 'Network.enable']) await browser.send(method);
     browser.on('Runtime.exceptionThrown', event => exceptions.push(event.exceptionDetails.text));
-    await browser.send('Fetch.enable', { patterns: [{ urlPattern: '*', requestStage: 'Request' }] });
-    browser.on('Fetch.requestPaused', event => event.request.url.startsWith(`${base}/`) || event.request.url === 'about:blank'
-      ? browser.send('Fetch.continueRequest', { requestId: event.requestId })
-      : browser.send('Fetch.failRequest', { requestId: event.requestId, errorReason: 'BlockedByClient' }));
+    browser.on('Runtime.consoleAPICalled', event => { if (event.type === 'error') consoleErrors.push(event.type); });
+    await allowOnlyOrigin(browser, base);
     await browser.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
     await context.test('G1/G2/G3: public catalogue, customer login and real booking request', async () => {
       await navigate('/'); await browser.wait('Boolean(document.querySelector(".service-card"))');
@@ -208,9 +207,9 @@ test('G1–G11 customer, admin, staff and superadmin journey on one fresh mock',
       const { settings } = await readApi('/admin/settings', 'superadmin'); assert.equal(settings.reminderHoursBefore, 12);
       await snapshot('11-superadmin', 'superadmin');
     });
-    assert.deepEqual(exceptions, []); assert.deepEqual(browser.eventErrors, []);
+    assert.deepEqual(exceptions, []); assert.deepEqual(consoleErrors, []); assert.deepEqual(browser.eventErrors, []);
   } finally {
-    if (output) await writeFile(join(output, 'steps.json'), JSON.stringify({ steps, exceptions }, null, 2));
+    if (output) await writeFile(join(output, 'steps.json'), JSON.stringify({ steps, exceptions, consoleErrors }, null, 2));
     await closeTestResources({ browser, chrome, profile, previewServer, mockServer: app.server });
   }
 });

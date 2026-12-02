@@ -9,17 +9,24 @@ import { preview } from 'vite';
 import { createMockServer } from '../../../mock/server.mjs';
 import { DevTools } from './devtools.mjs';
 import { closeTestResources } from './lifecycle.mjs';
+import { allowOnlyOrigin } from './network-boundary.mjs';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const base = 'http://127.0.0.1:4180';
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 const roles = [
-  { name: 'customer', row: 1, path: '/chat', ready: '#thread-title-CONV-1024', empty: 'Bạn chưa có hội thoại nào', routes: ['/chat', '/chat/CONV-1024', '/my-bookings', '/bookings/GS-1023/gallery', '/test-payment', '/test-payment/PAY-1023-DEP'] },
+  { name: 'customer', row: 1, path: '/chat', ready: '#thread-title-CONV-1024', empty: 'Bạn chưa có hội thoại nào', routes: ['/chat', '/chat/CONV-1024', '/my-bookings', '/review', '/bookings/GS-1023', '/bookings/GS-1023/gallery', '/test-payment', '/test-payment/PAY-1023-DEP'] },
   { name: 'admin', row: 2, path: '/advice', ready: '#thread-title-CONV-1024', empty: 'Hộp thư tư vấn hiện chưa có hội thoại', routes: ['/advice', '/advice/CONV-1024', '/admin', '/admin/GS-1022'] },
   { name: 'staff', row: 4, path: '/staff', ready: '[data-job-id]', empty: 'Chưa có công việc', routes: ['/staff'] },
   { name: 'superadmin', row: 5, path: '/superadmin', ready: '.clash-resource-list li', empty: 'Hiện chưa có tài khoản Admin', routes: ['/superadmin'] },
 ];
 const bookings = { ...roles[1], path: '/admin', ready: '#booking-detail-title-GS-1023', empty: 'Hệ thống hiện chưa có booking' };
+const canonicalPath = path => {
+  const pathname = path.split(/[?#]/)[0];
+  if (pathname === '/review') return '/my-bookings';
+  if (/^\/bookings\/[^/]+$/.test(pathname)) return `${pathname}/gallery`;
+  return pathname;
+};
 
 // Real mock modes are restarted on one isolated port. No response substitution is used.
 test('T14 integrated routes, F5, roles, viewports, and real mock modes', { timeout: 180000 }, async context => {
@@ -42,7 +49,7 @@ test('T14 integrated routes, F5, roles, viewports, and real mock modes', { timeo
   const navigate = async path => {
     const before = await browser.read('performance.timeOrigin');
     await browser.send('Page.navigate', { url: `${base}${path}` });
-    await browser.wait(`performance.timeOrigin !== ${before} && document.readyState === 'complete' && location.pathname === ${JSON.stringify(path.split('?')[0])}`, 10000);
+    await browser.wait(`performance.timeOrigin !== ${before} && document.readyState === 'complete' && location.pathname === ${JSON.stringify(canonicalPath(path))}`, 10000);
   };
   const reload = async path => {
     const before = await browser.read('performance.timeOrigin');
@@ -64,6 +71,7 @@ test('T14 integrated routes, F5, roles, viewports, and real mock modes', { timeo
     await browser.wait('Boolean(document.querySelector("header .role-label"))');
   };
   const ready = async path => {
+    path = canonicalPath(path);
     await browser.wait(`location.pathname === ${JSON.stringify(path)}`, 10000);
     const id = path.split('/')[2];
     const selector = path.startsWith('/admin') ? `#booking-detail-title-${id || 'GS-1023'}` : path.startsWith('/advice') || path.startsWith('/chat') ? `#thread-title-${id || 'CONV-1024'}` : null;
@@ -86,9 +94,13 @@ test('T14 integrated routes, F5, roles, viewports, and real mock modes', { timeo
       await writeFile(join(output, `${name}.png`), Buffer.from(data, 'base64'));
     }
   };
-  const audit = async (route, role, mode = 'normal') => {
+  const audit = async (route, role, mode = 'normal', checkNavigation = false) => {
     for (const width of [360, 768, 1280]) {
       await browser.send('Emulation.setDeviceMetricsOverride', { width, height: 1000, deviceScaleFactor: 1, mobile: width === 360 });
+      if (checkNavigation) {
+        await navigate(route); await ready(route); await reload(route);
+        report.cases.push({ kind: 'reload', role, route, width, path: canonicalPath(route), pass: true });
+      }
       const data = await browser.read(`(() => {
         const visible = node => node.getClientRects().length > 0;
         const rgb = value => {
@@ -116,6 +128,9 @@ test('T14 integrated routes, F5, roles, viewports, and real mock modes', { timeo
         }
         return {
           contrastLow, contrastSkipped,
+          headingGaps: [...document.querySelectorAll('main h1, main h2, main h3, main h4, main h5, main h6')].map(node => Number(node.tagName[1])).filter((level, index, levels) => index > 0 && level > levels[index - 1] + 1),
+          missingAlt: [...document.querySelectorAll('main img')].filter(node => !node.hasAttribute('alt')).map(node => node.getAttribute('src')),
+          header: Boolean(document.querySelector('header.site-header')), footer: Boolean(document.querySelector('footer.site-footer')),
           path: location.pathname, overflow: document.documentElement.scrollWidth - innerWidth,
           h1: document.querySelectorAll('h1').length, main: document.querySelectorAll('main').length,
           unlabeled: [...document.querySelectorAll('main input, main select, main textarea')].filter(node => visible(node) && !node.labels?.length).map(node => node.id),
@@ -125,9 +140,11 @@ test('T14 integrated routes, F5, roles, viewports, and real mock modes', { timeo
         };
       })()`);
       report.cases.push({ kind: 'geometry', role, route, mode, width, ...data });
-      assert.equal(data.path, route);
+      assert.equal(data.path, canonicalPath(route));
       assert.ok(data.overflow <= 0, `${route} overflows at ${width}px`);
       assert.equal(data.h1, 1); assert.equal(data.main, 1);
+      assert.equal(data.header, true); assert.equal(data.footer, true);
+      assert.deepEqual(data.headingGaps, []); assert.deepEqual(data.missingAlt, []);
       assert.deepEqual(data.unlabeled, []); assert.deepEqual(data.smallControls, []);
       assert.deepEqual(data.smallText, []); assert.deepEqual(data.contrastLow, []);
       assert.deepEqual(data.contrastSkipped, [], `${route}: contrast measurement must cover all enabled text`);
@@ -155,21 +172,13 @@ test('T14 integrated routes, F5, roles, viewports, and real mock modes', { timeo
     browser.on('Runtime.consoleAPICalled', event => { if (['error', 'warning'].includes(event.type)) report.console.push(event.type); });
     browser.on('Network.requestWillBeSent', event => {
       const url = new URL(event.request.url);
+      if (['http:', 'https:'].includes(url.protocol) && url.origin !== base) report.blocked.push(url.origin);
       if (url.pathname.startsWith('/api/') && !url.pathname.startsWith('/api/mock-assets/')) report.requests.push({ method: event.request.method, path: url.pathname });
     });
-    await browser.send('Fetch.enable', { patterns: [{ urlPattern: '*', requestStage: 'Request' }] });
-    browser.on('Fetch.requestPaused', event => {
-      if (!event.request.url.startsWith(`${base}/`) && event.request.url !== 'about:blank') {
-        report.blocked.push(new URL(event.request.url).origin);
-        return browser.send('Fetch.failRequest', { requestId: event.requestId, errorReason: 'BlockedByClient' });
-      }
-      return browser.send('Fetch.continueRequest', { requestId: event.requestId });
-    });
+    await allowOnlyOrigin(browser, base);
     await context.test('public Home and Login: direct URL, reload, three widths; unknown URL is 404', async () => {
       for (const path of ['/', '/login']) {
-        await navigate(path); await ready(path); await audit(path, 'guest');
-        await reload(path);
-        assert.equal(await browser.read('location.pathname'), path);
+        await audit(path, 'guest', 'normal', true);
       }
       await navigate('/qa-not-a-route');
       await browser.wait('document.querySelector("main")?.textContent.includes("404")');
@@ -183,10 +192,7 @@ test('T14 integrated routes, F5, roles, viewports, and real mock modes', { timeo
         // A new document removes the previous account's return location before this role's login.
         await login(role);
         for (const route of role.routes) {
-          await navigate(route); await ready(route); await audit(route, role.name);
-          await reload(route);
-          assert.equal(await browser.read('location.pathname'), route);
-          report.cases.push({ kind: 'reload', role: role.name, route, pass: true });
+          await audit(route, role.name, 'normal', true);
         }
         const forbidden = role.name === 'superadmin' ? '/staff' : '/superadmin';
         await navigate(forbidden);
@@ -196,6 +202,15 @@ test('T14 integrated routes, F5, roles, viewports, and real mock modes', { timeo
         await browser.wait('Boolean(document.querySelector("#login-email"))');
       });
     }
+    await context.test('customer aliases preserve query and hash after direct open and reload', async () => {
+      await startMock('normal'); await login(roles[0]);
+      for (const route of ['/review', '/bookings/GS-1023']) {
+        await navigate(`${route}?bookingId=GS-1023#photos`); await ready(route); await reload(route);
+        assert.equal(await browser.read('location.search'), '?bookingId=GS-1023');
+        assert.equal(await browser.read('location.hash'), '#photos');
+        report.cases.push({ kind: 'alias', route, path: canonicalPath(route), query: '?bookingId=GS-1023', hash: '#photos', pass: true });
+      }
+    });
     for (const screen of [...roles, bookings, { ...roles[0], path: '/my-bookings', empty: 'Bạn chưa có lịch chụp nào' }, { ...roles[0], path: '/bookings/GS-1023/gallery', empty: 'Booking này chưa có ảnh preview nào', viaBookings: true }]) {
       await context.test(`${screen.name} ${screen.path}: real slow/error/empty and Retry with the same token after mock restart`, async () => {
         await startMock('normal'); await login(screen);

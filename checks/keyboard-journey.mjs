@@ -2,20 +2,22 @@ import { spawn } from 'node:child_process';
 import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import assert from 'node:assert/strict';
 
-const root = resolve(process.env.QA_PROJECT_ROOT || process.cwd());
+const root = resolve(process.env.QA_PROJECT_ROOT || fileURLToPath(new URL('../', import.meta.url)));
 const { preview } = await import(pathToFileURL(join(root, 'client/node_modules/vite/dist/node/index.js')));
 const { createMockServer } = await import(pathToFileURL(join(root, 'mock/server.mjs')));
 const { DevTools } = await import(pathToFileURL(join(root, 'client/tests/browser/devtools.mjs')));
 const { closeTestResources } = await import(pathToFileURL(join(root, 'client/tests/browser/lifecycle.mjs')));
-const output = resolve(process.env.QA_KEYBOARD_OUTPUT || join(root, 'checks/t14-premerge/keyboard'));
+const { allowOnlyOrigin } = await import(pathToFileURL(join(root, 'client/tests/browser/network-boundary.mjs')));
+const output = resolve(process.env.QA_KEYBOARD_OUTPUT || join(root, 'checks/t14-final/keyboard'));
 const base = 'http://127.0.0.1:4189';
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 const app = createMockServer({ mode: 'normal', log: () => {} });
 let previewServer, chrome, browser, profile;
 const results = [];
+const exceptions = [], consoleErrors = [];
 const press = async key => {
   const codes = { Tab: ['Tab', 9], Enter: ['Enter', 13], ArrowDown: ['ArrowDown', 40], ArrowUp: ['ArrowUp', 38], ' ': ['Space', 32] };
   const [code, virtualKeyCode] = codes[key];
@@ -50,8 +52,9 @@ try {
   const tab = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' })).json();
   browser = await DevTools.connect(tab.webSocketDebuggerUrl);
   for (const method of ['Page.enable', 'Runtime.enable', 'Network.enable']) await browser.send(method);
-  await browser.send('Fetch.enable', { patterns: [{ urlPattern: '*', requestStage: 'Request' }] });
-  browser.on('Fetch.requestPaused', event => event.request.url.startsWith(`${base}/`) || event.request.url === 'about:blank' ? browser.send('Fetch.continueRequest', { requestId: event.requestId }) : browser.send('Fetch.failRequest', { requestId: event.requestId, errorReason: 'BlockedByClient' }));
+  browser.on('Runtime.exceptionThrown', event => exceptions.push(event.exceptionDetails.text));
+  browser.on('Runtime.consoleAPICalled', event => { if (event.type === 'error') consoleErrors.push(event.type); });
+  await allowOnlyOrigin(browser, base);
   await browser.send('Emulation.setDeviceMetricsOverride', { width: 360, height: 1000, deviceScaleFactor: 1, mobile: true });
   await browser.send('Page.navigate', { url: `${base}/login` });
   await browser.wait('Boolean(document.querySelector("#login-email"))');
@@ -77,8 +80,9 @@ try {
   await press('Enter'); await browser.wait('document.body.textContent.includes("Đã lưu 1 ảnh chọn chỉnh sửa.")');
   await capture('gallery-keyboard');
   assert.deepEqual(browser.eventErrors, []);
+  assert.deepEqual(exceptions, []); assert.deepEqual(consoleErrors, []);
   console.log(`PASS ${results.length} Tab/focus targets; Enter, Space and Arrow keys completed payment and photo selection.`);
 } finally {
-  await writeFile(join(output, 'results.json'), JSON.stringify({ results }, null, 2));
+  await writeFile(join(output, 'results.json'), JSON.stringify({ results, exceptions, consoleErrors }, null, 2));
   await closeTestResources({ browser, chrome, profile, previewServer, mockServer: app.server });
 }
