@@ -5,7 +5,7 @@
 | T05 | docs/truong-contract-staff | Đã mergePR2; contractStaff/Notifications hoàn tất |
 | T06 | feat/truong-mock-server | Đã mergePR3; checker mới121/121,33/33PASS |
 | T13/G8 | feat/truong-g8-staff | Đã mergePR12 bởi đồng đội; hồi quyStaffPASS |
-| T14 | fix/qa-integration | Hoàn thiện kỹ thuật và nghiệm thu nguồn pa3 7143fcc; mở PR mới thayPR5 đã đóng |
+| T14 | fix/qa-integration | Hoàn thiện kỹ thuật và nghiệm thu nguồn pa3 7143fcc; [PR #20](https://github.com/Ducquanbm2/GradStudio/pull/20) OPEN/Ready thayPR5 đã đóng |
 
 Quân: PR18/T09 đã merge. Việt: PR19/G10 đã merge. Không còn chờ hai bản sửa;
 G2logout và G10filter/count/late-response đã tái kiểm tra đạt. Còn đồng đội review/merge

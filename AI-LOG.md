@@ -871,3 +871,12 @@ Kept: Báo cáo/log lỗi lịch sử và pre-merge, source ứng dụng/API/moc
 Changed: Sau code ff8ebd9, lưu browser86/86, unit5file/Auth1file, mock24/24, fresh contract121/121/33/33, audit0 và keyboard8targets;111geometry/48direct-F5/21mode/2alias queryhash. Nu26.11.28 chạy cục bộ125renderedHTML +dist/index.html:0errors/11warnings và3ghi chú void element, giữ14info trongJSON. Không gửi HTML ra ngoài. Chuẩn hóa dòng trống tronglog/HTML rồi validator;125heading không nhảy cấp,51PNG, SHA256 source/test/dist và version trongmanifest. Giữ RED84/85,83/85, callback71/86 và gate native ban đầu; ghi rõ nguyên nhân/sửa harness, không che lỗi. Cập nhật matrix/blockers/plan/todo/FRONTEND/truong-status để đóng G2/G10 sau nghiệm thu nguồn đã merge; PR5 cũ CLOSED, chuẩn bị PR Ready mới. Build cuối được kiểm tra đúng source/lock trướcpush; T15 thuộcQuân.
 Rejected: Không báo0warnings/fullWCAG hoặc T15 đã xong; không xóa FAIL thật, không skip/cancelled lượt cuối. Không commit node_modules/Nu runtime hoặc dữ liệu thật, không tự merge PR.
 By hand: Không quan sát thấy chỉnh sửa thủ công của người dùng trong checkout tạm.
+
+
+### 2026-12-02 — T14: công bố PR20 để đồng đội review
+Tool: Codex.
+Request: Mở PR sau khi hoàn tất nghiệm thu T14.
+Kept: pa3 7143fcc/main a8d7717 và quyền merge dành cho đồng đội; các hash source/test/dist nghiệm thu không đổi.
+Changed: Push đúng fix/qa-integration, mở https://github.com/Ducquanbm2/GradStudio/pull/20 vào pa3, xác nhận OPEN/Ready (draft=false), mergeable=true, merged_at=null và auto_merge=null. PR20 thay PR5 đã đóng. Đính kèm PR vào chat, liên kết PR thật trong báo cáo/checklist/trạng thái; cập nhật checksum và gói bằng chứng. Đây là thay đổi tài liệu sau khi86/86browser vàNu0errors đã đạt, không cần chạy lại bộ test ứng dụng.
+Rejected: Không tự review-approve hoặc merge PR20, không bật auto-merge, không push vào pa3/main.
+By hand: Không quan sát thấy chỉnh sửa thủ công của người dùng trong checkout tạm.

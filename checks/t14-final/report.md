@@ -1,7 +1,7 @@
 # T14 — nghiệm thu nguồn tích hợp, 02/12/2026
 
 **Phần triển khai và kiểm tra T14 đã hoàn thành, sẵn sàng để đồng đội review PR mới.**
-PR5 đã đóng chưa merge. PR mới dùng đúng nhánh `fix/qa-integration` vào `pa3`.
+PR5 đã đóng chưa merge. [PR #20](https://github.com/Ducquanbm2/GradStudio/pull/20) đang OPEN/Ready, từ `fix/qa-integration` vào `pa3`, chờ đồng đội review.
 Không có thao tác merge PR, auto-merge hoặc push vào pa3/main trong lượt này.
 
 ## Tiêu chí và nguồn kiểm tra

@@ -17,7 +17,7 @@ Nguồn nghiệm thu: pa3 7143fcc, merge vào QA bằng a887878; chi tiết chec
 - [x] Browser86/86, unit5file/Auth1file, mock24/24, contract121/121/33/33PASS.
 - [x] Sửa race của chính bộQA, lưu cả log RED và GREEN; không skip/hạ assertion.
 - [x] Manifest/hash, ảnh/HTML/log, matrix/blockers/status/FRONTEND/AI-LOG/brief đầy đủ.
-- [ ] Đồng đội review/merge PR mới; không tự merge hoặc bật auto-merge.
+- [ ] Đồng đội review/merge [PR #20](https://github.com/Ducquanbm2/GradStudio/pull/20); không tự merge hoặc bật auto-merge.
 
 Phần kỹ thuật T14 đã xong; nhóm chấp nhận sau review. T15 thuộc Quân.
 Các mốc FAIL/pre-merge cũ được giữ ở checks/t14-followup.md, t14-premerge và Git history.
