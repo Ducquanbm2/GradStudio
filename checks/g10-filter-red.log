@@ -1,0 +1,167 @@
+TAP version 13
+# Subtest: G10 keeps booking filters and active details consistent after mutations
+    # Subtest: cancel removes the booking from the active scheduled filter without reloading
+    not ok 1 - cancel removes the booking from the active scheduled filter without reloading
+      ---
+      duration_ms: 1101.397581
+      type: 'test'
+      location: '/tmp/GradStudio-g10-fix/client/tests/browser/booking-filter.test.mjs:83:19'
+      failureType: 'testCodeFailure'
+      error: |-
+        Expected values to be strictly deep-equal:
+        + actual - expected
+
+          [
+        +   'GS-1021',
+            'GS-1022',
+            'GS-1023'
+          ]
+
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected:
+        0: 'GS-1022'
+        1: 'GS-1023'
+      actual:
+        0: 'GS-1021'
+        1: 'GS-1022'
+        2: 'GS-1023'
+      operator: 'deepStrictEqual'
+      stack: |-
+        TestContext.<anonymous> (file:///tmp/GradStudio-g10-fix/client/tests/browser/booking-filter.test.mjs:86:14)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async TestContext.<anonymous> (file:///tmp/GradStudio-g10-fix/client/tests/browser/booking-filter.test.mjs:83:5)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+      ...
+    # Subtest: all filter retains the cancelled booking and cancelled filter shows it once
+    ok 2 - all filter retains the cancelled booking and cancelled filter shows it once
+      ---
+      duration_ms: 975.830077
+      type: 'test'
+      ...
+    # Subtest: cancelling the last scheduled item shows an empty list and preserves its detail
+    not ok 3 - cancelling the last scheduled item shows an empty list and preserves its detail
+      ---
+      duration_ms: 1661.021364
+      type: 'test'
+      location: '/tmp/GradStudio-g10-fix/client/tests/browser/booking-filter.test.mjs:97:19'
+      failureType: 'testCodeFailure'
+      error: |-
+        Expected values to be strictly deep-equal:
+        + actual - expected
+
+        + [
+        +   'GS-1021'
+        + ]
+        - []
+
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected:
+      actual:
+        0: 'GS-1021'
+      operator: 'deepStrictEqual'
+      stack: |-
+        TestContext.<anonymous> (file:///tmp/GradStudio-g10-fix/client/tests/browser/booking-filter.test.mjs:102:30)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async TestContext.<anonymous> (file:///tmp/GradStudio-g10-fix/client/tests/browser/booking-filter.test.mjs:97:5)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+      ...
+    # Subtest: failed cancellation 400 retains the booking and input
+    ok 4 - failed cancellation 400 retains the booking and input
+      ---
+      duration_ms: 629.617028
+      type: 'test'
+      ...
+    # Subtest: failed cancellation 409 retains the booking and input
+    ok 5 - failed cancellation 409 retains the booking and input
+      ---
+      duration_ms: 641.920286
+      type: 'test'
+      ...
+    # Subtest: failed cancellation 500 retains the booking and input
+    ok 6 - failed cancellation 500 retains the booking and input
+      ---
+      duration_ms: 626.386897
+      type: 'test'
+      ...
+    # Subtest: failed cancellation network retains the booking and input
+    ok 7 - failed cancellation network retains the booking and input
+      ---
+      duration_ms: 628.051795
+      type: 'test'
+      ...
+    # Subtest: a pending cancellation uses the latest filter and inserts its matching result
+    not ok 8 - a pending cancellation uses the latest filter and inserts its matching result
+      ---
+      duration_ms: 1111.676603
+      type: 'test'
+      location: '/tmp/GradStudio-g10-fix/client/tests/browser/booking-filter.test.mjs:115:19'
+      failureType: 'testCodeFailure'
+      error: |-
+        Expected values to be strictly deep-equal:
+        + actual - expected
+
+        + []
+        - [
+        -   'GS-1021'
+        - ]
+
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected:
+        0: 'GS-1021'
+      actual:
+      operator: 'deepStrictEqual'
+      stack: |-
+        TestContext.<anonymous> (file:///tmp/GradStudio-g10-fix/client/tests/browser/booking-filter.test.mjs:124:16)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async TestContext.<anonymous> (file:///tmp/GradStudio-g10-fix/client/tests/browser/booking-filter.test.mjs:115:5)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+      ...
+    # Subtest: a late cancellation does not replace another selected booking
+    not ok 9 - a late cancellation does not replace another selected booking
+      ---
+      duration_ms: 966.538763
+      type: 'test'
+      location: '/tmp/GradStudio-g10-fix/client/tests/browser/booking-filter.test.mjs:127:19'
+      failureType: 'testCodeFailure'
+      error: |-
+        The expression evaluated to a falsy value:
+
+          assert.ok(await browser.read('Boolean(document.querySelector("#booking-detail-title-GS-1022"))'))
+
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        TestContext.<anonymous> (file:///tmp/GradStudio-g10-fix/client/tests/browser/booking-filter.test.mjs:136:16)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async TestContext.<anonymous> (file:///tmp/GradStudio-g10-fix/client/tests/browser/booking-filter.test.mjs:127:5)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+      ...
+    1..9
+not ok 1 - G10 keeps booking filters and active details consistent after mutations
+  ---
+  duration_ms: 8929.223915
+  type: 'test'
+  location: '/tmp/GradStudio-g10-fix/client/tests/browser/booking-filter.test.mjs:17:1'
+  failureType: 'subtestsFailed'
+  error: '4 subtests failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+1..1
+# tests 10
+# suites 0
+# pass 5
+# fail 5
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9301.481321

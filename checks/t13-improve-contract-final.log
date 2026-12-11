@@ -1,0 +1,5 @@
+PASS  09-notifications.md:158  GET /api/notifications → 403 (151 ms)
+
+PASS  README.md  every endpoint in the table has an example (33/33)
+
+121/121 examples answered as written; 0 FAIL line(s)

@@ -1,0 +1,154 @@
+TAP version 13
+# Subtest: login validates fields, filters credentials and keeps demo token valid after logout
+ok 1 - login validates fields, filters credentials and keeps demo token valid after logout
+  ---
+  duration_ms: 91.59778
+  type: 'test'
+  ...
+# Subtest: catalogue comes from seed, filters services and validates paths
+ok 2 - catalogue comes from seed, filters services and validates paths
+  ---
+  duration_ms: 35.796311
+  type: 'test'
+  ...
+# Subtest: incorrect demo password uses the exact auth contract error code
+ok 3 - incorrect demo password uses the exact auth contract error code
+  ---
+  duration_ms: 8.775345
+  type: 'test'
+  ...
+# Subtest: prototype-like query keys and booking IDs cannot bypass validation or lookup
+ok 4 - prototype-like query keys and booking IDs cannot bypass validation or lookup
+  ---
+  duration_ms: 20.068647
+  type: 'test'
+  ...
+# Subtest: oversized multipart bodies return field errors rather than reset the connection
+ok 5 - oversized multipart bodies return field errors rather than reset the connection
+  ---
+  duration_ms: 86.857789
+  type: 'test'
+  ...
+# Subtest: deposit creates jobs, resource assignments and reminder only after success
+ok 6 - deposit creates jobs, resource assignments and reminder only after success
+  ---
+  duration_ms: 29.265839
+  type: 'test'
+  ...
+# Subtest: failed payment preserves booking; duplicate confirmation is rejected
+ok 7 - failed payment preserves booking; duplicate confirmation is rejected
+  ---
+  duration_ms: 19.163489
+  type: 'test'
+  ...
+# Subtest: deposit rechecks resource overlap before confirming
+ok 8 - deposit rechecks resource overlap before confirming
+  ---
+  duration_ms: 20.542178
+  type: 'test'
+  ...
+# Subtest: Staff ownership, real calendar validation and status transitions are enforced
+ok 9 - Staff ownership, real calendar validation and status transitions are enforced
+  ---
+  duration_ms: 50.560988
+  type: 'test'
+  ...
+# Subtest: upload requires a finished shoot and validates MIME, size and duplicate file fields
+ok 10 - upload requires a finished shoot and validates MIME, size and duplicate file fields
+  ---
+  duration_ms: 108.805474
+  type: 'test'
+  ...
+# Subtest: notification list is scoped and GET never changes email state
+ok 11 - notification list is scoped and GET never changes email state
+  ---
+  duration_ms: 46.70981
+  type: 'test'
+  ...
+# Subtest: empty mode clears nested arrays while keeping individual objects
+ok 12 - empty mode clears nested arrays while keeping individual objects
+  ---
+  duration_ms: 22.649462
+  type: 'test'
+  ...
+# Subtest: error mode permits login but returns standard 500 for other API requests
+ok 13 - error mode permits login but returns standard 500 for other API requests
+  ---
+  duration_ms: 7.459934
+  type: 'test'
+  ...
+# Subtest: the same token works after server restart and state resets
+ok 14 - the same token works after server restart and state resets
+  ---
+  duration_ms: 22.280624
+  type: 'test'
+  ...
+# Subtest: normal and slow use documented default delays
+ok 15 - normal and slow use documented default delays
+  ---
+  duration_ms: 2157.191562
+  type: 'test'
+  ...
+# Subtest: malformed JSON and unsupported routes have controlled errors without stack traces
+ok 16 - malformed JSON and unsupported routes have controlled errors without stack traces
+  ---
+  duration_ms: 8.173583
+  type: 'test'
+  ...
+# Subtest: T04 chat creates trimmed messages, proposal rejection/replacement and accepted booking without holding resources
+ok 17 - T04 chat creates trimmed messages, proposal rejection/replacement and accepted booking without holding resources
+  ---
+  duration_ms: 156.493706
+  type: 'test'
+  ...
+# Subtest: schedule validates time/resource triples, excludes current booking and suggests only genuinely free slots
+ok 18 - schedule validates time/resource triples, excludes current booking and suggests only genuinely free slots
+  ---
+  duration_ms: 45.990643
+  type: 'test'
+  ...
+# Subtest: reschedule updates assignments, jobs and pending reminders; cancellation frees resources and locks edits
+ok 19 - reschedule updates assignments, jobs and pending reminders; cancellation frees resources and locks edits
+  ---
+  duration_ms: 17.600487
+  type: 'test'
+  ...
+# Subtest: gallery validates ownership, membership, duplicates, limits, final URL and paid delivery
+ok 20 - gallery validates ownership, membership, duplicates, limits, final URL and paid delivery
+  ---
+  duration_ms: 66.006698
+  type: 'test'
+  ...
+# Subtest: superadmin creates sanitized admin accounts and settings recalculate only pending reminders
+ok 21 - superadmin creates sanitized admin accounts and settings recalculate only pending reminders
+  ---
+  duration_ms: 26.796004
+  type: 'test'
+  ...
+# Subtest: all T04 collections honor empty mode; new routes honor error mode
+ok 22 - all T04 collections honor empty mode; new routes honor error mode
+  ---
+  duration_ms: 28.612463
+  type: 'test'
+  ...
+# Subtest: cancelling a booking invalidates its already-created payment session
+ok 23 - cancelling a booking invalidates its already-created payment session
+  ---
+  duration_ms: 20.151619
+  type: 'test'
+  ...
+# Subtest: new pending reminders use current settings and the actual first milestone after rescheduling
+ok 24 - new pending reminders use current settings and the actual first milestone after rescheduling
+  ---
+  duration_ms: 27.39106
+  type: 'test'
+  ...
+1..24
+# tests 24
+# suites 0
+# pass 24
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2991.215424

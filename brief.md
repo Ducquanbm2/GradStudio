@@ -1,315 +1,363 @@
-# Prompt 1
+# PA#3 — GradStudio Prompts (`brief.md`)
+
+## Prompt 1 (Lập kế hoạch thực hiện T07)
+Lên cho tôi
+**Yêu cầu:** Chưa code vội. Hãy đọc codebase hiện tại và lập cho tôi một **bản kế hoạch triển khai chi tiết (Implementation Plan)** cho T07.
+
+### 1. Tài liệu & code cần đọc trước khi lên plan
+Hãy kiểm tra các file sau để đảm bảo kế hoạch khớp 100% với dự án:
+- `AGENTS.md` (quy ước code và kiến trúc của dự án)
+- `client/package.json` và `client/vite.config.js` (kiểm tra thư viện đã cài và cấu hình proxy `/api`)
+- `docs/api/README.md` và `docs/api/01-auth.md` (chốt chính xác format `Authorization: Bearer <token>`, response của auth, danh sách `role`, và cấu trúc lỗi `400` theo từng field)
+- `mock/server.mjs` và `mock/data/*` (kiểm tra các endpoint auth thật đang chạy trên mock server và tài khoản seed để test)
+
+### 2. Phạm vi công việc của T07
+Xây dựng lõi Frontend trong các thư mục `client/src/context/*`, `client/src/api/*`, `client/src/components/*`:
+1. **`apiClient` (`client/src/api/*`)**:
+   - Dùng đường dẫn tương đối `/api/...` (không hardcode host/port).
+   - Tự động gắn header `Authorization: Bearer <token>` nếu có token.
+   - Chuẩn hóa lỗi trả về, đặc biệt parse lỗi `400` theo từng field đúng theo contract.
+   - Xử lý trường hợp `401` (token hết hạn/không hợp lệ).
+2. **`AuthContext` + `AuthProvider` + `useAuth` (`client/src/context/*`)**:
+   - Quản lý trạng thái user hiện tại (`user`, `role`, `token`, `isLoading`).
+   - Hỗ trợ khôi phục phiên đăng nhập khi F5 (tránh bị văng ra login khi đang tải).
+   - Cung cấp hàm `login` và `logout` (khi sign out phải xóa sạch state trong context và storage).
+3. **`ProtectedRoute` & `Layout` theo role (`client/src/components/*`)**:
+   - `ProtectedRoute`: Chưa login mà vào route bảo vệ -> chuyển sang `/login` và lưu lại đường dẫn cũ để login xong quay lại đúng route; đã login nhưng sai `role` -> từ chối truy cập.
+   - `Layout`: Hiển thị khung giao diện/navigation tương ứng với từng `role` trong dự án.
+4. **Các component UI trạng thái dùng chung (`client/src/components/*`)**:
+   - `NotFound` (404)
+   - `Loading`
+   - `Error` (có nút `Retry` gọi lại action)
+   - `Empty`
+
+### 3. Định dạng kế hoạch mong muốn
+Hãy trình bày plan rõ ràng gồm:
+- Danh sách chính xác các file sẽ **tạo mới** hoặc **chỉnh sửa** kèm vai trò từng file.
+- Thiết kế luồng dữ liệu giữa `apiClient` ↔ `AuthContext` ↔ `ProtectedRoute` ↔ `Layout`.
+- Các edge case cần xử lý (F5 trang bảo vệ, lỗi 401, chuyển hướng về đúng route cũ sau login).
+- Kế hoạch kiểm thử trực tiếp với Mock Server (`mock/server.mjs`) để xác nhận pass đủ tiêu chí:
+  1. Chưa login vào route bảo vệ -> chuyển login rồi quay lại đúng route.
+  2. Sai role -> từ chối truy cập.
+  3. Sign out -> xóa sạch context.
+
+Sau khi tôi duyệt plan này, bạn mới bắt đầu viết code.
+
+
+## Prompt 2 (Cài đặt T07 theo implement_plan_T07)
+
+Hãy bắt đầu triển khai \*\*T07\*\* theo đúng Implement_plan_T07.\
+\
+\### Nguyên tắc thực hiện\
+1\. \*\*Đúng phạm vi & cấu trúc:\*\* Chỉ tạo/sửa các file đã thống nhất trong \`client/src/context/\*\`, \`client/src/api/\*\`, \`client/src/components/\*\` (và file router/entry liên quan nếu cần). Không sửa code của \`mock/\` hay \`docs/\`.\
+2\. \*\*Tuân thủ tuyệt đối \`AGENTS.md\` và API Contract:\*\*\
+&#x20;  \- Mọi API call dùng đường dẫn tương đối \`/api/...\`.\
+&#x20;  \- Gắn \`Authorization: Bearer \<token>\` và parse lỗi \`400\` theo từng field khớp với \`docs/api/README.md\` và \`01-auth.md\`.\
+&#x20;  \- Không hardcode dữ liệu giả vào logic production; mọi luồng auth phải chạy thật với \`mock/server.mjs\`.\
+3\. \*\*Code sạch, dễ bảo trì:\*\* Xử lý đầy đủ các edge case đã nêu trong plan (trạng thái \`isLoading\` khi F5, lỗi \`401\`, lưu \`from\` location để redirect lại đúng route sau khi login, xóa sạch context + storage khi sign out).\
+\
+\### Kiểm tra sau khi code xong\
+Sau khi hoàn tất, hãy tự chạy các bước kiểm tra sau và báo cáo kết quả cho tôi:\
+1\. Chạy \`npm run build\` trong \`client/\` để đảm bảo không có lỗi biên dịch/import.\
+2\. Kiểm tra lại toàn bộ 3 tiêu chí nghiệm thu với Mock Server (\`mock/server.mjs\`):\
+&#x20;  \- Chưa login vào route bảo vệ -> chuyển \`/login\` rồi quay lại đúng route.\
+&#x20;  \- Đã login nhưng sai \`role\` -> từ chối truy cập.\
+&#x20;  \- Sign out -> xóa sạch context và storage.\
+3\. Liệt kê ngắn gọn danh sách file đã tạo/sửa và hướng dẫn tôi cách test nhanh trên trình duyệt (kèm tài khoản seed tương ứng từ mock server).
 
-You are a senior frontend engineer and software quality engineer working on a university Web Application Development assignment.
 
-## Context
+## Prompt 3 (Kiểm tra sau T07 & lỗi header về trang chủ)
 
-I am implementing **PA#2 — Responsive Prototype** for the GradStudio project.
+khi tôi xong task T07 thì có thể chạy những task nào tiếp theo nhỉ. Với lại khi tôi demo thì tôi thấy màn hình nó hơi đơn giản. Với lại khi tôi đăng nhập vào một tài khoản khách sau đó tôi ấn vào gradstudio để về màn hình chính thì nó lại đăng xuất nhỉ.
 
-The VS Code workspace contains existing project directories and a `PA#2` directory containing assignment materials, including:
+## Prompt 4 (Audit toàn diện & lập kế hoạch sửa T07)
 
-- `GradStudio-final-project-brief.pdf`
-- `PA2-rubric-responsive-prototype.pdf` (or the equivalent rubric file)
-- `AI-LOG-template.md`
-- `SELF_ASSESSMENT_REPORT` template
+Chưa sửa code vội. Từ lỗi tôi vừa phát hiện (bấm logo `GradStudio` về `/` thì header `PublicShell` vẫn hiện nút "Đăng nhập" dù `AuthContext` vẫn còn session), hãy **rà soát toàn bộ codebase Frontend (`client/src/`)** và lập cho tôi một **kế hoạch sửa lỗi + audit toàn diện** để đảm bảo không còn lỗi này hoặc bất kỳ lỗi tương tự nào khác.
 
-Your first task is **requirements analysis and repository inspection only**. Do not implement anything yet.
+### 1. Yêu cầu sửa lỗi cụ thể
+- Đồng bộ lại header/shell giữa các route public (`/`, `/login`, 404...) và các route bảo vệ (`/review`, `/advice`, `/admin`, `/staff`) bằng cách dùng chung `Layout` hoặc cho `PublicShell` đọc trực tiếp từ `useAuth()`.
+- Khi đã đăng nhập: header phải hiển thị đúng tên user, điều hướng theo `role` và nút "Đăng xuất" ở **mọi trang** (kể cả trang chủ `/` và trang lỗi `NotFound`).
 
-## Step 1 — Inspect the repository
+### 2. Audit toàn diện các lỗi tương tự (Bắt buộc kiểm tra kỹ)
+Hãy kiểm tra toàn bộ `main.jsx`, `AuthContext`, `ProtectedRoute`, `Layout`, `PublicShell`, và các trang hiện có để tìm và liệt kê mọi vấn đề thuộc các nhóm sau:
+1. **Hard-code UI không đồng bộ với `useAuth()`:** Còn component/header/nút bấm nào đang render cố định trạng thái "chưa đăng nhập" hoặc "đã đăng nhập" mà không đọc từ `useAuth()` không?
+2. **Luồng điều hướng khi đã đăng nhập:**
+   - Nếu user **đã đăng nhập** mà cố tình vào `/login`, app có tự chuyển hướng về trang mặc định theo `role` (hoặc trang trước đó) không, hay vẫn hiện form đăng nhập?
+   - Bấm vào logo `GradStudio` ở các role khác nhau (Customer, Staff, Admin) nên về `/` hay về trang chủ của role đó, và trạng thái header có giữ nguyên không?
+3. **Đồng bộ khi F5 và khi Sign out:**
+   - F5 ở cả route public (`/`) lẫn route bảo vệ có giữ đúng trạng thái header mà không bị nhấp nháy nút "Đăng nhập" (nhờ check `isLoading`) không?
+   - Bấm "Đăng xuất" từ bất kỳ trang nào (kể cả từ `/`) có xóa sạch `AuthContext` + storage và cập nhật giao diện ngay lập tức không?
+4. **Tính nhất quán của `Layout` / `NotFound` / `403`:**
+   - Khi vào route không tồn tại (`*`) hoặc bị từ chối quyền (`403`), header có vẫn hiển thị đúng trạng thái đang đăng nhập và có lối quay về trang hợp lệ theo `role` không?
+   - Có link điều hướng nào bị dùng thẻ `<a>` gây reload toàn trang (làm mất state tạm) thay vì `<Link>` của `react-router-dom` không?
 
-1. Inspect the current directory structure.
-2. Identify the actual team Git repository and its root.
-3. Inspect existing source files, frameworks, dependencies, Git history, and project documentation.
-4. Locate and read the GradStudio project brief and PA#2 rubric in full.
-5. If necessary, extract PDF text using locally available tools.
-6. Preserve all existing project files and Git history.
+### 3. Đầu ra mong muốn
+Trình bày rõ thành 2 phần:
+1. **Báo cáo Audit:** Liệt kê tất cả các điểm bất nhất/lỗi tìm thấy (ghi rõ file và dòng/component).
+2. **Kế hoạch sửa (Fix Plan):** Danh sách file sẽ chỉnh sửa, cách sửa ngắn gọn, và kịch bản test lại toàn bộ luồng (Customer, Staff, Admin) trên trình duyệt.
 
-Do not assume that the VS Code workspace root is the submission repository root.
+Xuất ra file implement_plan_T07_fix.
 
-## Step 2 — Extract requirements
+## Prompt 5 (Sửa lỗi theo implement_plan_T07_fix)
+Hãy triển khai fix lỗi theo đúng implement_plan_T07_fix. Tuân thủ đầy đủ nguyên tắt đã nêu ra phiá trên. Sau khi code xong thì nhớ chạy kiểm tra lại và liệt kê ngắn gọn danh sách file đã tạo/sửa
 
-Identify the exact requirements for the three GradStudio screens:
+## Prompt 6 (Sửa 4 điểm review PR T07)
 
-1. Services and chat
-2. Advice and clash handling
-3. Appointment review and deposit
+PR T07 vừa có review và cần sửa 4 điểm trước khi merge. Hãy đọc kỹ các vị trí liên quan và sửa triệt để cả 4 vấn đề sau:
 
-For each screen, produce a requirements table containing:
+1. **[P1] Xử lý lỗi xác minh phiên `/api/auth/me` & tránh gọi lại khi chuyển route**
+   - File: `client/src/context/AuthContext.jsx` (quanh dòng 68–76) và các component liên quan (`ProtectedRoute`, `Layout`).
+   - Sửa: Phân biệt rõ lỗi `401` với lỗi mạng/`5xx`. Chỉ gọi `clearSession` khi API trả `401` hoặc user chủ động đăng xuất.
+   - Khi `/api/auth/me` lỗi `500` hoặc lỗi mạng: giữ nguyên token/storage, chuyển sang trạng thái lỗi xác minh phiên kèm nút **Retry** để gọi lại `/me`; tuyệt đối không bỏ qua guard của `ProtectedRoute`.
+   - Tách `useEffect` khôi phục phiên khỏi `clearSession` (hoặc callback thay đổi theo điều hướng) để không gọi lại `/api/auth/me` mỗi lần chuyển route.
 
-- Required feature
-- User interaction
-- Expected visual component
-- Related navigation
-- Relevant section of the original brief
-- Acceptance criteria
+2. **[P2] Xử lý Promise rejection khi logout thất bại**
+   - File: `client/src/context/AuthContext.jsx` (dòng 90–96) và `client/src/components/Layout.jsx` (dòng 31–34).
+   - Sửa: Bắt lỗi (`try/catch`) khi `logoutApi` bị lỗi `500` hoặc lỗi mạng, vẫn luôn xóa phiên local trong `finally` và điều hướng về `/login` mà không để phát sinh uncaught `ApiError`.
 
-Extract the complete **"Fix these"** list from the original GradStudio brief and explain how the prototype must avoid each issue.
+3. **[P2] Xóa landmark `main` bị lồng ở trang 404**
+   - File: `client/src/components/StateViews.jsx` (dòng 37).
+   - Sửa: Bỏ `role="main"` khỏi card `NotFound` (vì `Layout.jsx` đã bọc bằng thẻ `<main>`).
 
-Do not invent requirements or silently omit unclear requirements.
+4. **[P2] Khôi phục cấu trúc cũ của `AI-LOG.md`**
+   - File: `AI-LOG.md` (từ dòng 63).
+   - Sửa: Giữ nguyên 100% heading và nội dung lịch sử từ nhánh `pa3` (giữ nguyên `## PA#3` và các mục `###` cũ), chỉ append thêm các entry mới của T07 dưới đúng `## PA#3`.
 
-## Step 3 — Analyze the rubric
+### Kiểm tra sau khi sửa
+- Chạy `npm run build` trong `client/` đảm bảo PASS.
+- Xác nhận lại kịch bản với `MOCK_MODE=error`:
+  1. Login ở `normal`, chuyển `error`, F5 `/` -> không bị mất phiên, hiện lỗi + Retry; bấm Retry khi về `normal` thì khôi phục lại bình thường.
+  2. Login ở `normal`, chuyển `error`, bấm Đăng xuất -> xóa phiên, về `/login` và không có uncaught error trong console.
+- Kiểm tra DOM trang 404 chỉ còn đúng 1 landmark `main`.
+- Kiểm tra `git diff pa3 -- AI-LOG.md` chỉ có phần append mới, không sửa các dòng lịch sử cũ.
 
-Explain how we can meet the highest scoring band for all seven criteria:
 
-- Three linked screens: 20 points
-- Responsive: 25 points
-- Semantic HTML: 20 points
-- Design system: 10 points
-- Brief and rules: 10 points
-- AI log: 10 points
-- Commit history: 5 points
+## Prompt 7 (Merge T07 và thực hiện phần Trường)
 
-Identify critical failure conditions.
+tiến hành merger vào và làm phần của mình đi
 
-## Step 4 — Propose implementation
+### Làm rõ về dependency giao diện
 
-Recommend the lowest-risk implementation approach, prioritizing the rubric.
+Tailwind là gì giải thích cho tôi trước
 
-Prefer static HTML and plain CSS if the repository has no established frontend implementation. Preserve an existing React implementation if it is already appropriate.
+### Chấp thuận thêm Tailwind
 
-Propose:
+Đồng ý thêm Tailwind vào build và ghi tài liệu
 
-- File structure
-- Screen-to-file mapping
-- Navigation flow
-- Component and section structure
-- Responsive layout strategy
-- Design tokens and spacing scale
-- Accessibility requirements
-- Verification strategy
-- Git commit plan
 
-## Output
+## Prompt 8 (Tiếp tục QA sau khi merge T07/G8)
 
-Provide:
+tiến hành merger vào và làm phần của mình đi
 
-1. Repository assessment
-2. Requirements traceability matrix
-3. Complete "Fix these" checklist
-4. Proposed architecture
-5. Implementation plan
-6. Rubric acceptance checklist
-7. Ambiguities and missing information
 
-**Important:** Do not modify files, install dependencies, or commit changes in this phase. Do not begin coding until the analysis is complete.
+## Prompt 9 (Phần Trường phải chờ người khác review và merge)
 
-# Yêu cầu ngôn ngữ
+đừng tự merger, phần của mình thì làm sao xong tạo pr để người khác review để merger
 
-Nói tiếng Việt
 
-# Prompt 2
+## Prompt 10 (Hoàn tác lần merge G8 để chờ đồng đội review)
 
-Hãy bắt đầu triển khai PA#2 — GradStudio Responsive Prototype dựa trên kết quả phân tích ở Prompt trước và hai tài liệu PDF gốc.
+G8/PR #4 đã merge trước chỉ dẫn mới của bạn. Sau chỉ dẫn đó, mình chưa merge thêm PR nào; `main` giữ nguyên. cái này hoàn lại để chỉ tạo pr để người khác duyệt được không vì nhóm trưởng quy định ch dducojw review thì k dc merger
 
-### 1. Công nghệ bắt buộc
 
-- React + Vite + JavaScript (JSX).
-- CSS thuần, mobile-first, sử dụng design tokens.
-- Hash routing: `/#/`, `/#/advice`, `/#/review`.
-- Mock data dùng chung cho ba màn hình.
-- Không backend, database, payment gateway thật hoặc dependency không cần thiết.
-- Build phải chạy offline và nộp kèm `dist/`.
+## Prompt 11 (Cho phép merge riêng PR hoàn tác G8)
 
-### 2. Phạm vi
+tự merger cái 10 đó để về trạng thái cũ đi
 
-Triển khai đúng ba màn hình:
 
-1. Services & Chat — Customer.
-2. Advice & Clash Handling — Admin.
-3. Appointment Review & Deposit — Customer.
+## Prompt 12 (Review chất lượng PR G8 thay thế)
 
-Sử dụng đầy đủ yêu cầu và dữ liệu mẫu trong `GradStudio-final-project-brief.pdf`.
+review xem cái pr11 đủ chất lượng vfa đúng yêu cầu chưa
 
-Tuân thủ toàn bộ danh sách "Fix these" và rubric PA#2. Không tự ý bỏ qua tính năng hoặc mở rộng scope.
+### Lựa chọn về kiểm tra HTML
 
-### 3. Quy trình thực hiện
+Dùng bằng chứng Nu đã lưu, không gửi HTML ra ngoài
+## Prompt 13 (Cải tiến PR G8 sau review)
 
-Thực hiện tuần tự theo từng milestone:
+tiến hành đánh pr và cải tiến code cho tòan diện và đúng đầy đủ đi
 
-1. **Foundation:** Thiết lập React/Vite, routing, design system, mock data và `AGENTS.md`.
-2. **Screen 1:** Implement → Test → Fix → Commit.
-3. **Screen 2:** Implement → Test → Fix → Commit.
-4. **Screen 3:** Implement → Test → Fix → Commit.
-5. **QA:** Responsive, accessibility, W3C validation, production build và offline testing.
-6. **Documentation:** Hoàn thiện tài liệu, screenshots, evidence và self-assessment.
 
-Không gộp cả ba màn hình vào một commit.
+## Prompt 14 (Đóng PR11, hoàn thiện rồi tạo PR thay thế)
 
-### 4. Git History
+đóng pr 11 đi, rồi cải tiến sao cho tối ưu và tốt nhất để hoàn thành task rồi mới push lên tạo pr lại
 
-Repository hiện đã có hai commit setup project, không thuộc PA#2.
+## Prompt 15 (Tiếp tục hoàn thiện sau khi đổi tài khoản)
 
-- Giữ nguyên hai commit cũ.
-- Không reset, rebase hoặc rewrite history.
-- Commit đầu tiên của PA#2 phải chứa `AGENTS.md` và các quy tắc phát triển.
-- Mỗi màn hình có commit riêng.
-- Có commit riêng cho responsive/accessibility khi có thay đổi thực tế.
-- Commit message rõ ràng và đúng nội dung.
-- Không tự push remote.
-- Không tạo commit giả.
+tôi đã đổi tài khoản, hãy tiếp tục làm cho xong đi
 
-### 5. Quality Gates
+## Prompt 16 (Lập kế hoạch T08 — G1 và G2)
 
-Mỗi màn hình phải đáp ứng:
+Tôi sắp triển khai task \*\*T08 (GĐ 2 · Customer — Màn G1, G2)\*\* trên nhánh \`feat/quan-g1-g2\`.\
+\
+\*\*Yêu cầu:\*\* Chưa code vội. Hãy đọc codebase hiện tại và lập cho tôi một \*\*bản kế hoạch triển khai chi tiết (Implementation Plan)\*\* cho T08.\
+\
+\### 1. Tài liệu & code cần đọc trước khi lên plan\
+Hãy kiểm tra kỹ các file sau để đảm bảo kế hoạch khớp 100% với dự án:\
+\- \`AGENTS.md\` (quy ước code, semantics/accessibility, và quy tắc ghi \`AI-LOG.md\` — chỉ append dưới \`## PA#3\`, không sửa heading lịch sử).\
+\- \`docs/api/README.md\`, \`docs/api/01-auth.md\`, \`docs/api/02-catalogue.md\` (chốt chính xác endpoint, field, response shape cho catalogue dịch vụ, extras, ảnh mẫu, reviews và auth).\
+\- \`mock/server.mjs\` và \`mock/data/\*\` (kiểm tra dữ liệu seed catalogue, reviews, demo accounts và hành vi của 4 chế độ \`MOCK_MODE\`: \`normal\`, \`slow\`, \`error\`, \`empty\`).\
+\- Core FE từ T07 trong \`client/src/context/\*\`, \`client/src/api/\*\`, \`client/src/components/\*\` và router trong \`client/src/main.jsx\` (tận dụng tối đa \`apiClient\`, \`useAuth\`, \`Layout\`, \`Loading\`, \`Error+Retry\`, \`Empty\`).\
+\
+\### 2. Phạm vi công việc của T08\
+Tập trung vào \`client/src/screens/Home.jsx\` và \`client/src/screens/Login.jsx\` (cùng các file router/api liên quan nếu cần):\
+1\. \*\*Màn G1 (\`Home.jsx\`):\*\*\
+&#x20;  \- Hiển thị Home + Catalogue dịch vụ, extras, ảnh mẫu, và reviews \*\*lấy hoàn toàn từ API\*\* (tuyệt đối \*\*không hardcode\*\* dữ liệu catalogue/reviews).\
+&#x20;  \- Xem công khai \*\*không cần đăng nhập\*\* (nhưng vẫn đồng bộ header/CTA hợp lý khi người dùng đã đăng nhập).\
+&#x20;  \- Xử lý mượt mà cả \*\*4 \`MOCK_MODE\`\*\* (\`normal\`, \`slow\` -> hiện \`Loading\`, \`error\` -> hiện \`Error + Retry\` không cần reload trang, \`empty\` -> hiện \`Empty\`).\
+2\. \*\*Màn G2 (\`Login.jsx\`):\*\*\
+&#x20;  \- Hỗ trợ đăng nhập (gồm cả quick sign-in / gợi ý các \*\*demo accounts\*\* của các role từ seed để dễ test).\
+&#x20;  \- Đăng nhập xong: nếu có \`from\` từ \`ProtectedRoute\` thì quay lại đúng route đó; nếu vào trực tiếp \`/login\` thì tự điều hướng về \*\*home mặc định của role\*\* tương ứng.\
+&#x20;  \- Đảm bảo luồng \*\*Sign-out\*\* hoạt động sạch sẽ (không uncaught error) và form login hiển thị rõ lỗi \`400\`/\`401\` theo contract, chống double submit khi đang gửi request (\`MOCK_MODE=slow\`).\
+\
+\### 3. Định dạng kế hoạch mong muốn\
+Trình bày plan rõ ràng gồm:\
+\- Danh sách file sẽ \*\*tạo mới\*\* hoặc \*\*chỉnh sửa\*\* kèm vai trò từng file.\
+\- Danh sách các API endpoint sẽ gọi ở G1 và G2 + cách map dữ liệu từ response.\
+\- Cách xử lý 4 \`MOCK_MODE\` (đặc biệt là Retry không reload trang ở \`error\` và trạng thái rỗng ở \`empty\`) và đảm bảo chuẩn HTML semantics (không lồng thẻ \`main\`, không tràn ngang ở 360/768/1280).\
+\- Kịch bản kiểm thử trực tiếp với \`mock/server.mjs\` trên trình duyệt.\
+\
+Có thể đề xuất thêm nếu có gì hay. Viết ra một file implement_plan_T08.md nhé. Đừng vội cài đặt
 
-- Đúng requirements và không vi phạm "Fix these".
-- Navigation bằng thẻ `<a href>` thực sự.
-- Từng route mở trực tiếp được, không phụ thuộc state trang trước.
-- Responsive tại 360px, 768px, 1280px.
-- Không overflow, clipping hoặc overlapping.
-- Tap targets tối thiểu 44px trên mobile.
-- Semantic HTML, một `h1` mỗi trang, input có label.
-- Body text tối thiểu 16px, contrast ít nhất 4.5:1.
-- W3C Validator: 0 errors.
+## Prompt 17 (Triển khai T08 — G1 và G2)
 
-Với React, phải kiểm thử production build bằng `npm run build` và `npx vite preview`, JavaScript bật, mạng ngoài bị chặn.
+Tôi duyệt `implement_plan_T08.md`. Hãy bắt đầu triển khai **T08 (GĐ 2 · Customer · G1, G2)** trên nhánh `feat/quan-g1-g2` theo đúng kế hoạch, kèm các quy tắc chốt sau:
 
-Không validate mỗi `dist/index.html`; phải validate HTML đã render của từng route.
+### 1. Quy tắc về Styling & Dependency (Bắt buộc)
+- **Không cài đặt Tailwind CSS** và **không chỉnh sửa `package.json`, `package-lock.json`, hay `vite.config.js`** (vì nhánh T13 của thành viên khác đang đảm nhận phần cài Tailwind để tránh conflict).
+- Dùng trực tiếp `client/src/styles.css` hiện có để style cho G1 (`Home.jsx`) và G2 (`Login.jsx`). Đặt tên class rõ ràng, gọn gàng (tránh đè style toàn cục quá rộng) để sau khi merge Tailwind từ `pa3` vào sẽ không bị vỡ giao diện.
 
-Chỉ báo PASS khi đã thực sự kiểm thử.
+### 2. Phạm vi triển khai
+- Tập trung hoàn thiện 100% phần cốt lõi G1, G2, helper `authRouting`, sửa nhỏ `StateViews` (heading level), `ProtectedRoute` và `AuthContext` (tách logout chủ động khỏi `from`) đúng như trong plan.
+- **Bỏ qua** phần "Đề xuất bổ sung" ở cuối plan (chưa cần làm nút hiện/ẩn mật khẩu hay bộ lọc dịch vụ trong lượt này).
+- Tuyệt đối không sửa `docs/api/` hoặc `mock/`.
+- Khi cập nhật `AI-LOG.md` và `brief.md`, chỉ append vào cuối đúng mục quy định, giữ nguyên toàn bộ heading và nội dung lịch sử cũ.
 
-### 6. Documentation & Evidence
+### 3. Kiểm tra sau khi code xong
+Sau khi hoàn tất, hãy tự chạy các bước sau và báo cáo ngắn gọn kết quả:
+1. Chạy `node --test client/src/utils/authRouting.test.js` đảm bảo PASS.
+2. Chạy `npm run build` trong `client/` đảm bảo PASS, không lỗi biên dịch.
+3. Chạy `git diff -- docs/api mock client/package.json client/package-lock.json` xác nhận không có thay đổi ngoài phạm vi.
+4. Liệt kê danh sách file đã tạo/sửa và hướng dẫn ngắn cách test nhanh G1/G2 với 4 `MOCK_MODE`.
 
-Trong repository root phải có:
+## Prompt 18 (Review và merge PR #12 và PR #13 vào pa3)
 
-- `AGENTS.md`
-- `brief.md`
-- `PROTOTYPE.md`
-- `AI-LOG.md`
-- `SELF_ASSESSMENT_REPORT.md`
+Hãy review rồi merge 2 pr vào nhánh PA#3 giúp tôi. Đặc biệt để ý chỗ cái đặt tailwind nhé
 
-Lưu prompt thực tế vào `brief.md`, không tự dựng lại prompt thiếu.
+## Prompt 19 (Kiểm tra tiến độ nhóm để tiếp tục T14)
 
-Ghi nhận quá trình sử dụng AI và lỗi sửa thực tế vào `AI-LOG.md`, đối chiếu được với Git history.
+kiểm tra tình hình xem các người khác đã làm đủ chưa để hoàn thành nốt phần việc của mình
 
-Tạo 9 full-page screenshots (3 trang × 3 viewport) trong `screenshots/` và 3 kết quả W3C trong `checks/`.
+## Prompt 20 (Kiểm tra tiến độ pa3 và triển khai Task T10 — G3, G6 Customer Chat)
 
-Không tạo evidence giả.
+## Prompt 21 (Lập kế hoạch T09 — G7, G9 và Payment)
 
-### 7. Quy tắc thực thi
+Tôi sắp triển khai task \*\*T09 (GĐ 2 · Customer · G7, G9 · Payment)\*\* trên nhánh \`feat/quan-g7-g9-payment\` (tách từ \`pa3\`).\
+\
+\*\*Yêu cầu:\*\* Chưa code vội. Hãy đọc codebase hiện tại và lập cho tôi một \*\*bản kế hoạch triển khai chi tiết (Implementation Plan)\*\* cho T09.\
+\
+\### 1. Tài liệu & code cần đọc trước khi lên plan\
+Hãy kiểm tra kỹ các file sau để đảm bảo kế hoạch khớp 100% với dự án:\
+\- \`AGENTS.md\` và \`FRONTEND.md\` (quy ước code, semantics/accessibility, và quy tắc ghi \`AI-LOG.md\` — chỉ append dưới \`## PA#3\`, giữ nguyên heading lịch sử).\
+\- \`docs/api/README.md\`, \`05-bookings.md\`, \`06-payments.md\`, \`09-notifications.md\` (chốt chính xác endpoint, state machine của booking, cấu trúc reminders/email status, payment 30%/70%, chọn ảnh tối đa 30 ảnh, nhận ảnh -> Hoàn thành, và mã lỗi \`400\`/\`409\`).\
+\- \`mock/server.mjs\` và \`mock/data/seed.mjs\` (kiểm tra dữ liệu seed các booking của khách hàng, ảnh preview, reminders, và hành vi của 4 \`MOCK_MODE\`).\
+\- Code FE hiện có trong \`client/src/main.jsx\`, \`client/src/api/\*\`, \`client/src/context/AuthContext.jsx\`, \`client/src/components/\*\`, \`client/src/utils/authRouting.js\` (tận dụng \`apiClient\`, \`useAuth\`, \`ProtectedRoute\`, \`Layout\`, \`StateViews\`, và kiểm tra xem \`pa3\` hiện tại đã có Tailwind chưa — \*\*không tự ý cài thêm package mới\*\*).\
+\
+\### 2. Phạm vi công việc của T09\
+Xây dựng 3 màn hình trong \`client/src/screens/\` (cùng các file API/hook/router liên quan):\
+1\. \*\*Màn G7 (\`client/src/screens/MyBookings.jsx\`):\*\*\
+&#x20;  \- Hiển thị danh sách \*\*Lịch chụp của tôi\*\* lấy từ API, kèm trạng thái booking, thanh toán, \*\*reminders + email status\*\*.\
+&#x20;  \- Điều hướng mượt sang \*\*Test Payment Gateway\*\* (thanh toán cọc 30% hoặc 70% còn lại tùy trạng thái) và sang \*\*BookingGallery\*\* (G9).\
+2\. \*\*Route Test Payment Gateway (\`client/src/screens/TestPayment.jsx\`):\*\*\
+&#x20;  \- Mô phỏng cổng thanh toán với 2 kịch bản \*\*Thành công / Thất bại\*\* gọi đúng API contract.\
+&#x20;  \- \*\*Tiêu chí bắt buộc:\*\* Nếu người dùng \*\*mở trực tiếp URL\*\* (hoặc vào Test Payment trước khi qua G7, thiếu query/state, hoặc bookingId không hợp lệ/không cần thanh toán) → phải hiển thị \*\*thông báo rõ ràng kèm lối quay về\*\*, tuyệt đối \*\*không trắng trang\*\* hay crash.\
+3\. \*\*Màn G9 (\`client/src/screens/BookingGallery.jsx\`):\*\*\
+&#x20;  \- Hiển thị gallery ảnh preview của booking từ API.\
+&#x20;  \- Cho phép \*\*chọn tối đa 30 ảnh\*\* (hiển thị bộ đếm \`X/30\`, chặn/báo rõ khi vượt quá 30 và đồng bộ theo contract).\
+&#x20;  \- Hỗ trợ luồng \*\*trả 70% còn lại\*\* (qua Test Payment) và bấm \*\*Nhận ảnh -> Hoàn thành\*\* (cập nhật trạng thái ngay từ response API, chống double submit).\
+\
+\### 3. Yêu cầu kỹ thuật & định dạng kế hoạch\
+Trình bày plan rõ ràng gồm:\
+\- Danh sách file sẽ \*\*tạo mới\*\* hoặc \*\*chỉnh sửa\*\* (kể cả cập nhật route trong \`client/src/main.jsx\`, điều hướng ở \`Layout\`/\`authRouting\` nếu cần).\
+\- Danh sách chính xác các API endpoint sẽ gọi ở G7, TestPayment, G9 + cách map dữ liệu và xử lý lỗi (\`400\`/\`401\`/\`403\`/\`404\`/\`409\`/\`500\`).\
+\- Cách xử lý các edge case: mở trực tiếp URL \`/bookings/...\`, \`/test-payment\` khi chưa qua G7, F5 tại từng màn, chọn quá 30 ảnh, chống double submit, và xử lý đủ \*\*4 \`MOCK_MODE\`\*\* (\`normal\`, \`slow\`, \`error\` + Retry không reload trang, \`empty\`).\
+\- Đảm bảo chuẩn HTML semantics (1 \`\<main>\`, 1 \`\<h1>\` mỗi màn) và responsive không tràn ngang ở 360/768/1280px.\
+\- Kịch bản kiểm thử trực tiếp với \`mock/server.mjs\` trên trình duyệt.\
+\
+Viết implement_plan_T09 cho tôi nhé.
 
-- Sử dụng kết quả Prompt 1, không phân tích lại từ đầu nếu không cần.
-- Làm việc theo vòng lặp Implement → Test → Review → Fix → Verify → Commit.
-- Bảo toàn code và Git history hiện có.
-- Không tự thay đổi những file ngoài phạm vi PA#2.
-- Sau mỗi milestone, báo cáo ngắn gọn các thay đổi, test result và commit hash.
-- Nếu không có công cụ browser testing, báo cáo rõ phần chưa kiểm thử được.
-- Ưu tiên hoàn thành sản phẩm theo rubric hơn giao diện cầu kỳ.
+## Prompt 22 (Triển khai T09 — G7, G9 và Payment)
 
-**Hãy bắt đầu triển khai ngay, không cần hỏi lại các quyết định đã được xác định.**
+Thực hiện implement_plan_T09. Và tuần thủ các quy tắc ở trên nhé
 
-# Prompt 3
+## Prompt 23 (Sửa lỗi treo và fail bộ test trình duyệt T09)
 
-# TASK — REDESIGN GRADSTUDIO PA#2
+Background task chạy `client/tests/browser/*.test.mjs` vừa bị treo suốt 1 tiếng sau dòng 14 (test 1 `T09 customer G7, TestPayment, and G9 full flows in normal mode` bị FAIL, test 2 PASS rồi treo không thoát).
 
-Tôi đã hoàn thành implementation ban đầu của PA#2. Tuy nhiên, giao diện hiện tại quá giống prototype GradStudio gốc.
+Hãy làm 3 việc:
+1. Kiểm tra lại file `client/tests/browser/customer-payment.test.mjs`, đảm bảo luôn đóng sạch (close/kill) browser, mock server và vite preview trong khối `finally` hoặc `after` để `node --test` không bị treo tiến trình.
+2. Chạy riêng `node --test client/tests/browser/customer-payment.test.mjs` để xem chi tiết lỗi của test 1 rồi sửa lỗi đó.
+3. Sau khi pass, kiểm tra lại `npm run build` trong `client/` và báo cáo kết quả cho tôi.
+## Prompt 24 (Kiểm tra tiến độ pa3 và triển khai Task T10 — G3, G6 Customer Chat)
 
-Tôi muốn thực hiện một UI/UX redesign để xây dựng visual identity riêng cho team.
+oke tôi đã tự làm tay thấy khá ổn rồi, bạn hãy kiểm tra lại lần nữa giúp tôi để tiếp tục làm task của mình
 
-## 1. Design Direction
+Oke bắt đầu làm đi, nhớ sau khi làm xong phải tự review và báo cáo lại những gì đã thực hiện cho tôi để tránh sai sót
 
-Sử dụng phong cách:
+## Prompt 25 (Triển khai Task T11 — G4 Admin Inbox, G5 Clash Check và G6 Admin Tạo Booking)
 
-**Modern, Fresh, Minimal, Premium Photography Studio.**
+Đã merge t10 rồi, tiếp tục t11 thôi
 
-Màu chủ đạo: **Trắng + Xanh dương tươi (White & Fresh Blue)**.
+## Prompt 26 (Review T14 và không tự merge)
 
-Design tokens đề xuất:
+review lại xem nãy giờ luna làm gì rồi tiến hành chỉnh sửa cải tiến nếu cần sau đó tiến hành làm tiếp, kh dc tự ý merger gì nhé
 
-- White: `#FFFFFF`
-- Primary Blue: `#2563EB`
-- Fresh Blue: `#3B82F6`
-- Light Blue: `#EFF6FF`
-- Neutral Surface: `#F8FAFC`
-- Dark Text: `#0F172A`
-- Border: `#DBEAFE`
+## Prompt 27 (Triển khai Task T12 — G10 Admin Bookings và G11 Superadmin Panel)
 
-Ưu tiên nền trắng, khoảng trắng rộng rãi, màu xanh dương làm điểm nhấn. Typography hiện đại, card tinh giản, bo góc mềm, không dùng gradient quá nhiều hoặc hiệu ứng rườm rà.
+oke merged, tiếp tục thôi nào
 
-Đảm bảo contrast tối thiểu 4.5:1 đối với văn bản thông thường.
+## Prompt 28 (Tiếp tục phần QA có thể làm)
 
-## 2. Mục tiêu redesign
+tiến hành lên kế hoạch sau đó làm các phần có thể làm đi
 
-Thiết kế lại cả ba màn hình:
+## Prompt 29 (Lập kế hoạch phối hợp runner, G10 và T14)
 
-1. Services & Chat — phong cách creative studio landing page.
-2. Advice & Clash Handling — phong cách modern booking workspace.
-3. Appointment Review & Deposit — phong cách clean booking confirmation và timeline.
+| Thành viên       | Việc cần làm tiếp                                                                                                                                              |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Quân**         | Sửa lệnh browser test trong PR #18 để chạy tuần tự bằng `--test-concurrency=1`, tránh tranh chấp cổng. Chạy lại, bổ sung kết quả vào PR và nhờ đồng đội review |
+| **Việt**         | Sửa G10: sau khi hủy booking, loại booking khỏi danh sách lọc “Đã đặt lịch” và cập nhật số lượng ngay. Tạo PR sửa lỗi riêng để review                          |
+| **Trường — bạn** | Kiểm tra lại hai bản sửa; sau khi T09 tích hợp, chạy nghiệm thu G1–G11 trên `pa3`, hoàn tất HTML/Nu và cập nhật PR #5                                          |
 
-Không sao chép bố cục, visual hierarchy hay cách trình bày của prototype gốc.
+&#x20;tiến hành lên kế hoạch chi tiết để triển 3 cái này luôn đi
 
-Được phép thay đổi:
 
-- Layout.
-- Header và navigation.
-- Service cards.
-- Chat UI.
-- Resource calendar.
-- Booking form.
-- Appointment timeline.
-- Payment summary.
-- Typography, spacing, colors, iconography.
+## Prompt 30 (Triển khai ba phần Quân, Việt và Trường)
 
-## 3. Những gì phải giữ nguyên
+tiến hành thực hiện cho cả 3 người theo kế hoạch đi
 
-Tuân thủ toàn bộ `GradStudio-final-project-brief.pdf` và `PA2-rubric-responsive-prototype.pdf`.
+## Prompt 31 (Triển khai Task T11 — G4 Admin Inbox, G5 Clash Check và G6 Admin Tạo Booking)
 
-Bắt buộc giữ:
+Đã merge t10 rồi, tiếp tục t11 thôi
 
-- React + Vite.
-- Đúng ba hash routes.
-- Luồng Customer → Admin → Customer.
-- Toàn bộ functional requirements.
-- Dữ liệu và trạng thái booking GS-1024.
-- Danh sách Fix these.
-- Navigation semantic.
-- Accessibility requirements.
-- Responsive ở 360px, 768px, 1280px.
+## Prompt 32 (Triển khai Task T12 — G10 Admin Bookings và G11 Superadmin Panel)
 
-Không thêm backend, payment gateway hoặc dependency không cần thiết.
+oke merged, tiếp tục thôi nào
 
-## 4. Git History
 
-Giữ nguyên tất cả commit hiện tại, bao gồm hai commit setup project và các commit PA#2 đã thực hiện.
+## Prompt 33 (Triển khai runner T09, G10 và QA T14)
 
-Không reset, rebase, squash hoặc rewrite Git history.
+tiến hành thực hiện cho cả 3 người theo kế hoạch đi
 
-Sau khi redesign và kiểm thử, tạo commit mới:
 
-`style(pa2): redesign UI with white and fresh blue identity`
+## Prompt 34 (Triển khai sửa G10 theo kế hoạch)
 
-Nếu có nhiều thay đổi độc lập, có thể chia thành nhiều commit có ý nghĩa.
+tiến hành thực hiện cho cả 3 người theo kế hoạch đi
 
-Không tạo commit giả và không tự push remote.
 
-## 5. QA sau redesign
+## Prompt 35 (Merge PR #18 và PR #19 vào nhánh `pa3`)
 
-Sau khi hoàn thành:
+Hãy merge 2 pr #18 #19 vào pa3
 
-1. Kiểm tra lại ba màn hình và toàn bộ Fix these.
-2. Kiểm thử ở 360px, 768px, 1280px.
-3. Kiểm tra overflow, clipping, overlapping.
-4. Kiểm tra tap targets tối thiểu 44px.
-5. Kiểm tra contrast và semantic HTML.
-6. Kiểm tra W3C Validator trên rendered HTML của từng React route.
-7. Chạy lại `npm run build` và `npx vite preview`.
-8. Kiểm tra các route hoạt động khi chặn mạng ngoài.
-9. Cập nhật `PROTOTYPE.md` phần Design Choices.
-10. Cập nhật `AI-LOG.md` với quá trình redesign thực tế.
-11. Chụp lại 9 full-page screenshots.
-12. Cập nhật self-assessment nếu có thay đổi ảnh hưởng đến điểm.
 
-Chỉ báo PASS đối với các bước thực sự đã kiểm thử.
+## Prompt 36 (Hoàn tất nghiệm thu T14 và mở PR mới)
 
-## 6. Kết quả
-
-Báo cáo:
-
-- Design changes.
-- Component changes.
-- Kết quả QA.
-- Files modified.
-- Git commit hash.
-- Những vấn đề còn tồn tại.
-
-**Hãy triển khai redesign trực tiếp trên codebase hiện tại, bảo toàn chức năng và Git history.**
+tiến hành kiểm tra xem task này đã hoàn thành chưa, nếu chưa thì làm tiếp cho xong sau đó mở pr
