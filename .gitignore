@@ -1,7 +1,21 @@
+# Dependencies & build cache
 node_modules/
 .vite/
-impimplement_plan_T07_fix.md
-implement_plan_T07.md
-review-t07.md
-implement_plan_T08.md
-implement_plan_T09.md
+
+# Environment variables, secrets & uploads (PA#4 S2/S5)
+.env
+.env.*
+!.env.example
+marking.env
+server/.env
+server/uploads/
+uploads/
+
+# Submission archives & extracted packages
+*.zip
+24120218-24120245-24120486_*/
+
+# Local planning & review notes (PA#3 / scratch)
+implement_plan_*.md
+review-*.md
+tasks/
