@@ -1,0 +1,28 @@
+{
+  "name": "gradstudio-server",
+  "version": "1.0.0",
+  "description": "GradStudio Express.js back-end server (PA#4)",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "seed": "node src/db/seed.js",
+    "test": "node --test test/**/*.test.js",
+    "reminders": "node src/jobs/reminders.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^2.5.0",
+    "nodemailer": "^10.6.6",
+    "pg": "^8.14.1"
+  },
+  "devDependencies": {
+    "supertest": "^7.1.0"
+  }
+}
