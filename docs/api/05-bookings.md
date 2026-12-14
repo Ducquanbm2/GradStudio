@@ -15,12 +15,17 @@ Quy ước chung, `Authorization: Bearer <token>`, tên trạng thái và error 
   - `superadmin`: không truy cập các endpoint vận hành booking (`403 FORBIDDEN`).
 - **Trạng thái booking (`status`):** `Chờ cọc 30%`, `Đã đặt lịch`, `Hoàn thành`, `Đã hủy`.
 - **Trạng thái thanh toán (`paymentStatus`):** `Chờ cọc 30%`, `Đã cọc 30%`, `Đã thanh toán đủ`.
-- **Chính sách tạo booking:** Chỉ được tạo booking khi hội thoại đã có đề xuất ở trạng thái `accepted` (`conversation.status = "Đã chốt lịch"`). Booking mới khởi tạo ở `status = "Chờ cọc 30%"`, `paymentStatus = "Chờ cọc 30%"` và **chưa giữ slot chính thức** cho đến khi cọc 30% thành công ở `06-payments.md`.
-- **Fixture ban đầu (cho `T06`) để không xung đột với `06-payments.md`, `07-staff.md`, `09-notifications.md`:**
-  - `GS-1023`: booking của `Linh` (`u-linh`), `pkg-grad-premium`, ngày `2026-10-18`, `status = "Đã đặt lịch"`, `paymentStatus = "Đã cọc 30%"`, đã có 2 ảnh preview (`PREV-1023-01`, `PREV-1023-02`), `selectedPhotoIds = []`, `finalLink = null`. Giữ nguyên trạng thái `Đã đặt lịch` / `Đã cọc 30%` sau file này để `06-payments.md` tạo giao dịch 70% còn lại.
-  - `GS-1022`: booking của `Linh` (`u-linh`), `pkg-grad-premium`, ngày `2026-10-10`, `status = "Đã đặt lịch"`, `paymentStatus = "Đã thanh toán đủ"`, đã có ảnh preview và ảnh đã chọn, `finalLink = null` (dùng cho ví dụ gắn `finalLink` và `POST /api/bookings/GS-1022/receive`).
+- **Chính sách tạo booking & ràng buộc PA#4:**
+  - **R1 & R2 (Tạo booking chỉ sau khi khách đồng ý):** Chỉ được tạo booking khi hội thoại đã có đề xuất ở trạng thái `accepted` (`conversation.status = "Đã chốt lịch"`), ngược lại trả `409 CONFLICT` (**R2**). Booking mới khởi tạo ở `status = "Chờ cọc 30%"`, `paymentStatus = "Chờ cọc 30%"` và **chưa giữ slot chính thức** (**R1**) cho đến khi cọc 30% thành công ở `06-payments.md`.
+  - **R5 (Chọn ảnh chỉnh sửa):** `PUT /api/bookings/:id/gallery/selection` chỉ chấp nhận danh sách không rỗng gồm các `previewId` duy nhất thuộc chính booking đó và không vượt quá `editedPhotosLimit` (`30`).
+  - **R6 (Nhận ảnh hoàn tất):** `POST /api/bookings/:id/receive` chỉ thành công khi `status = "Đã đặt lịch"`, `paymentStatus = "Đã thanh toán đủ"` và `finalLink` khác `null`.
+  - **R7 (Đổi lịch & Hủy lịch):** `PATCH /api/bookings/:id` chạy lại clash check **R1** khi đổi lịch và từ chối nếu trùng tài nguyên; khi hủy sẽ giải phóng slot nhân sự, phòng và reminder `pending`.
+  - **S4 (Ranh giới sở hữu):** `customer2` (`u-customer2`) không xem/sửa được booking/gallery của `Linh`, và `staff3` (`u-staff3`) không xem được booking/gallery mình không được phân công (`403 FORBIDDEN`).
+- **Fixture ban đầu & chạy độc lập trên database vừa `npm run seed`:**
+  - `GS-1023`: booking của `Linh` (`u-linh`), `pkg-grad-premium`, ngày `2026-10-18`, `status = "Đã đặt lịch"`, `paymentStatus = "Đã cọc 30%"`, đã có 2 ảnh preview (`PREV-1023-01`, `PREV-1023-02`), `selectedPhotoIds = []`, `finalLink = null`.
+  - `GS-1022`: booking của `Linh` (`u-linh`), `pkg-grad-premium`, ngày `2026-10-10`, `status = "Đã đặt lịch"`, `paymentStatus = "Đã thanh toán đủ"`, đã có ảnh preview và `selectedPhotoIds = ["PREV-1022-01"]`, `finalLink = null` (dùng cho ví dụ gắn `finalLink` và `POST /api/bookings/GS-1022/receive`).
   - `GS-1021`: booking của `Linh` (`u-linh`), `pkg-grad-premium`, ngày `2026-10-28`, `status = "Đã đặt lịch"`, `paymentStatus = "Đã cọc 30%"`, chụp `10:00–12:00` với Tuấn tại `Phòng B` (dùng cho ví dụ đổi lịch và hủy lịch ở `PATCH /api/bookings/:id`).
-  - `GS-1024`: **chưa tồn tại** khi khởi động mock; được tạo ở mục 1 của file này từ `CONV-1024` (đã `Đã chốt lịch` ở `03-chat.md`) với `status = "Chờ cọc 30%"`, `paymentStatus = "Chờ cọc 30%"` để bàn giao cho `06-payments.md`.
+  - `GS-1024`: **chưa tồn tại** trên DB vừa seed; mục 1 kiểm tra từ chối `409` trên `CONV-1024` (đang `Chưa trả lời`), sau đó tự chạy bước tiên quyết gửi đề xuất & đồng ý cho `CONV-1024` rồi mới tạo `GS-1024` (`Chờ cọc 30%`) để toàn bộ file chạy độc lập sau `npm run seed`.
   - `GS-9999`: ID không tồn tại.
 
 ### Schema Booking
@@ -82,7 +87,7 @@ Authorization: Bearer {{token:thao}}
 Content-Type: application/json
 
 {
-  "conversationId": "CONV-1025"
+  "conversationId": "CONV-1024"
 }
 ```
 
@@ -96,6 +101,65 @@ Content-Type: application/json
     "message": "Không thể tạo booking vì khách hàng chưa đồng ý khung giờ đề xuất trong hội thoại.",
     "fields": {}
   }
+}
+```
+
+### Bước tiên quyết chạy độc lập — Chốt đề xuất cho `CONV-1024` (`200 OK`)
+
+```http
+POST /api/conversations/CONV-1024/proposal
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{
+  "date": "2026-10-24",
+  "makeupStart": "13:00",
+  "makeupEnd": "14:00",
+  "makeupStaffId": "u-mai",
+  "shootStart": "14:00",
+  "shootEnd": "16:00",
+  "photographerId": "u-tuan",
+  "roomId": "room-b",
+  "note": "Make-up 13:00–14:00 với Mai, chụp 14:00–16:00 với Tuấn tại Phòng B. Lịch chỉ được giữ sau khi thanh toán cọc 30% thành công."
+}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "conversation": {
+    "id": "CONV-1024",
+    "status": "Đang tư vấn",
+    …
+  },
+  …
+}
+```
+
+```http
+POST /api/conversations/CONV-1024/proposal/respond
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{
+  "decision": "accepted",
+  "note": "Linh đồng ý khung giờ 13:00–16:00 ngày 24/10 nhé."
+}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "conversation": {
+    "id": "CONV-1024",
+    "status": "Đã chốt lịch",
+    …
+  },
+  …
 }
 ```
 
@@ -379,6 +443,26 @@ Content-Type: application/json
     "cancelReason": null,
     "createdAt": "…",
     "updatedAt": "…"
+  }
+}
+```
+
+### Ví dụ lỗi truy cập booking của khách hàng khác (`403 Forbidden`)
+
+```http
+GET /api/bookings/GS-1024
+Authorization: Bearer {{token:customer2}}
+```
+
+```http
+HTTP/1.1 403 Forbidden
+Content-Type: application/json
+
+{
+  "error": {
+    "code": "FORBIDDEN",
+    "message": "Bạn không có quyền xem booking của khách hàng khác.",
+    "fields": {}
   }
 }
 ```
@@ -750,6 +834,31 @@ Content-Type: application/json
 
 ---
 
+### Ví dụ lỗi chọn ảnh trên booking của khách hàng khác (`403 Forbidden`)
+
+```http
+PUT /api/bookings/GS-1023/gallery/selection
+Authorization: Bearer {{token:customer2}}
+Content-Type: application/json
+
+{
+  "selectedPhotoIds": ["PREV-1023-01"]
+}
+```
+
+```http
+HTTP/1.1 403 Forbidden
+Content-Type: application/json
+
+{
+  "error": {
+    "code": "FORBIDDEN",
+    "message": "Bạn không có quyền chọn ảnh trên booking của khách hàng khác.",
+    "fields": {}
+  }
+}
+```
+
 ## 7. `PATCH /api/bookings/:id/final-link`
 
 - **Roles được phép:** `admin`.
@@ -923,4 +1032,5 @@ Content-Type: application/json
 
 ## Changes
 
+- `2026-12-14`: Bổ sung bước tiên quyết tự chạy cho `CONV-1024` để `05-bookings.md` chạy độc lập sau `npm run seed`, bổ sung kiểm thử S4 `403 Forbidden` cho `customer2` và quy tắc R1/R2/R5/R6/R7 (PA#4 P02).
 - `2026-11-29`: Khởi tạo contract cho `05-bookings.md` (Task T04) với 8 endpoint quản lý booking & gallery, bảo toàn trạng thái `GS-1024` (`Chờ cọc 30%`) và `GS-1023` (`Đã đặt lịch` / `Đã cọc 30%`) cho `06-payments.md`, `07-staff.md`, `09-notifications.md`.

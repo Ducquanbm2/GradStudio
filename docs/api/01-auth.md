@@ -11,9 +11,11 @@ Các tài khoản dưới đây được seed sẵn trong `mock/data/` và dùng
 | Name in examples | Role | E-mail | Password | User ID | Display Name |
 |---|---|---|---|---|---|
 | `linh` | `customer` | `linh@gradstudio.test` | `linh-demo` | `u-linh` | `Linh` |
+| `customer2` | `customer` | `customer2@gradstudio.test` | `customer2-demo` | `u-customer2` | `Khánh` |
 | `thao` | `admin` | `thao@gradstudio.test` | `thao-demo` | `u-thao` | `Thảo` |
 | `mai` | `staff` | `mai@gradstudio.test` | `mai-demo` | `u-mai` | `Mai` |
 | `tuan` | `staff` | `tuan@gradstudio.test` | `tuan-demo` | `u-tuan` | `Tuấn` |
+| `staff3` | `staff` | `staff3@gradstudio.test` | `staff3-demo` | `u-staff3` | `Hùng` |
 | `superadmin` | `superadmin` | `superadmin@gradstudio.test` | `superadmin-demo` | `u-superadmin` | `Quản trị viên cấp cao` |
 
 ---
@@ -21,7 +23,8 @@ Các tài khoản dưới đây được seed sẵn trong `mock/data/` và dùng
 ## 1. `POST /api/auth/login`
 
 - **Roles được phép:** `public` (không cần token).
-- **Mô tả:** Xác thực bằng email và mật khẩu, trả về `token` và thông tin `user` để client lưu vào `AuthContext` và điều hướng về trang chủ của vai trò tương ứng.
+- **Mô tả:** Xác thực bằng email và mật khẩu (so sánh hash `bcryptjs`), trả về `token` JWT ký `HS256` (thời hạn `exp <= 24h`) và thông tin `user` để client lưu vào `AuthContext` và điều hướng về trang chủ của vai trò tương ứng.
+- **Quy tắc bảo mật (PA#4):** Mật khẩu lưu trong database dưới dạng hash `bcryptjs` (không lưu plain-text). Sai email hoặc sai mật khẩu đều trả về cùng thông báo `401 INVALID_CREDENTIALS` để tránh lộ tài khoản tồn tại. Token hết hạn, sai chữ ký hoặc thiếu header `Authorization: Bearer <token>` ở các endpoint bảo vệ đều trả về `401 UNAUTHORIZED`.
 
 ### Request Body
 
@@ -34,7 +37,7 @@ Các tài khoản dưới đây được seed sẵn trong `mock/data/` và dùng
 
 | Trường | Kiểu | Mô tả |
 |---|---|---|
-| `token` | `string` | Bearer token định danh phiên làm việc (ví dụ `token-u-linh`, giữ được qua lần restart mock) |
+| `token` | `string` | JWT Bearer token định danh phiên làm việc (thuật toán `HS256`, `exp <= 24h`) |
 | `user.id` | `string` | ID người dùng |
 | `user.name` | `string` | Tên hiển thị |
 | `user.email` | `string` | Email đăng nhập |
@@ -173,7 +176,7 @@ Content-Type: application/json
 
 - **Roles được phép:** `customer`, `staff`, `admin`, `superadmin`.
 - **Mô tả:** Kết thúc phiên đăng nhập ở phía client.
-- **Lưu ý cho Mock (PA#3):** Với các token demo tĩnh (`token-u-...`), mock server trả `200 OK` và không thu hồi token đó trên server để các bài kiểm thử tự động kế tiếp dùng `{{token:linh}}` vẫn thực hiện được; ở phía Frontend, client bắt buộc xóa sạch token và user khỏi `AuthContext` và storage.
+- **Lưu ý cho Mock (PA#3) & Express JWT (PA#4):** Ở PA#3 mock, token tĩnh không bị thu hồi; ở PA#4 Express dùng JWT stateless (`exp <= 24h`), `POST /api/auth/logout` trả `200 OK` và phía Frontend xóa sạch token và user khỏi `AuthContext` và storage.
 
 ### Headers
 
@@ -227,4 +230,5 @@ Content-Type: application/json
 
 ## Changes
 
+- `2026-12-14`: Bổ sung `customer2` và `staff3`, chuẩn hóa mô tả JWT `HS256` (`exp <= 24h`), hash `bcryptjs` và thông báo lỗi `401` thống nhất cho PA#4 (Task P02).
 - `2026-11-27`: Khởi tạo contract cho `01-auth.md` (Task T03).

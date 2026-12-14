@@ -10,10 +10,11 @@ Quy ước chung, `Authorization: Bearer <token>` và error shape tuân theo [RE
 
 - **Phạm vi quyền:** Chỉ `admin` được gọi hai endpoint lịch tài nguyên và clash check. `customer`, `staff`, `superadmin` nhận `403 FORBIDDEN`.
 - **Giải thích bằng chữ (không chỉ bằng màu):** `POST /api/schedule/clash-check` luôn trả `summary` mô tả rõ ràng có trùng hay không, nếu trùng thì nhân sự/phòng nào bận khung giờ nào, và mảng `suggestedSlots` gợi ý khung giờ trống trong ngày.
-- **Chính sách giữ lịch:** Ngay cả khi `hasClash = false`, thông điệp nhắc rõ lịch chỉ được giữ chính thức sau khi khách thanh toán cọc 30% thành công.
-- **Fixture ngày `2026-10-24` (cho `T06`):**
+- **Chính sách giữ lịch (Quy tắc R1):** Chỉ booking ở trạng thái `Đã đặt lịch` (đã cọc 30%) hoặc block lịch cố định mới chiếm chỗ trong lịch tài nguyên và kích hoạt cảnh báo trùng lịch; booking mới ở trạng thái `Chờ cọc 30%` không giữ slot. Ngay cả khi `hasClash = false`, thông điệp nhắc rõ lịch chỉ được giữ chính thức sau khi khách thanh toán cọc 30% thành công.
+- **Fixture ngày `2026-10-24` (cho `T06` & `PA#4`):**
   - `u-mai` (`Mai`, chuyên môn `Make-up`): bận `08:00–12:00` (`Lịch make-up nhóm sáng`). Rảnh từ `12:00` đến hết giờ mở cửa (`20:00`).
   - `u-tuan` (`Tuấn`, chuyên môn `Chụp ảnh`): rảnh cả ngày `08:00–20:00`.
+  - `u-staff3` (`Hùng`, chuyên môn `Chụp ảnh`): rảnh cả ngày `08:00–20:00`.
   - `room-b` (`Phòng B`): rảnh cả ngày `08:00–20:00`.
   - Khi đổi lịch một booking đã có (G10), client có thể truyền `excludeBookingId` để không tự báo trùng với chính booking đang đổi.
 
@@ -64,6 +65,12 @@ Content-Type: application/json
     {
       "id": "u-tuan",
       "name": "Tuấn",
+      "specialty": "Chụp ảnh",
+      "busySlots": []
+    },
+    {
+      "id": "u-staff3",
+      "name": "Hùng",
       "specialty": "Chụp ảnh",
       "busySlots": []
     }
@@ -307,4 +314,5 @@ Content-Type: application/json
 
 ## Changes
 
+- `2026-12-14`: Bổ sung quy tắc R1 (chỉ `Đã đặt lịch` mới giữ slot) và nhân sự `u-staff3` (`Hùng`) vào ví dụ `GET /api/schedule/resources` khớp seed PA#4 (Task P02).
 - `2026-11-29`: Khởi tạo contract cho `04-schedule.md` (Task T04) phục vụ kiểm tra trùng lịch nhân sự & phòng (G5, G10).

@@ -11,8 +11,8 @@ Base `/api`, Bearer token và error shape theo [README.md](README.md); không th
 - Với GS-1024: makeup 2026-10-24 13:00, chụp 14:00 tại Phòng B; `milestoneAt = 2026-10-24T13:00:00+07:00`, mặc định `remindAt = 2026-10-23T13:00:00+07:00`.
 - Đổi lịch: cập nhật cùng reminder theo mốc mới nếu chưa gửi; hủy booking: loại reminder chưa gửi khỏi danh sách chờ gửi. Reminder đã gửi có thể giữ trong lịch sử với thời gian/nội dung đã gửi; không tự gửi lại qua GET. Cách điều phối này thuộc mock/bookings/settings, không được frontend tự suy diễn thời gian.
 - `emailStatus`: `pending` (chưa gửi), `sent` (đã gửi), `failed` (gửi lỗi). `emailSentAt` chỉ khác null khi sent; `emailError` chỉ khác null khi failed. Mọi response có đủ ba field này, dùng null tường minh.
-- PA#3 chỉ mô phỏng trạng thái email; không cần dịch vụ email thật. GET không gửi email, không chuyển pending thành sent và không tính lại trạng thái theo đồng hồ máy. Fixture ngày 24/10/2026 vẫn đọc được khi chấm bài sau ngày đó.
-- T06 tạo reminder `N-GS-1024-REMINDER` cho `u-linh` sau ví dụ cọc thành công ở file 06; mặc định pending, title `Nhắc lịch chụp GS-1024`, message `Bạn có lịch make-up với Mai lúc 13:00, chụp với Tuấn lúc 14:00 tại Phòng B.`.
+- PA#3 mô phỏng trạng thái email; sang PA#4 (quy tắc **R9**), worker định kỳ (`npm run reminders`, `server/src/jobs/reminders.js`) so sánh cửa sổ nhắc lịch theo mốc thời gian cấu hình `APP_NOW` từ `config/env.js`, gửi email qua `nodemailer` (SMTP), cập nhật `emailStatus = "sent"` + `emailSentAt` khi thành công hoặc `"failed"` + `emailError` đã lọc sạch không lộ stack trace nếu lỗi, và giữ tính idempotent (không gửi lại reminder đã `sent`). `GET /api/notifications` vẫn chỉ đọc, không gửi email và không tự đổi `emailStatus`.
+- Trên database vừa chạy `npm run seed` cho PA#4, booking `GS-1023` (make-up `13:00` với Mai, chụp `14:00` với Tuấn tại `Phòng B` ngày `2026-10-18`) đã có sẵn reminder `N-GS-1023-REMINDER` cho `u-linh` ở trạng thái `pending` để file này chạy độc lập.
 - Contract 08 có thể đổi số giờ nhắc trước trước khi file 09 chạy. Ví dụ response giữ đầy đủ schema nhưng để wildcard ở `remindAt` vì phải dùng cấu hình mới; công thức và giá trị mặc định trên vẫn bắt buộc. Không giả định file 08 giữ nguyên một con số.
 
 ## 1. `GET /api/notifications`
@@ -47,10 +47,10 @@ Tất cả field đều bắt buộc; chỉ hai field được ghi `null` là nu
 
 404 và 409 không áp dụng cho endpoint danh sách chỉ đọc này. 500 theo error mode ở mục 2.
 
-### Thành công — nhắc lịch GS-1024 của Linh
+### Thành công — nhắc lịch `GS-1023` của Linh (chạy độc lập sau `npm run seed`)
 
 ```http
-GET /api/notifications?bookingId=GS-1024
+GET /api/notifications?bookingId=GS-1023
 Authorization: Bearer {{token:linh}}
 ```
 
@@ -61,18 +61,34 @@ Content-Type: application/json
 {
   "notifications": [
     {
-      "id": "N-GS-1024-REMINDER",
-      "bookingId": "GS-1024",
+      "id": "N-GS-1023-REMINDER",
+      "bookingId": "GS-1023",
       "customerId": "u-linh",
-      "title": "Nhắc lịch chụp GS-1024",
+      "title": "Nhắc lịch chụp GS-1023",
       "message": "Bạn có lịch make-up với Mai lúc 13:00, chụp với Tuấn lúc 14:00 tại Phòng B.",
-      "milestoneAt": "2026-10-24T13:00:00+07:00",
+      "milestoneAt": "2026-10-18T13:00:00+07:00",
       "remindAt": "…",
       "emailStatus": "pending",
       "emailSentAt": null,
       "emailError": null
     }
   ]
+}
+```
+
+### Ranh giới sở hữu (S4) — `customer2` lọc `GS-1023` của Linh trả về rỗng
+
+```http
+GET /api/notifications?bookingId=GS-1023
+Authorization: Bearer {{token:customer2}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "notifications": []
 }
 ```
 
@@ -189,4 +205,5 @@ T06 cần test thêm đủ ba emailStatus và nullable tương ứng, công th�
 
 ## Changes
 
+- `2026-12-14`: Chuyển ví dụ sang fixture seed `GS-1023` (`N-GS-1023-REMINDER`) để chạy độc lập sau `npm run seed`, bổ sung kiểm thử S4 `customer2` và quy tắc R9 (`npm run reminders`, `APP_NOW`, SMTP `nodemailer`, idempotency) cho PA#4 (Task P02).
 - `2026-11-28`: Khởi tạo contract T05 cho danh sách nhắc lịch theo README T03 và G7; đặc tả quyền Customer, mốc sớm nhất trừ thời gian cấu hình (mặc định 24 giờ), schema email status/null và ví dụ checker không phụ thuộc đồng hồ hoặc cấu hình file 08.
