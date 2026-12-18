@@ -38,3 +38,85 @@ Hãy đọc kỹ toàn bộ hợp đồng API trong `docs/api/*.md`, dữ liệu
 ## Prompt 4 — Kiểm tra git và thực hiện P02 (Cập nhật API Contract PA#4)
 
 Kiểm tra git, log, pull code mới nhất về để bắt đầu làm phần task của tôi trong PA#4, sử dụng ponytail và các skill phù hợp
+
+## Prompt 5 — Viết test RED cho Auth, Security (S1–S3), Validation và Catalogue (P03)
+
+Đọc kỹ AGENTS.md, docs/api/README.md, file contract của Auth và Catalogue trong docs/api/, cùng server/package.json, server/src/config/env.js, server/src/db/schema.sql, server/src/db/seed.js và server/src/app.js.
+
+Nhiệm vụ duy nhất ở bước này: chỉ viết file `server/test/auth-security.test.js` (TDD bước RED).
+KHÔNG viết code triển khai trong `server/src/`, KHÔNG sửa `docs/api/`, KHÔNG sửa `seed.js`, KHÔNG cài thêm package có install script. Nếu contract và schema có điểm mâu thuẫn, hãy dừng lại và báo tôi.
+
+Yêu cầu cho `server/test/auth-security.test.js`:
+1. Chạy hoàn toàn offline qua `npm test` trên DB trắng lấy từ `DATABASE_URL` (tự chạy khởi tạo schema/seed trong beforeAll/beforeEach), gửi HTTP request thật tới Express `app`.
+2. Đặt tên các test bảo mật bắt đầu đúng bằng mã `S1`, `S2`, `S3` để khớp rubric:
+   - `S1 login and catalogue resist SQL and NoSQL injection`: trong cùng test, kiểm tra đăng nhập hợp lệ (`linh`) trả 200 + `GET /api/catalogue` hợp lệ trả 200; đồng thời bắn `' OR '1'='1`, `'; DROP TABLE users; --`, và object `{"$ne": null}` vào field đăng nhập và mọi query param search/filter/sort của catalogue -> không được trả 500, đăng nhập phải thất bại (400/401 đúng error shape), danh sách không trả dư dữ liệu.
+   - `S2 server refuses to start without JWT_SECRET`: spawn tiến trình server với `JWT_SECRET` rỗng/bị xóa -> process phải thoát mã khác 0 kèm thông báo lỗi rõ ràng.
+   - `S3 rejects untrusted Origin header`: gửi request tới `GET /api/catalogue` kèm `Origin: http://attacker.example` -> trong cùng test assert status là 200 (để test chắc chắn FAIL khi chưa có route) VÀ không có `Access-Control-Allow-Origin: *`, không echo `http://attacker.example`.
+3. Kiểm thử đầy đủ Auth & JWT:
+   - Đăng nhập hợp lệ (`linh`, `thao`) trả JWT ký bằng HS256 có `exp` <= 24h, không trả `password_hash`; mật khẩu trong bảng `users` không lưu plaintext.
+   - Sai mật khẩu và sai email trả cùng status 401 và cùng cấu trúc/nội dung lỗi.
+   - `GET /me` (hoặc đúng path theo contract) trả 200 với token hợp lệ; trả 401 khi: thiếu token, token ký bằng secret sai, token `alg: none`, token hết hạn, token bị sửa payload.
+   - `POST /logout` hoạt động đúng contract.
+   - Gửi thêm field `role: "Superadmin"` trong body không làm thay đổi role; gọi endpoint sai role trả 403 đúng error shape.
+4. Kiểm thử Validation, Error shape & Catalogue:
+   - Thiếu field bắt buộc, sai kiểu dữ liệu, JSON lỗi cú pháp -> trả 400 đúng error shape của `docs/api/README.md` (có thông báo theo field khi lỗi validation), tuyệt đối không trả 500 và không lộ `stack`.
+   - `GET /api/catalogue` trả đúng cấu trúc contract; `GET /api/packages/:id` trả 200 với ID hợp lệ và 404 với ID không tồn tại.
+
+## Prompt 6 — Triển khai tầng middleware lõi (auth, validate, errorHandler, CORS)
+
+Dựa trên `docs/api/README.md`, `AGENTS.md`, `server/src/config/env.js` và các yêu cầu trong `server/test/auth-security.test.js`, hãy triển khai tầng middleware lõi trong `server/src/middleware/` và gắn vào `server/src/app.js`:
+
+1. `server/src/middleware/auth.js`:
+   - `requireAuth`: đọc Bearer token, xác thực bằng `jwt.verify` với `JWT_SECRET` từ `config/env.js` và khóa chặt `algorithms: ['HS256']` (tuyệt đối không dùng `jwt.decode`, không hardcode fallback secret). Trả 401 đúng error shape nếu thiếu token, sai chữ ký, `alg: none`, hết hạn hoặc payload bị sửa.
+   - `requireRole(...allowedRoles)`: chỉ đọc `req.user.role` từ JWT đã verify; nếu không đủ quyền trả 403 đúng error shape.
+2. `server/src/middleware/validate.js`:
+   - Validate `body`, `params`, `query` theo schema; loại bỏ (strip) hoặc từ chối field lạ không có trong contract.
+   - Trả 400 kèm thông báo chi tiết theo từng field theo đúng 1 error shape duy nhất của `docs/api/README.md`.
+   - Đảm bảo kiểm tra kiểu dữ liệu chặt (ví dụ email/password phải là string) để payload object như `{"$ne": null}` trả 400 thay vì gây 500.
+3. `server/src/middleware/errorHandler.js`:
+   - 1 error handler duy nhất cho toàn app: bắt `SyntaxError` do JSON vỡ -> trả 400; lỗi nghiệp vụ có status -> trả đúng status + error shape; lỗi không xác định -> trả 500 và KHÔNG bao giờ trả `stack` trong response.
+4. Cấu hình CORS trong `server/src/app.js` (hoặc `server/src/middleware/cors.js`):
+   - Không dùng `cors()` mở rộng; chỉ set `Access-Control-Allow-Origin` khi `CORS_ORIGIN` được cấu hình khớp chính xác; không bao giờ trả `*` hoặc echo `Origin` lạ (S3).
+
+Ràng buộc bắt buộc:
+- KHÔNG chỉnh sửa bất kỳ file nào trong `server/test/`, `docs/api/` hay `server/src/db/seed.js`.
+- KHÔNG thêm package có install script (chỉ dùng pure-JS hoặc các thư viện đã có trong `server/package.json`).
+- Chưa viết route `auth.js` và `catalogue.js` ở bước này.
+
+## Prompt 7 — Triển khai Auth API (`POST /api/auth/login`, `GET /api/auth/me`, `POST /api/auth/logout`)
+
+Đọc contract Auth trong `docs/api/` và schema bảng `users` trong `server/src/db/schema.sql`, sau đó triển khai `server/src/routes/auth.js` (tách truy vấn DB sang tầng data access/repository nếu dự án đang theo mẫu đó) và gắn vào `server/src/app.js`.
+
+Yêu cầu chi tiết:
+1. Dùng đường dẫn đúng 100% theo `docs/api/` (ví dụ `/api/auth/login`, `/api/auth/me`, `/api/auth/logout` hoặc `/api/login`, `/api/me`, `/api/logout` — kiểm tra kỹ file contract).
+2. `POST /login`:
+   - Validate input bằng middleware `validate.js` (chỉ nhận đúng field contract quy định, bỏ qua field lạ như `role`).
+   - Truy vấn PostgreSQL hoàn toàn bằng parameterized query (`$1, $2...`) — tuyệt đối không nối chuỗi (S1).
+   - So sánh mật khẩu bằng thư viện hash hiện có (`bcryptjs` hoặc `crypto.scrypt`).
+   - Sai email và sai mật khẩu phải trả về CÙNG status 401 và CÙNG payload/message lỗi.
+   - Ký JWT bằng `JWT_SECRET` từ `config/env.js`, thuật toán `HS256`, `expiresIn` <= 24h (ví dụ `'24h'` hoặc `'12h'`).
+   - Response khớp chính xác field names của contract và không bao giờ chứa `password_hash`.
+3. `GET /me`:
+   - Bảo vệ bởi `requireAuth`, truy vấn thông tin user hiện tại từ `req.user.id` (parameterized query), trả đúng shape contract, không lộ `password_hash`.
+4. `POST /logout`:
+   - Triển khai đúng hành vi được mô tả trong contract Auth (stateless hay thu hồi token).
+
+Ràng buộc bắt buộc:
+- KHÔNG chỉnh sửa `server/test/`, `docs/api/` hay `server/src/db/seed.js`. Nếu test thất bại do khác contract, dừng lại và báo tôi.
+
+## Prompt 8 — Triển khai Catalogue API (`GET /api/catalogue`, `GET /api/packages/:id`) và chạy PASS toàn bộ test (P03 GREEN)
+
+Đọc contract Catalogue trong `docs/api/` và các bảng liên quan trong `server/src/db/schema.sql`, sau đó triển khai `server/src/routes/catalogue.js` (và module data access tương ứng nếu tách tầng) rồi gắn vào `server/src/app.js`.
+
+Yêu cầu chi tiết:
+1. `GET /api/catalogue`:
+   - Trả về đúng status 200 và đầy đủ cấu trúc field theo ví dụ trong contract.
+   - Mọi tham số query (search, filter, sort nếu contract có) phải được validate trước: giá trị lọc truyền qua parameterized query (`$1, $2...`), tên cột sort/filter bắt buộc kiểm tra qua whitelist cố định (S1) — tuyệt đối không nội suy vào SQL.
+2. `GET /api/packages/:id`:
+   - Validate param `:id` đúng kiểu dữ liệu của schema/contract; truy vấn bằng parameterized query (`$1`).
+   - ID tồn tại trả 200 đúng shape contract; ID không tồn tại trả 404 đúng error shape chuẩn.
+3. Chạy `npm test` trong `server/` để xác nhận toàn bộ test trong `server/test/auth-security.test.js` đều PASS.
+
+Ràng buộc bắt buộc:
+- KHÔNG chỉnh sửa `server/test/`, `docs/api/` hay `server/src/db/seed.js`.
+- Nếu có bất kỳ test nào còn fail, dừng lại báo nguyên nhân cụ thể thay vì sửa test.
