@@ -9,9 +9,16 @@ import env from '../config/env.js';
 export function corsMiddleware(req, res, next) {
   const origin = req.headers.origin;
 
-  if (typeof origin === 'string' && env.CORS_ORIGINS.includes(origin)) {
-    res.setHeader('Access-Control-Allow-Origin', origin);
+  if (env.CORS_ORIGINS.length > 0) {
     res.setHeader('Vary', 'Origin');
+  }
+
+  if (
+    typeof origin === 'string' &&
+    origin !== '*' &&
+    env.CORS_ORIGINS.includes(origin)
+  ) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
     res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
 
