@@ -120,3 +120,20 @@ Yêu cầu chi tiết:
 Ràng buộc bắt buộc:
 - KHÔNG chỉnh sửa `server/test/`, `docs/api/` hay `server/src/db/seed.js`.
 - Nếu có bất kỳ test nào còn fail, dừng lại báo nguyên nhân cụ thể thay vì sửa test.
+
+## Prompt 9 — Đọc PA#4 trên Git và thư mục PA04 tìm phân chia nhiệm vụ
+
+tiến hành đọc trên git cái PA04 và đọc các tìa liệu trong /home/tran-nhat-truong/TranNhatTruong/TranNhatTruong_2026-2027/HK1_2026-2027/Web/main_project/PA04 về PA04 rồi tìm các cái phân chia nhiệm vụ này kia tìm nhiệm vụ của tôi
+
+## Prompt 10 — Đọc bảng phân công PA#4, nghiệp vụ và quy định Git để lên kế hoạch
+
+https://docs.google.com/spreadsheets/d/1XHRN_Z_ZSNhXOoaV49XnGsqYvxQjILcqStzETimakQo/edit?gid=1851822348#gid=1851822348 tiến hành đọc nội dung, nghiệp vụ, cách làm việc trong này và các quy đinj về git, nghiệp vụ để tiến hành phân tích phần việc của tôi và cách làm việc. tìm hiểu và lên kế hoạch triển khai cho tôi trước
+
+## Prompt 11 — Lên kế hoạch review, triển khai từng task qua subagent và chốt toàn bộ
+
+hãy lên kế hoạch chi tiết để review code rồi chạy thử này kia rồi các phần trước, sau đó tiến hành lên kế hoạch để thực hiện các task của tôi, tiến hành soạn prompt chi tiết sau đó với mỗi task thì gửi prompt cho subagent hydrogen high làm từng task, sau đó bạn review lại rồi yêu cầu sửa hay chấp nhận gì thì làm tiếp, cứ thế làm đến hết, sau khi hoàn thành bạn review lại toàn bộ phần nhiệm vụ của tôi và đồng đội thêm 1 lần nữa để chốt
+
+## Prompt 12 — Nhắc kỷ luật commit sau mỗi task
+
+nhớ commit sau khi xong mỗi task nhé
+
