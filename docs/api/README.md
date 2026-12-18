@@ -1,6 +1,8 @@
 # GradStudio API Contract
 
-Tài liệu này là **nguồn chân lý duy nhất (Single Source of Truth)** cho toàn bộ giao tiếp giữa Frontend (`client/`), Mock Server (`mock/server.mjs`) ở PA#3 và Express Server ở PA#4.
+Tài liệu này là **nguồn chân lý duy nhất (Single Source of Truth)** cho toàn bộ giao tiếp giữa Frontend (`client/`), Mock Server (`mock/server.mjs`) ở PA#3 và Express Server (`server/`) ở PA#4.
+
+- **Chạy độc lập theo từng file (PA#4):** Mỗi file trong `docs/api/*.md` phải tự chạy độc lập được trên database vừa chạy lại `npm run seed` (không phụ thuộc trạng thái tạo ra bởi một file `docs/api/*.md` khác trước đó).
 
 ---
 
@@ -28,8 +30,8 @@ Token nhận được từ `POST /api/auth/login`. Trong các ví dụ của `do
 | Role | Mô tả | Tài khoản mẫu |
 |---|---|---|
 | `public` | Khách vãng lai chưa đăng nhập (chỉ xem G1 và đăng nhập) | — |
-| `customer` | Khách hàng đặt lịch, chat, thanh toán, chọn ảnh, nhận ảnh | `linh` (Linh) |
-| `staff` | Nhân sự thực hiện (make-up, chụp ảnh, chỉnh sửa & upload preview) | `mai` (Mai), `tuan` (Tuấn) |
+| `customer` | Khách hàng đặt lịch, chat, thanh toán, chọn ảnh, nhận ảnh | `linh` (Linh), `customer2` (Khánh) |
+| `staff` | Nhân sự thực hiện (make-up, chụp ảnh, chỉnh sửa & upload preview) | `mai` (Mai), `tuan` (Tuấn), `staff3` (Hùng) |
 | `admin` | Điều phối viên tư vấn chat, kiểm tra trùng lịch, tạo/sửa booking, gắn link ảnh | `thao` (Admin Thảo) |
 | `superadmin` | Quản trị cấp cao tạo tài khoản Admin và cấu hình hệ thống | `superadmin` |
 
@@ -168,6 +170,7 @@ Mọi phản hồi lỗi (`400`, `401`, `403`, `404`, `409`, `500`) từ API đ�
 | `GET` | `/api/staff/jobs` | `staff`, `admin` | [07-staff.md](07-staff.md) | Lấy danh sách công việc được giao cho nhân sự |
 | `PATCH` | `/api/staff/jobs/:id` | `staff`, `admin` | [07-staff.md](07-staff.md) | Cập nhật trạng thái công việc của nhân sự |
 | `POST` | `/api/bookings/:id/previews` | `staff`, `admin` | [07-staff.md](07-staff.md) | Upload ảnh preview vào booking (`multipart/form-data`) |
+| `GET` | `/api/bookings/:id/previews/:previewId/file` | `customer`, `staff`, `admin` | [07-staff.md](07-staff.md) | Tải/xem tệp ảnh preview theo quyền booking |
 | `GET` | `/api/admin/accounts` | `superadmin` | [08-admin.md](08-admin.md) | Lấy danh sách tài khoản Admin |
 | `POST` | `/api/admin/accounts` | `superadmin` | [08-admin.md](08-admin.md) | Tạo tài khoản Admin mới |
 | `GET` | `/api/admin/settings` | `admin`, `superadmin` | [08-admin.md](08-admin.md) | Lấy cấu hình hệ thống (giờ mở cửa, thời gian nhắc lịch) |
@@ -178,4 +181,5 @@ Mọi phản hồi lỗi (`400`, `401`, `403`, `404`, `409`, `500`) từ API đ�
 
 ## Changes
 
+- `2026-12-14`: Bổ sung quy tắc chạy độc lập sau `npm run seed`, 2 tài khoản demo (`customer2`, `staff3`) và endpoint `GET /api/bookings/:id/previews/:previewId/file` (PA#4 P02).
 - `2026-11-27`: Khởi tạo quy ước chung và bảng toàn bộ endpoint cho GradStudio API Contract (Task T03).

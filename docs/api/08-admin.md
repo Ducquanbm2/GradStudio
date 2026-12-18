@@ -92,7 +92,7 @@ Content-Type: application/json
 ## 2. `POST /api/admin/accounts`
 
 - **Roles được phép:** `superadmin`.
-- **Mô tả:** Tạo mới một tài khoản Admin. Email không phân biệt chữ hoa/thường và không được trùng với tài khoản đã tồn tại (`409 CONFLICT`). Response không bao giờ trả lại mật khẩu.
+- **Mô tả:** Tạo mới một tài khoản Admin. Email không phân biệt chữ hoa/thường và không được trùng với tài khoản đã tồn tại (`409 CONFLICT`). Mật khẩu được băm bằng `bcryptjs` trước khi lưu database (tuyệt đối không lưu plain-text), server luôn gán cố định `role = "admin"` (không nhận `role` từ client) và response không bao giờ trả lại mật khẩu.
 
 ### Request Body
 
@@ -377,4 +377,5 @@ Content-Type: application/json
 
 ## Changes
 
+- `2026-12-14`: Bổ sung quy tắc băm mật khẩu bằng `bcryptjs` và cố định `role = "admin"` phía server cho `POST /api/admin/accounts` (PA#4 P02).
 - `2026-11-29`: Khởi tạo contract cho `08-admin.md` (Task T04) phục vụ quản lý tài khoản Admin và cấu hình hệ thống (G11), đồng bộ quy tắc tính lại `remindAt` với `09-notifications.md`.

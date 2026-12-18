@@ -33,3 +33,8 @@ Hãy đọc kỹ toàn bộ hợp đồng API trong `docs/api/*.md`, dữ liệu
    - Phải đảm bảo tính idempotent: chạy `npm run seed` trên database trống hay chạy lặp lại nhiều lần trên database đã có dữ liệu đều chạy mượt và đưa database về cùng một trạng thái y hệt nhau.
    - Tạo đầy đủ tối thiểu 7 tài khoản demo theo rubric PA#4 (`linh`, `customer2`, `thao`, `mai`, `tuan`, `staff3`, `superadmin`) với mật khẩu được băm (hash) bằng `bcryptjs` — tuyệt đối không lưu plain-text password.
 4. Cập nhật 1 mục log mới vào cuối phần `## PA#4` trong `AI-LOG.md` bằng tiếng Việt theo đúng template trong `AGENTS.md`.
+
+
+## Prompt 4 — Kiểm tra git và thực hiện P02 (Cập nhật API Contract PA#4)
+
+Kiểm tra git, log, pull code mới nhất về để bắt đầu làm phần task của tôi trong PA#4, sử dụng ponytail và các skill phù hợp

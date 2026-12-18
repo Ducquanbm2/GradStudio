@@ -22,23 +22,16 @@ Các giới hạn upload dưới đây là quyết định khởi tạo T05; đ�
 | `location` | `string` | 1–200 ký tự; ví dụ `Phòng B` |
 | `status` | `string` | `Chưa thực hiện`, `Đang thực hiện`, `Hoàn thành` |
 
-### Thứ tự chạy và dữ liệu bàn giao cho T06
+### Thứ tự chạy độc lập và dữ liệu seed cho PA#4
 
-Các ví dụ chạy trong `MOCK_MODE=normal`, sau `01-auth.md` và `06-payments.md` trên mock mới khởi động.
-Đến đầu file này, GS-1024 của Linh đã cọc thành công, `status = Đã đặt lịch`, `paymentStatus = Đã cọc 30%`.
-Mock tạo assignment/jobs khi cọc thành công (không giữ slot hoặc giao việc chính thức trước cọc):
+Các ví dụ chạy trong `MOCK_MODE=normal` hoặc trên PostgreSQL vừa chạy `npm run seed`, **độc lập không phụ thuộc file khác**:
+- **Lịch `2026-10-28` (`GS-1021` của Linh):** `JOB-1021-SHOOT` giao cho `Tuấn` (`u-tuan`), `10:00–12:00`, `Phòng B`, trạng thái ban đầu `Chưa thực hiện`.
+- **Lịch `2026-10-18` (`GS-1023` của Linh):** `JOB-1023-MAKEUP` giao cho `Mai` (`u-mai`, `13:00–14:00`) và `JOB-1023-SHOOT` giao cho `Tuấn` (`u-tuan`, `14:00–16:00`) tại `Phòng B`, đều ở trạng thái `Hoàn thành`, kèm preview `PREV-1023-01`, `PREV-1023-02`.
+- **Lịch `2026-10-27` (`GS-2001` của `customer2`):** `JOB-2001-SHOOT` giao cho `Hùng` (`u-staff3`). `staff3` **không** được phân công vào `GS-1021` hay `GS-1023` (dùng kiểm thử S4 `403 Forbidden`).
 
-| Job ID | Staff | Loại | Ngày | Giờ | Địa điểm | Status ban đầu |
-|---|---|---|---|---|---|---|
-| `JOB-1024-MAKEUP` | Mai (`u-mai`) | `makeup` | 2026-10-24 | 13:00–14:00 | Phòng B | Chưa thực hiện |
-| `JOB-1024-SHOOT` | Tuấn (`u-tuan`) | `shoot` | 2026-10-24 | 14:00–16:00 | Phòng B | Chưa thực hiện |
-
-Job makeup có title `Make-up tốt nghiệp`, customerName `Linh`; job shoot như ví dụ bên dưới.
-Fixture không có job vào `2099-01-01`; `JOB-KHONG-TON-TAI` và `GS-9999` không tồn tại.
-Các ví dụ ở mục 1 → 2 → 3 chạy theo thứ tự: đọc việc, chuyển shoot sang Đang thực hiện rồi Hoàn thành, sau đó upload.
-Job makeup của Mai không bị các ví dụ này thay đổi. Ngày fixture không thay theo ngày chạy máy.
-`FRONTEND.md` cần bảng Demo accounts theo `01-auth.md`; checker không đọc bảng đó trực tiếp từ file auth.
-Các file 03/04/05/08 thuộc T04 cần giữ các tiền đề này khi bổ sung ví dụ; T05 không thay các contract đó.
+Fixture không có job vào `2099-01-01`; `JOB-KHONG-TON-TAI`, `GS-9999` và `PREV-KHONG-TON-TAI` không tồn tại.
+Các ví dụ ở mục 1 → 2 → 3 → 4 chạy theo thứ tự: đọc việc (`GS-1021` / `GS-1023`), chuyển `JOB-1021-SHOOT` sang `Đang thực hiện` rồi `Hoàn thành`, upload preview vào `GS-1021`, và tải tệp ảnh preview được bảo vệ ở `GS-1023`.
+`FRONTEND.md` cần bảng Demo accounts đủ 7 tài khoản theo `01-auth.md`.
 
 ## 1. `GET /api/staff/jobs`
 
@@ -51,7 +44,7 @@ Các file 03/04/05/08 thuộc T04 cần giữ các tiền đề này khi bổ su
 ### Thành công — việc được giao cho Tuấn
 
 ```http
-GET /api/staff/jobs?date=2026-10-24
+GET /api/staff/jobs?date=2026-10-28
 Authorization: Bearer {{token:tuan}}
 ```
 
@@ -62,16 +55,16 @@ Content-Type: application/json
 {
   "jobs": [
     {
-      "id": "JOB-1024-SHOOT",
-      "bookingId": "GS-1024",
+      "id": "JOB-1021-SHOOT",
+      "bookingId": "GS-1021",
       "staffId": "u-tuan",
       "staffName": "Tuấn",
       "customerName": "Linh",
       "taskType": "shoot",
       "title": "Chụp ảnh tốt nghiệp",
-      "date": "2026-10-24",
-      "start": "14:00",
-      "end": "16:00",
+      "date": "2026-10-28",
+      "start": "10:00",
+      "end": "12:00",
       "location": "Phòng B",
       "status": "Chưa thực hiện"
     }
@@ -82,7 +75,7 @@ Content-Type: application/json
 ### Thành công — Mai chỉ thấy việc của mình
 
 ```http
-GET /api/staff/jobs?date=2026-10-24
+GET /api/staff/jobs?date=2026-10-18
 Authorization: Bearer {{token:mai}}
 ```
 
@@ -93,27 +86,27 @@ Content-Type: application/json
 {
   "jobs": [
     {
-      "id": "JOB-1024-MAKEUP",
-      "bookingId": "GS-1024",
+      "id": "JOB-1023-MAKEUP",
+      "bookingId": "GS-1023",
       "staffId": "u-mai",
       "staffName": "Mai",
       "customerName": "Linh",
       "taskType": "makeup",
       "title": "Make-up tốt nghiệp",
-      "date": "2026-10-24",
+      "date": "2026-10-18",
       "start": "13:00",
       "end": "14:00",
       "location": "Phòng B",
-      "status": "Chưa thực hiện"
+      "status": "Hoàn thành"
     }
   ]
 }
 ```
 
-### Thành công — Admin thấy cả hai job GS-1024
+### Thành công — Admin thấy cả hai job `GS-1023`
 
 ```http
-GET /api/staff/jobs?date=2026-10-24
+GET /api/staff/jobs?date=2026-10-18
 Authorization: Bearer {{token:thao}}
 ```
 
@@ -124,32 +117,32 @@ Content-Type: application/json
 {
   "jobs": [
     {
-      "id": "JOB-1024-MAKEUP",
-      "bookingId": "GS-1024",
+      "id": "JOB-1023-MAKEUP",
+      "bookingId": "GS-1023",
       "staffId": "u-mai",
       "staffName": "Mai",
       "customerName": "Linh",
       "taskType": "makeup",
       "title": "Make-up tốt nghiệp",
-      "date": "2026-10-24",
+      "date": "2026-10-18",
       "start": "13:00",
       "end": "14:00",
       "location": "Phòng B",
-      "status": "Chưa thực hiện"
+      "status": "Hoàn thành"
     },
     {
-      "id": "JOB-1024-SHOOT",
-      "bookingId": "GS-1024",
+      "id": "JOB-1023-SHOOT",
+      "bookingId": "GS-1023",
       "staffId": "u-tuan",
       "staffName": "Tuấn",
       "customerName": "Linh",
       "taskType": "shoot",
       "title": "Chụp ảnh tốt nghiệp",
-      "date": "2026-10-24",
+      "date": "2026-10-18",
       "start": "14:00",
       "end": "16:00",
       "location": "Phòng B",
-      "status": "Chưa thực hiện"
+      "status": "Hoàn thành"
     }
   ]
 }
@@ -252,7 +245,7 @@ Content-Type: application/json
 ### Bắt đầu công việc — 200
 
 ```http
-PATCH /api/staff/jobs/JOB-1024-SHOOT
+PATCH /api/staff/jobs/JOB-1021-SHOOT
 Authorization: Bearer {{token:tuan}}
 Content-Type: application/json
 
@@ -267,16 +260,16 @@ Content-Type: application/json
 
 {
   "job": {
-    "id": "JOB-1024-SHOOT",
-    "bookingId": "GS-1024",
+    "id": "JOB-1021-SHOOT",
+    "bookingId": "GS-1021",
     "staffId": "u-tuan",
     "staffName": "Tuấn",
     "customerName": "Linh",
     "taskType": "shoot",
     "title": "Chụp ảnh tốt nghiệp",
-    "date": "2026-10-24",
-    "start": "14:00",
-    "end": "16:00",
+    "date": "2026-10-28",
+    "start": "10:00",
+    "end": "12:00",
     "location": "Phòng B",
     "status": "Đang thực hiện"
   }
@@ -286,7 +279,7 @@ Content-Type: application/json
 ### Gửi lại cùng status không tạo thay đổi thêm — 200
 
 ```http
-PATCH /api/staff/jobs/JOB-1024-SHOOT
+PATCH /api/staff/jobs/JOB-1021-SHOOT
 Authorization: Bearer {{token:tuan}}
 Content-Type: application/json
 
@@ -301,16 +294,16 @@ Content-Type: application/json
 
 {
   "job": {
-    "id": "JOB-1024-SHOOT",
-    "bookingId": "GS-1024",
+    "id": "JOB-1021-SHOOT",
+    "bookingId": "GS-1021",
     "staffId": "u-tuan",
     "staffName": "Tuấn",
     "customerName": "Linh",
     "taskType": "shoot",
     "title": "Chụp ảnh tốt nghiệp",
-    "date": "2026-10-24",
-    "start": "14:00",
-    "end": "16:00",
+    "date": "2026-10-28",
+    "start": "10:00",
+    "end": "12:00",
     "location": "Phòng B",
     "status": "Đang thực hiện"
   }
@@ -320,7 +313,7 @@ Content-Type: application/json
 ### Sai status — 400
 
 ```http
-PATCH /api/staff/jobs/JOB-1024-SHOOT
+PATCH /api/staff/jobs/JOB-1021-SHOOT
 Authorization: Bearer {{token:tuan}}
 Content-Type: application/json
 
@@ -347,7 +340,7 @@ Content-Type: application/json
 ### Mai không được sửa job của Tuấn — 403
 
 ```http
-PATCH /api/staff/jobs/JOB-1024-SHOOT
+PATCH /api/staff/jobs/JOB-1021-SHOOT
 Authorization: Bearer {{token:mai}}
 Content-Type: application/json
 
@@ -397,7 +390,7 @@ Content-Type: application/json
 ### Không cho chuyển ngược — 409
 
 ```http
-PATCH /api/staff/jobs/JOB-1024-SHOOT
+PATCH /api/staff/jobs/JOB-1021-SHOOT
 Authorization: Bearer {{token:tuan}}
 Content-Type: application/json
 
@@ -422,7 +415,7 @@ Content-Type: application/json
 ### Chưa hoàn thành job chụp nên chưa được upload — 409
 
 ```sh
-curl -i -X POST http://localhost:3001/api/bookings/GS-1024/previews \
+curl -i -X POST http://localhost:3001/api/bookings/GS-1021/previews \
   -H "Authorization: Bearer {{token:tuan}}" \
   -F "file=@{{file:preview.png:100KB}};type=image/png"
 ```
@@ -443,7 +436,7 @@ Content-Type: application/json
 ### Thiếu token khi cập nhật — 401
 
 ```http
-PATCH /api/staff/jobs/JOB-1024-SHOOT
+PATCH /api/staff/jobs/JOB-1021-SHOOT
 Content-Type: application/json
 
 {
@@ -467,7 +460,7 @@ Content-Type: application/json
 ### Hoàn thành buổi chụp — 200
 
 ```http
-PATCH /api/staff/jobs/JOB-1024-SHOOT
+PATCH /api/staff/jobs/JOB-1021-SHOOT
 Authorization: Bearer {{token:tuan}}
 Content-Type: application/json
 
@@ -482,16 +475,16 @@ Content-Type: application/json
 
 {
   "job": {
-    "id": "JOB-1024-SHOOT",
-    "bookingId": "GS-1024",
+    "id": "JOB-1021-SHOOT",
+    "bookingId": "GS-1021",
     "staffId": "u-tuan",
     "staffName": "Tuấn",
     "customerName": "Linh",
     "taskType": "shoot",
     "title": "Chụp ảnh tốt nghiệp",
-    "date": "2026-10-24",
-    "start": "14:00",
-    "end": "16:00",
+    "date": "2026-10-28",
+    "start": "10:00",
+    "end": "12:00",
     "location": "Phòng B",
     "status": "Hoàn thành"
   }
@@ -513,7 +506,7 @@ Content-Type: application/json
 - JPEG phải có MIME `image/jpeg`, PNG phải có MIME `image/png`; MIME phải khớp extension. Không chấp nhận SVG/GIF/PDF hoặc field file dạng text.
 - File có **1–5.242.880 byte**, tính cả hai đầu (5 MiB); giới hạn áp dụng byte của file, không tính multipart headers/boundary. File rỗng, thiếu file, nhiều file, field khác schema, tên/MIME/extension sai hoặc quá cỡ → 400; lỗi file luôn ở `error.fields.file`, field ngoài schema dùng chính tên field đó.
 - Client G8 kiểm tra loại/dung lượng trước khi gửi; server vẫn kiểm tra lại. Quy tắc tên file kiểm tra phía server. Không dùng tên file làm đường dẫn lưu trữ; ID/path ảnh do server cấp.
-- PA#3 có thể bỏ binary theo rubric, nhưng phải đọc đúng metadata và đếm byte để trả status như contract. Không yêu cầu giải mã ảnh thật; file placeholder checker là dữ liệu kiểm tra, không phải ảnh hoàn chỉnh để xem. PA#4 phải kiểm tra nội dung ảnh thật trong triển khai upload tương ứng.
+- PA#4 (quy tắc **S5**): Express kiểm tra thêm **magic bytes** thật của tệp (`FF D8 FF` cho JPEG, `89 50 4E 47 0D 0A 1A 0A` cho PNG); từ chối `400 VALIDATION_ERROR` nếu nội dung giả mạo dù đúng extension và MIME. Tệp hợp lệ lưu vào `UPLOAD_DIR` (`config/env.js`) với tên sinh ngẫu nhiên phía server (không dùng tên gốc trên hệ thống tệp, không mở thư mục upload tĩnh công khai).
 
 ### Điều kiện nghiệp vụ và kết quả
 
@@ -548,7 +541,7 @@ Trong các lệnh bên dưới, `{{token:tuan}}` và `{{file:...}}` là cú phá
 ### Thiếu token upload — 401
 
 ```sh
-curl -i -X POST http://localhost:3001/api/bookings/GS-1024/previews -F "file=@{{file:preview.png:100KB}};type=image/png"
+curl -i -X POST http://localhost:3001/api/bookings/GS-1021/previews -F "file=@{{file:preview.png:100KB}};type=image/png"
 ```
 
 ```http
@@ -567,7 +560,7 @@ Content-Type: application/json
 ### Upload PNG hợp lệ — 201
 
 ```sh
-curl -i -X POST http://localhost:3001/api/bookings/GS-1024/previews \
+curl -i -X POST http://localhost:3001/api/bookings/GS-1021/previews \
   -H "Authorization: Bearer {{token:tuan}}" \
   -F "file=@{{file:preview.png:100KB}};type=image/png"
 ```
@@ -579,7 +572,7 @@ Content-Type: application/json
 {
   "preview": {
     "id": "…",
-    "bookingId": "GS-1024",
+    "bookingId": "GS-1021",
     "fileName": "preview.png",
     "mimeType": "image/png",
     "size": 102400,
@@ -593,7 +586,7 @@ Content-Type: application/json
 ### Đúng biên 5 MiB vẫn hợp lệ — 201
 
 ```sh
-curl -i -X POST http://localhost:3001/api/bookings/GS-1024/previews \
+curl -i -X POST http://localhost:3001/api/bookings/GS-1021/previews \
   -H "Authorization: Bearer {{token:tuan}}" \
   -F "file=@{{file:boundary.png:5MB}};type=image/png"
 ```
@@ -605,7 +598,7 @@ Content-Type: application/json
 {
   "preview": {
     "id": "…",
-    "bookingId": "GS-1024",
+    "bookingId": "GS-1021",
     "fileName": "boundary.png",
     "mimeType": "image/png",
     "size": 5242880,
@@ -619,7 +612,7 @@ Content-Type: application/json
 ### Vượt biên đúng một byte — 400
 
 ```sh
-curl -i -X POST http://localhost:3001/api/bookings/GS-1024/previews \
+curl -i -X POST http://localhost:3001/api/bookings/GS-1021/previews \
   -H "Authorization: Bearer {{token:tuan}}" \
   -F "file=@{{file:too-large.png:5242881B}};type=image/png"
 ```
@@ -642,7 +635,7 @@ Content-Type: application/json
 ### PDF sai định dạng — 400
 
 ```sh
-curl -i -X POST http://localhost:3001/api/bookings/GS-1024/previews \
+curl -i -X POST http://localhost:3001/api/bookings/GS-1021/previews \
   -H "Authorization: Bearer {{token:tuan}}" \
   -F "file=@{{file:not-an-image.pdf:1KB}};type=application/pdf"
 ```
@@ -665,7 +658,7 @@ Content-Type: application/json
 ### MIME không khớp extension — 400
 
 ```sh
-curl -i -X POST http://localhost:3001/api/bookings/GS-1024/previews \
+curl -i -X POST http://localhost:3001/api/bookings/GS-1021/previews \
   -H "Authorization: Bearer {{token:tuan}}" \
   -F "file=@{{file:wrong-type.png:1KB}};type=image/jpeg"
 ```
@@ -685,10 +678,33 @@ Content-Type: application/json
 }
 ```
 
+### Giả mạo magic bytes không phải JPEG thật — 400 (S5)
+
+```sh
+curl -i -X POST http://localhost:3001/api/bookings/GS-1021/previews \
+  -H "Authorization: Bearer {{token:tuan}}" \
+  -F "file=@{{file:spoof.jpg:1KB}};type=image/jpeg"
+```
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Ảnh preview không hợp lệ.",
+    "fields": {
+      "file": "Nội dung tệp không khớp chữ ký ảnh JPEG/PNG hợp lệ."
+    }
+  }
+}
+```
+
 ### Field file không phải File — 400
 
 ```sh
-curl -i -X POST http://localhost:3001/api/bookings/GS-1024/previews \
+curl -i -X POST http://localhost:3001/api/bookings/GS-1021/previews \
   -H "Authorization: Bearer {{token:tuan}}" \
   -F "file="
 ```
@@ -711,7 +727,7 @@ Content-Type: application/json
 ### Customer không được upload — 403
 
 ```sh
-curl -i -X POST http://localhost:3001/api/bookings/GS-1024/previews \
+curl -i -X POST http://localhost:3001/api/bookings/GS-1021/previews \
   -H "Authorization: Bearer {{token:linh}}" \
   -F "file=@{{file:preview.png:100KB}};type=image/png"
 ```
@@ -724,6 +740,27 @@ Content-Type: application/json
   "error": {
     "code": "FORBIDDEN",
     "message": "Chỉ nhân sự và Admin được upload ảnh preview.",
+    "fields": {}
+  }
+}
+```
+
+### Staff không được phân công không được upload — 403 (S4)
+
+```sh
+curl -i -X POST http://localhost:3001/api/bookings/GS-1021/previews \
+  -H "Authorization: Bearer {{token:staff3}}" \
+  -F "file=@{{file:preview.png:100KB}};type=image/png"
+```
+
+```http
+HTTP/1.1 403 Forbidden
+Content-Type: application/json
+
+{
+  "error": {
+    "code": "FORBIDDEN",
+    "message": "Bạn không được phân công trong booking này.",
     "fields": {}
   }
 }
@@ -750,7 +787,103 @@ Content-Type: application/json
 }
 ```
 
-## 4. Bốn MOCK_MODE và bàn giao tích hợp
+## 4. `GET /api/bookings/:id/previews/:previewId/file`
+
+- **Roles được phép (S4 & S5):** `customer` (chủ sở hữu booking), `staff` (được phân công ít nhất một công việc trong booking), `admin`. Người dùng khác vai trò hoặc không thuộc booking (`customer2`, `staff3` trên `GS-1023`) nhận `403 FORBIDDEN`.
+- **Mô tả:** Phục vụ tệp ảnh preview thay cho thư mục tĩnh công khai. Với tệp mới upload, server đọc theo tên tệp lưu trữ trong `UPLOAD_DIR` (`path.basename`, chống path traversal); với ảnh preview seed sẵn chưa có tệp vật lý trên đĩa (`PREV-1023-01`), server trả về dữ liệu ảnh JPEG/PNG hợp lệ cục bộ.
+
+### Thành công — Chủ booking tải ảnh preview (`200 OK`)
+
+```http
+GET /api/bookings/GS-1023/previews/PREV-1023-01/file
+Authorization: Bearer {{token:linh}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: image/jpeg
+```
+
+### Chưa đăng nhập không được truy cập tệp preview (`401 Unauthorized` — S5)
+
+```http
+GET /api/bookings/GS-1023/previews/PREV-1023-01/file
+```
+
+```http
+HTTP/1.1 401 Unauthorized
+Content-Type: application/json
+
+{
+  "error": {
+    "code": "UNAUTHORIZED",
+    "message": "Bạn cần đăng nhập để xem ảnh preview.",
+    "fields": {}
+  }
+}
+```
+
+### Khách hàng khác không được truy cập ảnh preview (`403 Forbidden` — S4)
+
+```http
+GET /api/bookings/GS-1023/previews/PREV-1023-01/file
+Authorization: Bearer {{token:customer2}}
+```
+
+```http
+HTTP/1.1 403 Forbidden
+Content-Type: application/json
+
+{
+  "error": {
+    "code": "FORBIDDEN",
+    "message": "Bạn không có quyền truy cập ảnh preview của booking khác.",
+    "fields": {}
+  }
+}
+```
+
+### Nhân sự không được phân công không được truy cập ảnh preview (`403 Forbidden` — S4)
+
+```http
+GET /api/bookings/GS-1023/previews/PREV-1023-01/file
+Authorization: Bearer {{token:staff3}}
+```
+
+```http
+HTTP/1.1 403 Forbidden
+Content-Type: application/json
+
+{
+  "error": {
+    "code": "FORBIDDEN",
+    "message": "Bạn không được phân công trong booking này.",
+    "fields": {}
+  }
+}
+```
+
+### Không tìm thấy ảnh preview (`404 Not Found`)
+
+```http
+GET /api/bookings/GS-1023/previews/PREV-KHONG-TON-TAI/file
+Authorization: Bearer {{token:linh}}
+```
+
+```http
+HTTP/1.1 404 Not Found
+Content-Type: application/json
+
+{
+  "error": {
+    "code": "NOT_FOUND",
+    "message": "Không tìm thấy ảnh preview.",
+    "fields": {}
+  }
+}
+```
+
+## 5. Bốn MOCK_MODE, Bảo mật S5 và bàn giao tích hợp
 
 | Mode | Kết quả |
 |---|---|
@@ -766,4 +899,5 @@ Tiền đề normal/PATCH/upload vẫn cần mock thật xác minh trong T06; pa
 
 ## Changes
 
+- `2026-12-14`: Chuyển các ví dụ sang chạy độc lập trên database vừa `npm run seed` (`GS-1021` / `JOB-1021-SHOOT` và `GS-1023`), bổ sung kiểm thử S4 (`staff3`, `customer2`) và S5 (kiểm tra magic bytes `spoof.jpg` + endpoint bảo vệ `GET /api/bookings/:id/previews/:previewId/file`) cho PA#4 (Task P02).
 - `2026-11-28`: Khởi tạo contract T05 cho Staff và preview theo README T03; bổ sung schema job/preview, quyền assignment, chuyển trạng thái, giới hạn JPEG/PNG 5 MiB và ví dụ biên để T06/G8 cùng triển khai một quy ước.

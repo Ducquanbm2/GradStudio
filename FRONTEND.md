@@ -48,9 +48,11 @@ Tài khoản mẫu dùng cho mock server, khớp với [`docs/api/01-auth.md`](d
 | Name in examples | Role | E-mail | Password |
 |---|---|---|---|
 | `linh` | `customer` | `linh@gradstudio.test` | `linh-demo` |
+| `customer2` | `customer` | `customer2@gradstudio.test` | `customer2-demo` |
 | `thao` | `admin` | `thao@gradstudio.test` | `thao-demo` |
 | `mai` | `staff` | `mai@gradstudio.test` | `mai-demo` |
 | `tuan` | `staff` | `tuan@gradstudio.test` | `tuan-demo` |
+| `staff3` | `staff` | `staff3@gradstudio.test` | `staff3-demo` |
 | `superadmin` | `superadmin` | `superadmin@gradstudio.test` | `superadmin-demo` |
 
 > Quy tắc: không có nút đổi nhanh vai trò khi đã đăng nhập; muốn đổi vai trò cần nhấn **Đăng xuất** rồi đăng nhập lại bằng tài khoản tương ứng. Trên `/login`, danh sách gợi ý chỉ điền sẵn email/mật khẩu vào form cho thao tác gửi thông thường.

@@ -16,7 +16,8 @@ Quy ước chung, `Authorization: Bearer <token>`, tên trạng thái và error 
   - `CONV-1024`: hội thoại của `Linh` (`u-linh`), `status = "Chưa trả lời"`, yêu cầu `Gói Tốt nghiệp Premium` (`pkg-grad-premium`) ngày `2026-10-24` lúc `09:00`, kèm extra `ext-makeup`, `proposal = null`, `bookingId = null`.
   - `CONV-1023`: hội thoại trước đó của `Linh` (`u-linh`), `status = "Hoàn thành"`, `bookingId = "GS-1023"`.
   - `CONV-KHONG-TON-TAI`: ID không tồn tại.
-- **Thứ tự chạy ví dụ:** Các ví dụ mục 1 → 6 chạy tuần tự trên mock mới khởi động. Mục 2 tạo hội thoại mới `CONV-1025` (giữ nguyên `CONV-1024` chưa có booking); mục 4–6 đưa `CONV-1024` qua chuỗi `Chưa trả lời` → `Đang tư vấn` → đề xuất `13:00–14:00` (Mai) & `14:00–16:00` (Tuấn, `Phòng B`) → `Đã chốt lịch` để `05-bookings.md` tạo booking `GS-1024`.
+- **Thứ tự chạy ví dụ (độc lập sau `npm run seed`):** Các ví dụ mục 1 → 6 chạy tuần tự độc lập trên mock mới khởi động hoặc database vừa chạy `npm run seed`. Mục 2 tạo hội thoại mới `CONV-1025` (giữ nguyên `CONV-1024` chưa có booking); mục 4–6 đưa `CONV-1024` qua chuỗi `Chưa trả lời` → `Đang tư vấn` → đề xuất `13:00–14:00` (Mai) & `14:00–16:00` (Tuấn, `Phòng B`) → `Đã chốt lịch`.
+- **Kiểm tra ranh giới sở hữu (S4):** Tài khoản `customer2` (`Khánh`, `u-customer2`) không được phép xem/gửi tin nhắn hay phản hồi đề xuất trên hội thoại của `Linh` (`CONV-1024`).
 
 ### Schema Conversation
 
@@ -392,6 +393,26 @@ Content-Type: application/json
 }
 ```
 
+### Ví dụ lỗi truy cập hội thoại của khách hàng khác (`403 Forbidden`)
+
+```http
+GET /api/conversations/CONV-1024
+Authorization: Bearer {{token:customer2}}
+```
+
+```http
+HTTP/1.1 403 Forbidden
+Content-Type: application/json
+
+{
+  "error": {
+    "code": "FORBIDDEN",
+    "message": "Bạn không có quyền truy cập hội thoại của khách hàng khác.",
+    "fields": {}
+  }
+}
+```
+
 ### Ví dụ không tìm thấy hội thoại (`404 Not Found`)
 
 ```http
@@ -757,4 +778,5 @@ Content-Type: application/json
 
 ## Changes
 
+- `2026-12-14`: Ghi rõ chạy độc lập trên database vừa `npm run seed` và bổ sung kiểm thử S4 `403 Forbidden` cho `customer2` truy cập `CONV-1024` (PA#4 P02).
 - `2026-11-29`: Khởi tạo contract cho `03-chat.md` (Task T04) phục vụ luồng G3, G4, G6 và nối chuỗi dữ kiện `CONV-1024` sang `05-bookings.md`.
