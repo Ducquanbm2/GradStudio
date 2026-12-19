@@ -56,6 +56,8 @@ Quy ước chung, `Authorization: Bearer <token>`, tên trạng thái và error 
 | `roomName` | `string` | Tên phòng studio (`Phòng B`) |
 | `status` | `string` | `Chờ cọc 30%`, `Đã đặt lịch`, `Hoàn thành`, `Đã hủy` |
 | `paymentStatus` | `string` | `Chờ cọc 30%`, `Đã cọc 30%`, `Đã thanh toán đủ` |
+| `depositReserved` | `boolean` | Mặc định `false`; `true` khi đã thu cọc 30% nhưng slot bị trùng lúc xác nhận (**R4**), đang chờ Admin đổi lịch |
+| `lateReceivedAmount` | `integer` | Mặc định `0`; tổng tiền VNĐ của các giao dịch `receivedAfterExpiry = true` để Admin đối soát hoàn ngoài hệ thống (không tính vào phần đã thanh toán của booking, **PO #2 câu 3**) |
 | `holdPolicy` | `string` | Ghi chú chính sách giữ lịch sau cọc 30% |
 | `finalLink` | `string \| null` | Link file ảnh hoàn chỉnh do Admin gắn, `null` nếu chưa có |
 | `cancelReason` | `string \| null` | Lý do hủy nếu `status = "Đã hủy"`, ngược lại `null` |
@@ -205,6 +207,8 @@ Content-Type: application/json
     "roomName": "Phòng B",
     "status": "Chờ cọc 30%",
     "paymentStatus": "Chờ cọc 30%",
+    "depositReserved": false,
+    "lateReceivedAmount": 0,
     "holdPolicy": "Lịch được giữ sau khi thanh toán cọc 30% thành công và hệ thống kiểm tra lại tài nguyên.",
     "finalLink": null,
     "cancelReason": null,
@@ -342,6 +346,8 @@ Content-Type: application/json
       "roomName": "Phòng B",
       "status": "Chờ cọc 30%",
       "paymentStatus": "Chờ cọc 30%",
+      "depositReserved": false,
+      "lateReceivedAmount": 0,
       "holdPolicy": "…",
       "finalLink": null,
       "cancelReason": null,
@@ -438,6 +444,8 @@ Content-Type: application/json
     "roomName": "Phòng B",
     "status": "Chờ cọc 30%",
     "paymentStatus": "Chờ cọc 30%",
+    "depositReserved": false,
+    "lateReceivedAmount": 0,
     "holdPolicy": "…",
     "finalLink": null,
     "cancelReason": null,
@@ -492,7 +500,14 @@ Content-Type: application/json
 ## 4. `PATCH /api/bookings/:id`
 
 - **Roles được phép:** `admin`.
-- **Mô tả:** Đổi lịch (`action = "reschedule"`, server chạy lại clash check tự động, loại trừ chính booking đang sửa; cập nhật reminder chưa gửi nếu có) hoặc hủy booking (`action = "cancel"`, chuyển `status = "Đã hủy"` và loại reminder chưa gửi). Booking đã `Hoàn thành` hoặc `Đã hủy` không thể chỉnh sửa (`409 CONFLICT`).
+- **Mô tả:** Đổi lịch (`action = "reschedule"`) hoặc hủy booking (`action = "cancel"`). Booking đã `Hoàn thành` hoặc `Đã hủy` không thể chỉnh sửa (`409 CONFLICT`).
+  - **Khóa khi đang có phiên thanh toán còn hạn (PO #7 câu 2 & câu 3):** Cả `reschedule` và `cancel` đều trả `409 CONFLICT` (kèm giờ hết hạn `HH:MM`) nếu booking đang có giao dịch `pending` còn hạn (`expires_at > now`).
+  - **Quy tắc đổi lịch (`action = "reschedule"` — PO #7 câu 1, 4, 7, 12 & PO #8 câu 6):**
+    - Chỉ cho phép khi `status` là `Chờ cọc 30%` hoặc `Đã đặt lịch` **và** việc `Chụp ảnh` (`shoot`) chưa chuyển sang `Đang thực hiện`/`Hoàn thành` (nếu không trả `409 CONFLICT`).
+    - Gói và giá bị khóa từ lúc tạo booking (**R3**). Khung giờ mới phải nằm trong `system_settings.openingHours` hiện tại và vượt qua clash check nửa mở `[start, end)` (**R1**, loại trừ chính booking đang sửa).
+    - **Khôi phục booking `depositReserved = true` (PO #7 câu 1):** Nếu booking đang `Chờ cọc 30%` nhưng `depositReserved = true` (đã thu cọc 30% trước đó mà bị trùng lịch lúc confirm R4) và giờ mới trống, server tự chuyển sang `status = "Đã đặt lịch"`, `paymentStatus = "Đã cọc 30%"`, `depositReserved = false`, tạo `schedule_blocks`, `staff_jobs` và reminder mới (khách không phải thanh toán lại).
+    - Tính lại reminder theo mốc sớm nhất mới (cập nhật reminder `pending` hoặc tạo/lên lịch reminder `pending` mới nếu reminder cũ đã `sent`).
+  - **Quy tắc hủy lịch (`action = "cancel"` — PO #7 câu 2 & PO #8 câu 3):** Chuyển `status = "Đã hủy"`, giải phóng `schedule_blocks` và loại reminder `pending`, giữ `staff_jobs` hiển thị nhưng khóa cập nhật, và giữ nguyên `conversation.status = "Đã chốt lịch"`.
 
 ### Request Body
 
@@ -592,6 +607,8 @@ Content-Type: application/json
     "roomName": "Phòng B",
     "status": "Đã đặt lịch",
     "paymentStatus": "Đã cọc 30%",
+    "depositReserved": false,
+    "lateReceivedAmount": 0,
     "holdPolicy": "…",
     "finalLink": null,
     "cancelReason": null,
@@ -644,6 +661,8 @@ Content-Type: application/json
     "roomName": "Phòng B",
     "status": "Đã hủy",
     "paymentStatus": "Đã cọc 30%",
+    "depositReserved": false,
+    "lateReceivedAmount": 0,
     "holdPolicy": "…",
     "finalLink": null,
     "cancelReason": "Khách yêu cầu hủy buổi chụp dự phòng.",
@@ -749,6 +768,7 @@ Content-Type: application/json
 
 - **Roles được phép:** `customer` (chủ booking).
 - **Mô tả:** Lưu danh sách `selectedPhotoIds` khách chọn để studio chỉnh sửa. Mọi ID phải thuộc `previews` của chính booking đó và không vượt quá `editedPhotosLimit` (30 ảnh với `Gói Tốt nghiệp Premium`).
+  - **Khóa danh sách sau thanh toán 70% (PO #8 câu 9 & #7 câu 10):** Khách được sửa danh sách ảnh chọn cho đến khi khoản 70% thanh toán thành công; khi `paymentStatus = "Đã thanh toán đủ"` (hoặc booking `Hoàn thành`/`Đã hủy`), mọi cập nhật đều trả `409 CONFLICT`.
 
 ### Request Body
 
@@ -863,6 +883,7 @@ Content-Type: application/json
 
 - **Roles được phép:** `admin`.
 - **Mô tả:** Admin gắn hoặc cập nhật đường dẫn tải bộ ảnh hoàn chỉnh (`finalLink`) cho booking (màn G10). Chỉ cho phép URL hợp lệ bắt đầu bằng `https://` hoặc `http://`, tối đa `500` ký tự.
+  - **Điều kiện nghiệp vụ (PO #7 câu 11):** Chỉ được gắn `finalLink` khi `booking.status = "Đã đặt lịch"` và `paymentStatus = "Đã thanh toán đủ"` (ngược lại trả `409 CONFLICT`).
 
 ### Request Body
 
@@ -954,7 +975,7 @@ Content-Type: application/json
 ## 8. `POST /api/bookings/:id/receive`
 
 - **Roles được phép:** `customer` (chủ booking).
-- **Mô tả:** Khách hàng bấm **Nhận ảnh** ở màn G9 để xác nhận nhận bộ ảnh hoàn chỉnh và chuyển trạng thái booking sang `Hoàn thành`.
+- **Mô tả:** Khách hàng bấm **Nhận ảnh** ở màn G9 để xác nhận nhận bộ ảnh hoàn chỉnh, chuyển trạng thái booking sang `Hoàn thành` và **tự động chuyển hội thoại liên kết (`conversation.status`) sang `Hoàn thành`** (**PO #8 câu 4**).
 - **Điều kiện nghiệp vụ (`409 Conflict`):** Booking phải đang ở trạng thái `Đã đặt lịch`, có `paymentStatus = "Đã thanh toán đủ"` và `finalLink` khác `null`.
 
 ### Ví dụ lỗi chưa thanh toán đủ 70% (`409 Conflict`)
@@ -1032,5 +1053,6 @@ Content-Type: application/json
 
 ## Changes
 
+- `2026-12-19`: Đồng bộ `05-bookings.md` với P04 (`depositReserved`, `lateReceivedAmount`) và toàn bộ quyết định PO (khôi phục cọc giữ chỗ khi đổi lịch, khóa đổi/hủy khi có phiên thanh toán còn hạn, phạm vi đổi lịch theo trạng thái việc chụp & giờ mở cửa, khóa chọn ảnh sau trả 70%, gắn `finalLink` sau trả đủ và tự chuyển hội thoại sang `Hoàn thành` khi `Nhận ảnh`) (Fix P02).
 - `2026-12-14`: Bổ sung bước tiên quyết tự chạy cho `CONV-1024` để `05-bookings.md` chạy độc lập sau `npm run seed`, bổ sung kiểm thử S4 `403 Forbidden` cho `customer2` và quy tắc R1/R2/R5/R6/R7 (PA#4 P02).
 - `2026-11-29`: Khởi tạo contract cho `05-bookings.md` (Task T04) với 8 endpoint quản lý booking & gallery, bảo toàn trạng thái `GS-1024` (`Chờ cọc 30%`) và `GS-1023` (`Đã đặt lịch` / `Đã cọc 30%`) cho `06-payments.md`, `07-staff.md`, `09-notifications.md`.

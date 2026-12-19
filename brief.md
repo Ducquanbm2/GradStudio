@@ -253,3 +253,7 @@ Yêu cầu nghiệp vụ & bảo mật bắt buộc:
 Ràng buộc tuyệt đối:
 - KHÔNG chỉnh sửa bất kỳ file nào trong `server/test/`, `docs/api/` hay `server/src/db/seed.js`.
 - Nếu có bất kỳ test nào còn fail, dừng lại và báo tôi nguyên nhân cụ thể thay vì sửa test.
+
+## Prompt 18 — Rà soát tiến độ và fix hợp đồng P02 theo quyết định PO
+
+Đọc task trong folder PA#4 của folder Web và kiểm tra git để xem tiến độ tới đâu để tôi tiếp tục làm task của tôi, lưu ý là dùng các skill (ponytail, superpowers,...) để đọc toàn bộ lại dự án và phân tích cả các task cũ để fix các task tôi đã làm ở PA#4 để sửa các task trước đó, lưu ý là chia task thành các lần commit nhỏ để tôi commit trước khi qua task khác chứ ko commit 1 lần nhiều task, nhiều công việc. Còn các task tiếp theo sẽ làm sau khi hoàn thiện các task cũ. Nhớ đọc file "CÂU HỎI NGHIỆP VỤ.txt" trong folder Web để làm cho đúng yêu cầu của PO với dự án này. Bắt đầu chia nhỏ để fix bằng skill và cho tôi commit các task cũ trước đã nha

@@ -14,7 +14,9 @@ Quy ước chung, `Authorization: Bearer <token>` và error shape tuân theo [RE
 - **Cấu hình mặc định (cho `T06`):**
   - `openingHours`: `{ "start": "08:00", "end": "20:00" }`.
   - `reminderHoursBefore`: `24` (giờ, số nguyên trong khoảng `1–168`).
-- **Tác động khi cập nhật `reminderHoursBefore`:** Như đã thống nhất trong [09-notifications.md](09-notifications.md), khi Superadmin thay đổi `reminderHoursBefore`, server tính lại `remindAt = milestoneAt - reminderHoursBefore` cho các reminder đang ở trạng thái `pending`, không thay đổi các reminder đã `sent`.
+- **Tác động khi cập nhật `reminderHoursBefore` (PO #7 câu 13):** Theo quyết định mới nhất của PO, khi Superadmin thay đổi `reminderHoursBefore`, giá trị mới **chỉ áp dụng cho các nhắc lịch tạo sau đó** (booking mới xác nhận sau thời điểm đổi hoặc nhắc được tính lại khi đổi lịch sau đó). Các reminder đã tạo giữ nguyên `remindAt` ban đầu.
+- **Tác động khi cập nhật `openingHours` (PO #7 câu 4):** Các booking hiện có được **giữ nguyên**, kể cả khi nằm ngoài giờ mở cửa mới; chỉ các lần Admin đề xuất giờ, tạo booking hoặc đổi lịch sau thời điểm cập nhật mới phải nằm trong khung giờ mở cửa mới.
+- **Phạm vi quản lý tài khoản Admin (PO #8 câu 1):** Superadmin chỉ xem danh sách và tạo mới tài khoản Admin (không sửa thông tin, không xóa tài khoản).
 
 ---
 
@@ -271,7 +273,7 @@ Content-Type: application/json
 ## 4. `PUT /api/admin/settings`
 
 - **Roles được phép:** `superadmin`.
-- **Mô tả:** Cập nhật giờ mở cửa studio và số giờ nhắc lịch trước buổi chụp. Khi lưu thành công, server cập nhật lại `remindAt` cho các reminder chưa gửi (`pending`).
+- **Mô tả:** Cập nhật giờ mở cửa studio và số giờ nhắc lịch trước buổi chụp. Theo **PO #7 câu 4 & câu 13**, đổi `openingHours` giữ nguyên mọi booking đã tồn tại (chỉ áp dụng cho đề xuất/booking/đổi lịch mới sau đó), và đổi `reminderHoursBefore` chỉ áp dụng cho nhắc lịch mới tạo hoặc tính lại khi đổi lịch sau đó (không sửa `remindAt` của các nhắc đã tạo).
 
 ### Request Body
 
@@ -377,5 +379,6 @@ Content-Type: application/json
 
 ## Changes
 
+- `2026-12-19`: Đồng bộ `08-admin.md` với quyết định PO #7 câu 4 & câu 13 (đổi `reminderHoursBefore` chỉ áp dụng cho nhắc lịch mới tạo hoặc tính lại khi đổi lịch, không sửa nhắc đã tạo; đổi `openingHours` giữ nguyên booking hiện có) và PO #8 câu 1 (Fix P02).
 - `2026-12-14`: Bổ sung quy tắc băm mật khẩu bằng `bcryptjs` và cố định `role = "admin"` phía server cho `POST /api/admin/accounts` (PA#4 P02).
 - `2026-11-29`: Khởi tạo contract cho `08-admin.md` (Task T04) phục vụ quản lý tài khoản Admin và cấu hình hệ thống (G11), đồng bộ quy tắc tính lại `remindAt` với `09-notifications.md`.
