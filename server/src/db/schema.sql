@@ -171,6 +171,7 @@ CREATE TABLE IF NOT EXISTS bookings (
     CHECK (status IN ('Chờ cọc 30%', 'Đã đặt lịch', 'Hoàn thành', 'Đã hủy')),
   payment_status VARCHAR(30) NOT NULL DEFAULT 'Chờ cọc 30%'
     CHECK (payment_status IN ('Chờ cọc 30%', 'Đã cọc 30%', 'Đã thanh toán đủ')),
+  deposit_reserved BOOLEAN NOT NULL DEFAULT FALSE,
   hold_policy TEXT NOT NULL,
   final_link VARCHAR(500),
   cancel_reason VARCHAR(300),
@@ -189,6 +190,8 @@ CREATE TABLE IF NOT EXISTS bookings (
     )
   )
 );
+
+ALTER TABLE bookings ADD COLUMN IF NOT EXISTS deposit_reserved BOOLEAN NOT NULL DEFAULT FALSE;
 
 CREATE INDEX IF NOT EXISTS idx_bookings_customer ON bookings (customer_id);
 CREATE INDEX IF NOT EXISTS idx_bookings_status ON bookings (status);
@@ -228,9 +231,14 @@ CREATE TABLE IF NOT EXISTS payments (
   gateway_transaction_no VARCHAR(100),
   gateway_response_code VARCHAR(20),
   failure_reason VARCHAR(300),
+  expires_at TIMESTAMPTZ,
+  received_after_expiry BOOLEAN NOT NULL DEFAULT FALSE,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   paid_at TIMESTAMPTZ
 );
+
+ALTER TABLE payments ADD COLUMN IF NOT EXISTS expires_at TIMESTAMPTZ;
+ALTER TABLE payments ADD COLUMN IF NOT EXISTS received_after_expiry BOOLEAN NOT NULL DEFAULT FALSE;
 
 CREATE INDEX IF NOT EXISTS idx_payments_booking ON payments (booking_id);
 CREATE INDEX IF NOT EXISTS idx_payments_customer ON payments (customer_id);
