@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import adminRouter from './admin.js';
 import authRouter from './auth.js';
 import bookingsRouter from './bookings.js';
 import catalogueRouter from './catalogue.js';
@@ -14,6 +15,7 @@ apiRouter.get('/health', (_req, res) => {
   res.status(200).json({ ok: true });
 });
 
+apiRouter.use('/admin', adminRouter);
 apiRouter.use('/auth', authRouter);
 apiRouter.use('/bookings', bookingsRouter);
 apiRouter.use(catalogueRouter);
