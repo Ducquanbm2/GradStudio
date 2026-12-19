@@ -143,12 +143,14 @@ async function loadBusySlotsForDate(date, { excludeBookingId = null } = {}, db =
  * Returns studio staff and rooms with their occupied intervals on the given calendar date.
  */
 export async function getScheduleResources({ date }, db = pool) {
-  const [openingHours, staffRes, roomRes, { staffBusyMap, roomBusyMap }] = await Promise.all([
-    getOpeningHours(db),
-    db.query(`SELECT id, name, specialty FROM users WHERE role = 'staff' ORDER BY id ASC`),
-    db.query(`SELECT id, name FROM rooms WHERE is_active = TRUE ORDER BY id ASC`),
-    loadBusySlotsForDate(date, {}, db),
-  ]);
+  const openingHours = await getOpeningHours(db);
+  const staffRes = await db.query(
+    `SELECT id, name, specialty FROM users WHERE role = 'staff' ORDER BY id ASC`
+  );
+  const roomRes = await db.query(
+    `SELECT id, name FROM rooms WHERE is_active = TRUE ORDER BY id ASC`
+  );
+  const { staffBusyMap, roomBusyMap } = await loadBusySlotsForDate(date, {}, db);
 
   const sortedStaff = [...staffRes.rows].sort((a, b) => {
     const orderA = STAFF_DISPLAY_ORDER.get(a.id) ?? 99;
@@ -266,12 +268,15 @@ export async function checkScheduleClash(input, db = pool) {
   const hasMakeup = Boolean(makeupStaffId && makeupStart && makeupEnd);
 
   const staffIds = hasMakeup ? [makeupStaffId, photographerId] : [photographerId];
-  const [openingHours, staffRes, roomRes, { staffBusyMap, roomBusyMap }] = await Promise.all([
-    getOpeningHours(db),
-    db.query('SELECT id, name, specialty FROM users WHERE id = ANY($1::varchar[])', [staffIds]),
-    db.query('SELECT id, name FROM rooms WHERE id = $1 AND is_active = TRUE', [roomId]),
-    loadBusySlotsForDate(date, { excludeBookingId }, db),
+  const openingHours = await getOpeningHours(db);
+  const staffRes = await db.query(
+    'SELECT id, name, specialty FROM users WHERE id = ANY($1::varchar[])',
+    [staffIds]
+  );
+  const roomRes = await db.query('SELECT id, name FROM rooms WHERE id = $1 AND is_active = TRUE', [
+    roomId,
   ]);
+  const { staffBusyMap, roomBusyMap } = await loadBusySlotsForDate(date, { excludeBookingId }, db);
 
   const staffById = new Map(staffRes.rows.map((s) => [s.id, s]));
   const fieldErrors = {};
