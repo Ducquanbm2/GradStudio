@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import authRouter from './auth.js';
+import bookingsRouter from './bookings.js';
 import catalogueRouter from './catalogue.js';
 import chatRouter from './chat.js';
 import notificationsRouter from './notifications.js';
@@ -14,6 +15,7 @@ apiRouter.get('/health', (_req, res) => {
 });
 
 apiRouter.use('/auth', authRouter);
+apiRouter.use('/bookings', bookingsRouter);
 apiRouter.use(catalogueRouter);
 apiRouter.use('/conversations', chatRouter);
 apiRouter.use('/notifications', notificationsRouter);
