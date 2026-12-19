@@ -10,7 +10,11 @@ Quy ước chung, `Authorization: Bearer <token>` và error shape tuân theo [RE
 
 - **Phạm vi quyền:** Chỉ `admin` được gọi hai endpoint lịch tài nguyên và clash check. `customer`, `staff`, `superadmin` nhận `403 FORBIDDEN`.
 - **Giải thích bằng chữ (không chỉ bằng màu):** `POST /api/schedule/clash-check` luôn trả `summary` mô tả rõ ràng có trùng hay không, nếu trùng thì nhân sự/phòng nào bận khung giờ nào, và mảng `suggestedSlots` gợi ý khung giờ trống trong ngày.
-- **Chính sách giữ lịch (Quy tắc R1):** Chỉ booking ở trạng thái `Đã đặt lịch` (đã cọc 30%) hoặc block lịch cố định mới chiếm chỗ trong lịch tài nguyên và kích hoạt cảnh báo trùng lịch; booking mới ở trạng thái `Chờ cọc 30%` không giữ slot. Ngay cả khi `hasClash = false`, thông điệp nhắc rõ lịch chỉ được giữ chính thức sau khi khách thanh toán cọc 30% thành công.
+- **Chính sách giữ lịch (Quy tắc R1):** Chỉ booking ở trạng thái `Đã đặt lịch` (đã cọc 30%) hoặc block lịch cố định mới chiếm chỗ trong lịch tài nguyên và kích hoạt cảnh báo trùng lịch; booking mới ở trạng thái `Chờ cọc 30%` không giữ slot, và booking `Đã hủy` luôn nhả slot (không nằm trong `busySlots` và không gây trùng lịch — **PO #8 câu 3 & #7 câu 8**). Ngay cả khi `hasClash = false`, thông điệp nhắc rõ lịch chỉ được giữ chính thức sau khi khách thanh toán cọc 30% thành công.
+- **Khoảng thời gian & phạm vi kiểm tra (PO #4 câu 2, #7 câu 4, #8 câu 10):**
+  - Mọi khoảng bận dùng quy ước **nửa mở `[start, end)`**: lịch kết thúc lúc `14:00` không trùng với lịch bắt đầu lúc `14:00` (không có khoảng đệm).
+  - Kiểm tra khung giờ nằm trong `system_settings.openingHours` hiện tại (nếu vượt ngoài giờ mở cửa, `POST /api/schedule/clash-check` trả `hasClash: true` kèm `summary` giải thích bằng tiếng Việt và nêu rõ giờ mở cửa). **Không** từ chối ngày trong quá khứ (như `2026-10-24`).
+  - Chỉ kiểm trùng **nhân sự** (thợ make-up khi booking có make-up, thợ chụp) và **phòng studio**; **không** kiểm trùng số lượng trang phục (`Thuê trang phục`). Booking không có make-up bỏ qua bước kiểm trùng thợ make-up.
 - **Fixture ngày `2026-10-24` (cho `T06` & `PA#4`):**
   - `u-mai` (`Mai`, chuyên môn `Make-up`): bận `08:00–12:00` (`Lịch make-up nhóm sáng`). Rảnh từ `12:00` đến hết giờ mở cửa (`20:00`).
   - `u-tuan` (`Tuấn`, chuyên môn `Chụp ảnh`): rảnh cả ngày `08:00–20:00`.
@@ -151,7 +155,7 @@ Content-Type: application/json
 ## 2. `POST /api/schedule/clash-check`
 
 - **Roles được phép:** `admin`.
-- **Mô tả:** Kiểm tra xem khung giờ make-up, khung giờ chụp, nhân sự và phòng dự kiến có bị trùng lịch trong ngày hay không. Luôn trả về `200 OK` cho request hợp lệ với cờ `hasClash`, diễn giải `summary`, chi tiết `conflicts` và danh sách `suggestedSlots`.
+- **Mô tả:** Kiểm tra xem khung giờ make-up (nếu có), khung giờ chụp, nhân sự và phòng dự kiến có nằm trong giờ mở cửa (`system_settings.openingHours`, không chặn ngày quá khứ) và có bị trùng lịch theo khoảng nửa mở `[start, end)` hay không (không kiểm trùng trang phục). Luôn trả về `200 OK` cho request hợp lệ với cờ `hasClash`, diễn giải `summary`, chi tiết `conflicts` và danh sách `suggestedSlots`.
 
 ### Request Body
 
@@ -314,5 +318,6 @@ Content-Type: application/json
 
 ## Changes
 
+- `2026-12-19`: Đồng bộ quy tắc PO cho `04-schedule.md` (khoảng nửa mở `[start, end)`, kiểm tra giờ mở cửa từ `system_settings`, không chặn ngày quá khứ, không kiểm trùng trang phục và loại bỏ booking `Đã hủy` khỏi lịch bận) (Fix P02).
 - `2026-12-14`: Bổ sung quy tắc R1 (chỉ `Đã đặt lịch` mới giữ slot) và nhân sự `u-staff3` (`Hùng`) vào ví dụ `GET /api/schedule/resources` khớp seed PA#4 (Task P02).
 - `2026-11-29`: Khởi tạo contract cho `04-schedule.md` (Task T04) phục vụ kiểm tra trùng lịch nhân sự & phòng (G5, G10).
