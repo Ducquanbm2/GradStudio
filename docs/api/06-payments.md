@@ -4,7 +4,7 @@
 
 > **Cổng thanh toán Sandbox (PA#3 & PA#4 · Quy tắc R8):**
 > - Ở PA#3 mock, `POST /api/payments` trả về `checkoutUrl` trỏ tới `/test-payment/:id`.
-> - Ở PA#4 Express, backend tích hợp **VNPay Sandbox** (`VNP_TMN_CODE`, `VNP_HASH_SECRET`, `VNP_URL`, `VNP_RETURN_URL`): `POST /api/payments` trả về `checkoutUrl` có chữ ký `HMAC-SHA512`; màn kết quả gọi `POST /api/payments/:id/confirm` gửi toàn bộ `gatewayParams` (`vnp_*`) để server xác thực chữ ký bằng `crypto.timingSafeEqual`, kiểm tra `vnp_TxnRef` và `vnp_Amount === payment.amount * 100` (**R3**), rồi cập nhật trạng thái trong PostgreSQL transaction (**R4**).
+> - Ở PA#4 Express, backend tích hợp **VNPay Sandbox** (`VNP_TMN_CODE`, `VNP_HASH_SECRET`, `VNP_URL`, `VNP_RETURN_URL`): `POST /api/payments` khởi tạo phiên có thời hạn **15 phút** (`expiresAt`, khớp `vnp_ExpireDate`) và trả về `checkoutUrl` có chữ ký `HMAC-SHA512`; màn kết quả gọi `POST /api/payments/:id/confirm` gửi toàn bộ `gatewayParams` (`vnp_*`) để server xác thực chữ ký bằng `crypto.timingSafeEqual`, kiểm tra `vnp_TxnRef` và `vnp_Amount === payment.amount * 100` (**R3**), rồi cập nhật trạng thái trong PostgreSQL transaction (**R4**, idempotent theo **R8**).
 > - **Chạy độc lập sau `npm run seed`:** Mục 2 tự chạy bước tiên quyết chọn ảnh cho `GS-1023` và tạo `GS-1024` để toàn bộ file chạy độc lập không cần file khác. Mục 4 chỉ chạy các ví dụ từ chối (`400`/`401`/`403`/`404`) vì chữ ký `vnp_SecureHash` hợp lệ chỉ có từ cổng thanh toán hoặc khóa bí mật của server.
 
 ---
@@ -45,6 +45,8 @@ Content-Type: application/json
       "checkoutUrl": "/test-payment/PAY-1023-DEP",
       "redirectUrl": "/my-bookings?bookingId=GS-1023",
       "failureReason": null,
+      "expiresAt": null,
+      "receivedAfterExpiry": false,
       "createdAt": "…",
       "paidAt": "…"
     },
@@ -119,7 +121,7 @@ Content-Type: application/json
 ## 2. `POST /api/payments`
 
 - **Roles được phép:** `customer`.
-- **Mô tả:** Khởi tạo một phiên thanh toán cho cọc 30% (`deposit`) hoặc 70% còn lại (`remaining`). Số tiền `amount` được tính tự động ở phía server theo gói của booking (`GS-1024`: `540000` cho `deposit`, `1260000` cho `remaining`), client không tự gửi số tiền.
+- **Mô tả:** Khởi tạo một phiên thanh toán cho cọc 30% (`deposit`) hoặc 70% còn lại (`remaining`). Số tiền `amount` được tính tự động ở phía server theo gói của booking (`GS-1024`: `540000` cho `deposit`, `1260000` cho `remaining`), client không tự gửi số tiền. Mỗi phiên thanh toán mới có hạn **15 phút** được trả về ở trường `expiresAt` (ISO 8601), khớp chính xác với tham số `vnp_ExpireDate` trong `checkoutUrl` gửi sang VNPay Sandbox.
 
 ### Request Body
 
@@ -128,11 +130,45 @@ Content-Type: application/json
 | `bookingId` | `string` | Có | Mã booking hợp lệ, độ dài `1–20` ký tự |
 | `type` | `string` | Có | Một trong: `deposit`, `remaining` |
 
+### Các trường bổ sung trong `payment` Response
+
+| Trường | Kiểu | Mô tả |
+|---|---|---|
+| `expiresAt` | `string \| null` | Mốc hết hạn phiên thanh toán (ISO 8601, bằng `createdAt + 15 phút`, khớp `vnp_ExpireDate` khi tạo phiên mới; có thể là `null` ở bản ghi lịch sử từ seed). |
+| `receivedAfterExpiry` | `boolean` | Mặc định `false`; chuyển sang `true` nếu cổng xác nhận thành công nhưng server nhận kết quả sau thời điểm `expiresAt` (xem mục 4). |
+
 ### Quy tắc nghiệp vụ (`409 Conflict`)
 
-- `type = "deposit"` chỉ được phép khi booking đang ở trạng thái `Chờ cọc 30%`.
-- `type = "remaining"` (**R6**) chỉ được phép khi booking đang ở trạng thái `Đã đặt lịch`, `paymentStatus = "Đã cọc 30%"` **và** khách hàng đã chọn ít nhất 1 ảnh chỉnh sửa trong gallery (`selectedPhotoIds.length >= 1`).
+- **Chống tạo phiên trùng khi phiên cũ còn hạn:** Nếu cùng `bookingId` và cùng đợt (`deposit` hoặc `remaining`) đang có một phiên `status = "pending"` còn hạn (`expires_at > now`), server từ chối bằng `409 CONFLICT` và trong `error.message` **nêu rõ giờ hết hạn theo định dạng `HH:MM`** (ví dụ `14:15`). Khi phiên trước đã hết hạn (`now >= expires_at`) hoặc chuyển `failed`, khách hàng được phép tạo phiên mới ngay.
+- **`type = "deposit"`:** Chỉ được phép khi `booking.status = "Chờ cọc 30%"`, `booking.paymentStatus = "Chờ cọc 30%"` **và** `booking.depositReserved = false`. Nếu booking đã có `depositReserved = true` (đã ghi nhận tiền cọc giữ chỗ sau khi xảy ra trùng lịch lúc confirm R4, đang chờ Admin sắp xếp lại lịch) hoặc đã cọc/hủy/hoàn thành → trả `409 CONFLICT`.
+- **`type = "remaining"` (70% còn lại — Quy tắc R6):** Bắt buộc đồng thời các điều kiện sau, nếu thiếu bất kỳ điều kiện nào trả `409 CONFLICT`:
+  1. `booking.status = "Đã đặt lịch"` và `booking.paymentStatus = "Đã cọc 30%"`.
+  2. Công việc `Chụp ảnh` (`task_type = "shoot"`) của booking đã ở trạng thái `Hoàn thành`.
+  3. Khách hàng đã chọn ảnh chỉnh sửa trong gallery với số lượng hợp lệ: `1 <= selectedPhotoIds.length <= booking.editedPhotosLimit` (ít nhất `1` ảnh và không vượt giới hạn gói).
 - **Quy tắc R3:** Client tuyệt đối không tự gửi `amount` (nếu gửi trường thừa ngoài schema `bookingId`, `type` sẽ bị từ chối `400 VALIDATION_ERROR`).
+
+### Ví dụ lỗi chưa hoàn thành buổi chụp trước khi thanh toán 70% (`409 Conflict` — Quy tắc R6)
+
+```http
+POST /api/payments
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"bookingId": "GS-1021", "type": "remaining"}
+```
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json
+
+{
+  "error": {
+    "code": "CONFLICT",
+    "message": "…",
+    "fields": {}
+  }
+}
+```
 
 ### Ví dụ lỗi chưa chọn ảnh trước khi thanh toán 70% (`409 Conflict` — Quy tắc R6)
 
@@ -205,6 +241,8 @@ Content-Type: application/json
     "checkoutUrl": "…",
     "redirectUrl": "/bookings/GS-1023/gallery",
     "failureReason": null,
+    "expiresAt": "…",
+    "receivedAfterExpiry": false,
     "createdAt": "…",
     "paidAt": null
   }
@@ -317,8 +355,33 @@ Content-Type: application/json
     "checkoutUrl": "…",
     "redirectUrl": "/my-bookings?bookingId=GS-1024",
     "failureReason": null,
+    "expiresAt": "…",
+    "receivedAfterExpiry": false,
     "createdAt": "…",
     "paidAt": null
+  }
+}
+```
+
+### Ví dụ lỗi đang có phiên `pending` còn hạn cho cùng booking & đợt (`409 Conflict`)
+
+```http
+POST /api/payments
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"bookingId": "GS-1024", "type": "deposit"}
+```
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json
+
+{
+  "error": {
+    "code": "CONFLICT",
+    "message": "…",
+    "fields": {}
   }
 }
 ```
@@ -479,6 +542,8 @@ Content-Type: application/json
     "checkoutUrl": "…",
     "redirectUrl": "/my-bookings?bookingId=GS-1023",
     "failureReason": null,
+    "expiresAt": null,
+    "receivedAfterExpiry": false,
     "createdAt": "…",
     "paidAt": "…"
   },
@@ -487,6 +552,7 @@ Content-Type: application/json
     "packageName": "Gói Tốt nghiệp Premium",
     "status": "Đã đặt lịch",
     "paymentStatus": "Đã cọc 30%",
+    "depositReserved": false,
     "price": 1800000,
     "depositAmount": 540000,
     "remainingAmount": 1260000
@@ -540,13 +606,29 @@ Content-Type: application/json
 
 - **Roles được phép:** `customer` (chủ giao dịch).
 - **Mô tả (Quy tắc R3, R4, R8):** Xác nhận kết quả thanh toán trả về từ **VNPay Sandbox** (qua `gatewayParams` chứa chữ ký `vnp_SecureHash` thuật toán `HMAC-SHA512`).
-  - Server sắp xếp các tham số `vnp_*` (trừ `vnp_SecureHash`, `vnp_SecureHashType`), ký lại bằng `VNP_HASH_SECRET` và kiểm tra bằng `crypto.timingSafeEqual`. Sai hoặc thiếu chữ ký trả `400 INVALID_SIGNATURE`.
-  - Server đối chiếu `vnp_TxnRef` với giao dịch và `Number(vnp_Amount) === payment.amount * 100` (**R3**).
-  - Trong PostgreSQL transaction (**R4**), chỉ giao dịch đang `pending` mới được cập nhật; xác nhận lại giao dịch đã `succeeded`/`failed` (kể cả khi gửi song song) trả `409 CONFLICT`.
-  - Nếu `vnp_ResponseCode === "00"` và `vnp_TransactionStatus === "00"`: với `type = "deposit"`, server kiểm tra lại trùng lịch (**R1** / **R4**), chuyển booking sang `Đã đặt lịch` / `Đã cọc 30%`, ghi `schedule_blocks`, tạo `staff_jobs` và tạo reminder trong `notifications`; với `type = "remaining"`, chuyển `paymentStatus` thành `Đã thanh toán đủ`.
-  - Nếu mã trả về khác `"00"`: chuyển `payment.status = "failed"` kèm `failureReason` và giữ nguyên trạng thái booking trước đó.
-  - Thứ tự kiểm tra: token (`401`) → role (`403`) → cấu trúc `gatewayParams` tối thiểu (`400 VALIDATION_ERROR`) → tồn tại giao dịch (`404`) → quyền sở hữu `payment.customerId` (`403`) → xác thực chữ ký `vnp_SecureHash` (`400 INVALID_SIGNATURE`) → đối chiếu `vnp_TxnRef`/`vnp_Amount` & trạng thái `pending` (`409`).
-  - **Lưu ý kiểm thử hợp đồng:** Vì chữ ký `vnp_SecureHash` hợp lệ chỉ được sinh bởi cổng thanh toán/khóa bí mật, các block HTTP chạy tự động bên dưới kiểm chứng các tình huống từ chối (`400`/`401`/`403`/`404`); cấu trúc response `200 OK` được đặc tả trong block JSON tham chiếu bên dưới.
+  - **Xác thực chữ ký & số tiền (R3, R8):** Server sắp xếp các tham số `vnp_*` (trừ `vnp_SecureHash`, `vnp_SecureHashType`), ký lại bằng `VNP_HASH_SECRET` và kiểm tra bằng `crypto.timingSafeEqual`. Sai hoặc thiếu chữ ký trả `400 INVALID_SIGNATURE`. Tiếp theo đối chiếu `vnp_TxnRef` với giao dịch và `Number(vnp_Amount) === payment.amount * 100` (**R3**); nếu không khớp trả `409 CONFLICT` (hoặc `400`) và không thay đổi dữ liệu.
+  - **Xử lý nguyên tử trong PostgreSQL transaction (khóa bản ghi `FOR UPDATE`):**
+    1. **Cổng báo thành công (`vnp_ResponseCode === "00"` và `vnp_TransactionStatus === "00"`) và còn trong hạn (`expires_at IS NULL` hoặc `now <= expires_at`):**
+       - Với `type = "deposit"`: server kiểm tra lại trùng lịch tài nguyên (**R1** / **R4**).
+         - **Nếu slot còn trống:** cập nhật `payment.status = "succeeded"`, ghi `paidAt`/`gatewayTransactionNo`/`gatewayResponseCode`, chuyển booking sang `status = "Đã đặt lịch"`, `paymentStatus = "Đã cọc 30%"`, `depositReserved = false`, tạo `schedule_blocks`, tạo `staff_jobs` và tạo reminder trong `notifications` theo cấu hình `reminderHoursBefore` của Superadmin → trả `200 OK`.
+         - **Nếu trùng lịch lúc confirm cọc (R4):** vẫn commit ghi nhận đã thu tiền từ cổng để không mất tiền khách: cập nhật `payment.status = "succeeded"` (kèm `paidAt`, `gatewayTransactionNo`, `gatewayResponseCode`), `booking.status` **giữ nguyên `"Chờ cọc 30%"`**, `booking.paymentStatus = "Đã cọc 30%"`, `booking.depositReserved = true`, **không tạo** `schedule_blocks`/`staff_jobs`/`notifications` → trả `409 CONFLICT` đúng One Error Shape với `error.message` nêu rõ lý do trùng (nhân sự/phòng và khung giờ bị chiếm).
+       - Với `type = "remaining"`: cập nhật `payment.status = "succeeded"`, chuyển `booking.paymentStatus = "Đã thanh toán đủ"` → trả `200 OK`.
+    2. **Nhận kết quả sau hạn phiên (R8):** Xác minh chữ ký/tham số và kết quả thành công từ cổng (`vnp_ResponseCode === "00"` & `vnp_TransactionStatus === "00"`), nhưng thời điểm xác nhận đã vượt quá hạn phiên (`expires_at IS NOT NULL` và `now > expires_at`):
+       - Cập nhật `payment.status = "failed"`, `payment.receivedAfterExpiry = true`, lưu `gatewayTransactionNo`/`gatewayResponseCode`/`failureReason`.
+       - **Không đổi** trạng thái booking (`booking.status`, `booking.paymentStatus`, `booking.depositReserved` giữ nguyên) và **không tính** giao dịch này vào phần đã thanh toán; không tạo `schedule_blocks`/`staff_jobs`/`notifications`.
+       - Trả `409 CONFLICT` đúng One Error Shape kèm lý do phiên đã quá hạn.
+    3. **Hủy hoặc thất bại từ cổng thanh toán (`vnp_ResponseCode !== "00"` hoặc `vnp_TransactionStatus !== "00"`):**
+       - Cập nhật `payment.status = "failed"`, lưu `gatewayResponseCode`, `gatewayTransactionNo` (nếu có) và `failureReason`.
+       - **Không đổi** trạng thái booking (`booking.status`, `booking.paymentStatus`, `booking.depositReserved` giữ nguyên).
+       - Trả `200 OK` kèm `payment` (`status: "failed"`), `booking` hiện tại và `redirectUrl`. Khách hàng được phép gọi `POST /api/payments` tạo phiên mới ngay lập tức.
+    4. **Tính idempotent khi gửi lại kết quả VNPay hợp lệ (R8):**
+       - Khi gửi lại **cùng kết quả VNPay hợp lệ lần 2** (hoặc tải lại trang kết quả) trên giao dịch đã kết thúc (`succeeded`/`failed`):
+         - Nếu giao dịch đã hoàn tất bình thường (`payment.status = "succeeded"` và `booking.depositReserved = false` với cọc, hoặc `remaining` đã `succeeded`) → trả **`200 OK`** kèm trạng thái `payment`, `booking`, `redirectUrl` đã lưu; **không trả `500`**, **không nhân đôi** `schedule_blocks`, `staff_jobs` hay `notifications`.
+         - Nếu giao dịch đã ghi nhận kết quả lỗi nghiệp vụ trước đó (`payment.status = "succeeded"` & `booking.depositReserved = true` do trùng lịch R4; hoặc `payment.status = "failed"` & `payment.receivedAfterExpiry = true` do nhận sau hạn R8) → trả lại nhất quán `409 CONFLICT` (trạng thái đã lưu), không làm thay đổi dữ liệu hay tạo bản ghi trùng.
+         - Nếu giao dịch đã `failed` do hủy/thất bại từ cổng (`receivedAfterExpiry = false`) và gửi lại cùng mã thất bại đó → trả **`200 OK`** kèm trạng thái `failed` đã lưu, không đổi booking và không trả `500`.
+         - Nếu gửi lại một kết quả **khác** với kết quả đã lưu của giao dịch đã kết thúc (ví dụ giao dịch đã `failed` nhưng gửi lại mã thành công, hoặc khác `vnp_ResponseCode`/`vnp_TransactionNo`) → từ chối `409 CONFLICT`, không đổi dữ liệu.
+  - Thứ tự kiểm tra: token (`401`) → role (`403`) → cấu trúc `gatewayParams` tối thiểu (`400 VALIDATION_ERROR`) → tồn tại giao dịch (`404`) → quyền sở hữu `payment.customerId` (`403`) → xác thực chữ ký `vnp_SecureHash` (`400 INVALID_SIGNATURE`) → đối chiếu `vnp_TxnRef`/`vnp_Amount` (`409`) → xử lý idempotent / hết hạn / R4 / cập nhật trạng thái trong transaction.
+  - **Lưu ý kiểm thử hợp đồng:** Vì chữ ký `vnp_SecureHash` hợp lệ chỉ được sinh bởi cổng thanh toán/khóa bí mật, các block HTTP chạy tự động bên dưới kiểm chứng các tình huống từ chối (`400`/`401`/`403`/`404`); các cấu trúc response `200 OK` và `409 Conflict` cho từng nhánh xử lý sau khi xác thực chữ ký được đặc tả trong các block JSON tham chiếu bên dưới.
 
 ### Path Parameters
 
@@ -560,7 +642,7 @@ Content-Type: application/json
 |---|---|---|---|
 | `gatewayParams` | `object` | Có | Map tham số trả về từ VNPay Sandbox (`vnp_TxnRef`, `vnp_Amount`, `vnp_ResponseCode`, `vnp_TransactionStatus`, `vnp_SecureHash`, ...) |
 
-### Đặc tả Response thành công (`200 OK` — tham chiếu)
+### Đặc tả Response thành công / idempotent lần 2 (`200 OK` — tham chiếu)
 
 ```json
 {
@@ -575,15 +657,78 @@ Content-Type: application/json
     "checkoutUrl": "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html?...",
     "redirectUrl": "/my-bookings?bookingId=GS-1024",
     "failureReason": null,
+    "expiresAt": "2026-10-23T14:20:00+07:00",
+    "receivedAfterExpiry": false,
     "createdAt": "2026-10-23T14:05:00+07:00",
     "paidAt": "2026-10-23T14:06:00+07:00"
   },
   "booking": {
     "id": "GS-1024",
     "status": "Đã đặt lịch",
-    "paymentStatus": "Đã cọc 30%"
+    "paymentStatus": "Đã cọc 30%",
+    "depositReserved": false
   },
   "redirectUrl": "/my-bookings?bookingId=GS-1024"
+}
+```
+
+### Đặc tả Response khi hủy hoặc thất bại từ cổng (`200 OK` — tham chiếu)
+
+> Trạng thái lưu trong DB: `payment.status = "failed"`, `payment.receivedAfterExpiry = false`, `booking` giữ nguyên trạng thái trước đó; khách có thể gọi `POST /api/payments` tạo phiên mới ngay.
+
+```json
+{
+  "payment": {
+    "id": "PAY-1024-DEP",
+    "bookingId": "GS-1024",
+    "customerId": "u-linh",
+    "packageName": "Gói Tốt nghiệp Premium",
+    "type": "deposit",
+    "amount": 540000,
+    "status": "failed",
+    "checkoutUrl": "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html?...",
+    "redirectUrl": "/my-bookings?bookingId=GS-1024",
+    "failureReason": "Khách hàng hủy giao dịch trên cổng thanh toán VNPay (mã 24).",
+    "expiresAt": "2026-10-23T14:20:00+07:00",
+    "receivedAfterExpiry": false,
+    "createdAt": "2026-10-23T14:05:00+07:00",
+    "paidAt": null
+  },
+  "booking": {
+    "id": "GS-1024",
+    "status": "Chờ cọc 30%",
+    "paymentStatus": "Chờ cọc 30%",
+    "depositReserved": false
+  },
+  "redirectUrl": "/my-bookings?bookingId=GS-1024"
+}
+```
+
+### Đặc tả Response khi trùng lịch lúc confirm cọc (`409 Conflict` — Quy tắc R4, tham chiếu)
+
+> Trạng thái lưu trong DB: `payment.status = "succeeded"`, `booking.status = "Chờ cọc 30%"`, `booking.paymentStatus = "Đã cọc 30%"`, `booking.depositReserved = true` (không tạo `schedule_blocks`/`staff_jobs`/`notifications`).
+
+```json
+{
+  "error": {
+    "code": "CONFLICT",
+    "message": "Khung giờ đã bị booking khác đặt trước (Phòng B bận 14:00–16:00). Khoản cọc 30% đã được ghi nhận giữ chỗ; vui lòng liên hệ Admin để đổi lịch.",
+    "fields": {}
+  }
+}
+```
+
+### Đặc tả Response khi nhận kết quả sau hạn phiên (`409 Conflict` — Quy tắc R8, tham chiếu)
+
+> Trạng thái lưu trong DB: `payment.status = "failed"`, `payment.receivedAfterExpiry = true`; booking không đổi trạng thái và không tính giao dịch này vào phần đã trả.
+
+```json
+{
+  "error": {
+    "code": "CONFLICT",
+    "message": "Phiên thanh toán đã quá hạn (hết hạn lúc 14:20). Giao dịch nhận sau hạn không được tính vào lịch hẹn; vui lòng liên hệ studio để đối soát.",
+    "fields": {}
+  }
 }
 ```
 
@@ -756,5 +901,6 @@ Content-Type: application/json
 
 ## Changes
 
+- `2026-12-19`: Cập nhật Contract-First `06-payments.md` theo quyết định PO cho P04: bổ sung `expiresAt` (hạn phiên 15 phút khớp `vnp_ExpireDate`) và `receivedAfterExpiry` trên payment, `depositReserved` trên booking; bổ sung quy tắc `409` chống phiên `pending` còn hạn kèm giờ `HH:MM`, chặn tạo lại cọc khi `depositReserved = true`, và yêu cầu `Chụp ảnh` đã `Hoàn thành` + chọn `1..editedPhotosLimit` ảnh cho đợt `remaining` (70%); đặc tả rõ 4 nhánh `confirm` gồm trùng lịch R4 (`409`, `payment.status = "succeeded"`, `booking.depositReserved = true`), nhận sau hạn R8 (`409`, `payment.status = "failed"`, `receivedAfterExpiry = true`), idempotent lần 2 (`200`/trạng thái đã lưu, không nhân đôi job/reminder), và hủy/thất bại từ cổng (`payment.status = "failed"`, cho phép tạo phiên mới ngay) (Task P04).
 - `2026-12-14`: Cập nhật `06-payments.md` cho PA#4: VNPay Sandbox HMAC-SHA512 (`R8`), giao dịch nguyên tử (`R4`), chống tự truyền `amount` (`R3`), bắt buộc chọn ảnh trước 70% (`R6`), chạy độc lập sau `npm run seed`, `confirm` bằng `gatewayParams` với các ví dụ từ chối (`INVALID_SIGNATURE`, S4 `customer2`) (Task P02).
 - `2026-11-27`: Khởi tạo contract cho `06-payments.md` (Task T03).
