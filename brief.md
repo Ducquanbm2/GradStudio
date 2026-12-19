@@ -137,3 +137,7 @@ hãy lên kế hoạch chi tiết để review code rồi chạy thử này kia 
 
 nhớ commit sau khi xong mỗi task nhé
 
+## Prompt 13 — Nhắc quy tắc PR không tự merge
+
+sau này chỉ tạo PR để người khác duyệt chứ k tự merger nhé
+
