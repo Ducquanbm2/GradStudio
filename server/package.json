@@ -10,7 +10,7 @@
   "scripts": {
     "start": "node src/index.js",
     "seed": "node src/db/seed.js",
-    "test": "node --test test/**/*.test.js",
+    "test": "node --test --test-concurrency=1 test/**/*.test.js",
     "reminders": "node src/jobs/reminders.js"
   },
   "dependencies": {
