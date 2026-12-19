@@ -6,7 +6,7 @@ Các giới hạn upload dưới đây là quyết định khởi tạo T05; đ�
 
 ## 0. Quy tắc chung, schema và tiền đề ví dụ
 
-- `staff` chỉ xem/sửa job của chính mình, chỉ upload vào booking mình được phân công. `admin` xem/sửa mọi job và upload cho booking trong studio. `customer` và `superadmin` không được gọi ba API này.
+- `staff` chỉ xem/sửa job của chính mình, chỉ upload và xem tệp preview của booking mình được phân công. `admin` xem/sửa mọi job, upload và xem tệp preview cho booking trong studio. Trong bốn API của tài liệu này, `customer` chỉ được gọi mục 4 cho booking của chính mình (không được gọi mục 1–3); `superadmin` không được gọi bốn API này.
 - Mọi request cần `Authorization: Bearer <token>`. Không nhận staffId/customerId từ body để đổi người phụ trách hoặc vượt quyền.
 - ID là chuỗi ASCII khớp `[A-Za-z0-9-]{1,40}`. Ngày phải là ngày lịch hợp lệ dạng `YYYY-MM-DD`; giờ `HH:mm`, theo giờ Việt Nam; `start < end`.
 - Các response job có đủ các field sau, không có field nullable. Dữ liệu lịch/khách/địa điểm được lấy từ booking và assignment, không lấy từ input cập nhật status.
@@ -501,12 +501,12 @@ Content-Type: application/json
 
 | Field | Type | Bắt buộc | Giới hạn |
 |---|---|---|---|
-| `file` | multipart File | Có | Đúng một file; tên 1–100 ký tự, không có `/`, `\` hoặc ký tự điều khiển; extension không phân biệt hoa/thường `.jpg`, `.jpeg`, `.png` |
+| `file` | multipart File | Có | Đúng một tệp ảnh JPEG hoặc PNG thật (xác định từ **magic bytes**), dung lượng 1–5.242.880 byte (5 MiB) |
 
-- JPEG phải có MIME `image/jpeg`, PNG phải có MIME `image/png`; MIME phải khớp extension. Không chấp nhận SVG/GIF/PDF hoặc field file dạng text.
-- File có **1–5.242.880 byte**, tính cả hai đầu (5 MiB); giới hạn áp dụng byte của file, không tính multipart headers/boundary. File rỗng, thiếu file, nhiều file, field khác schema, tên/MIME/extension sai hoặc quá cỡ → 400; lỗi file luôn ở `error.fields.file`, field ngoài schema dùng chính tên field đó.
-- Client G8 kiểm tra loại/dung lượng trước khi gửi; server vẫn kiểm tra lại. Quy tắc tên file kiểm tra phía server. Không dùng tên file làm đường dẫn lưu trữ; ID/path ảnh do server cấp.
-- PA#4 (quy tắc **S5**): Express kiểm tra thêm **magic bytes** thật của tệp (`FF D8 FF` cho JPEG, `89 50 4E 47 0D 0A 1A 0A` cho PNG); từ chối `400 VALIDATION_ERROR` nếu nội dung giả mạo dù đúng extension và MIME. Tệp hợp lệ lưu vào `UPLOAD_DIR` (`config/env.js`) với tên sinh ngẫu nhiên phía server (không dùng tên gốc trên hệ thống tệp, không mở thư mục upload tĩnh công khai).
+- **Xác định loại tệp bằng magic bytes (PA#4 — S5):** Server xác định loại ảnh thật từ **magic bytes** (`FF D8 FF` cho JPEG → `image/jpeg`, `89 50 4E 47 0D 0A 1A 0A` cho PNG → `image/png`), không tin vào tên tệp hay `Content-Type` khai báo. Từ chối `400 VALIDATION_ERROR` (`error.fields.file`, không lưu gì lên đĩa) khi magic bytes không phải JPEG/PNG (ví dụ PDF `not-an-image.pdf`, SVG/GIF, tệp HTML đổi tên thành `photo.jpg` gửi với `image/jpeg`, hoặc `spoof.jpg`) hoặc khi `Content-Type` khai báo mâu thuẫn với magic bytes thật (ví dụ `wrong-type.png` gửi kèm `image/jpeg`). Không chấp nhận field `file` dạng text.
+- **Giới hạn dung lượng và lỗi validation:** File có **1–5.242.880 byte**, tính cả hai đầu (5 MiB); giới hạn áp dụng byte của file, không tính multipart headers/boundary. File rỗng, thiếu file, nhiều file, field ngoài schema, sai magic bytes/MIME hoặc quá cỡ (từ 5.242.881 byte trở lên) → `400 VALIDATION_ERROR` và không lưu gì lên đĩa; lỗi file luôn ở `error.fields.file`, field ngoài schema dùng chính tên field đó.
+- **Chống path traversal và tên lưu trữ (PA#4 — S5):** Khi một tệp JPEG/PNG thật (magic bytes hợp lệ) được gửi lên với tên gốc chứa đường dẫn hoặc phần mở rộng không phải ảnh như `../../index.js`, server **không được** dùng tên tệp từ client trên hệ thống tệp; thay vào đó server chuẩn hóa tên hiển thị `fileName` (1–100 ký tự, không chứa `/`, `\` hoặc ký tự điều khiển), lưu byte vật lý dưới tên UUID sinh phía server bên trong `UPLOAD_DIR` (`config/env.js`, nằm ngoài `server/src/`, không mở thư mục tĩnh công khai), trả `201 Created`, và phục vụ qua `GET /api/bookings/:id/previews/:previewId/file` với `Content-Type: image/jpeg` hoặc `image/png` (không bao giờ trả HTML).
+- Client G8 kiểm tra loại/dung lượng trước khi gửi; server vẫn kiểm tra đầy đủ các quy tắc trên cho mọi request trực tiếp. ID/path ảnh luôn do server cấp.
 
 ### Điều kiện nghiệp vụ và kết quả
 
@@ -519,7 +519,7 @@ Content-Type: application/json
 |---|---|---|
 | `preview.id` | `string` | ID ảnh do server cấp, 1–40 ký tự |
 | `preview.bookingId` | `string` | Chính ID booking trong path |
-| `preview.fileName` | `string` | Tên file gốc đã qua validation, 1–100 ký tự |
+| `preview.fileName` | `string` | Tên file hiển thị đã chuẩn hóa, 1–100 ký tự (không chứa `/`, `\` hoặc ký tự điều khiển) |
 | `preview.mimeType` | `string` | `image/jpeg` hoặc `image/png` |
 | `preview.size` | `integer` | 1–5.242.880 byte |
 | `preview.imageUrl` | `string` | URL ảnh cục bộ dùng được, do API trả, không CDN; 1–2048 ký tự |
@@ -889,7 +889,7 @@ Content-Type: application/json
 |---|---|
 | normal | Các ví dụ phía trên; khoảng 150 ms |
 | slow | Cùng schema/status/quyền như normal, chậm khoảng 2000 ms |
-| error | 500 cho cả ba endpoint, cùng error shape README; không thay đổi dữ liệu |
+| error | 500 cho cả bốn endpoint, cùng error shape README; không thay đổi dữ liệu |
 | empty | GET trả `{ "jobs": [] }`; các response object job/preview vẫn bình thường nếu request đủ điều kiện |
 
 500 dùng `error.code = INTERNAL_ERROR`, message tiếng Việt và `fields = {}`.
@@ -899,5 +899,6 @@ Tiền đề normal/PATCH/upload vẫn cần mock thật xác minh trong T06; pa
 
 ## Changes
 
+- `2026-12-18`: Làm rõ quy tắc S5 cho tệp JPEG/PNG thật có tên chứa đường dẫn/phần mở rộng lạ (ví dụ `../../index.js`) được chuẩn hóa `fileName`, lưu dưới tên UUID trong `UPLOAD_DIR` và phục vụ bằng `Content-Type` ảnh tương ứng; giữ nguyên từ chối `400` với tệp giả mạo magic bytes hoặc sai MIME (Task P08).
 - `2026-12-14`: Chuyển các ví dụ sang chạy độc lập trên database vừa `npm run seed` (`GS-1021` / `JOB-1021-SHOOT` và `GS-1023`), bổ sung kiểm thử S4 (`staff3`, `customer2`) và S5 (kiểm tra magic bytes `spoof.jpg` + endpoint bảo vệ `GET /api/bookings/:id/previews/:previewId/file`) cho PA#4 (Task P02).
 - `2026-11-28`: Khởi tạo contract T05 cho Staff và preview theo README T03; bổ sung schema job/preview, quyền assignment, chuyển trạng thái, giới hạn JPEG/PNG 5 MiB và ví dụ biên để T06/G8 cùng triển khai một quy ước.
