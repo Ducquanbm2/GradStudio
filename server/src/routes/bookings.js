@@ -5,8 +5,12 @@ import {
   BOOKING_STATUSES,
   createBookingFromConversation,
   getBookingDetail,
+  getBookingGallery,
   listBookings,
+  receiveBookingPhotos,
+  setBookingFinalLink,
   updateBooking,
+  updateGallerySelection,
 } from '../services/bookingService.js';
 import { badRequest } from '../utils/appError.js';
 import { clashCheckBodySchema, refineScheduleTimes } from './schedule.js';
@@ -198,6 +202,132 @@ bookingsRouter.patch(
     try {
       const booking = await updateBooking({ bookingId: req.params.id, ...req.body });
       return res.status(200).json({ booking });
+    } catch (err) {
+      return next(err);
+    }
+  }
+);
+
+const selectionSchema = {
+  ...bookingIdParamsSchema,
+  body: {
+    selectedPhotoIds: {
+      type: 'array',
+      required: true,
+      minItems: 1,
+      items: {
+        type: 'string',
+        minLength: 1,
+        maxLength: 40,
+        pattern: ID_PATTERN,
+      },
+      custom: (arr) => {
+        if (new Set(arr).size !== arr.length) {
+          return 'Danh sách ảnh chọn không được chứa mã ảnh trùng lặp.';
+        }
+        return null;
+      },
+      messages: {
+        required: 'Vui lòng chọn ít nhất 1 ảnh preview.',
+        type: 'Danh sách ảnh chọn phải là một mảng hợp lệ.',
+        minItems: 'Vui lòng chọn ít nhất 1 ảnh preview.',
+      },
+    },
+  },
+};
+
+const finalLinkSchema = {
+  ...bookingIdParamsSchema,
+  body: {
+    finalLink: {
+      type: 'url',
+      required: true,
+      minLength: 10,
+      maxLength: 500,
+      messages: {
+        required: 'Vui lòng nhập URL hợp lệ bắt đầu bằng https:// hoặc http://.',
+        type: 'Vui lòng nhập URL hợp lệ bắt đầu bằng https:// hoặc http://.',
+        format: 'Vui lòng nhập URL hợp lệ bắt đầu bằng https:// hoặc http://.',
+        minLength: 'Vui lòng nhập URL hợp lệ bắt đầu bằng https:// hoặc http://.',
+        maxLength: 'Đường dẫn ảnh tối đa 500 ký tự.',
+      },
+    },
+  },
+};
+
+bookingsRouter.get(
+  '/:id/gallery',
+  requireAuth,
+  requireRole('customer', 'staff', 'admin'),
+  validate(bookingIdParamsSchema, {
+    unknownFields: 'reject',
+    message: 'Mã booking không hợp lệ.',
+  }),
+  async (req, res, next) => {
+    try {
+      const gallery = await getBookingGallery({ user: req.user, bookingId: req.params.id });
+      return res.status(200).json(gallery);
+    } catch (err) {
+      return next(err);
+    }
+  }
+);
+
+bookingsRouter.put(
+  '/:id/gallery/selection',
+  requireAuth,
+  requireRole('customer'),
+  validate(selectionSchema, {
+    unknownFields: 'reject',
+    message: 'Danh sách ảnh chọn chưa hợp lệ.',
+  }),
+  async (req, res, next) => {
+    try {
+      const result = await updateGallerySelection({
+        user: req.user,
+        bookingId: req.params.id,
+        selectedPhotoIds: req.body.selectedPhotoIds,
+      });
+      return res.status(200).json(result);
+    } catch (err) {
+      return next(err);
+    }
+  }
+);
+
+bookingsRouter.patch(
+  '/:id/final-link',
+  requireAuth,
+  requireRole('admin'),
+  validate(finalLinkSchema, {
+    unknownFields: 'reject',
+    message: 'Đường dẫn ảnh hoàn chỉnh không hợp lệ.',
+  }),
+  async (req, res, next) => {
+    try {
+      const result = await setBookingFinalLink({
+        bookingId: req.params.id,
+        finalLink: req.body.finalLink,
+      });
+      return res.status(200).json(result);
+    } catch (err) {
+      return next(err);
+    }
+  }
+);
+
+bookingsRouter.post(
+  '/:id/receive',
+  requireAuth,
+  requireRole('customer'),
+  validate(bookingIdParamsSchema, {
+    unknownFields: 'reject',
+    message: 'Mã booking không hợp lệ.',
+  }),
+  async (req, res, next) => {
+    try {
+      const result = await receiveBookingPhotos({ user: req.user, bookingId: req.params.id });
+      return res.status(200).json(result);
     } catch (err) {
       return next(err);
     }

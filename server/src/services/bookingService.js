@@ -1,5 +1,5 @@
 import { pool, withTransaction } from '../db/pool.js';
-import { conflict, forbidden, notFound } from '../utils/appError.js';
+import { badRequest, conflict, forbidden, notFound } from '../utils/appError.js';
 import { checkScheduleClash } from './scheduleService.js';
 
 const VN_OFFSET_MS = 7 * 60 * 60 * 1000;
@@ -671,10 +671,249 @@ export async function updateBooking({
   });
 }
 
+/**
+ * Returns gallery previews, selected photo IDs, finalLink, and canReceive flag (S4).
+ */
+export async function getBookingGallery({ user, bookingId }) {
+  const { rows: bookingRows } = await pool.query(
+    `SELECT id, customer_id, status, payment_status, edited_photos_limit, final_link
+     FROM bookings WHERE id = $1`,
+    [bookingId]
+  );
+  if (bookingRows.length === 0) {
+    throw notFound(`Không tìm thấy gallery cho booking ${bookingId}.`);
+  }
+  const booking = bookingRows[0];
+
+  if (user.role === 'customer' && booking.customer_id !== user.id) {
+    throw forbidden('Bạn không có quyền xem gallery của booking khách hàng khác.');
+  }
+  if (user.role === 'staff') {
+    const assigned = await isStaffAssignedToBooking(pool, bookingId, user.id);
+    if (!assigned) {
+      throw forbidden('Bạn không được phân công vào booking này.');
+    }
+  }
+
+  const [{ rows: previewRows }, { rows: selectionRows }] = await Promise.all([
+    pool.query(
+      `SELECT id, booking_id, file_name, mime_type, file_size, image_url, uploaded_by, uploaded_at
+       FROM booking_previews
+       WHERE booking_id = $1
+       ORDER BY uploaded_at ASC, id ASC`,
+      [bookingId]
+    ),
+    pool.query(
+      `SELECT preview_id
+       FROM booking_photo_selections
+       WHERE booking_id = $1
+       ORDER BY selected_at ASC, preview_id ASC`,
+      [bookingId]
+    ),
+  ]);
+
+  const canReceive =
+    booking.status === 'Đã đặt lịch' &&
+    booking.payment_status === 'Đã thanh toán đủ' &&
+    Boolean(booking.final_link);
+
+  return {
+    bookingId: booking.id,
+    status: booking.status,
+    paymentStatus: booking.payment_status,
+    editedPhotosLimit: Number(booking.edited_photos_limit),
+    previews: previewRows.map((p) => ({
+      id: p.id,
+      bookingId: p.booking_id,
+      fileName: p.file_name,
+      mimeType: p.mime_type,
+      size: Number(p.file_size),
+      imageUrl: p.image_url,
+      uploadedBy: p.uploaded_by,
+      uploadedAt: formatVietnamIso(p.uploaded_at),
+    })),
+    selectedPhotoIds: selectionRows.map((s) => s.preview_id),
+    finalLink: booking.final_link ?? null,
+    canReceive,
+  };
+}
+
+/**
+ * Replaces the booking's selected preview photos (R5 & PO #8 Q9 lock after 70% payment).
+ */
+export async function updateGallerySelection({ user, bookingId, selectedPhotoIds }) {
+  return withTransaction(async (client) => {
+    const { rows: bookingRows } = await client.query(
+      `SELECT id, customer_id, status, payment_status, edited_photos_limit
+       FROM bookings
+       WHERE id = $1
+       FOR UPDATE`,
+      [bookingId]
+    );
+    if (bookingRows.length === 0) {
+      throw notFound(`Không tìm thấy booking ${bookingId}.`);
+    }
+    const booking = bookingRows[0];
+
+    if (booking.customer_id !== user.id) {
+      throw forbidden('Bạn không có quyền chọn ảnh trên booking của khách hàng khác.');
+    }
+
+    if (
+      booking.status === 'Hoàn thành' ||
+      booking.status === 'Đã hủy' ||
+      booking.payment_status === 'Đã thanh toán đủ'
+    ) {
+      throw conflict(
+        'Danh sách ảnh chỉnh sửa đã được khóa sau khi thanh toán đủ 70% hoặc kết thúc booking.'
+      );
+    }
+
+    const limit = Number(booking.edited_photos_limit);
+    if (selectedPhotoIds.length > limit) {
+      throw conflict(
+        `Số ảnh đã chọn (${selectedPhotoIds.length}) vượt quá giới hạn tối đa ${limit} ảnh của gói.`
+      );
+    }
+
+    const { rows: previewRows } = await client.query(
+      `SELECT id FROM booking_previews WHERE booking_id = $1 AND id = ANY($2::varchar[])`,
+      [bookingId, selectedPhotoIds]
+    );
+    if (previewRows.length !== selectedPhotoIds.length) {
+      throw badRequest('Danh sách ảnh chọn chưa hợp lệ.', {
+        selectedPhotoIds: 'Một hoặc nhiều mã ảnh không thuộc gallery của booking này.',
+      });
+    }
+
+    await client.query('DELETE FROM booking_photo_selections WHERE booking_id = $1', [bookingId]);
+    for (const previewId of selectedPhotoIds) {
+      await client.query(
+        `INSERT INTO booking_photo_selections (booking_id, preview_id, selected_at)
+         VALUES ($1, $2, NOW())`,
+        [bookingId, previewId]
+      );
+    }
+
+    return {
+      bookingId: booking.id,
+      editedPhotosLimit: limit,
+      selectedPhotoIds,
+      selectedCount: selectedPhotoIds.length,
+    };
+  });
+}
+
+/**
+ * Admin attaches final delivery link only after full payment (PO #7 Q11).
+ */
+export async function setBookingFinalLink({ bookingId, finalLink }) {
+  return withTransaction(async (client) => {
+    const { rows: bookingRows } = await client.query(
+      `SELECT id, status, payment_status FROM bookings WHERE id = $1 FOR UPDATE`,
+      [bookingId]
+    );
+    if (bookingRows.length === 0) {
+      throw notFound(`Không tìm thấy booking ${bookingId}.`);
+    }
+    const booking = bookingRows[0];
+
+    if (booking.status !== 'Đã đặt lịch' || booking.payment_status !== 'Đã thanh toán đủ') {
+      throw conflict(
+        'Chỉ được gắn link ảnh hoàn chỉnh khi booking đang Đã đặt lịch và đã thanh toán đủ 100%.'
+      );
+    }
+
+    const now = new Date().toISOString();
+    const { rows } = await client.query(
+      `UPDATE bookings
+       SET final_link = $2, updated_at = $3
+       WHERE id = $1
+       RETURNING id, status, payment_status, final_link, updated_at`,
+      [bookingId, finalLink, now]
+    );
+
+    return {
+      booking: {
+        id: rows[0].id,
+        status: rows[0].status,
+        paymentStatus: rows[0].payment_status,
+        finalLink: rows[0].final_link,
+        updatedAt: formatVietnamIso(rows[0].updated_at),
+      },
+    };
+  });
+}
+
+/**
+ * Customer marks photos received (R6) and auto-completes linked conversation (PO #8 Q4).
+ */
+export async function receiveBookingPhotos({ user, bookingId }) {
+  return withTransaction(async (client) => {
+    const { rows: bookingRows } = await client.query(
+      `SELECT id, customer_id, conversation_id, status, payment_status, final_link
+       FROM bookings
+       WHERE id = $1
+       FOR UPDATE`,
+      [bookingId]
+    );
+    if (bookingRows.length === 0) {
+      throw notFound(`Không tìm thấy booking ${bookingId}.`);
+    }
+    const booking = bookingRows[0];
+
+    if (booking.customer_id !== user.id) {
+      throw forbidden('Chỉ khách hàng sở hữu booking mới được xác nhận nhận ảnh.');
+    }
+
+    if (
+      booking.status !== 'Đã đặt lịch' ||
+      booking.payment_status !== 'Đã thanh toán đủ' ||
+      !booking.final_link
+    ) {
+      throw conflict(
+        `Booking ${bookingId} cần thanh toán đủ 70% còn lại và có link ảnh hoàn chỉnh trước khi nhận ảnh.`
+      );
+    }
+
+    const now = new Date().toISOString();
+    const { rows } = await client.query(
+      `UPDATE bookings
+       SET status = 'Hoàn thành', updated_at = $2
+       WHERE id = $1
+       RETURNING id, status, payment_status, final_link, updated_at`,
+      [bookingId, now]
+    );
+
+    if (booking.conversation_id) {
+      await client.query(
+        `UPDATE conversations
+         SET status = 'Hoàn thành', updated_at = $2
+         WHERE id = $1`,
+        [booking.conversation_id, now]
+      );
+    }
+
+    return {
+      booking: {
+        id: rows[0].id,
+        status: rows[0].status,
+        paymentStatus: rows[0].payment_status,
+        finalLink: rows[0].final_link,
+        updatedAt: formatVietnamIso(rows[0].updated_at),
+      },
+    };
+  });
+}
+
 export default {
   BOOKING_STATUSES,
   listBookings,
   createBookingFromConversation,
   getBookingDetail,
   updateBooking,
+  getBookingGallery,
+  updateGallerySelection,
+  setBookingFinalLink,
+  receiveBookingPhotos,
 };
