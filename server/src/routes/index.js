@@ -3,6 +3,7 @@ import authRouter from './auth.js';
 import catalogueRouter from './catalogue.js';
 import notificationsRouter from './notifications.js';
 import paymentsRouter from './payments.js';
+import scheduleRouter from './schedule.js';
 import staffRouter from './staff.js';
 
 const apiRouter = Router();
@@ -15,6 +16,7 @@ apiRouter.use('/auth', authRouter);
 apiRouter.use(catalogueRouter);
 apiRouter.use('/notifications', notificationsRouter);
 apiRouter.use(paymentsRouter);
+apiRouter.use('/schedule', scheduleRouter);
 apiRouter.use(staffRouter);
 
 export default apiRouter;
