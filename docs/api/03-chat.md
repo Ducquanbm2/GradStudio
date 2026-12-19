@@ -12,11 +12,16 @@ Quy ước chung, `Authorization: Bearer <token>`, tên trạng thái và error 
 - **Trạng thái hội thoại (`status`):** `Chưa trả lời`, `Đang tư vấn`, `Đã chốt lịch`, `Hoàn thành`.
 - **Trạng thái đề xuất (`proposal.status`):** `pending` (chờ khách phản hồi), `accepted` (khách đã đồng ý), `rejected` (khách từ chối).
 - **Chính sách giữ lịch:** Đồng ý đề xuất trong chat chuyển hội thoại sang `Đã chốt lịch` để Admin mở khóa nút **Tạo booking**, **không** giữ slot trước khi thanh toán cọc 30% thành công.
+- **Quy tắc vòng đời & đa hội thoại (PO #3 câu 3, PO #7 câu 2 & câu 5, PO #8 câu 4):**
+  - Mỗi khách chỉ có tối đa một hội thoại đang mở chưa gắn booking (`status !== "Hoàn thành"` và `bookingId === null`). Khi khách gửi `POST /api/conversations` trong lúc đã có hội thoại chưa có booking, hệ thống nối yêu cầu/tin nhắn vào hội thoại đó (`200 OK`) thay vì tạo hội thoại trùng; nếu chưa có thì mở hội thoại mới (`201 Created`).
+  - Khi hội thoại đang `Đã chốt lịch` (chưa tạo booking) mà khách gửi yêu cầu đặt lịch mới đổi ngày/giờ/gói (hoặc thêm `make-up` cần phân công người), đề xuất đã đồng ý hết hiệu lực ngay và hội thoại quay về `Đang tư vấn`. Nếu khách chỉ thêm dịch vụ không cần kiểm trùng người/phòng (như `Thuê trang phục`), hội thoại vẫn giữ `Đã chốt lịch`.
+  - Hội thoại tự chuyển sang `Hoàn thành` khi booking gắn với hội thoại hoàn tất qua `POST /api/bookings/:id/receive` (Admin không tự đặt tay). Nếu booking bị hủy (`Đã hủy`), hội thoại giữ nguyên `Đã chốt lịch`.
 - **Fixture ban đầu (cho `T06`):**
   - `CONV-1024`: hội thoại của `Linh` (`u-linh`), `status = "Chưa trả lời"`, yêu cầu `Gói Tốt nghiệp Premium` (`pkg-grad-premium`) ngày `2026-10-24` lúc `09:00`, kèm extra `ext-makeup`, `proposal = null`, `bookingId = null`.
   - `CONV-1023`: hội thoại trước đó của `Linh` (`u-linh`), `status = "Hoàn thành"`, `bookingId = "GS-1023"`.
+  - `CONV-2001`: hội thoại trước đó của `Khánh` (`u-customer2`), `status = "Hoàn thành"`, `bookingId = "GS-2001"`.
   - `CONV-KHONG-TON-TAI`: ID không tồn tại.
-- **Thứ tự chạy ví dụ (độc lập sau `npm run seed`):** Các ví dụ mục 1 → 6 chạy tuần tự độc lập trên mock mới khởi động hoặc database vừa chạy `npm run seed`. Mục 2 tạo hội thoại mới `CONV-1025` (giữ nguyên `CONV-1024` chưa có booking); mục 4–6 đưa `CONV-1024` qua chuỗi `Chưa trả lời` → `Đang tư vấn` → đề xuất `13:00–14:00` (Mai) & `14:00–16:00` (Tuấn, `Phòng B`) → `Đã chốt lịch`.
+- **Thứ tự chạy ví dụ (độc lập sau `npm run seed`):** Các ví dụ mục 1 → 6 chạy tuần tự độc lập trên database vừa chạy `npm run seed`. Mục 2 dùng `customer2` (vì `CONV-2001` đã `Hoàn thành`) để tạo hội thoại mới `CONV-1025` (giữ nguyên `CONV-1024` chưa có booking của `Linh`); mục 4–6 đưa `CONV-1024` qua chuỗi `Chưa trả lời` → `Đang tư vấn` → đề xuất `13:00–14:00` (Mai) & `14:00–16:00` (Tuấn, `Phòng B`) → `Đã chốt lịch`.
 - **Kiểm tra ranh giới sở hữu (S4):** Tài khoản `customer2` (`Khánh`, `u-customer2`) không được phép xem/gửi tin nhắn hay phản hồi đề xuất trên hội thoại của `Linh` (`CONV-1024`).
 
 ### Schema Conversation
@@ -215,7 +220,8 @@ Content-Type: application/json
 ## 2. `POST /api/conversations`
 
 - **Roles được phép:** `customer`.
-- **Mô tả:** Khách hàng tạo hội thoại mới kèm Booking Request (gói chụp, ngày giờ mong muốn, dịch vụ bổ sung và tin nhắn mở đầu). Hội thoại mới có `status = "Chưa trả lời"`.
+- **Mô tả:** Khách hàng gửi Booking Request (gói chụp, ngày giờ mong muốn, dịch vụ bổ sung và tin nhắn mở đầu). Giờ mong muốn (`preferredDate`/`preferredTime`) chỉ là nhu cầu ban đầu, **không** bị chặn bởi giờ mở cửa hay ngày quá khứ (**PO #7 câu 4**).
+  - **Định tuyến đa hội thoại (PO #7 câu 5 & #7 tiếp câu 2):** Nếu khách chưa có hội thoại mở chưa gắn booking (`status !== "Hoàn thành"` và `bookingId === null`), tạo hội thoại mới ở `status = "Chưa trả lời"` và trả `201 Created`. Nếu đã có (ưu tiên tin nhắn mới nhất), nối yêu cầu/tin nhắn vào hội thoại đó và trả `200 OK`; riêng khi hội thoại đang `Đã chốt lịch` (chưa tạo booking) mà yêu cầu đổi ngày/giờ/gói (hoặc thêm `make-up`), đề xuất đã đồng ý hết hiệu lực ngay và trạng thái quay về `Đang tư vấn` (**PO #3 câu 3**), còn chỉ thêm `Thuê trang phục` thì vẫn giữ `Đã chốt lịch`.
 
 ### Request Body
 
@@ -227,11 +233,11 @@ Content-Type: application/json
 | `extraIds` | `string[]` | Không | Mảng ID extras hợp lệ (mặc định `[]`) |
 | `message` | `string` | Có | Tin nhắn mở đầu, độ dài `5–1000` ký tự sau khi trim |
 
-### Ví dụ thành công (`201 Created`)
+### Ví dụ thành công (`201 Created` — `customer2` chưa có hội thoại mở chưa gắn booking)
 
 ```http
 POST /api/conversations
-Authorization: Bearer {{token:linh}}
+Authorization: Bearer {{token:customer2}}
 Content-Type: application/json
 
 {
@@ -250,8 +256,8 @@ Content-Type: application/json
 {
   "conversation": {
     "id": "CONV-1025",
-    "customerId": "u-linh",
-    "customerName": "Linh",
+    "customerId": "u-customer2",
+    "customerName": "Khánh",
     "packageId": "pkg-grad-premium",
     "packageName": "Gói Tốt nghiệp Premium",
     "extraIds": ["ext-makeup"],
@@ -267,8 +273,8 @@ Content-Type: application/json
     {
       "id": "…",
       "conversationId": "CONV-1025",
-      "senderId": "u-linh",
-      "senderName": "Linh",
+      "senderId": "u-customer2",
+      "senderName": "Khánh",
       "senderRole": "customer",
       "content": "Mình muốn hỏi thêm lịch chụp tốt nghiệp dự phòng chiều 25/10 lúc 14:00.",
       "createdAt": "…"
@@ -513,7 +519,10 @@ Content-Type: application/json
 ## 5. `POST /api/conversations/:id/proposal`
 
 - **Roles được phép:** `admin`.
-- **Mô tả:** Admin gửi khung giờ đề xuất vào hội thoại sau khi kiểm tra trùng lịch. Server kiểm tra lại trùng lịch tài nguyên; nếu trùng trả `409 CONFLICT`. Đề xuất mới có `proposal.status = "pending"`, hội thoại ở `Đang tư vấn` và tự động thêm một tin nhắn hệ thống/tư vấn mô tả khung giờ đề xuất vào hội thoại.
+- **Mô tả:** Admin gửi khung giờ đề xuất vào hội thoại sau khi kiểm tra trùng lịch.
+  - Server kiểm tra lại giờ mở cửa hiện tại trong `system_settings.openingHours` (**PO #7 câu 4**, ngoài giờ trả `409 CONFLICT` nêu rõ khung giờ mở cửa bằng tiếng Việt; **không** chặn ngày quá khứ như `2026-10-24`) và kiểm tra trùng lịch nhân sự/phòng (**R1**, nếu trùng trả `409 SCHEDULE_CLASH`).
+  - **Thay thế đề xuất & khóa khi đã có booking (PO #7 câu 5 & #7 tiếp câu 3):** Nếu hội thoại đã có `bookingId !== null`, từ chối `409 CONFLICT` (phải đổi lịch qua `PATCH /api/bookings/:id`). Khi chưa có booking, gửi đề xuất mới sẽ **vô hiệu hóa đề xuất cũ** (kể cả đề xuất cũ từng `accepted`), chuyển hội thoại về `Đang tư vấn` và khóa tạo booking cho đến khi khách đồng ý đề xuất mới nhất; chỉ đề xuất mới nhất ở trạng thái `pending` mới phản hồi được.
+  - Đề xuất mới có `proposal.status = "pending"`, hội thoại ở `Đang tư vấn` và tự động thêm một tin nhắn hệ thống/tư vấn mô tả khung giờ đề xuất vào hội thoại.
 
 ### Request Body
 
@@ -778,5 +787,6 @@ Content-Type: application/json
 
 ## Changes
 
+- `2026-12-19`: Đồng bộ quy tắc PO cho `03-chat.md` (nối hội thoại chưa có booking, đổi `201 Created` sang `customer2`, thay thế đề xuất mới/hủy hiệu lực đề xuất cũ, kiểm tra giờ mở cửa khi đề xuất và vòng đời tự động sang `Hoàn thành`) (Fix P02).
 - `2026-12-14`: Ghi rõ chạy độc lập trên database vừa `npm run seed` và bổ sung kiểm thử S4 `403 Forbidden` cho `customer2` truy cập `CONV-1024` (PA#4 P02).
 - `2026-11-29`: Khởi tạo contract cho `03-chat.md` (Task T04) phục vụ luồng G3, G4, G6 và nối chuỗi dữ kiện `CONV-1024` sang `05-bookings.md`.
