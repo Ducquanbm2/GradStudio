@@ -2,6 +2,7 @@ import { Router } from 'express';
 import authRouter from './auth.js';
 import catalogueRouter from './catalogue.js';
 import notificationsRouter from './notifications.js';
+import staffRouter from './staff.js';
 
 const apiRouter = Router();
 
@@ -12,5 +13,6 @@ apiRouter.get('/health', (_req, res) => {
 apiRouter.use('/auth', authRouter);
 apiRouter.use(catalogueRouter);
 apiRouter.use('/notifications', notificationsRouter);
+apiRouter.use(staffRouter);
 
 export default apiRouter;
