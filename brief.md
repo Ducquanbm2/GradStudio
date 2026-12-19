@@ -137,3 +137,115 @@ hãy lên kế hoạch chi tiết để review code rồi chạy thử này kia 
 
 nhớ commit sau khi xong mỗi task nhé
 
+## Prompt 13 — Cập nhật Contract-First (`06-payments.md`) và Schema (`schema.sql`) cho P04
+
+Đọc `docs/api/06-payments.md`, `server/src/db/schema.sql`, `server/src/db/seed.js` và `contract-check.mjs` (nếu có).
+
+Nhiệm vụ duy nhất ở bước này: cập nhật Contract-First (`docs/api/06-payments.md`) và Schema (`server/src/db/schema.sql`) theo các quyết định của Product Owner cho P04.
+KHÔNG sửa `server/src/db/seed.js`, KHÔNG viết file test, KHÔNG viết code route/service ở bước này.
+
+1. Cập nhật `server/src/db/schema.sql`:
+   - Trong bảng `payments`: giữ nguyên các cột hiện có (`gateway_txn_ref`, `gateway_transaction_no`, `gateway_response_code`, `status`, `created_at`, `paid_at`), chỉ bổ sung thêm:
+     + `expires_at TIMESTAMPTZ` (cho phép NULL để không phá `seed.js`)
+     + `received_after_expiry BOOLEAN NOT NULL DEFAULT FALSE`
+   - Trong bảng `bookings`: bổ sung thêm:
+     + `deposit_reserved BOOLEAN NOT NULL DEFAULT FALSE`
+
+2. Cập nhật `docs/api/06-payments.md` (và thêm 1 dòng tóm tắt thay đổi kèm ngày dưới mục `## Changes`):
+   - Giữ tương thích ngược với toàn bộ ví dụ hiện có và `contract-check.mjs`.
+   - Mục `POST /api/payments`:
+     + Bổ sung trường `expiresAt` (hạn phiên 15 phút, khớp `vnp_ExpireDate`) trong response tạo phiên.
+     + Bổ sung quy tắc trả `409` nếu cùng booking & cùng đợt (`deposit` hoặc `remaining`) đang có phiên `pending` còn hạn (`expires_at > now`), message nêu rõ giờ hết hạn (`HH:MM`); hoặc booking đã có `depositReserved = true` mà gọi tạo phiên `deposit` lại.
+     + Bổ sung điều kiện `409` cho `remaining` (70%): ngoài `Đã đặt lịch` và đã chọn ảnh, bắt buộc việc `Chụp ảnh` đã `Hoàn thành` và số ảnh chọn >= 1 (<= giới hạn gói).
+   - Mục `POST /api/payments/:id/confirm`:
+     + Đặc tả rõ trường hợp **trùng lịch lúc confirm cọc (R4)**: trả `409` đúng error shape kèm lý do trùng; `payment.status = 'succeeded'`, `booking.status` giữ `'Chờ cọc 30%'`, `booking.paymentStatus = 'Đã cọc 30%'`, `booking.depositReserved = true`.
+     + Đặc tả rõ trường hợp **nhận sau hạn (R8)**: xác minh thành công từ cổng nhưng `now > expires_at` -> trả `409` đúng error shape, `payment.status = 'failed'`, `payment.receivedAfterExpiry = true`, booking không đổi trạng thái và không tính vào phần đã trả.
+     + Đặc tả rõ trường hợp **idempotent (R8)**: gửi lại cùng kết quả VNPay hợp lệ lần 2 trả `200` (hoặc trạng thái đã lưu, không `500`, không nhân đôi job/reminder).
+     + Đặc tả rõ trường hợp **hủy/thất bại từ cổng**: `payment.status = 'failed'`, không đổi trạng thái booking, cho phép tạo phiên mới ngay.
+
+Sau khi sửa, chạy thử `cd server && npm run seed && npm run seed` để xác nhận `seed.js` vẫn chạy idempotent không lỗi trên schema mới.
+
+## Prompt 14 — P04 (TDD RED): Viết bộ test tích hợp `server/test/payments-r3-r4-r6-r8.test.js`
+
+Đọc kỹ AGENTS.md, docs/api/README.md, docs/api/06-payments.md, cùng server/package.json, server/.env.example, server/src/config/env.js, server/src/db/schema.sql, server/src/db/seed.js và server/src/app.js. Chú ý dùng đúng endpoint POST /api/payments và POST /api/payments/:id/confirm trong docs/api/06-payments.md, và đúng tên cột DB gateway_txn_ref, gateway_transaction_no, gateway_response_code, expires_at, received_after_expiry, bookings.deposit_reserved trong server/src/db/schema.sql.
+
+Nhiệm vụ duy nhất ở bước này: chỉ viết file `server/test/payments-r3-r4-r6-r8.test.js` (TDD bước RED).
+KHÔNG viết code triển khai trong `server/src/`, KHÔNG sửa `docs/api/`, KHÔNG sửa `seed.js`, KHÔNG cài thêm package có install script. Nếu `06-payments.md` có điểm mâu thuẫn với `schema.sql`, dừng lại và báo tôi.
+
+Yêu cầu cho `server/test/payments-r3-r4-r6-r8.test.js`:
+1. Chạy hoàn toàn offline 100% qua `npm test` trên DB trắng (`DATABASE_URL`), tự khởi tạo schema/seed và tạo các trạng thái booking cần thiết trực tiếp trong test (KHÔNG gọi mạng ra VNPay thật; tự ký chữ ký HMAC-SHA512 hợp lệ bằng `process.env.VNP_HASH_SECRET` hoặc fallback test-only trong file test để giả lập tham số Return URL của VNPay).
+2. Đặt tên các test bắt đầu đúng bằng mã `R3`, `R4`, `R6`, `R8` (và kèm case `S4` ownership):
+   - `R3 deposit and remainder amounts come from the package`: tạo phiên thanh toán cọc cho GS-1024 dù body gửi `amount: 1000` (hoặc `price: 1000`) -> server vẫn tính 30% = 540000 (`vnp_Amount=54000000`) hoặc từ chối field sai theo đúng `06-payments.md`; tương tự cho phần còn lại 70% = 1260000 (`vnp_Amount=126000000`).
+   - `R4 successful deposit re-checks resources, books slot, assigns staff and creates reminder`:
+     + Trường hợp tài nguyên còn trống: xác nhận cọc thành công -> booking chuyển `Đã đặt lịch`, tạo đủ staff jobs (Mai & Tuấn), tạo reminder pending trước mốc sớm nhất đúng `reminder_hours_before` trong bảng settings (mặc định 24h -> `2026-10-23T13:00`).
+     + Trường hợp tài nguyên bị chiếm trong lúc chờ cọc (chèn 1 booking `Đã đặt lịch` trùng giờ Mai/Tuấn/Phòng B trước khi xác nhận cọc): trả 409 kèm lý do trùng, booking giữ nguyên `Chờ cọc 30%`, không tạo job/reminder mới.
+     + Thanh toán thất bại/hủy (`vnp_ResponseCode: '24'`): không đổi trạng thái, không tạo job/reminder.
+   - `R6 remainder 70% can only be paid after shoot and photo choice`:
+     + Gọi tạo/xác nhận thanh toán 70% khi booking mới ở `Chờ cọc 30%`, hoặc mới `Đã đặt lịch` (chưa chụp xong / chưa chọn ảnh) -> bị từ chối `409` đúng error shape.
+     + Khi booking đã chụp xong và khách đã chọn ảnh -> cho phép tạo thanh toán 70% (`1260000`) và xác nhận thành công.
+   - `R8 gateway confirmation rejects tampered results and is idempotent`:
+     + Trong cùng test, verify 1 luồng xác nhận chữ ký HMAC-SHA512 hợp lệ thành công (tránh bẫy test tự xanh khi chưa có route).
+     + Từ chối kết quả thiếu chữ ký, sai chữ ký, hoặc bị sửa `vnp_Amount` (không thay đổi DB).
+     + Gửi cùng một payload kết quả VNPay hợp lệ lần thứ 2 -> trả đúng status theo contract (`200` hoặc `409`, tuyệt đối không `500`), trạng thái booking giữ nguyên, số lượng staff jobs và reminders không bị nhân đôi.
+     + Thanh toán hủy/thất bại không làm thay đổi gì trong DB.
+   - `S4 customer2 cannot initiate or confirm payment for GS-1024`: trong cùng test kiểm tra `linh` tạo phiên thanh toán hợp lệ thành công, còn `customer2` bị `403`/`404` và không có token bị `401`.
+
+## Prompt 15 — P04: Triển khai `server/src/services/paymentGateway.js` tích hợp VNPay Sandbox (HMAC-SHA512)
+
+Đọc `AGENTS.md`, `docs/api/06-payments.md`, `server/package.json`, `server/.env.example` và `server/src/config/env.js`.
+
+Nhiệm vụ duy nhất ở bước này: triển khai module `server/src/services/paymentGateway.js` (và chỉ bổ sung đọc biến `VNP_*` vào `server/src/config/env.js` nếu chưa có) để tích hợp VNPay Sandbox bằng pure-JS (`node:crypto` HMAC-SHA512, ESM).
+KHÔNG chỉnh sửa `server/test/`, `docs/api/`, `server/src/db/seed.js`, KHÔNG cài thêm package, và CHƯA viết `paymentService.js` hay `routes/payments.js` ở bước này.
+
+Yêu cầu kỹ thuật:
+1. Đọc cấu hình từ `server/src/config/env.js` (`VNP_TMN_CODE`, `VNP_HASH_SECRET`, `VNP_URL`, `VNP_RETURN_URL`) — tuyệt đối KHÔNG hardcode secret hoặc viết fallback secret trong code (S2).
+2. Viết hàm chuẩn hóa/encode & sort tham số `vnp_*` theo đúng đặc tả VNPay (sort key theo thứ tự ASCII, encode giá trị với khoảng trắng là `+`) và dùng chung cho cả tạo URL lẫn verify chữ ký để tránh lỗi sai chữ ký (Code 70) trên sandbox thật.
+3. Export hàm `buildVnpayPaymentUrl({ txnRef, amountVnd, orderInfo, ipAddr, createDate, expireDate })`:
+   - `vnp_Amount = Math.round(amountVnd) * 100`.
+   - Format `vnp_CreateDate` và `vnp_ExpireDate` theo `YYYYMMDDHHmmss` múi giờ GMT+7 (`Asia/Ho_Chi_Minh`) khớp chính xác với `expires_at` của giao dịch (15 phút).
+   - Ký HMAC-SHA512 bằng `VNP_HASH_SECRET` và gắn `vnp_SecureHash`.
+4. Export hàm `verifyVnpayReturn(queryParams)`:
+   - Kiểm tra bắt buộc có `vnp_SecureHash`, `vnp_TxnRef`, `vnp_Amount`, `vnp_ResponseCode`.
+   - Tách `vnp_SecureHash` và `vnp_SecureHashType`, tính lại HMAC-SHA512 từ các key `vnp_*` còn lại.
+   - So sánh chữ ký bằng `crypto.timingSafeEqual` và PHẢI kiểm tra `bufA.length === bufB.length` trước khi so sánh để không bao giờ throw lỗi 500 khi nhận chữ ký sai độ dài.
+   - Trả về `{ validSignature, isSuccess, txnRef, amountVnd, responseCode, transactionStatus, transactionNo }`.
+
+## Prompt 16 — P04 (TDD GREEN): Triển khai `paymentService.js`, `routes/payments.js` và mount vào `routes/index.js`
+
+Đọc kỹ `AGENTS.md`, `docs/api/README.md`, `docs/api/06-payments.md`, `server/src/db/schema.sql`, `server/src/services/paymentGateway.js`, `server/src/routes/index.js` và `server/test/payments-r3-r4-r6-r8.test.js`.
+
+Nhiệm vụ: triển khai `server/src/services/paymentService.js`, `server/src/routes/payments.js` và mount vào `server/src/routes/index.js` để toàn bộ test trong `server/test/payments-r3-r4-r6-r8.test.js` (và tất cả test hiện có) chuyển GREEN.
+
+Bám chính xác schema & contract hiện có:
+- Endpoints: `POST /api/payments` và `POST /api/payments/:id/confirm` (và các endpoint đọc payment khác nếu `06-payments.md` có khai báo).
+- Cột DB trong `payments`: `status ('pending' | 'succeeded' | 'failed')`, `gateway_txn_ref`, `gateway_transaction_no`, `gateway_response_code`, `created_at`, `paid_at`, `expires_at`, `received_after_expiry`.
+- Cột DB trong `bookings`: `status`, `payment_status`, `deposit_amount`, `remaining_amount`, `deposit_reserved`.
+
+Yêu cầu nghiệp vụ & bảo mật bắt buộc:
+1. Dùng 100% parameterized queries (`$1, $2...`) của `pg` (S1). Bọc toàn bộ logic confirm trong PostgreSQL transaction (`BEGIN` / `SELECT ... FOR UPDATE` / `COMMIT` / `ROLLBACK`).
+2. Quyền sở hữu (S4): chỉ khách hàng chủ booking mới được tạo phiên hoặc xác nhận thanh toán cho booking đó (`403`/`404` cho `customer2`, `401` khi thiếu token).
+3. `POST /api/payments` (khởi tạo phiên thanh toán):
+   - R3: Tính tiền 100% trên server từ giá gói trong bảng `packages` (`deposit = 30%`, `remaining = 70%`); bỏ qua hoặc từ chối mọi `amount`/`price` do client tự gửi theo đúng `06-payments.md`.
+   - Trước khi kiểm tra trùng phiên, tự đánh `failed` các phiên `pending` cũ đã quá `expires_at <= now` của booking & đợt này.
+   - Chặn `409` nếu đợt này đã thanh toán thành công, hoặc booking đã có `deposit_reserved = TRUE` mà gọi trả cọc lại.
+   - Chặn `409` nếu cùng booking & cùng đợt đang có phiên `pending` còn hạn (`expires_at > now`), message nêu rõ giờ hết hạn (`HH:MM`).
+   - R6 (khi là `remaining` 70%): kiểm tra booking ở `Đã đặt lịch`, việc `Chụp ảnh` có trạng thái `Hoàn thành`, và số ảnh khách đã chọn nằm trong `1..giới_hạn_gói`; chưa đạt trả `409` kèm lý do.
+   - Lưu bản ghi `payments` với `status = 'pending'`, `expires_at = now + 15 phút`, `gateway_txn_ref` duy nhất và trả URL VNPay có `vnp_ExpireDate` khớp `expires_at`.
+4. `POST /api/payments/:id/confirm` (xác nhận Return URL VNPay):
+   - Verify chữ ký HMAC-SHA512 bằng `paymentGateway.verifyVnpayReturn`; sai/thiếu chữ ký hoặc `vnp_TxnRef` / `amountVnd` không khớp bản ghi payment -> từ chối đúng error shape, không sửa DB.
+   - Idempotency (R8): nếu payment này đã xử lý hoàn tất trước đó (`succeeded` hoặc `received_after_expiry = TRUE`) -> trả lại kết quả idempotent đúng `06-payments.md` (không `500`, không nhân đôi staff jobs hay reminders).
+   - Nếu `vnp_ResponseCode !== '00'` hoặc `vnp_TransactionStatus !== '00'` -> cập nhật `payments.status = 'failed'` (lưu `gateway_response_code`, `gateway_transaction_no`), KHÔNG đổi trạng thái booking, KHÔNG tạo job/reminder.
+   - Xét hạn theo thời điểm server xác minh (`now`):
+     + Nếu `now > payment.expires_at` (nhận sau hạn): giữ `payments.status = 'failed'`, đặt `received_after_expiry = TRUE`, lưu `gateway_transaction_no` & `gateway_response_code`, KHÔNG đổi trạng thái booking và KHÔNG tính vào đã thanh toán; trả `409` đúng `06-payments.md`.
+     + Nếu booking đã ở `Đã hủy`: ghi nhận khoản đã thu (`succeeded`), giữ nguyên booking `Đã hủy`.
+   - Nếu trong hạn & là **cọc 30%**:
+     + Re-check trùng lịch nhân sự & phòng (khoảng nửa mở `[start, end)`, kiểm tra các booking `Đã đặt lịch` khác và lịch bận cố định như Mai `08:00–12:00` ngày `24/10/2026`; không kiểm tra giờ mở cửa/ngày quá khứ; không kiểm tra thợ makeup nếu booking không có makeup).
+     + Nếu trùng (R4 clash): cập nhật `payments.status = 'succeeded'`, `paid_at = now`, giữ `bookings.status = 'Chờ cọc 30%'`, cập nhật `bookings.payment_status = 'Đã cọc 30%'`, `bookings.deposit_reserved = TRUE`, KHÔNG tạo job/reminder, trả `409` kèm lý do trùng và `depositReserved: true`.
+     + Nếu trống: cập nhật `payments.status = 'succeeded'`, `bookings.status = 'Đã đặt lịch'`, `bookings.payment_status = 'Đã cọc 30%'`, `bookings.deposit_reserved = FALSE`; tạo staff jobs ở trạng thái `Chưa bắt đầu` (`Trang điểm` nếu có makeup + `Chụp ảnh` + `Chỉnh ảnh`, chống trùng); đọc `reminder_hours_before` từ `settings` (mặc định 24h) để tạo 1 reminder pending tính từ mốc sớm nhất thực tế của booking.
+   - Nếu trong hạn & là **70% còn lại**:
+     + Cập nhật `payments.status = 'succeeded'`, `bookings.payment_status = 'Đã thanh toán đủ'`, khóa danh sách ảnh chọn ở bản lưu gần nhất.
+5. Chạy `cd server && npm test` để xác nhận 100% test PASS.
+
+Ràng buộc tuyệt đối:
+- KHÔNG chỉnh sửa bất kỳ file nào trong `server/test/`, `docs/api/` hay `server/src/db/seed.js`.
+- Nếu có bất kỳ test nào còn fail, dừng lại và báo tôi nguyên nhân cụ thể thay vì sửa test.
