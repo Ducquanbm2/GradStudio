@@ -25,12 +25,13 @@ Các giới hạn upload dưới đây là quyết định khởi tạo T05; đ�
 ### Thứ tự chạy độc lập và dữ liệu seed cho PA#4
 
 Các ví dụ chạy trong `MOCK_MODE=normal` hoặc trên PostgreSQL vừa chạy `npm run seed`, **độc lập không phụ thuộc file khác**:
-- **Lịch `2026-10-28` (`GS-1021` của Linh):** `JOB-1021-SHOOT` giao cho `Tuấn` (`u-tuan`), `10:00–12:00`, `Phòng B`, trạng thái ban đầu `Chưa thực hiện`.
+- **Lịch `2026-10-28` (`GS-1021` của Linh):** `JOB-1021-SHOOT` giao cho `Tuấn` (`u-tuan`), `10:00–12:00`, `Phòng B`, trạng thái ban đầu `Chưa thực hiện`, booking ở `Đã đặt lịch` / `Đã cọc 30%`.
 - **Lịch `2026-10-18` (`GS-1023` của Linh):** `JOB-1023-MAKEUP` giao cho `Mai` (`u-mai`, `13:00–14:00`) và `JOB-1023-SHOOT` giao cho `Tuấn` (`u-tuan`, `14:00–16:00`) tại `Phòng B`, đều ở trạng thái `Hoàn thành`, kèm preview `PREV-1023-01`, `PREV-1023-02`.
+- **Lịch `2026-10-10` (`GS-1022` của Linh):** booking đã trả đủ 70% (`paymentStatus = "Đã thanh toán đủ"`), có `JOB-1022-MAKEUP` (`u-mai`) và `JOB-1022-SHOOT` (`u-tuan`) đều ở trạng thái `Hoàn thành` (bị khóa vĩnh viễn theo PO #1 Q1, PO #3 Q1, PO #7 Q8).
 - **Lịch `2026-10-27` (`GS-2001` của `customer2`):** `JOB-2001-SHOOT` giao cho `Hùng` (`u-staff3`). `staff3` **không** được phân công vào `GS-1021` hay `GS-1023` (dùng kiểm thử S4 `403 Forbidden`).
 
 Fixture không có job vào `2099-01-01`; `JOB-KHONG-TON-TAI`, `GS-9999` và `PREV-KHONG-TON-TAI` không tồn tại.
-Các ví dụ ở mục 1 → 2 → 3 → 4 chạy theo thứ tự: đọc việc (`GS-1021` / `GS-1023`), chuyển `JOB-1021-SHOOT` sang `Đang thực hiện` rồi `Hoàn thành`, upload preview vào `GS-1021`, và tải tệp ảnh preview được bảo vệ ở `GS-1023`.
+Các ví dụ ở mục 1 → 2 → 3 → 4 chạy theo thứ tự: đọc việc (`GS-1021` / `GS-1023`), chuyển `JOB-1021-SHOOT` sang `Đang thực hiện`, chuyển ngược về `Chưa thực hiện` (`200`), kiểm tra khóa `409` trên `JOB-1022-SHOOT` đã trả đủ 70%, nhảy bước `JOB-1021-SHOOT` từ `Chưa thực hiện` sang `Hoàn thành` (`200`), upload preview vào `GS-1021`, và tải tệp ảnh preview được bảo vệ ở `GS-1023`.
 `FRONTEND.md` cần bảng Demo accounts đủ 7 tài khoản theo `01-auth.md`.
 
 ## 1. `GET /api/staff/jobs`
@@ -231,8 +232,14 @@ Content-Type: application/json
 - **Path:** `id` bắt buộc, theo quy tắc ID mục 0; sai định dạng → 400 với `fields.id`.
 - **Body JSON:** đúng một field `status` bắt buộc, kiểu string, một trong ba giá trị mục 0. Thiếu/sai kiểu/sai enum → 400 với `fields.status`. Field ngoài schema → 400 với key field đó. JSON hỏng → 400 với `fields.body`.
 - **Response 200:** `{ "job": Job }` đầy đủ sau cập nhật; không có field tạm hoặc response rỗng. Chỉ đổi status, giữ thông tin assignment.
-- **Chuyển trạng thái:** `Chưa thực hiện → Đang thực hiện → Hoàn thành`. Gửi lại status hiện tại là 200/no-op, không tạo tác dụng phụ; vì vậy PATCH status có thể retry cùng giá trị. Nhảy bước hoặc chuyển ngược → 409. Booking Đã hủy hoặc Hoàn thành không cho cập nhật job → 409.
-- **Thứ tự kiểm tra:** token → role → định dạng path/body → tồn tại job → quyền sở hữu → trạng thái booking/job. Job không có → 404; job của người khác → 403; không thay dữ liệu khi lỗi.
+- **Chuyển trạng thái (PO #1 Q1, PO #3 Q1, PO #7 Q8 & Q11):** Nhân viên được chuyển công việc của mình giữa 3 trạng thái (`Chưa thực hiện`, `Đang thực hiện`, `Hoàn thành`) theo **thứ tự bất kỳ** — cho phép nhảy bước (ví dụ `Chưa thực hiện → Hoàn thành`) và chuyển ngược (ví dụ `Hoàn thành → Đang thực hiện` hoặc `Đang thực hiện → Chưa thực hiện`). Gửi lại status hiện tại là `200 OK` (no-op, không tạo tác dụng phụ); vì vậy `PATCH` status có thể retry cùng giá trị. Booking `Đã hủy` hoặc `Hoàn thành` không cho cập nhật mọi job (`409 CONFLICT`). Ngoài ra áp dụng **2 khóa nghiệp vụ bắt buộc (`409 CONFLICT`)**:
+  1. **Khóa việc `Trang điểm` (`makeup`) và `Chụp ảnh` (`shoot`):**
+     - Khi booking đang có phiên thanh toán 70% (`type = "remaining"`) ở trạng thái `pending` và còn hạn (`expires_at > now`): bị khóa thay đổi trạng thái (giữ nguyên ở `Hoàn thành`), server trả `409 CONFLICT` với `error.message` nêu rõ khách đang thanh toán và **giờ hết hạn (`HH:MM`)**. Khi phiên đó hết hạn hoặc thất bại, nhân viên chuyển ngược lại bình thường (và lúc đó khách không còn đủ điều kiện tạo phiên trả 70%).
+     - Khi booking đã trả đủ 70% (`paymentStatus = "Đã thanh toán đủ"`): bị **khóa vĩnh viễn** ở `Hoàn thành`, mọi yêu cầu thay đổi trạng thái đều trả `409 CONFLICT`.
+  2. **Khóa việc `Chỉnh ảnh` (`edit`):**
+     - **Trước khi đủ điều kiện chỉnh ảnh:** Chỉ được bắt đầu (chuyển khỏi `Chưa thực hiện` sang `Đang thực hiện` hoặc `Hoàn thành`) sau khi khách hàng đã chọn ảnh hợp lệ (`>= 1` ảnh) **và** booking đã trả đủ 70% (`paymentStatus = "Đã thanh toán đủ"`); trước đó mọi yêu cầu chuyển trạng thái đều trả `409 CONFLICT` kèm lý do.
+     - **Sau khi Admin gắn `finalLink`:** Khi booking đã được Admin gắn link ảnh cuối (`finalLink !== null`), việc `Chỉnh ảnh` (`edit`) bị khóa vĩnh viễn, mọi yêu cầu thay đổi trạng thái đều trả `409 CONFLICT`.
+- **Thứ tự kiểm tra:** token → role → định dạng path/body → tồn tại job → quyền sở hữu → trạng thái booking/job và 2 khóa nghiệp vụ. Job không có → 404; job của người khác → 403; không thay dữ liệu khi lỗi.
 
 | HTTP | error.code | Trường hợp / error.fields |
 |---|---|---|
@@ -240,7 +247,7 @@ Content-Type: application/json
 | 401 | UNAUTHORIZED | Thiếu/sai token; fields `{}` |
 | 403 | FORBIDDEN | Sai role hoặc job không được giao; fields `{}` |
 | 404 | NOT_FOUND | Không có job; fields `{}` |
-| 409 | CONFLICT | Chuyển trạng thái không hợp lệ hoặc booking khóa; fields `{}` |
+| 409 | CONFLICT | Công việc bị khóa theo quy tắc PO (đang có phiên trả 70% `pending` còn hạn kèm giờ `HH:MM`, booking đã trả đủ 70%, chưa đủ điều kiện bắt đầu `edit`, đã gắn `finalLink`, hoặc booking `Đã hủy`/`Hoàn thành`); fields `{}` |
 
 ### Bắt đầu công việc — 200
 
@@ -387,7 +394,7 @@ Content-Type: application/json
 }
 ```
 
-### Không cho chuyển ngược — 409
+### Chuyển ngược trạng thái khi chưa trả đủ 70% — 200 (PO #7 Q8)
 
 ```http
 PATCH /api/staff/jobs/JOB-1021-SHOOT
@@ -400,17 +407,56 @@ Content-Type: application/json
 ```
 
 ```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "job": {
+    "id": "JOB-1021-SHOOT",
+    "bookingId": "GS-1021",
+    "staffId": "u-tuan",
+    "staffName": "Tuấn",
+    "customerName": "Linh",
+    "taskType": "shoot",
+    "title": "Chụp ảnh tốt nghiệp",
+    "date": "2026-10-28",
+    "start": "10:00",
+    "end": "12:00",
+    "location": "Phòng B",
+    "status": "Chưa thực hiện"
+  }
+}
+```
+
+### Khóa việc chụp sau khi booking đã trả đủ 70% — 409 (PO #1 Q1, PO #3 Q1, PO #7 Q8)
+
+```http
+PATCH /api/staff/jobs/JOB-1022-SHOOT
+Authorization: Bearer {{token:tuan}}
+Content-Type: application/json
+
+{
+  "status": "Đang thực hiện"
+}
+```
+
+```http
 HTTP/1.1 409 Conflict
 Content-Type: application/json
 
 {
   "error": {
     "code": "CONFLICT",
-    "message": "Không thể chuyển ngược hoặc bỏ qua bước của công việc.",
+    "message": "Booking GS-1022 đã thanh toán đủ 70%, không thể thay đổi trạng thái công việc chụp ảnh.",
     "fields": {}
   }
 }
 ```
+
+> **Tham chiếu các trường hợp khóa `409 Conflict` khác theo PO (#1 Q1, #3 Q1, #7 Q8 & Q11):**
+> - Đang có phiên thanh toán 70% `pending` còn hạn trên `makeup`/`shoot`: `error.code = "CONFLICT"`, `error.fields = {}`, `error.message` nêu rõ khách đang thanh toán và giờ hết hạn (`HH:MM`, ví dụ `"Khách hàng đang có phiên thanh toán 70% chờ xử lý đến 14:15; không thể thay đổi trạng thái công việc lúc này."`).
+> - Bắt đầu việc `edit` khi khách chưa chọn ảnh hoặc chưa trả đủ 70%: `error.code = "CONFLICT"`, `error.fields = {}`, `error.message` nêu rõ chỉ được bắt đầu chỉnh ảnh sau khi khách đã chọn ảnh và thanh toán đủ 70%.
+> - Cập nhật việc `edit` sau khi Admin đã gắn `finalLink`: `error.code = "CONFLICT"`, `error.fields = {}`, `error.message` nêu rõ công việc chỉnh ảnh đã bị khóa sau khi gắn link ảnh cuối.
 
 ### Chưa hoàn thành job chụp nên chưa được upload — 409
 
@@ -899,6 +945,7 @@ Tiền đề normal/PATCH/upload vẫn cần mock thật xác minh trong T06; pa
 
 ## Changes
 
+- `2026-12-21`: Cập nhật quy định chuyển trạng thái công việc Staff theo quyết định chính thức của Product Owner (**PO #1 Q1, PO #3 Q1, PO #7 Q8 & Q11**): cho phép nhân viên chuyển giữa 3 trạng thái (`Chưa thực hiện` / `Đang thực hiện` / `Hoàn thành`) theo thứ tự bất kỳ (nhảy bước và chuyển ngược), ngoại trừ 2 khóa bắt buộc trả `409 CONFLICT`: (a) việc `Trang điểm` (`makeup`) và `Chụp ảnh` (`shoot`) bị khóa (trả `409` kèm giờ hết hạn `HH:MM`) khi booking đang có phiên thanh toán 70% `pending` còn hạn và khóa vĩnh viễn sau khi booking đã trả đủ 70% (`Đã thanh toán đủ`); (b) việc `Chỉnh ảnh` (`edit`) chỉ được bắt đầu sau khi khách đã chọn ảnh và trả đủ 70% (trước đó trả `409`) và bị khóa vĩnh viễn sau khi Admin đã gắn `finalLink` (`409`); cập nhật ví dụ `PATCH /api/staff/jobs/:id` tương ứng (`JOB-1021-SHOOT` chuyển ngược `200`, `JOB-1022-SHOOT` bị khóa sau trả đủ 70% trả `409`).
 - `2026-12-18`: Làm rõ quy tắc S5 cho tệp JPEG/PNG thật có tên chứa đường dẫn/phần mở rộng lạ (ví dụ `../../index.js`) được chuẩn hóa `fileName`, lưu dưới tên UUID trong `UPLOAD_DIR` và phục vụ bằng `Content-Type` ảnh tương ứng; giữ nguyên từ chối `400` với tệp giả mạo magic bytes hoặc sai MIME (Task P08).
 - `2026-12-14`: Chuyển các ví dụ sang chạy độc lập trên database vừa `npm run seed` (`GS-1021` / `JOB-1021-SHOOT` và `GS-1023`), bổ sung kiểm thử S4 (`staff3`, `customer2`) và S5 (kiểm tra magic bytes `spoof.jpg` + endpoint bảo vệ `GET /api/bookings/:id/previews/:previewId/file`) cho PA#4 (Task P02).
 - `2026-11-28`: Khởi tạo contract T05 cho Staff và preview theo README T03; bổ sung schema job/preview, quyền assignment, chuyển trạng thái, giới hạn JPEG/PNG 5 MiB và ví dụ biên để T06/G8 cùng triển khai một quy ước.
