@@ -533,142 +533,171 @@ export async function updateBooking({
   roomId,
   cancelReason,
 }) {
-  return withTransaction(async (client) => {
-    const { rows: lockRows } = await client.query(
-      'SELECT * FROM bookings WHERE id = $1 FOR UPDATE',
-      [bookingId]
-    );
-    if (lockRows.length === 0) {
-      throw notFound(`Không tìm thấy booking ${bookingId}.`);
-    }
+  const MAX_LOCK_RETRIES = 3;
+  for (let attempt = 1; attempt <= MAX_LOCK_RETRIES; attempt += 1) {
+    const result = await withTransaction(async (client) => {
+      let datesToLock = [];
+      if (action === 'reschedule') {
+        const { rows: dateRows } = await client.query(
+          'SELECT booking_date FROM bookings WHERE id = $1',
+          [bookingId]
+        );
+        datesToLock = [...new Set([dateRows[0]?.booking_date, date].filter(Boolean))].sort();
+        for (const lockDate of datesToLock) {
+          await client.query('SELECT pg_advisory_xact_lock(hashtext($1))', [
+            `schedule:${lockDate}`,
+          ]);
+        }
+      }
 
-    const booking = lockRows[0];
-    if (booking.status === 'Hoàn thành' || booking.status === 'Đã hủy') {
-      throw conflict(`Không thể chỉnh sửa booking đang ở trạng thái ${booking.status}.`);
-    }
-
-    // PO #7 Q2/Q3: Block reschedule & cancel while an unexpired pending payment exists.
-    const now = new Date();
-    const { rows: activePayRows } = await client.query(
-      `SELECT id, expires_at
-       FROM payments
-       WHERE booking_id = $1
-         AND status = 'pending'
-         AND (expires_at IS NULL OR expires_at > $2)
-       ORDER BY created_at DESC
-       LIMIT 1`,
-      [bookingId, now.toISOString()]
-    );
-    if (activePayRows.length > 0) {
-      const expiry = activePayRows[0].expires_at
-        ? formatVnHHMM(activePayRows[0].expires_at)
-        : formatVnHHMM(new Date(now.getTime() + 15 * 60 * 1000));
-      const actionLabel = action === 'cancel' ? 'hủy' : 'đổi lịch';
-      throw conflict(
-        `Khách hàng đang có phiên thanh toán chờ hoàn tất đến ${expiry}. Không thể ${actionLabel} booking cho đến sau ${expiry}.`
-      );
-    }
-
-    if (action === 'cancel') {
-      await client.query(
-        `UPDATE bookings
-         SET status = 'Đã hủy',
-             deposit_reserved = FALSE,
-             cancel_reason = $2,
-             updated_at = $3
-         WHERE id = $1`,
-        [bookingId, cancelReason, now.toISOString()]
-      );
-
-      // Release slots and remove unsent reminders; keep staff_jobs visible & locked.
-      await client.query('DELETE FROM schedule_blocks WHERE booking_id = $1', [bookingId]);
-      await client.query(
-        `DELETE FROM notifications WHERE booking_id = $1 AND email_status <> 'sent'`,
+      const { rows: lockRows } = await client.query(
+        'SELECT * FROM bookings WHERE id = $1 FOR UPDATE',
         [bookingId]
       );
-
-      const updatedRow = await loadBookingRow(client, bookingId);
-      return serializeBooking(updatedRow);
-    }
-
-    // action === 'reschedule'
-    // PO #7 Q7: Disallow reschedule once shoot job is Đang thực hiện or Hoàn thành.
-    const { rows: shootJobs } = await client.query(
-      `SELECT status FROM staff_jobs WHERE booking_id = $1 AND task_type = 'shoot'`,
-      [bookingId]
-    );
-    if (shootJobs.some((j) => j.status === 'Đang thực hiện' || j.status === 'Hoàn thành')) {
-      throw conflict(
-        'Không thể đổi lịch vì buổi chụp ảnh đã bắt đầu hoặc đã hoàn thành.'
-      );
-    }
-
-    const clash = await checkScheduleClash(
-      {
-        date,
-        makeupStart,
-        makeupEnd,
-        makeupStaffId,
-        shootStart,
-        shootEnd,
-        photographerId,
-        roomId,
-        excludeBookingId: bookingId,
-      },
-      client
-    );
-
-    if (clash.hasClash) {
-      if (clash.outsideOpeningHours && clash.conflicts.length === 1) {
-        throw conflict(clash.summary);
+      if (lockRows.length === 0) {
+        throw notFound(`Không tìm thấy booking ${bookingId}.`);
       }
-      throw conflict(`Không thể đổi lịch vì trùng tài nguyên: ${clash.summary}`, 'SCHEDULE_CLASH');
+
+      const booking = lockRows[0];
+      if (action === 'reschedule' && booking && !datesToLock.includes(booking.booking_date)) {
+        return { __retry: true };
+      }
+
+      if (booking.status === 'Hoàn thành' || booking.status === 'Đã hủy') {
+        throw conflict(`Không thể chỉnh sửa booking đang ở trạng thái ${booking.status}.`);
+      }
+
+      // PO #7 Q2/Q3: Block reschedule & cancel while an unexpired pending payment exists.
+      const now = new Date();
+      const { rows: activePayRows } = await client.query(
+        `SELECT id, expires_at
+         FROM payments
+         WHERE booking_id = $1
+           AND status = 'pending'
+           AND (expires_at IS NULL OR expires_at > $2)
+         ORDER BY created_at DESC
+         LIMIT 1`,
+        [bookingId, now.toISOString()]
+      );
+      if (activePayRows.length > 0) {
+        const expiry = activePayRows[0].expires_at
+          ? formatVnHHMM(activePayRows[0].expires_at)
+          : formatVnHHMM(new Date(now.getTime() + 15 * 60 * 1000));
+        const actionLabel = action === 'cancel' ? 'hủy' : 'đổi lịch';
+        throw conflict(
+          `Khách hàng đang có phiên thanh toán chờ hoàn tất đến ${expiry}. Không thể ${actionLabel} booking cho đến sau ${expiry}.`
+        );
+      }
+
+      if (action === 'cancel') {
+        await client.query(
+          `UPDATE bookings
+           SET status = 'Đã hủy',
+               deposit_reserved = FALSE,
+               cancel_reason = $2,
+               updated_at = $3
+           WHERE id = $1`,
+          [bookingId, cancelReason, now.toISOString()]
+        );
+
+        // Release slots and remove unsent reminders; keep staff_jobs visible & locked.
+        await client.query('DELETE FROM schedule_blocks WHERE booking_id = $1', [bookingId]);
+        await client.query(
+          `DELETE FROM notifications WHERE booking_id = $1 AND email_status <> 'sent'`,
+          [bookingId]
+        );
+
+        const updatedRow = await loadBookingRow(client, bookingId);
+        return serializeBooking(updatedRow);
+      }
+
+      // action === 'reschedule'
+      // PO #7 Q7: Disallow reschedule once shoot job is Đang thực hiện or Hoàn thành.
+      const { rows: shootJobs } = await client.query(
+        `SELECT status FROM staff_jobs WHERE booking_id = $1 AND task_type = 'shoot'`,
+        [bookingId]
+      );
+      if (shootJobs.some((j) => j.status === 'Đang thực hiện' || j.status === 'Hoàn thành')) {
+        throw conflict(
+          'Không thể đổi lịch vì buổi chụp ảnh đã bắt đầu hoặc đã hoàn thành.'
+        );
+      }
+
+      const clash = await checkScheduleClash(
+        {
+          date,
+          makeupStart,
+          makeupEnd,
+          makeupStaffId,
+          shootStart,
+          shootEnd,
+          photographerId,
+          roomId,
+          excludeBookingId: bookingId,
+        },
+        client
+      );
+
+      if (clash.hasClash) {
+        if (clash.outsideOpeningHours && clash.conflicts.length === 1) {
+          throw conflict(clash.summary);
+        }
+        throw conflict(`Không thể đổi lịch vì trùng tài nguyên: ${clash.summary}`, 'SCHEDULE_CLASH');
+      }
+
+      // PO #7 Q1: Recover deposit_reserved booking straight to Đã đặt lịch on free slot.
+      const isRecoveringDeposit = booking.status === 'Chờ cọc 30%' && booking.deposit_reserved;
+      const nextStatus = isRecoveringDeposit ? 'Đã đặt lịch' : booking.status;
+      const nextDepositReserved = isRecoveringDeposit ? false : booking.deposit_reserved;
+
+      const { rows: updatedRows } = await client.query(
+        `UPDATE bookings
+         SET booking_date = $2,
+             makeup_start = $3,
+             makeup_end = $4,
+             makeup_staff_id = $5,
+             shoot_start = $6,
+             shoot_end = $7,
+             photographer_id = $8,
+             room_id = $9,
+             status = $10,
+             deposit_reserved = $11,
+             updated_at = $12
+         WHERE id = $1
+         RETURNING *`,
+        [
+          bookingId,
+          date,
+          makeupStart,
+          makeupEnd,
+          makeupStaffId,
+          shootStart,
+          shootEnd,
+          photographerId,
+          roomId,
+          nextStatus,
+          nextDepositReserved,
+          now.toISOString(),
+        ]
+      );
+
+      if (nextStatus === 'Đã đặt lịch') {
+        const roomName = await upsertReminderForBooking(client, updatedRows[0]);
+        await syncScheduleBlocksAndJobsForConfirmedBooking(client, updatedRows[0], roomName);
+      }
+
+      const fullRow = await loadBookingRow(client, bookingId);
+      return serializeBooking(fullRow);
+    });
+
+    if (!result?.__retry) {
+      return result;
     }
 
-    // PO #7 Q1: Recover deposit_reserved booking straight to Đã đặt lịch on free slot.
-    const isRecoveringDeposit = booking.status === 'Chờ cọc 30%' && booking.deposit_reserved;
-    const nextStatus = isRecoveringDeposit ? 'Đã đặt lịch' : booking.status;
-    const nextDepositReserved = isRecoveringDeposit ? false : booking.deposit_reserved;
-
-    const { rows: updatedRows } = await client.query(
-      `UPDATE bookings
-       SET booking_date = $2,
-           makeup_start = $3,
-           makeup_end = $4,
-           makeup_staff_id = $5,
-           shoot_start = $6,
-           shoot_end = $7,
-           photographer_id = $8,
-           room_id = $9,
-           status = $10,
-           deposit_reserved = $11,
-           updated_at = $12
-       WHERE id = $1
-       RETURNING *`,
-      [
-        bookingId,
-        date,
-        makeupStart,
-        makeupEnd,
-        makeupStaffId,
-        shootStart,
-        shootEnd,
-        photographerId,
-        roomId,
-        nextStatus,
-        nextDepositReserved,
-        now.toISOString(),
-      ]
-    );
-
-    if (nextStatus === 'Đã đặt lịch') {
-      const roomName = await upsertReminderForBooking(client, updatedRows[0]);
-      await syncScheduleBlocksAndJobsForConfirmedBooking(client, updatedRows[0], roomName);
+    if (attempt === MAX_LOCK_RETRIES) {
+      throw conflict('Lịch booking vừa thay đổi đồng thời. Vui lòng thử lại.');
     }
-
-    const fullRow = await loadBookingRow(client, bookingId);
-    return serializeBooking(fullRow);
-  });
+  }
 }
 
 /**

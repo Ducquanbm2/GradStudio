@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import net from 'node:net';
 import env from '../config/env.js';
 import { AppError } from '../utils/appError.js';
 
@@ -46,14 +47,14 @@ function normalizeClientIp(ipAddr) {
   if (typeof ipAddr !== 'string') {
     return '127.0.0.1';
   }
-  const first = ipAddr.split(',')[0].trim();
+  const commaIdx = ipAddr.indexOf(',');
+  const first = (commaIdx === -1 ? ipAddr : ipAddr.slice(0, commaIdx)).trim();
   if (!first || first === '::1') {
     return '127.0.0.1';
   }
-  if (first.startsWith('::ffff:')) {
-    return first.slice(7);
-  }
-  return first;
+  const mappedIpv4 = /^::ffff:/i.test(first) ? first.slice(7) : null;
+  const candidate = mappedIpv4 && net.isIPv4(mappedIpv4) ? mappedIpv4 : first;
+  return net.isIP(candidate) ? candidate : '127.0.0.1';
 }
 
 /**

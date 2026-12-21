@@ -674,84 +674,161 @@ export async function confirmPayment({ user, paymentId, gatewayParams }) {
   }
 
   const bookingId = lookupRows[0].booking_id;
-  const now = new Date();
 
-  // 3. Execute atomic state transition inside PostgreSQL transaction (lock booking -> payment to prevent deadlocks).
-  const txResult = await withTransaction(async (client) => {
-    const { rows: bookingRows } = await client.query(
-      `SELECT b.*, pkg.name AS package_name
-       FROM bookings b
-       JOIN packages pkg ON pkg.id = b.package_id
-       WHERE b.id = $1
-       FOR UPDATE OF b`,
-      [bookingId]
-    );
+  // 3. Execute atomic state transition inside PostgreSQL transaction
+  // Lock order: advisory_lock(schedule:<date>) -> bookings FOR UPDATE -> payments FOR UPDATE.
+  const MAX_LOCK_RETRIES = 3;
+  let txResult;
+  for (let attempt = 1; attempt <= MAX_LOCK_RETRIES; attempt += 1) {
+    txResult = await withTransaction(async (client) => {
+      const { rows: dateRows } = await client.query(
+        'SELECT booking_date FROM bookings WHERE id = $1',
+        [bookingId]
+      );
+      const lockedDate = dateRows[0]?.booking_date ?? null;
+      if (lockedDate) {
+        await client.query('SELECT pg_advisory_xact_lock(hashtext($1))', [
+          `schedule:${lockedDate}`,
+        ]);
+      }
 
-    const { rows: paymentRows } = await client.query(
-      'SELECT * FROM payments WHERE id = $1 FOR UPDATE',
-      [paymentId]
-    );
+      const { rows: bookingRows } = await client.query(
+        `SELECT b.*, pkg.name AS package_name
+         FROM bookings b
+         JOIN packages pkg ON pkg.id = b.package_id
+         WHERE b.id = $1
+         FOR UPDATE OF b`,
+        [bookingId]
+      );
 
-    if (paymentRows.length === 0 || bookingRows.length === 0) {
-      return { error: notFound(`Không tìm thấy giao dịch thanh toán ${paymentId}.`) };
-    }
+      const booking = bookingRows[0];
+      if (booking && booking.booking_date !== lockedDate) {
+        return { __retry: true };
+      }
 
-    const booking = bookingRows[0];
-    const payment = paymentRows[0];
+      const { rows: paymentRows } = await client.query(
+        'SELECT * FROM payments WHERE id = $1 FOR UPDATE',
+        [paymentId]
+      );
 
-    if (payment.customer_id !== user.id) {
-      return { error: forbidden('Bạn không có quyền xác nhận giao dịch của khách hàng khác.') };
-    }
+      const now = new Date();
 
-    // Verify vnp_TxnRef and vnp_Amount === payment.amount * 100 (R3, R8)
-    const expectedTxnRef = payment.gateway_txn_ref || payment.id;
-    if (verified.txnRef !== expectedTxnRef) {
-      return {
-        error: conflict('Mã tham chiếu giao dịch vnp_TxnRef không khớp với phiên thanh toán.'),
-      };
-    }
+      if (paymentRows.length === 0 || bookingRows.length === 0) {
+        return { error: notFound(`Không tìm thấy giao dịch thanh toán ${paymentId}.`) };
+      }
 
-    if (verified.amountVnd === null || verified.amountVnd !== Number(payment.amount)) {
-      return {
-        error: conflict('Số tiền vnp_Amount từ cổng thanh toán không khớp với số tiền cần thanh toán.'),
-      };
-    }
+      const payment = paymentRows[0];
 
-    // 4. Idempotency handling for already-finalized payments (R8)
-    if (payment.status !== 'pending') {
-      if (payment.status === 'succeeded') {
-        if (!verified.isSuccess) {
+      if (payment.customer_id !== user.id) {
+        return { error: forbidden('Bạn không có quyền xác nhận giao dịch của khách hàng khác.') };
+      }
+
+      // Verify vnp_TxnRef and vnp_Amount === payment.amount * 100 (R3, R8)
+      const expectedTxnRef = payment.gateway_txn_ref || payment.id;
+      if (verified.txnRef !== expectedTxnRef) {
+        return {
+          error: conflict('Mã tham chiếu giao dịch vnp_TxnRef không khớp với phiên thanh toán.'),
+        };
+      }
+
+      if (verified.amountVnd === null || verified.amountVnd !== Number(payment.amount)) {
+        return {
+          error: conflict('Số tiền vnp_Amount từ cổng thanh toán không khớp với số tiền cần thanh toán.'),
+        };
+      }
+
+      // 4. Idempotency handling for already-finalized payments (R8)
+      if (payment.status !== 'pending') {
+        if (payment.status === 'succeeded') {
+          if (!verified.isSuccess) {
+            return {
+              error: conflict('Giao dịch này đã được xác nhận thành công trước đó.'),
+            };
+          }
+          if (
+            payment.gateway_transaction_no &&
+            verified.transactionNo &&
+            payment.gateway_transaction_no !== verified.transactionNo
+          ) {
+            return {
+              error: conflict('Mã giao dịch từ cổng không khớp với kết quả đã xác nhận trước đó.'),
+            };
+          }
+          if (
+            payment.payment_type === 'deposit' &&
+            booking.deposit_reserved &&
+            booking.status === 'Chờ cọc 30%'
+          ) {
+            return {
+              error: conflict(
+                'Khung giờ đã bị booking khác đặt trước. Khoản cọc 30% đã được ghi nhận giữ chỗ; vui lòng liên hệ Admin để đổi lịch.'
+              ),
+            };
+          }
+          if (booking.status === 'Đã hủy') {
+            return {
+              error: conflict(
+                `Booking ${booking.id} đã bị hủy trước đó. Khoản thanh toán đã thu được ghi nhận để hỗ trợ đối soát.`
+              ),
+            };
+          }
           return {
-            error: conflict('Giao dịch này đã được xác nhận thành công trước đó.'),
+            response: {
+              payment: serializePayment({ ...payment, package_name: booking.package_name }),
+              booking: serializeBookingSummaryForConfirm(booking),
+              redirectUrl: payment.redirect_url,
+            },
           };
         }
-        if (
-          payment.gateway_transaction_no &&
-          verified.transactionNo &&
-          payment.gateway_transaction_no !== verified.transactionNo
-        ) {
-          return {
-            error: conflict('Mã giao dịch từ cổng không khớp với kết quả đã xác nhận trước đó.'),
-          };
-        }
-        if (
-          payment.payment_type === 'deposit' &&
-          booking.deposit_reserved &&
-          booking.status === 'Chờ cọc 30%'
-        ) {
+
+        // payment.status === 'failed'
+        if (payment.received_after_expiry) {
+          const expiryLabel = payment.expires_at ? formatVnHHMM(payment.expires_at) : '';
           return {
             error: conflict(
-              'Khung giờ đã bị booking khác đặt trước. Khoản cọc 30% đã được ghi nhận giữ chỗ; vui lòng liên hệ Admin để đổi lịch.'
+              payment.failure_reason ||
+                `Phiên thanh toán đã quá hạn${expiryLabel ? ` (hết hạn lúc ${expiryLabel})` : ''}. Giao dịch nhận sau hạn không được tính vào lịch hẹn; vui lòng liên hệ studio để đối soát.`
             ),
           };
         }
-        if (booking.status === 'Đã hủy') {
+
+        if (verified.isSuccess) {
+          if (
+            payment.gateway_response_code === null &&
+            payment.expires_at !== null &&
+            now.getTime() > new Date(payment.expires_at).getTime()
+          ) {
+            const expiryLabel = formatVnHHMM(payment.expires_at);
+            const lateReason = `Phiên thanh toán đã quá hạn (hết hạn lúc ${expiryLabel}). Giao dịch nhận sau hạn không được tính vào lịch hẹn; vui lòng liên hệ studio để đối soát.`;
+            await client.query(
+              `UPDATE payments
+               SET received_after_expiry = TRUE,
+                   gateway_response_code = $2,
+                   gateway_transaction_no = $3,
+                   failure_reason = $4
+               WHERE id = $1`,
+              [payment.id, verified.responseCode, verified.transactionNo, lateReason]
+            );
+            return { error: conflict(lateReason) };
+          }
+          return {
+            error: conflict('Giao dịch này đã thất bại hoặc hết hạn trước đó, vui lòng tạo phiên thanh toán mới.'),
+          };
+        }
+
+        if (
+          payment.gateway_response_code === null ||
+          verified.responseCode !== payment.gateway_response_code ||
+          (payment.gateway_transaction_no ?? null) !== (verified.transactionNo ?? null)
+        ) {
           return {
             error: conflict(
-              `Booking ${booking.id} đã bị hủy trước đó. Khoản thanh toán đã thu được ghi nhận để hỗ trợ đối soát.`
+              'Kết quả giao dịch từ cổng thanh toán không khớp với trạng thái thất bại hoặc hết hạn đã ghi nhận trước đó.'
             ),
           };
         }
+
+        // Same gateway cancel/failure result replayed -> idempotent 200 OK with stored failed state
         return {
           response: {
             payment: serializePayment({ ...payment, package_name: booking.package_name }),
@@ -761,121 +838,52 @@ export async function confirmPayment({ user, paymentId, gatewayParams }) {
         };
       }
 
-      // payment.status === 'failed'
-      if (payment.received_after_expiry) {
-        const expiryLabel = payment.expires_at ? formatVnHHMM(payment.expires_at) : '';
+      // 5. Gateway reported cancellation or failure (vnp_ResponseCode !== '00' or vnp_TransactionStatus !== '00')
+      if (!verified.isSuccess) {
+        const failureReason = buildGatewayFailureMessage(verified.responseCode);
+        const { rows: updatedPayRows } = await client.query(
+          `UPDATE payments
+           SET status = 'failed',
+               gateway_response_code = $2,
+               gateway_transaction_no = $3,
+               failure_reason = $4,
+               received_after_expiry = FALSE
+           WHERE id = $1
+           RETURNING *`,
+          [payment.id, verified.responseCode, verified.transactionNo, failureReason]
+        );
+
         return {
-          error: conflict(
-            payment.failure_reason ||
-              `Phiên thanh toán đã quá hạn${expiryLabel ? ` (hết hạn lúc ${expiryLabel})` : ''}. Giao dịch nhận sau hạn không được tính vào lịch hẹn; vui lòng liên hệ studio để đối soát.`
-          ),
+          response: {
+            payment: serializePayment({ ...updatedPayRows[0], package_name: booking.package_name }),
+            booking: serializeBookingSummaryForConfirm(booking),
+            redirectUrl: payment.redirect_url,
+          },
         };
       }
 
-      if (verified.isSuccess) {
-        if (
-          payment.gateway_response_code === null &&
-          payment.expires_at !== null &&
-          now.getTime() > new Date(payment.expires_at).getTime()
-        ) {
-          const expiryLabel = formatVnHHMM(payment.expires_at);
-          const lateReason = `Phiên thanh toán đã quá hạn (hết hạn lúc ${expiryLabel}). Giao dịch nhận sau hạn không được tính vào lịch hẹn; vui lòng liên hệ studio để đối soát.`;
-          await client.query(
-            `UPDATE payments
-             SET received_after_expiry = TRUE,
-                 gateway_response_code = $2,
-                 gateway_transaction_no = $3,
-                 failure_reason = $4
-             WHERE id = $1`,
-            [payment.id, verified.responseCode, verified.transactionNo, lateReason]
-          );
-          return { error: conflict(lateReason) };
-        }
-        return {
-          error: conflict('Giao dịch này đã thất bại hoặc hết hạn trước đó, vui lòng tạo phiên thanh toán mới.'),
-        };
+      // 6. Gateway reported success: check expiry (now > payment.expires_at -> R8 late payment)
+      if (payment.expires_at !== null && now.getTime() > new Date(payment.expires_at).getTime()) {
+        const expiryLabel = formatVnHHMM(payment.expires_at);
+        const lateReason = `Phiên thanh toán đã quá hạn (hết hạn lúc ${expiryLabel}). Giao dịch nhận sau hạn không được tính vào lịch hẹn; vui lòng liên hệ studio để đối soát.`;
+
+        await client.query(
+          `UPDATE payments
+           SET status = 'failed',
+               received_after_expiry = TRUE,
+               gateway_response_code = $2,
+               gateway_transaction_no = $3,
+               failure_reason = $4
+           WHERE id = $1`,
+          [payment.id, verified.responseCode, verified.transactionNo, lateReason]
+        );
+
+        // Commit the failed + received_after_expiry=TRUE record, then return 409 CONFLICT.
+        return { error: conflict(lateReason) };
       }
 
-      // Same gateway cancel/failure result replayed -> idempotent 200 OK with stored failed state
-      return {
-        response: {
-          payment: serializePayment({ ...payment, package_name: booking.package_name }),
-          booking: serializeBookingSummaryForConfirm(booking),
-          redirectUrl: payment.redirect_url,
-        },
-      };
-    }
-
-    // 5. Gateway reported cancellation or failure (vnp_ResponseCode !== '00' or vnp_TransactionStatus !== '00')
-    if (!verified.isSuccess) {
-      const failureReason = buildGatewayFailureMessage(verified.responseCode);
-      const { rows: updatedPayRows } = await client.query(
-        `UPDATE payments
-         SET status = 'failed',
-             gateway_response_code = $2,
-             gateway_transaction_no = $3,
-             failure_reason = $4,
-             received_after_expiry = FALSE
-         WHERE id = $1
-         RETURNING *`,
-        [payment.id, verified.responseCode, verified.transactionNo, failureReason]
-      );
-
-      return {
-        response: {
-          payment: serializePayment({ ...updatedPayRows[0], package_name: booking.package_name }),
-          booking: serializeBookingSummaryForConfirm(booking),
-          redirectUrl: payment.redirect_url,
-        },
-      };
-    }
-
-    // 6. Gateway reported success: check expiry (now > payment.expires_at -> R8 late payment)
-    if (payment.expires_at !== null && now.getTime() > new Date(payment.expires_at).getTime()) {
-      const expiryLabel = formatVnHHMM(payment.expires_at);
-      const lateReason = `Phiên thanh toán đã quá hạn (hết hạn lúc ${expiryLabel}). Giao dịch nhận sau hạn không được tính vào lịch hẹn; vui lòng liên hệ studio để đối soát.`;
-
-      await client.query(
-        `UPDATE payments
-         SET status = 'failed',
-             received_after_expiry = TRUE,
-             gateway_response_code = $2,
-             gateway_transaction_no = $3,
-             failure_reason = $4
-         WHERE id = $1`,
-        [payment.id, verified.responseCode, verified.transactionNo, lateReason]
-      );
-
-      // Commit the failed + received_after_expiry=TRUE record, then return 409 CONFLICT.
-      return { error: conflict(lateReason) };
-    }
-
-    // 7. If booking was cancelled while customer was paying -> record succeeded payment, keep booking Đã hủy.
-    if (booking.status === 'Đã hủy') {
-      await client.query(
-        `UPDATE payments
-         SET status = 'succeeded',
-             paid_at = $2,
-             gateway_response_code = $3,
-             gateway_transaction_no = $4,
-             failure_reason = NULL
-         WHERE id = $1`,
-        [payment.id, now.toISOString(), verified.responseCode, verified.transactionNo]
-      );
-
-      return {
-        error: conflict(
-          `Booking ${booking.id} đã bị hủy trước khi xác nhận thanh toán. Khoản tiền đã thu được ghi nhận để studio hỗ trợ đối soát.`
-        ),
-      };
-    }
-
-    // 8. In-time deposit 30% confirmation -> R4 re-check resources!
-    if (payment.payment_type === 'deposit') {
-      const { clashes, staffNameById, roomName } = await detectDepositClashes(client, booking);
-
-      if (clashes.length > 0) {
-        // R4 Clash: commit payment succeeded + booking deposit_reserved = TRUE, keep status Chờ cọc 30%, no jobs/reminders.
+      // 7. If booking was cancelled while customer was paying -> record succeeded payment, keep booking Đã hủy.
+      if (booking.status === 'Đã hủy') {
         await client.query(
           `UPDATE payments
            SET status = 'succeeded',
@@ -887,23 +895,105 @@ export async function confirmPayment({ user, paymentId, gatewayParams }) {
           [payment.id, now.toISOString(), verified.responseCode, verified.transactionNo]
         );
 
-        await client.query(
-          `UPDATE bookings
-           SET payment_status = 'Đã cọc 30%',
-               deposit_reserved = TRUE,
-               updated_at = $2
-           WHERE id = $1`,
-          [booking.id, now.toISOString()]
-        );
-
         return {
           error: conflict(
-            `Khung giờ đã bị booking khác đặt trước (${clashes.join('; ')}). Khoản cọc 30% đã được ghi nhận giữ chỗ; vui lòng liên hệ Admin để đổi lịch.`
+            `Booking ${booking.id} đã bị hủy trước khi xác nhận thanh toán. Khoản tiền đã thu được ghi nhận để studio hỗ trợ đối soát.`
           ),
         };
       }
 
-      // Slot is free: mark payment succeeded, book slot, assign staff jobs & create pending reminder.
+      // 8. In-time deposit 30% confirmation -> R4 re-check resources!
+      if (payment.payment_type === 'deposit') {
+        if (
+          booking.status !== 'Chờ cọc 30%' ||
+          booking.payment_status !== 'Chờ cọc 30%' ||
+          booking.deposit_reserved
+        ) {
+          return {
+            error: conflict(
+              `Booking ${booking.id} không đủ điều kiện xác nhận thanh toán cọc 30% (trạng thái hiện tại: ${booking.status} / ${booking.payment_status}).`
+            ),
+          };
+        }
+
+        const { clashes, staffNameById, roomName } = await detectDepositClashes(client, booking);
+
+        if (clashes.length > 0) {
+          // R4 Clash: commit payment succeeded + booking deposit_reserved = TRUE, keep status Chờ cọc 30%, no jobs/reminders.
+          await client.query(
+            `UPDATE payments
+             SET status = 'succeeded',
+                 paid_at = $2,
+                 gateway_response_code = $3,
+                 gateway_transaction_no = $4,
+                 failure_reason = NULL
+             WHERE id = $1`,
+            [payment.id, now.toISOString(), verified.responseCode, verified.transactionNo]
+          );
+
+          await client.query(
+            `UPDATE bookings
+             SET payment_status = 'Đã cọc 30%',
+                 deposit_reserved = TRUE,
+                 updated_at = $2
+             WHERE id = $1`,
+            [booking.id, now.toISOString()]
+          );
+
+          return {
+            error: conflict(
+              `Khung giờ đã bị booking khác đặt trước (${clashes.join('; ')}). Khoản cọc 30% đã được ghi nhận giữ chỗ; vui lòng liên hệ Admin để đổi lịch.`
+            ),
+          };
+        }
+
+        // Slot is free: mark payment succeeded, book slot, assign staff jobs & create pending reminder.
+        const { rows: updatedPayRows } = await client.query(
+          `UPDATE payments
+           SET status = 'succeeded',
+               paid_at = $2,
+               gateway_response_code = $3,
+               gateway_transaction_no = $4,
+               failure_reason = NULL
+           WHERE id = $1
+           RETURNING *`,
+          [payment.id, now.toISOString(), verified.responseCode, verified.transactionNo]
+        );
+
+        const { rows: updatedBookingRows } = await client.query(
+          `UPDATE bookings
+           SET status = 'Đã đặt lịch',
+               payment_status = 'Đã cọc 30%',
+               deposit_reserved = FALSE,
+               updated_at = $2
+           WHERE id = $1
+           RETURNING *`,
+          [booking.id, now.toISOString()]
+        );
+
+        await createBookingOperationalRecords(client, updatedBookingRows[0], {
+          staffNameById,
+          roomName,
+        });
+
+        return {
+          response: {
+            payment: serializePayment({ ...updatedPayRows[0], package_name: booking.package_name }),
+            booking: serializeBookingSummaryForConfirm(updatedBookingRows[0]),
+            redirectUrl: payment.redirect_url,
+          },
+        };
+      }
+
+      // 9. In-time remaining 70% confirmation -> R6 verification & mark Đã thanh toán đủ.
+      if (booking.status !== 'Đã đặt lịch' || booking.payment_status !== 'Đã cọc 30%') {
+        return {
+          error: conflict(
+            `Booking ${booking.id} không đủ điều kiện xác nhận thanh toán 70% còn lại (trạng thái hiện tại: ${booking.status} / ${booking.payment_status}).`
+          ),
+        };
+      }
+
       const { rows: updatedPayRows } = await client.query(
         `UPDATE payments
          SET status = 'succeeded',
@@ -918,19 +1008,12 @@ export async function confirmPayment({ user, paymentId, gatewayParams }) {
 
       const { rows: updatedBookingRows } = await client.query(
         `UPDATE bookings
-         SET status = 'Đã đặt lịch',
-             payment_status = 'Đã cọc 30%',
-             deposit_reserved = FALSE,
+         SET payment_status = 'Đã thanh toán đủ',
              updated_at = $2
          WHERE id = $1
          RETURNING *`,
         [booking.id, now.toISOString()]
       );
-
-      await createBookingOperationalRecords(client, updatedBookingRows[0], {
-        staffNameById,
-        roomName,
-      });
 
       return {
         response: {
@@ -939,46 +1022,16 @@ export async function confirmPayment({ user, paymentId, gatewayParams }) {
           redirectUrl: payment.redirect_url,
         },
       };
+    });
+
+    if (!txResult.__retry) {
+      break;
     }
 
-    // 9. In-time remaining 70% confirmation -> R6 verification & mark Đã thanh toán đủ.
-    if (booking.status !== 'Đã đặt lịch' || booking.payment_status !== 'Đã cọc 30%') {
-      return {
-        error: conflict(
-          `Booking ${booking.id} không đủ điều kiện xác nhận thanh toán 70% còn lại (trạng thái hiện tại: ${booking.status} / ${booking.payment_status}).`
-        ),
-      };
+    if (attempt === MAX_LOCK_RETRIES) {
+      throw conflict('Lịch booking vừa thay đổi đồng thời. Vui lòng thử xác nhận lại.');
     }
-
-    const { rows: updatedPayRows } = await client.query(
-      `UPDATE payments
-       SET status = 'succeeded',
-           paid_at = $2,
-           gateway_response_code = $3,
-           gateway_transaction_no = $4,
-           failure_reason = NULL
-       WHERE id = $1
-       RETURNING *`,
-      [payment.id, now.toISOString(), verified.responseCode, verified.transactionNo]
-    );
-
-    const { rows: updatedBookingRows } = await client.query(
-      `UPDATE bookings
-       SET payment_status = 'Đã thanh toán đủ',
-           updated_at = $2
-       WHERE id = $1
-       RETURNING *`,
-      [booking.id, now.toISOString()]
-    );
-
-    return {
-      response: {
-        payment: serializePayment({ ...updatedPayRows[0], package_name: booking.package_name }),
-        booking: serializeBookingSummaryForConfirm(updatedBookingRows[0]),
-        redirectUrl: payment.redirect_url,
-      },
-    };
-  });
+  }
 
   if (txResult.error) {
     throw txResult.error;
