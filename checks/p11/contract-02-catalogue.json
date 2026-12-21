@@ -1,0 +1,82 @@
+{
+ "base": "http://127.0.0.1:3095",
+ "examples": [
+  {
+   "where": "02-catalogue.md:32",
+   "request": "GET /api/catalogue",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "02-catalogue.md:111",
+   "request": "GET /api/catalogue?serviceId=invalid_service_id!",
+   "expected": 400,
+   "status": 400,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "02-catalogue.md:145",
+   "request": "GET /api/packages/pkg-grad-premium",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "02-catalogue.md:173",
+   "request": "GET /api/packages/pkg-khong-ton-tai",
+   "expected": 404,
+   "status": 404,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  }
+ ],
+ "endpoints": [
+  "POST /api/auth/login",
+  "GET /api/auth/me",
+  "POST /api/auth/logout",
+  "GET /api/catalogue",
+  "GET /api/packages/:id",
+  "GET /api/conversations",
+  "POST /api/conversations",
+  "GET /api/conversations/:id",
+  "POST /api/conversations/:id/messages",
+  "POST /api/conversations/:id/proposal",
+  "POST /api/conversations/:id/proposal/respond",
+  "GET /api/schedule/resources",
+  "POST /api/schedule/clash-check",
+  "GET /api/bookings",
+  "POST /api/bookings",
+  "GET /api/bookings/:id",
+  "PATCH /api/bookings/:id",
+  "GET /api/bookings/:id/gallery",
+  "PUT /api/bookings/:id/gallery/selection",
+  "PATCH /api/bookings/:id/final-link",
+  "POST /api/bookings/:id/receive",
+  "GET /api/payments",
+  "POST /api/payments",
+  "GET /api/payments/:id",
+  "POST /api/payments/:id/confirm",
+  "GET /api/staff/jobs",
+  "PATCH /api/staff/jobs/:id",
+  "POST /api/bookings/:id/previews",
+  "GET /api/bookings/:id/previews/:previewId/file",
+  "GET /api/admin/accounts",
+  "POST /api/admin/accounts",
+  "GET /api/admin/settings",
+  "PUT /api/admin/settings",
+  "GET /api/notifications"
+ ],
+ "covered": [
+  "GET /api/catalogue",
+  "GET /api/packages/:id"
+ ],
+ "fails": 0
+}

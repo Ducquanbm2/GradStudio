@@ -1,0 +1,350 @@
+{
+ "base": "http://127.0.0.1:3095",
+ "examples": [
+  {
+   "where": "07-staff.md:46",
+   "request": "GET /api/staff/jobs?date=2026-10-28",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "07-staff.md:77",
+   "request": "GET /api/staff/jobs?date=2026-10-18",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "07-staff.md:108",
+   "request": "GET /api/staff/jobs?date=2026-10-18",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "07-staff.md:153",
+   "request": "GET /api/staff/jobs?date=2099-01-01",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "07-staff.md:169",
+   "request": "GET /api/staff/jobs?date=2026-02-30",
+   "expected": 400,
+   "status": 400,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "07-staff.md:191",
+   "request": "GET /api/staff/jobs",
+   "expected": 401,
+   "status": 401,
+   "ok": true,
+   "problems": [],
+   "notes": [
+    "$.error.message: example \"Bạn cần đăng nhập để xem công việc.\", answer \"Phiên đăng nhập không hợp lệ hoặc đã hết hạn.\""
+   ]
+  },
+  {
+   "where": "07-staff.md:210",
+   "request": "GET /api/staff/jobs",
+   "expected": 403,
+   "status": 403,
+   "ok": true,
+   "problems": [],
+   "notes": [
+    "$.error.message: example \"Chỉ nhân sự và Admin được xem công việc.\", answer \"Bạn không có quyền thực hiện thao tác này.\""
+   ]
+  },
+  {
+   "where": "07-staff.md:247",
+   "request": "PATCH /api/staff/jobs/JOB-1021-SHOOT",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "07-staff.md:281",
+   "request": "PATCH /api/staff/jobs/JOB-1021-SHOOT",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "07-staff.md:315",
+   "request": "PATCH /api/staff/jobs/JOB-1021-SHOOT",
+   "expected": 400,
+   "status": 400,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "07-staff.md:342",
+   "request": "PATCH /api/staff/jobs/JOB-1021-SHOOT",
+   "expected": 403,
+   "status": 403,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "07-staff.md:367",
+   "request": "PATCH /api/staff/jobs/JOB-KHONG-TON-TAI",
+   "expected": 404,
+   "status": 404,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "07-staff.md:392",
+   "request": "PATCH /api/staff/jobs/JOB-1021-SHOOT",
+   "expected": 409,
+   "status": 409,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "07-staff.md:417",
+   "request": "POST /api/bookings/GS-1021/previews",
+   "expected": 409,
+   "status": 409,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "07-staff.md:438",
+   "request": "PATCH /api/staff/jobs/JOB-1021-SHOOT",
+   "expected": 401,
+   "status": 401,
+   "ok": true,
+   "problems": [],
+   "notes": [
+    "$.error.message: example \"Bạn cần đăng nhập để cập nhật công việc.\", answer \"Phiên đăng nhập không hợp lệ hoặc đã hết hạn.\""
+   ]
+  },
+  {
+   "where": "07-staff.md:462",
+   "request": "PATCH /api/staff/jobs/JOB-1021-SHOOT",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "07-staff.md:543",
+   "request": "POST /api/bookings/GS-1021/previews",
+   "expected": 401,
+   "status": 401,
+   "ok": true,
+   "problems": [],
+   "notes": [
+    "$.error.message: example \"Bạn cần đăng nhập để upload ảnh preview.\", answer \"Phiên đăng nhập không hợp lệ hoặc đã hết hạn.\""
+   ]
+  },
+  {
+   "where": "07-staff.md:562",
+   "request": "POST /api/bookings/GS-1021/previews",
+   "expected": 201,
+   "status": 201,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "07-staff.md:588",
+   "request": "POST /api/bookings/GS-1021/previews",
+   "expected": 201,
+   "status": 201,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "07-staff.md:614",
+   "request": "POST /api/bookings/GS-1021/previews",
+   "expected": 400,
+   "status": 400,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "07-staff.md:637",
+   "request": "POST /api/bookings/GS-1021/previews",
+   "expected": 400,
+   "status": 400,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "07-staff.md:660",
+   "request": "POST /api/bookings/GS-1021/previews",
+   "expected": 400,
+   "status": 400,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "07-staff.md:683",
+   "request": "POST /api/bookings/GS-1021/previews",
+   "expected": 400,
+   "status": 400,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "07-staff.md:706",
+   "request": "POST /api/bookings/GS-1021/previews",
+   "expected": 400,
+   "status": 400,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "07-staff.md:729",
+   "request": "POST /api/bookings/GS-1021/previews",
+   "expected": 403,
+   "status": 403,
+   "ok": true,
+   "problems": [],
+   "notes": [
+    "$.error.message: example \"Chỉ nhân sự và Admin được upload ảnh preview.\", answer \"Bạn không có quyền thực hiện thao tác này.\""
+   ]
+  },
+  {
+   "where": "07-staff.md:750",
+   "request": "POST /api/bookings/GS-1021/previews",
+   "expected": 403,
+   "status": 403,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "07-staff.md:771",
+   "request": "POST /api/bookings/GS-9999/previews",
+   "expected": 404,
+   "status": 404,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "07-staff.md:797",
+   "request": "GET /api/bookings/GS-1023/previews/PREV-1023-01/file",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": [
+    "the example shows no body, the answer has ����\u0000\u0010JFIF\u0000\u0001\u0001\u0000\u0000\u0001\u0000\u0001\u0000\u0000��\u0000C\u0000\b\u0006\u0006\u0007\u0006\u0005\b\u0007\u0007\u0007 \b \u0014 \u0019\u0012\u0013\u000f\u0014\u001d\u001a\u001f\u001e\u001d\u001a\u001c\u001c $.' \","
+   ]
+  },
+  {
+   "where": "07-staff.md:809",
+   "request": "GET /api/bookings/GS-1023/previews/PREV-1023-01/file",
+   "expected": 401,
+   "status": 401,
+   "ok": true,
+   "problems": [],
+   "notes": [
+    "$.error.message: example \"Bạn cần đăng nhập để xem ảnh preview.\", answer \"Phiên đăng nhập không hợp lệ hoặc đã hết hạn.\""
+   ]
+  },
+  {
+   "where": "07-staff.md:828",
+   "request": "GET /api/bookings/GS-1023/previews/PREV-1023-01/file",
+   "expected": 403,
+   "status": 403,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "07-staff.md:848",
+   "request": "GET /api/bookings/GS-1023/previews/PREV-1023-01/file",
+   "expected": 403,
+   "status": 403,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "07-staff.md:868",
+   "request": "GET /api/bookings/GS-1023/previews/PREV-KHONG-TON-TAI/file",
+   "expected": 404,
+   "status": 404,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  }
+ ],
+ "endpoints": [
+  "POST /api/auth/login",
+  "GET /api/auth/me",
+  "POST /api/auth/logout",
+  "GET /api/catalogue",
+  "GET /api/packages/:id",
+  "GET /api/conversations",
+  "POST /api/conversations",
+  "GET /api/conversations/:id",
+  "POST /api/conversations/:id/messages",
+  "POST /api/conversations/:id/proposal",
+  "POST /api/conversations/:id/proposal/respond",
+  "GET /api/schedule/resources",
+  "POST /api/schedule/clash-check",
+  "GET /api/bookings",
+  "POST /api/bookings",
+  "GET /api/bookings/:id",
+  "PATCH /api/bookings/:id",
+  "GET /api/bookings/:id/gallery",
+  "PUT /api/bookings/:id/gallery/selection",
+  "PATCH /api/bookings/:id/final-link",
+  "POST /api/bookings/:id/receive",
+  "GET /api/payments",
+  "POST /api/payments",
+  "GET /api/payments/:id",
+  "POST /api/payments/:id/confirm",
+  "GET /api/staff/jobs",
+  "PATCH /api/staff/jobs/:id",
+  "POST /api/bookings/:id/previews",
+  "GET /api/bookings/:id/previews/:previewId/file",
+  "GET /api/admin/accounts",
+  "POST /api/admin/accounts",
+  "GET /api/admin/settings",
+  "PUT /api/admin/settings",
+  "GET /api/notifications"
+ ],
+ "covered": [
+  "GET /api/staff/jobs",
+  "PATCH /api/staff/jobs/:id",
+  "POST /api/bookings/:id/previews",
+  "GET /api/bookings/:id/previews/:previewId/file"
+ ],
+ "fails": 0
+}
