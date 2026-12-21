@@ -206,11 +206,7 @@ paymentsRouter.post(
   }),
   async (req, res, next) => {
     try {
-      const forwardedFor = req.headers['x-forwarded-for'];
-      const clientIp =
-        typeof forwardedFor === 'string' && forwardedFor.trim()
-          ? forwardedFor
-          : req.ip || req.socket?.remoteAddress || '127.0.0.1';
+      const clientIp = req.ip || req.socket?.remoteAddress || '127.0.0.1';
 
       const payment = await createPaymentSession({
         user: req.user,

@@ -270,7 +270,7 @@ export async function checkScheduleClash(input, db = pool) {
   const staffIds = hasMakeup ? [makeupStaffId, photographerId] : [photographerId];
   const openingHours = await getOpeningHours(db);
   const staffRes = await db.query(
-    'SELECT id, name, specialty FROM users WHERE id = ANY($1::varchar[])',
+    "SELECT id, name, specialty FROM users WHERE id = ANY($1::varchar[]) AND role = 'staff'",
     [staffIds]
   );
   const roomRes = await db.query('SELECT id, name FROM rooms WHERE id = $1 AND is_active = TRUE', [

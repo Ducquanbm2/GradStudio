@@ -112,12 +112,13 @@ export async function getSystemSettings() {
  */
 export async function updateSystemSettings({ openingHours, reminderHoursBefore }) {
   const { rows } = await pool.query(
-    `UPDATE system_settings
-     SET opening_start = $1,
-         opening_end = $2,
-         reminder_hours_before = $3,
+    `INSERT INTO system_settings (id, opening_start, opening_end, reminder_hours_before, updated_at)
+     VALUES (1, $1, $2, $3, NOW())
+     ON CONFLICT (id) DO UPDATE
+     SET opening_start = EXCLUDED.opening_start,
+         opening_end = EXCLUDED.opening_end,
+         reminder_hours_before = EXCLUDED.reminder_hours_before,
          updated_at = NOW()
-     WHERE id = 1
      RETURNING opening_start, opening_end, reminder_hours_before, updated_at`,
     [openingHours.start, openingHours.end, reminderHoursBefore]
   );

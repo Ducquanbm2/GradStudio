@@ -59,6 +59,10 @@ const createAdminSchema = {
   },
 };
 
+const ALLOWED_SETTINGS_KEYS = new Set(['openingHours', 'reminderHoursBefore']);
+const ALLOWED_OPENING_HOURS_KEYS = new Set(['start', 'end']);
+const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
 function validateSettingsBody(req, _res, next) {
   const errors = {};
   const body = req.body;
@@ -72,10 +76,26 @@ function validateSettingsBody(req, _res, next) {
     );
   }
 
+  for (const key of Object.keys(body)) {
+    if (FORBIDDEN_KEYS.has(key)) {
+      errors._body = 'Trường dữ liệu không hợp lệ.';
+    } else if (!ALLOWED_SETTINGS_KEYS.has(key)) {
+      errors[key] = 'Trường này không được hỗ trợ.';
+    }
+  }
+
   let openingHours = null;
   if (!isPlainObject(body.openingHours)) {
     errors.openingHours = 'Vui lòng cung cấp giờ mở cửa hợp lệ.';
   } else {
+    for (const key of Object.keys(body.openingHours)) {
+      if (FORBIDDEN_KEYS.has(key)) {
+        errors.openingHours = 'Khóa trong openingHours không hợp lệ.';
+      } else if (!ALLOWED_OPENING_HOURS_KEYS.has(key)) {
+        errors[`openingHours.${key}`] = 'Trường này không được hỗ trợ trong openingHours.';
+      }
+    }
+
     const start = typeof body.openingHours.start === 'string' ? body.openingHours.start.trim() : '';
     const end = typeof body.openingHours.end === 'string' ? body.openingHours.end.trim() : '';
     if (!TIME_PATTERN.test(start) || !TIME_PATTERN.test(end)) {
