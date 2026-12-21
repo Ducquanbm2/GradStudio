@@ -257,3 +257,24 @@ Ràng buộc tuyệt đối:
 ## Prompt 18 — Rà soát tiến độ và fix hợp đồng P02 theo quyết định PO
 
 Đọc task trong folder PA#4 của folder Web và kiểm tra git để xem tiến độ tới đâu để tôi tiếp tục làm task của tôi, lưu ý là dùng các skill (ponytail, superpowers,...) để đọc toàn bộ lại dự án và phân tích cả các task cũ để fix các task tôi đã làm ở PA#4 để sửa các task trước đó, lưu ý là chia task thành các lần commit nhỏ để tôi commit trước khi qua task khác chứ ko commit 1 lần nhiều task, nhiều công việc. Còn các task tiếp theo sẽ làm sau khi hoàn thiện các task cũ. Nhớ đọc file "CÂU HỎI NGHIỆP VỤ.txt" trong folder Web để làm cho đúng yêu cầu của PO với dự án này. Bắt đầu chia nhỏ để fix bằng skill và cho tôi commit các task cũ trước đã nha
+
+## Prompt 19 — Kiểm tra phần việc còn thiếu của đồng đội và bản thân
+
+tiến hành kiểm tra xem còn phần nào động đội tôi thiếu hay tôi 
+
+## Prompt 20 — Kiểm tra lại tiến độ đồng đội
+
+tiến hành check kĩ lại xem đồng đội tôi đã làm thêm gì chưa
+
+## Prompt 21 — Kiểm tra tiến độ mới nhất của đồng đội
+
+check xem các động đội tôi đã làm thêm gì rồi
+
+## Prompt 22 — Lập kế hoạch chi tiết và triển khai P11 theo chuẩn TDD
+
+tiến hành làm P11 đi, tách nhánh git này kia với triển khai đầy đủ đúng quy chuẩn quy định, ghi test này kia đầy đủ trước khi làm nhé, lên kế hoạch chi tiết trước khi làm
+
+## Prompt 23 — Tiếp tục hoàn thiện P11 sau vòng review bản vá
+
+làm tiep di
+
