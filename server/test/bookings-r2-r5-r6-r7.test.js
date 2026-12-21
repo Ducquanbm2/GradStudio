@@ -276,7 +276,38 @@ describe('Bookings & Gallery API (R2, R5, R6, R7 & S4)', () => {
     assert.equal(earlyReceiveRes.status, 409);
     assertErrorShape(earlyReceiveRes.body, { expectedCode: 'CONFLICT', expectEmptyFields: true });
 
-    // GS-1022 is fully paid -> invalid URL 400, valid URL 200
+    // GS-1022 is fully paid, but while its edit job is NOT Hoàn thành -> final-link must return 409 (PO #7 Q11)
+    await pool.query(
+      `INSERT INTO staff_jobs (
+         id, booking_id, staff_id, task_type, title, job_date, start_time, end_time, location, status
+       ) VALUES (
+         'JOB-1022-EDIT', 'GS-1022', 'u-tuan', 'edit', 'Chỉnh ảnh tốt nghiệp',
+         '2026-10-10', '14:00', '16:00', 'Phòng B', 'Chưa thực hiện'
+       )
+       ON CONFLICT (id) DO UPDATE SET status = EXCLUDED.status`
+    );
+
+    const editPendingLinkRes = await request(app)
+      .patch('/api/bookings/GS-1022/final-link')
+      .set('Authorization', `Bearer ${tokens.thao}`)
+      .send({ finalLink: 'https://drive.gradstudio.test/final/GS-1022' });
+    assert.equal(editPendingLinkRes.status, 409);
+    assertErrorShape(editPendingLinkRes.body, { expectedCode: 'CONFLICT', expectEmptyFields: true });
+
+    await pool.query(`UPDATE staff_jobs SET status = 'Đang thực hiện' WHERE booking_id = 'GS-1022' AND task_type = 'edit'`);
+    const editInProgressLinkRes = await request(app)
+      .patch('/api/bookings/GS-1022/final-link')
+      .set('Authorization', `Bearer ${tokens.thao}`)
+      .send({ finalLink: 'https://drive.gradstudio.test/final/GS-1022' });
+    assert.equal(editInProgressLinkRes.status, 409);
+    assertErrorShape(editInProgressLinkRes.body, { expectedCode: 'CONFLICT', expectEmptyFields: true });
+
+    const { rows: gs1022BeforeLink } = await pool.query(`SELECT final_link FROM bookings WHERE id = 'GS-1022'`);
+    assert.equal(gs1022BeforeLink[0].final_link, null, 'Rejected final-link must not mutate DB');
+
+    // Complete edit job -> now fully paid AND edit Hoàn thành: invalid URL 400, valid URL 200
+    await pool.query(`UPDATE staff_jobs SET status = 'Hoàn thành' WHERE booking_id = 'GS-1022' AND task_type = 'edit'`);
+
     const badUrlRes = await request(app)
       .patch('/api/bookings/GS-1022/final-link')
       .set('Authorization', `Bearer ${tokens.thao}`)
@@ -484,10 +515,17 @@ describe('Bookings & Gallery API (R2, R5, R6, R7 & S4)', () => {
     assert.equal(recoverRes.body.booking.status, 'Đã đặt lịch');
     assert.equal(recoverRes.body.booking.depositReserved, false);
     const { rows: recBlocks } = await pool.query(`SELECT id FROM schedule_blocks WHERE booking_id = 'GS-RESERVED'`);
-    const { rows: recJobs } = await pool.query(`SELECT id FROM staff_jobs WHERE booking_id = 'GS-RESERVED'`);
+    const { rows: recJobs } = await pool.query(
+      `SELECT id, task_type, status FROM staff_jobs WHERE booking_id = 'GS-RESERVED' ORDER BY task_type ASC`
+    );
     const { rows: recNotifs } = await pool.query(`SELECT id FROM notifications WHERE booking_id = 'GS-RESERVED'`);
     assert.ok(recBlocks.length >= 2);
-    assert.ok(recJobs.length >= 1);
+    assert.deepEqual(
+      recJobs.map((j) => j.task_type),
+      ['edit', 'shoot'],
+      'Recovering depositReserved booking without makeup must create shoot and edit jobs (PO #5 Q1 & #7 Q11)'
+    );
+    assert.ok(recJobs.every((j) => j.status === 'Chưa thực hiện'));
     assert.equal(recNotifs.length, 1);
 
     // Cancel validation 400 & valid cancel releases blocks + pending reminder, keeps jobs

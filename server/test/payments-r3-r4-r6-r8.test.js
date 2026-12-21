@@ -521,38 +521,107 @@ describe('Payments API (R3, R4, R6, R8 & S4)', () => {
       `SELECT staff_id, task_type, job_date, start_time, end_time, status
        FROM staff_jobs
        WHERE booking_id = $1
-       ORDER BY start_time ASC`,
+       ORDER BY task_type ASC`,
       ['GS-1024']
     );
-    assert.equal(jobRows.length, 2, 'Must create 2 staff_jobs (Mai makeup & Tuấn shoot)');
+    assert.equal(jobRows.length, 3, 'Must create 3 staff_jobs (Mai makeup, Tuấn shoot, and edit)');
+
+    const makeupJob = jobRows.find((j) => j.task_type === 'makeup');
+    const shootJob = jobRows.find((j) => j.task_type === 'shoot');
+    const editJob = jobRows.find((j) => j.task_type === 'edit');
+    assert.ok(makeupJob, 'Must create makeup job when booking includes makeup');
+    assert.ok(shootJob, 'Must create shoot job');
+    assert.ok(editJob, 'Must create edit job when booking transitions to Đã đặt lịch (PO #7 Q11)');
+
     assert.deepEqual(
-      jobRows.map((j) => ({
-        staff_id: j.staff_id,
-        task_type: j.task_type,
-        job_date: j.job_date,
-        start_time: j.start_time,
-        end_time: j.end_time,
-        status: j.status,
-      })),
-      [
-        {
-          staff_id: 'u-mai',
-          task_type: 'makeup',
-          job_date: '2026-10-24',
-          start_time: '13:00',
-          end_time: '14:00',
-          status: 'Chưa thực hiện',
-        },
-        {
-          staff_id: 'u-tuan',
-          task_type: 'shoot',
-          job_date: '2026-10-24',
-          start_time: '14:00',
-          end_time: '16:00',
-          status: 'Chưa thực hiện',
-        },
-      ]
+      {
+        staff_id: makeupJob.staff_id,
+        task_type: makeupJob.task_type,
+        job_date: makeupJob.job_date,
+        start_time: makeupJob.start_time,
+        end_time: makeupJob.end_time,
+        status: makeupJob.status,
+      },
+      {
+        staff_id: 'u-mai',
+        task_type: 'makeup',
+        job_date: '2026-10-24',
+        start_time: '13:00',
+        end_time: '14:00',
+        status: 'Chưa thực hiện',
+      }
     );
+    assert.deepEqual(
+      {
+        staff_id: shootJob.staff_id,
+        task_type: shootJob.task_type,
+        job_date: shootJob.job_date,
+        start_time: shootJob.start_time,
+        end_time: shootJob.end_time,
+        status: shootJob.status,
+      },
+      {
+        staff_id: 'u-tuan',
+        task_type: 'shoot',
+        job_date: '2026-10-24',
+        start_time: '14:00',
+        end_time: '16:00',
+        status: 'Chưa thực hiện',
+      }
+    );
+    assert.equal(editJob.staff_id, 'u-tuan', 'Edit job should be assigned to photographer by default');
+    assert.equal(editJob.status, 'Chưa thực hiện');
+    assert.ok(editJob.start_time < editJob.end_time, 'Edit job must have valid time range');
+
+    // Booking without makeup (PO #5 Q1): deposit confirmation creates only shoot + edit (2 jobs, no makeup)
+    await insertPendingBooking({
+      id: 'GS-1026',
+      conversationId: null,
+      customerId: 'u-linh',
+      date: '2026-10-29',
+      makeupStart: null,
+      makeupEnd: null,
+      makeupStaffId: null,
+      shootStart: '14:00',
+      shootEnd: '16:00',
+      photographerId: 'u-tuan',
+      roomId: 'room-b',
+    });
+
+    const noMakeupCreateRes = await request(app)
+      .post('/api/payments')
+      .set('Authorization', `Bearer ${linhToken}`)
+      .set('Content-Type', 'application/json')
+      .send({ bookingId: 'GS-1026', type: 'deposit' });
+    assert.equal(noMakeupCreateRes.status, 201);
+    const noMakeupPay = noMakeupCreateRes.body.payment;
+    const { txnRef: noMakeupTxnRef } = assertCheckoutUrlMatchesPayment(noMakeupPay.checkoutUrl, 540000);
+
+    const noMakeupConfirmRes = await request(app)
+      .post(`/api/payments/${noMakeupPay.id}/confirm`)
+      .set('Authorization', `Bearer ${linhToken}`)
+      .set('Content-Type', 'application/json')
+      .send({
+        gatewayParams: buildSignedVnpReturnParams({
+          txnRef: noMakeupTxnRef,
+          amountVnd: 540000,
+          responseCode: '00',
+          transactionStatus: '00',
+          transactionNo: '14001026',
+        }),
+      });
+    assert.equal(noMakeupConfirmRes.status, 200);
+
+    const { rows: noMakeupJobs } = await pool.query(
+      `SELECT task_type, staff_id, status FROM staff_jobs WHERE booking_id = $1 ORDER BY task_type ASC`,
+      ['GS-1026']
+    );
+    assert.deepEqual(
+      noMakeupJobs.map((j) => j.task_type),
+      ['edit', 'shoot'],
+      'Booking without makeup must create only shoot and edit jobs (PO #5 Q1)'
+    );
+    assert.ok(noMakeupJobs.every((j) => j.status === 'Chưa thực hiện'));
 
     const { rows: notifRows } = await pool.query(
       `SELECT customer_id, title, message, milestone_at, remind_at, email_status
@@ -982,7 +1051,11 @@ describe('Payments API (R3, R4, R6, R8 & S4)', () => {
       'SELECT COUNT(*)::int AS total FROM notifications WHERE booking_id = $1',
       ['GS-1024']
     );
-    assert.equal(jobsAfterReplay[0].total, 2, 'Idempotent replay must not duplicate staff_jobs');
+    assert.equal(
+      jobsAfterReplay[0].total,
+      3,
+      'Idempotent replay must not duplicate staff_jobs (makeup, shoot, edit)'
+    );
     assert.equal(blocksAfterReplay[0].total, 3, 'Idempotent replay must not duplicate schedule_blocks');
     assert.equal(notifsAfterReplay[0].total, 1, 'Idempotent replay must not duplicate notifications');
 
