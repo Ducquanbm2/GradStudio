@@ -278,3 +278,58 @@ tiến hành làm P11 đi, tách nhánh git này kia với triển khai đầy �
 
 làm tiep di
 
+## Prompt 24 — Cập nhật API Contract (05, 06, 07) và AI-LOG theo quyết định PO về Staff & Edit Workflow
+
+Đọc kỹ `docs/api/07-staff.md`, `docs/api/05-bookings.md`, `docs/api/06-payments.md` và `AI-LOG.md`.
+
+Nhiệm vụ duy nhất ở bước này: Cập nhật API Contract theo quyết định nghiệp vụ chính thức của Product Owner (tham chiếu PO #1 Q1, PO #3 Q1, PO #5 Q1, PO #7 Q8 & Q11) và ghi nhận lý do đổi luật vào `AI-LOG.md`.
+KHÔNG sửa bất kỳ file nào trong `server/test/` hay `server/src/` ở bước này.
+
+Nội dung cần cập nhật vào Contract:
+1. Trong `docs/api/07-staff.md`:
+   - Sửa quy định chuyển trạng thái công việc Staff: nhân viên được chuyển giữa 3 trạng thái (`Chưa thực hiện` / `Đang thực hiện` / `Hoàn thành` — dùng đúng giá trị enum hiện tại của contract) theo THỨ TỰ BẤT KỲ (cho phép nhảy bước và chuyển ngược), NGOẠI TRỪ 2 khóa:
+     a) Việc `Trang điểm` (`makeup`) và `Chụp ảnh` (`shoot`) bị khóa (trả 409 kèm giờ hết hạn) khi booking đang có phiên thanh toán 70% `pending` còn hạn, và khóa vĩnh viễn sau khi booking đã trả đủ 70% (`Đã thanh toán đủ`).
+     b) Việc `Chỉnh ảnh` (`edit`) chỉ được bắt đầu sau khi khách đã chọn ảnh và trả đủ 70% (trước đó trả 409), và bị khóa sau khi Admin đã gắn `finalLink` (trả 409).
+   - Bổ sung dòng giải thích rõ vào mục `## Changes` (ghi rõ tham chiếu quyết định PO).
+2. Trong `docs/api/05-bookings.md` (và `docs/api/06-payments.md` nếu có liệt kê danh sách jobs được tạo):
+   - Khi booking chuyển sang `Đã đặt lịch` (cọc thành công hoặc đổi lịch từ cọc bảo lưu), hệ thống tạo đủ 3 việc: `Trang điểm` (nếu có makeup), `Chụp ảnh`, và `Chỉnh ảnh` (`edit`).
+   - Endpoint gắn `finalLink` của Admin chỉ thành công khi booking đã trả đủ 70% VÀ công việc `Chỉnh ảnh` (`edit`) đã `Hoàn thành` (trước đó trả 409).
+   - Bổ sung dòng giải thích rõ vào mục `## Changes` của các file contract đã sửa.
+3. Trong `AI-LOG.md` (dưới mục `## PA#4`):
+   - Thêm một entry giải thích rõ lý do bắt buộc phải cập nhật lại assertion của `staff-uploads-s4-s5.test.js` và `payments-r3-r4-r6-r8.test.js` ở bước sau là do đồng bộ theo quyết định PO (#1 Q1, #3 Q1, #5 Q1, #7 Q8 & Q11), không phải làm yếu test.
+
+## Prompt 25 — TDD RED: Cập nhật các file test theo luật PO mới (`staff`, `payments`, `bookings`)
+
+Dựa trên các file contract vừa cập nhật (`docs/api/07-staff.md`, `docs/api/05-bookings.md`, `docs/api/06-payments.md`), hãy cập nhật các file test sau để phản ánh đúng luật PO (TDD bước RED):
+- `server/test/staff-uploads-s4-s5.test.js`
+- `server/test/payments-r3-r4-r6-r8.test.js`
+- `server/test/bookings-r2-r5-r6-r7.test.js` (nếu test `finalLink` nằm ở đây)
+
+KHÔNG sửa bất kỳ file code nào trong `server/src/` ở bước này.
+
+Yêu cầu chi tiết:
+1. `staff-uploads-s4-s5.test.js`:
+   - Cập nhật các test chuyển trạng thái: kiểm tra nhân viên ĐƯỢC PHÉP nhảy bước (`Chưa bắt đầu` -> `Hoàn thành`) và chuyển ngược (`Hoàn thành` -> `Đang làm` / `Chưa bắt đầu`).
+   - Thêm test khóa `makeup` & `shoot`: trả 409 (kèm giờ hết hạn) khi có phiên thanh toán 70% `pending` còn hạn, và trả 409 vĩnh viễn sau khi đã trả đủ 70%.
+   - Thêm test khóa `edit`: trả 409 nếu chuyển trạng thái trước khi khách chọn ảnh + trả đủ 70%; cho phép cập nhật sau khi đã trả đủ 70%; và trả 409 sau khi Admin gắn `finalLink`.
+2. `payments-r3-r4-r6-r8.test.js`:
+   - Cập nhật assertion khi cọc thành công chuyển `Đã đặt lịch`: kiểm tra tạo đủ 3 việc (`makeup` nếu có makeup, `shoot`, và `edit`) thay vì 2 việc.
+3. `bookings-r2-r5-r6-r7.test.js`:
+   - Thêm/cập nhật test cho `setBookingFinalLink`: trả 409 nếu đã trả đủ 70% nhưng việc `edit` chưa `Hoàn thành`; chỉ trả 200 khi đã trả đủ 70% VÀ việc `edit` đã `Hoàn thành`.
+
+## Prompt 26 — TDD GREEN: Triển khai code trong `staffService.js`, `paymentService.js` và `bookingService.js`
+
+Triển khai code để toàn bộ test trong `server/test/` chuyển GREEN theo đúng Contract vừa cập nhật:
+1. `server/src/services/staffService.js`:
+   - Bỏ khóa cứng chuyển trạng thái 1 chiều tuần tự; cho phép chuyển giữa 3 trạng thái theo thứ tự bất kỳ.
+   - Với `makeup` và `shoot`: kiểm tra nếu booking đang có phiên thanh toán 70% trạng thái `pending` còn hạn (`expires_at > now`) -> ném lỗi 409 kèm giờ hết hạn; nếu booking đã trả đủ 70% (`Đã thanh toán đủ`) -> ném lỗi 409 (khóa vĩnh viễn).
+   - Với `edit`: kiểm tra nếu booking chưa chọn ảnh hoặc chưa trả đủ 70% -> ném lỗi 409; nếu booking đã có `finalLink` -> ném lỗi 409.
+2. `server/src/services/paymentService.js` và `server/src/services/bookingService.js`:
+   - Khi booking chuyển sang `Đã đặt lịch` (cọc thành công hoặc Admin đổi lịch từ cọc bảo lưu), tạo đủ 3 việc: `makeup` (chỉ khi booking có makeup), `shoot`, và `edit`.
+3. `server/src/services/bookingService.js` (`setBookingFinalLink`):
+   - Ngoài kiểm tra đã trả đủ 70% (`Đã thanh toán đủ`), bắt buộc kiểm tra công việc `edit` của booking đã ở trạng thái `Hoàn thành`; nếu chưa -> ném lỗi 409.
+
+Ràng buộc bắt buộc:
+- KHÔNG chỉnh sửa bất kỳ file nào trong `server/test/`, `docs/api/` hay `server/src/db/seed.js`.
+- Chạy `npm test` trong `server/` để đảm bảo 100% PASS.
+
