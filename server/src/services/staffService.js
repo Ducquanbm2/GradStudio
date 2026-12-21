@@ -7,12 +7,17 @@ export const JOB_STATUSES = Object.freeze([
   'Hoàn thành',
 ]);
 
-const ALLOWED_NEXT_STATUS = Object.freeze({
-  'Chưa thực hiện': 'Đang thực hiện',
-  'Đang thực hiện': 'Hoàn thành',
-});
+const VN_OFFSET_MS = 7 * 60 * 60 * 1000;
 
 const LOCKED_BOOKING_STATUSES = new Set(['Đã hủy', 'Hoàn thành']);
+
+function formatVnHHMM(value) {
+  const date = value instanceof Date ? value : new Date(value);
+  const vn = new Date(date.getTime() + VN_OFFSET_MS);
+  const hh = String(vn.getUTCHours()).padStart(2, '0');
+  const mm = String(vn.getUTCMinutes()).padStart(2, '0');
+  return `${hh}:${mm}`;
+}
 
 function mapJobRow(row) {
   return {
@@ -84,11 +89,16 @@ export async function listStaffJobs({ user, date } = {}) {
 }
 
 /**
- * Updates a staff job status inside a transaction with row-level locking (FOR UPDATE OF sj):
+ * Updates a staff job status inside a transaction with consistent bookings -> staff_jobs locking:
  * 1. Role & ownership (S4): staff may only update jobs assigned to them.
  * 2. Booking lock: jobs of cancelled or completed bookings cannot be updated (409).
- * 3. Forward-only state machine: Chưa thực hiện -> Đang thực hiện -> Hoàn thành.
- *    Repeating the current status is an idempotent no-op returning 200.
+ * 3. Free transitions (PO #7 Q8): staff may move between all 3 statuses in any order
+ *    (jumping steps or reversing). Repeating the current status is an idempotent 200 no-op.
+ * 4. Two PO business locks (409):
+ *    a) makeup & shoot: locked while an unexpired pending 70% payment exists (with HH:MM expiry),
+ *       and permanently locked once the booking is Đã thanh toán đủ (PO #1 Q1, #3 Q1, #7 Q8).
+ *    b) edit: can only start after customer photo selection + Đã thanh toán đủ,
+ *       and permanently locked after Admin attaches finalLink (PO #3 Q1, #7 Q8 & Q11).
  */
 export async function updateStaffJobStatus({ user, jobId, status }) {
   if (!user || (user.role !== 'staff' && user.role !== 'admin')) {
@@ -96,6 +106,21 @@ export async function updateStaffJobStatus({ user, jobId, status }) {
   }
 
   return withTransaction(async (client) => {
+    // Acquire locks in consistent order (bookings -> staff_jobs) to prevent deadlocks and races
+    // with concurrent 70% payments or Admin final-link updates.
+    const { rows: lookupRows } = await client.query(
+      'SELECT booking_id FROM staff_jobs WHERE id = $1',
+      [jobId]
+    );
+
+    if (lookupRows.length === 0) {
+      throw notFound('Không tìm thấy công việc.');
+    }
+
+    await client.query('SELECT id FROM bookings WHERE id = $1 FOR UPDATE', [
+      lookupRows[0].booking_id,
+    ]);
+
     const { rows } = await client.query(
       `SELECT
          sj.id,
@@ -110,7 +135,9 @@ export async function updateStaffJobStatus({ user, jobId, status }) {
          sj.end_time,
          sj.location,
          sj.status,
-         b.status AS booking_status
+         b.status AS booking_status,
+         b.payment_status AS booking_payment_status,
+         b.final_link AS booking_final_link
        FROM staff_jobs sj
        JOIN bookings b ON b.id = sj.booking_id
        JOIN users staff ON staff.id = sj.staff_id
@@ -138,8 +165,58 @@ export async function updateStaffJobStatus({ user, jobId, status }) {
       return mapJobRow(jobRow);
     }
 
-    if (ALLOWED_NEXT_STATUS[jobRow.status] !== status) {
-      throw conflict('Không thể chuyển ngược hoặc bỏ qua bước của công việc.');
+    const now = new Date();
+
+    if (jobRow.task_type === 'makeup' || jobRow.task_type === 'shoot') {
+      if (jobRow.booking_payment_status === 'Đã thanh toán đủ') {
+        const taskLabel = jobRow.task_type === 'makeup' ? 'trang điểm' : 'chụp ảnh';
+        throw conflict(
+          `Booking ${jobRow.booking_id} đã thanh toán đủ 70%, không thể thay đổi trạng thái công việc ${taskLabel}.`
+        );
+      }
+
+      const { rows: pendingRemRows } = await client.query(
+        `SELECT id, expires_at
+         FROM payments
+         WHERE booking_id = $1
+           AND payment_type = 'remaining'
+           AND status = 'pending'
+           AND (expires_at IS NULL OR expires_at > $2)
+         ORDER BY created_at DESC
+         LIMIT 1`,
+        [jobRow.booking_id, now.toISOString()]
+      );
+
+      if (pendingRemRows.length > 0) {
+        const expiryLabel = pendingRemRows[0].expires_at
+          ? formatVnHHMM(pendingRemRows[0].expires_at)
+          : formatVnHHMM(new Date(now.getTime() + 15 * 60 * 1000));
+        throw conflict(
+          `Khách hàng đang có phiên thanh toán 70% chờ hoàn tất đến ${expiryLabel}. Không thể thay đổi trạng thái công việc cho đến sau ${expiryLabel}.`
+        );
+      }
+    } else if (jobRow.task_type === 'edit') {
+      if (jobRow.booking_final_link) {
+        throw conflict(
+          `Booking ${jobRow.booking_id} đã được gắn link ảnh cuối, công việc chỉnh ảnh đã bị khóa.`
+        );
+      }
+
+      if (jobRow.booking_payment_status !== 'Đã thanh toán đủ') {
+        throw conflict(
+          'Chỉ được bắt đầu công việc chỉnh ảnh sau khi khách hàng đã chọn ảnh và thanh toán đủ 70%.'
+        );
+      }
+
+      const { rows: selectionRows } = await client.query(
+        'SELECT COUNT(*)::int AS total FROM booking_photo_selections WHERE booking_id = $1',
+        [jobRow.booking_id]
+      );
+      if (selectionRows[0].total < 1) {
+        throw conflict(
+          'Chỉ được bắt đầu công việc chỉnh ảnh sau khi khách hàng đã chọn ảnh và thanh toán đủ 70%.'
+        );
+      }
     }
 
     await client.query(

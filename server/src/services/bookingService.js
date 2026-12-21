@@ -304,6 +304,44 @@ async function syncScheduleBlocksAndJobsForConfirmedBooking(client, bookingRow, 
       ]
     );
   }
+
+  // Sync edit job (PO #5 Q1 & PO #7 Q11)
+  const { rows: existingEdit } = await client.query(
+    `SELECT id FROM staff_jobs WHERE booking_id = $1 AND task_type = 'edit' LIMIT 1`,
+    [bookingRow.id]
+  );
+  if (existingEdit.length > 0) {
+    await client.query(
+      `UPDATE staff_jobs
+       SET staff_id = $1, job_date = $2, start_time = $3, end_time = $4, location = $5, updated_at = NOW()
+       WHERE id = $6`,
+      [
+        bookingRow.photographer_id,
+        bookingRow.booking_date,
+        shootStart,
+        shootEnd,
+        roomName,
+        existingEdit[0].id,
+      ]
+    );
+  } else {
+    await client.query(
+      `INSERT INTO staff_jobs (
+         id, booking_id, staff_id, task_type, title, job_date, start_time, end_time, location, status
+       )
+       VALUES ($1, $2, $3, 'edit', 'Chỉnh ảnh tốt nghiệp', $4, $5, $6, $7, 'Chưa thực hiện')
+       ON CONFLICT (id) DO NOTHING`,
+      [
+        `JOB-${bookingSuffix}-EDIT`,
+        bookingRow.id,
+        bookingRow.photographer_id,
+        bookingRow.booking_date,
+        shootStart,
+        shootEnd,
+        roomName,
+      ]
+    );
+  }
 }
 
 async function upsertReminderForBooking(client, bookingRow) {
@@ -834,7 +872,7 @@ export async function updateGallerySelection({ user, bookingId, selectedPhotoIds
 }
 
 /**
- * Admin attaches final delivery link only after full payment (PO #7 Q11).
+ * Admin attaches final delivery link only after full payment and completed edit job (PO #7 Q11).
  */
 export async function setBookingFinalLink({ bookingId, finalLink }) {
   return withTransaction(async (client) => {
@@ -849,7 +887,20 @@ export async function setBookingFinalLink({ bookingId, finalLink }) {
 
     if (booking.status !== 'Đã đặt lịch' || booking.payment_status !== 'Đã thanh toán đủ') {
       throw conflict(
-        'Chỉ được gắn link ảnh hoàn chỉnh khi booking đang Đã đặt lịch và đã thanh toán đủ 100%.'
+        `Booking ${bookingId} chỉ được gắn link ảnh cuối sau khi đã thanh toán đủ 70% và công việc chỉnh ảnh đã Hoàn thành.`
+      );
+    }
+
+    const { rows: editJobs } = await client.query(
+      `SELECT id, status
+       FROM staff_jobs
+       WHERE booking_id = $1 AND task_type = 'edit'
+       FOR UPDATE`,
+      [bookingId]
+    );
+    if (editJobs.length === 0 || editJobs.some((job) => job.status !== 'Hoàn thành')) {
+      throw conflict(
+        `Booking ${bookingId} chỉ được gắn link ảnh cuối sau khi công việc chỉnh ảnh đã Hoàn thành.`
       );
     }
 
