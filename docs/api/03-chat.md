@@ -121,7 +121,22 @@ Content-Type: application/json
       "lastMessage": "…",
       "updatedAt": "…"
     },
-    …
+    {
+      "id": "CONV-1023",
+      "customerId": "u-linh",
+      "customerName": "Linh",
+      "packageId": "pkg-grad-premium",
+      "packageName": "Gói Tốt nghiệp Premium",
+      "extraIds": ["ext-makeup"],
+      "preferredDate": "2026-10-18",
+      "preferredTime": "09:00",
+      "status": "Hoàn thành",
+      "bookingId": "GS-1023",
+      "bookingStatus": "Đã đặt lịch",
+      "proposal": null,
+      "lastMessage": "…",
+      "updatedAt": "…"
+    }
   ]
 }
 ```
