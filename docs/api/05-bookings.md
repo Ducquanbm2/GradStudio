@@ -18,12 +18,12 @@ Quy ước chung, `Authorization: Bearer <token>`, tên trạng thái và error 
 - **Chính sách tạo booking & ràng buộc PA#4:**
   - **R1 & R2 (Tạo booking chỉ sau khi khách đồng ý):** Chỉ được tạo booking khi hội thoại đã có đề xuất ở trạng thái `accepted` (`conversation.status = "Đã chốt lịch"`), ngược lại trả `409 CONFLICT` (**R2**). Booking mới khởi tạo ở `status = "Chờ cọc 30%"`, `paymentStatus = "Chờ cọc 30%"` và **chưa giữ slot chính thức** (**R1**) cho đến khi cọc 30% thành công ở `06-payments.md`.
   - **R5 (Chọn ảnh chỉnh sửa):** `PUT /api/bookings/:id/gallery/selection` chỉ chấp nhận danh sách không rỗng gồm các `previewId` duy nhất thuộc chính booking đó và không vượt quá `editedPhotosLimit` (`30`).
-  - **R6 (Nhận ảnh hoàn tất):** `POST /api/bookings/:id/receive` chỉ thành công khi `status = "Đã đặt lịch"`, `paymentStatus = "Đã thanh toán đủ"` và `finalLink` khác `null`.
+  - **R6 (Gắn link ảnh cuối & Nhận ảnh hoàn tất — PO #7 Q11):** `PATCH /api/bookings/:id/final-link` chỉ thành công khi `status = "Đã đặt lịch"`, `paymentStatus = "Đã thanh toán đủ"` **và** công việc `Chỉnh ảnh` (`edit`) đã `Hoàn thành` (trước đó trả `409 CONFLICT`). `POST /api/bookings/:id/receive` chỉ thành công khi `status = "Đã đặt lịch"`, `paymentStatus = "Đã thanh toán đủ"` và `finalLink` khác `null`.
   - **R7 (Đổi lịch & Hủy lịch):** `PATCH /api/bookings/:id` chạy lại clash check **R1** khi đổi lịch và từ chối nếu trùng tài nguyên; khi hủy sẽ giải phóng slot nhân sự, phòng và reminder `pending`.
   - **S4 (Ranh giới sở hữu):** `customer2` (`u-customer2`) không xem/sửa được booking/gallery của `Linh`, và `staff3` (`u-staff3`) không xem được booking/gallery mình không được phân công (`403 FORBIDDEN`).
 - **Fixture ban đầu & chạy độc lập trên database vừa `npm run seed`:**
   - `GS-1023`: booking của `Linh` (`u-linh`), `pkg-grad-premium`, ngày `2026-10-18`, `status = "Đã đặt lịch"`, `paymentStatus = "Đã cọc 30%"`, đã có 2 ảnh preview (`PREV-1023-01`, `PREV-1023-02`), `selectedPhotoIds = []`, `finalLink = null`.
-  - `GS-1022`: booking của `Linh` (`u-linh`), `pkg-grad-premium`, ngày `2026-10-10`, `status = "Đã đặt lịch"`, `paymentStatus = "Đã thanh toán đủ"`, đã có ảnh preview và `selectedPhotoIds = ["PREV-1022-01"]`, `finalLink = null` (dùng cho ví dụ gắn `finalLink` và `POST /api/bookings/GS-1022/receive`).
+  - `GS-1022`: booking của `Linh` (`u-linh`), `pkg-grad-premium`, ngày `2026-10-10`, `status = "Đã đặt lịch"`, `paymentStatus = "Đã thanh toán đủ"`, đã có ảnh preview, `selectedPhotoIds = ["PREV-1022-01"]`, công việc `Chỉnh ảnh` (`edit`) đã `Hoàn thành`, `finalLink = null` (dùng cho ví dụ gắn `finalLink` và `POST /api/bookings/GS-1022/receive`).
   - `GS-1021`: booking của `Linh` (`u-linh`), `pkg-grad-premium`, ngày `2026-10-28`, `status = "Đã đặt lịch"`, `paymentStatus = "Đã cọc 30%"`, chụp `10:00–12:00` với Tuấn tại `Phòng B` (dùng cho ví dụ đổi lịch và hủy lịch ở `PATCH /api/bookings/:id`).
   - `GS-1024`: **chưa tồn tại** trên DB vừa seed; mục 1 kiểm tra từ chối `409` trên `CONV-1024` (đang `Chưa trả lời`), sau đó tự chạy bước tiên quyết gửi đề xuất & đồng ý cho `CONV-1024` rồi mới tạo `GS-1024` (`Chờ cọc 30%`) để toàn bộ file chạy độc lập sau `npm run seed`.
   - `GS-9999`: ID không tồn tại.
@@ -505,7 +505,7 @@ Content-Type: application/json
   - **Quy tắc đổi lịch (`action = "reschedule"` — PO #7 câu 1, 4, 7, 12 & PO #8 câu 6):**
     - Chỉ cho phép khi `status` là `Chờ cọc 30%` hoặc `Đã đặt lịch` **và** việc `Chụp ảnh` (`shoot`) chưa chuyển sang `Đang thực hiện`/`Hoàn thành` (nếu không trả `409 CONFLICT`).
     - Gói và giá bị khóa từ lúc tạo booking (**R3**). Khung giờ mới phải nằm trong `system_settings.openingHours` hiện tại và vượt qua clash check nửa mở `[start, end)` (**R1**, loại trừ chính booking đang sửa).
-    - **Khôi phục booking `depositReserved = true` (PO #7 câu 1):** Nếu booking đang `Chờ cọc 30%` nhưng `depositReserved = true` (đã thu cọc 30% trước đó mà bị trùng lịch lúc confirm R4) và giờ mới trống, server tự chuyển sang `status = "Đã đặt lịch"`, `paymentStatus = "Đã cọc 30%"`, `depositReserved = false`, tạo `schedule_blocks`, `staff_jobs` và reminder mới (khách không phải thanh toán lại).
+    - **Khôi phục booking `depositReserved = true` (PO #5 Q1, PO #7 Q1 & Q11):** Nếu booking đang `Chờ cọc 30%` nhưng `depositReserved = true` (đã thu cọc 30% trước đó mà bị trùng lịch lúc confirm R4) và giờ mới trống, server tự chuyển sang `status = "Đã đặt lịch"`, `paymentStatus = "Đã cọc 30%"`, `depositReserved = false`, tạo `schedule_blocks`, tạo đủ danh sách `staff_jobs` gồm **3 việc** — `Trang điểm` (`makeup`, chỉ tạo khi booking có make-up; bỏ qua nếu không có make-up), `Chụp ảnh` (`shoot`), và `Chỉnh ảnh` (`edit`, giao cho nhân sự phụ trách chỉnh ảnh, mặc định có thể là thợ chụp của booking) — đều ở trạng thái `Chưa thực hiện`, đồng thời tạo reminder mới (khách không phải thanh toán lại).
     - Tính lại reminder theo mốc sớm nhất mới (cập nhật reminder `pending` hoặc tạo/lên lịch reminder `pending` mới nếu reminder cũ đã `sent`).
   - **Quy tắc hủy lịch (`action = "cancel"` — PO #7 câu 2 & PO #8 câu 3):** Chuyển `status = "Đã hủy"`, giải phóng `schedule_blocks` và loại reminder `pending`, giữ `staff_jobs` hiển thị nhưng khóa cập nhật, và giữ nguyên `conversation.status = "Đã chốt lịch"`.
 
@@ -883,7 +883,7 @@ Content-Type: application/json
 
 - **Roles được phép:** `admin`.
 - **Mô tả:** Admin gắn hoặc cập nhật đường dẫn tải bộ ảnh hoàn chỉnh (`finalLink`) cho booking (màn G10). Chỉ cho phép URL hợp lệ bắt đầu bằng `https://` hoặc `http://`, tối đa `500` ký tự.
-  - **Điều kiện nghiệp vụ (PO #7 câu 11):** Chỉ được gắn `finalLink` khi `booking.status = "Đã đặt lịch"` và `paymentStatus = "Đã thanh toán đủ"` (ngược lại trả `409 CONFLICT`).
+  - **Điều kiện nghiệp vụ (PO #7 Q11):** Chỉ được gắn `finalLink` khi `booking.status = "Đã đặt lịch"`, `paymentStatus = "Đã thanh toán đủ"` **VÀ** công việc `Chỉnh ảnh` (`taskType = "edit"`) của booking đã ở trạng thái `Hoàn thành`. Nếu chưa trả đủ 70%, việc `Chỉnh ảnh` chưa `Hoàn thành`, hoặc booking không ở trạng thái `Đã đặt lịch` → trả `409 CONFLICT` kèm lý do cụ thể. Sau khi gắn `finalLink` thành công, công việc `Chỉnh ảnh` (`edit`) bị khóa trạng thái (`07-staff.md`).
 
 ### Request Body
 
@@ -914,6 +914,31 @@ Content-Type: application/json
     "paymentStatus": "Đã thanh toán đủ",
     "finalLink": "https://drive.gradstudio.test/final/GS-1022",
     "updatedAt": "…"
+  }
+}
+```
+
+### Ví dụ lỗi chưa trả đủ 70% hoặc chưa hoàn thành việc chỉnh ảnh (`409 Conflict` — PO #7 Q11)
+
+```http
+PATCH /api/bookings/GS-1023/final-link
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{
+  "finalLink": "https://drive.gradstudio.test/final/GS-1023"
+}
+```
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json
+
+{
+  "error": {
+    "code": "CONFLICT",
+    "message": "Booking GS-1023 chỉ được gắn link ảnh cuối sau khi đã thanh toán đủ 70% và công việc chỉnh ảnh đã Hoàn thành.",
+    "fields": {}
   }
 }
 ```
@@ -1053,6 +1078,7 @@ Content-Type: application/json
 
 ## Changes
 
+- `2026-12-21`: Đồng bộ quy tắc tạo công việc nhân viên và điều kiện gắn `finalLink` theo quyết định chính thức của Product Owner (**PO #5 Q1, PO #7 Q8 & Q11**): khi booking chuyển sang `Đã đặt lịch` (cọc thành công hoặc Admin đổi lịch khôi phục từ cọc bảo lưu `depositReserved = true`), hệ thống tạo đủ 3 việc gồm `Trang điểm` (`makeup`, nếu booking có make-up), `Chụp ảnh` (`shoot`) và `Chỉnh ảnh` (`edit`); `PATCH /api/bookings/:id/final-link` chỉ thành công khi booking đang `Đã đặt lịch`, đã thanh toán đủ 70% (`Đã thanh toán đủ`) **và** công việc `Chỉnh ảnh` (`edit`) đã `Hoàn thành` (trước đó trả `409 CONFLICT`), đồng thời khóa việc `edit` sau khi gắn link.
 - `2026-12-19`: Đồng bộ `05-bookings.md` với P04 (`depositReserved`, `lateReceivedAmount`) và toàn bộ quyết định PO (khôi phục cọc giữ chỗ khi đổi lịch, khóa đổi/hủy khi có phiên thanh toán còn hạn, phạm vi đổi lịch theo trạng thái việc chụp & giờ mở cửa, khóa chọn ảnh sau trả 70%, gắn `finalLink` sau trả đủ và tự chuyển hội thoại sang `Hoàn thành` khi `Nhận ảnh`) (Fix P02).
 - `2026-12-14`: Bổ sung bước tiên quyết tự chạy cho `CONV-1024` để `05-bookings.md` chạy độc lập sau `npm run seed`, bổ sung kiểm thử S4 `403 Forbidden` cho `customer2` và quy tắc R1/R2/R5/R6/R7 (PA#4 P02).
 - `2026-11-29`: Khởi tạo contract cho `05-bookings.md` (Task T04) với 8 endpoint quản lý booking & gallery, bảo toàn trạng thái `GS-1024` (`Chờ cọc 30%`) và `GS-1023` (`Đã đặt lịch` / `Đã cọc 30%`) cho `06-payments.md`, `07-staff.md`, `09-notifications.md`.

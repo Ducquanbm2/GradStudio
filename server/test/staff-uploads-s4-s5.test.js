@@ -484,29 +484,28 @@ describe('Staff Jobs & Secure Preview Uploads (S4 & S5)', () => {
       expectEmptyFields: true,
     });
 
-    // State machine: skipping Chưa thực hiện -> Hoàn thành returns 409 CONFLICT
-    const skipRes = await request(app)
+    // State transitions (PO #7 Q8): jumping Chưa thực hiện -> Hoàn thành and reversing are allowed when unlocked
+    const jumpRes = await request(app)
       .patch('/api/staff/jobs/JOB-1021-SHOOT')
       .set('Authorization', `Bearer ${tokens.tuan}`)
       .set('Content-Type', 'application/json')
       .send({ status: 'Hoàn thành' });
-    assert.equal(skipRes.status, 409);
-    assertErrorShape(skipRes.body, {
-      expectedCode: 'CONFLICT',
-      expectEmptyFields: true,
-    });
+    assert.equal(jumpRes.status, 200);
+    assertJobShape(jumpRes.body?.job);
+    assert.equal(jumpRes.body.job.id, 'JOB-1021-SHOOT');
+    assert.equal(jumpRes.body.job.status, 'Hoàn thành');
 
-    // Positive updates: Chưa thực hiện -> Đang thực hiện -> repeat (idempotent) -> Hoàn thành
-    const startRes = await request(app)
+    // Reversing Hoàn thành -> Đang thực hiện is allowed before pending/paid 70%
+    const reverseToInProgressRes = await request(app)
       .patch('/api/staff/jobs/JOB-1021-SHOOT')
       .set('Authorization', `Bearer ${tokens.tuan}`)
       .set('Content-Type', 'application/json')
       .send({ status: 'Đang thực hiện' });
-    assert.equal(startRes.status, 200);
-    assertJobShape(startRes.body?.job);
-    assert.equal(startRes.body.job.id, 'JOB-1021-SHOOT');
-    assert.equal(startRes.body.job.status, 'Đang thực hiện');
+    assert.equal(reverseToInProgressRes.status, 200);
+    assertJobShape(reverseToInProgressRes.body?.job);
+    assert.equal(reverseToInProgressRes.body.job.status, 'Đang thực hiện');
 
+    // Repeating the same status remains idempotent 200 OK
     const repeatRes = await request(app)
       .patch('/api/staff/jobs/JOB-1021-SHOOT')
       .set('Authorization', `Bearer ${tokens.tuan}`)
@@ -515,26 +514,41 @@ describe('Staff Jobs & Secure Preview Uploads (S4 & S5)', () => {
     assert.equal(repeatRes.status, 200);
     assert.equal(repeatRes.body?.job?.status, 'Đang thực hiện');
 
-    // State machine: reversing Đang thực hiện -> Chưa thực hiện returns 409 CONFLICT
-    const reverseRes = await request(app)
+    // Reversing Đang thực hiện -> Chưa thực hiện is allowed
+    const reverseToPendingRes = await request(app)
       .patch('/api/staff/jobs/JOB-1021-SHOOT')
       .set('Authorization', `Bearer ${tokens.tuan}`)
       .set('Content-Type', 'application/json')
       .send({ status: 'Chưa thực hiện' });
-    assert.equal(reverseRes.status, 409);
-    assertErrorShape(reverseRes.body, {
-      expectedCode: 'CONFLICT',
-      expectEmptyFields: true,
-    });
+    assert.equal(reverseToPendingRes.status, 200);
+    assertJobShape(reverseToPendingRes.body?.job);
+    assert.equal(reverseToPendingRes.body.job.status, 'Chưa thực hiện');
 
+    // Jump again Chưa thực hiện -> Hoàn thành, reverse directly Hoàn thành -> Chưa thực hiện, then complete
     const finishRes = await request(app)
       .patch('/api/staff/jobs/JOB-1021-SHOOT')
       .set('Authorization', `Bearer ${tokens.tuan}`)
       .set('Content-Type', 'application/json')
       .send({ status: 'Hoàn thành' });
     assert.equal(finishRes.status, 200);
-    assertJobShape(finishRes.body?.job);
     assert.equal(finishRes.body.job.status, 'Hoàn thành');
+
+    const directReverseRes = await request(app)
+      .patch('/api/staff/jobs/JOB-1021-SHOOT')
+      .set('Authorization', `Bearer ${tokens.tuan}`)
+      .set('Content-Type', 'application/json')
+      .send({ status: 'Chưa thực hiện' });
+    assert.equal(directReverseRes.status, 200);
+    assert.equal(directReverseRes.body.job.status, 'Chưa thực hiện');
+
+    const finalFinishRes = await request(app)
+      .patch('/api/staff/jobs/JOB-1021-SHOOT')
+      .set('Authorization', `Bearer ${tokens.tuan}`)
+      .set('Content-Type', 'application/json')
+      .send({ status: 'Hoàn thành' });
+    assert.equal(finalFinishRes.status, 200);
+    assertJobShape(finalFinishRes.body?.job);
+    assert.equal(finalFinishRes.body.job.status, 'Hoàn thành');
 
     const { rows: finalJobRows } = await pool.query('SELECT status FROM staff_jobs WHERE id = $1', [
       'JOB-1021-SHOOT',
@@ -914,5 +928,239 @@ describe('Staff Jobs & Secure Preview Uploads (S4 & S5)', () => {
         `Rejected upload (${neg.label}) must not leave any file on disk in env.UPLOAD_DIR`
       );
     }
+  });
+
+  test('R6 makeup and shoot jobs lock during pending 70% payment and permanently after full payment', async () => {
+    const tokens = await getTokens(['tuan', 'mai', 'thao']);
+
+    // Positive baseline: while GS-1023 is only Đã cọc 30% with no pending 70% payment,
+    // tuan can reverse shoot Hoàn thành -> Đang thực hiện and move back to Hoàn thành (PO #7 Q8)
+    const revBeforePending = await request(app)
+      .patch('/api/staff/jobs/JOB-1023-SHOOT')
+      .set('Authorization', `Bearer ${tokens.tuan}`)
+      .set('Content-Type', 'application/json')
+      .send({ status: 'Đang thực hiện' });
+    assert.equal(revBeforePending.status, 200);
+    assert.equal(revBeforePending.body?.job?.status, 'Đang thực hiện');
+
+    const restoreDone = await request(app)
+      .patch('/api/staff/jobs/JOB-1023-SHOOT')
+      .set('Authorization', `Bearer ${tokens.tuan}`)
+      .set('Content-Type', 'application/json')
+      .send({ status: 'Hoàn thành' });
+    assert.equal(restoreDone.status, 200);
+    assert.equal(restoreDone.body?.job?.status, 'Hoàn thành');
+
+    // Lock 1a (PO #1 Q1, PO #3 Q1): active unexpired pending 70% payment locks BOTH shoot and makeup
+    const futureExpiry = new Date(Date.now() + 15 * 60 * 1000).toISOString();
+    await pool.query(
+      `INSERT INTO payments (
+         id, booking_id, customer_id, payment_type, amount, status,
+         checkout_url, redirect_url, gateway_txn_ref, expires_at
+       ) VALUES (
+         'PAY-1023-REM-LOCK', 'GS-1023', 'u-linh', 'remaining', 1260000, 'pending',
+         '/pay', '/bookings/GS-1023/gallery', 'PAY-1023-REM-LOCK', $1
+       )`,
+      [futureExpiry]
+    );
+
+    const lockedShootRes = await request(app)
+      .patch('/api/staff/jobs/JOB-1023-SHOOT')
+      .set('Authorization', `Bearer ${tokens.tuan}`)
+      .set('Content-Type', 'application/json')
+      .send({ status: 'Đang thực hiện' });
+    assert.equal(lockedShootRes.status, 409);
+    assertErrorShape(lockedShootRes.body, {
+      expectedCode: 'CONFLICT',
+      expectEmptyFields: true,
+    });
+    assert.match(
+      lockedShootRes.body.error.message,
+      /\d{2}:\d{2}/,
+      '409 lock message during pending 70% payment must include expiry time HH:MM'
+    );
+
+    const lockedMakeupRes = await request(app)
+      .patch('/api/staff/jobs/JOB-1023-MAKEUP')
+      .set('Authorization', `Bearer ${tokens.mai}`)
+      .set('Content-Type', 'application/json')
+      .send({ status: 'Đang thực hiện' });
+    assert.equal(lockedMakeupRes.status, 409);
+    assertErrorShape(lockedMakeupRes.body, {
+      expectedCode: 'CONFLICT',
+      expectEmptyFields: true,
+    });
+    assert.match(
+      lockedMakeupRes.body.error.message,
+      /\d{2}:\d{2}/,
+      '409 lock message for makeup during pending 70% payment must include expiry time HH:MM'
+    );
+
+    const { rows: lockedDbJobs } = await pool.query(
+      `SELECT id, status FROM staff_jobs WHERE id IN ('JOB-1023-SHOOT', 'JOB-1023-MAKEUP') ORDER BY id`
+    );
+    assert.ok(
+      lockedDbJobs.every((j) => j.status === 'Hoàn thành'),
+      'Makeup and shoot jobs must remain Hoàn thành while 70% payment is pending'
+    );
+
+    // Once the pending 70% session expires, staff can reverse again (PO #1 Q1, PO #3 Q1)
+    await pool.query(
+      `UPDATE payments SET expires_at = NOW() - INTERVAL '1 minute' WHERE id = 'PAY-1023-REM-LOCK'`
+    );
+
+    const unlockedAfterExpiry = await request(app)
+      .patch('/api/staff/jobs/JOB-1023-SHOOT')
+      .set('Authorization', `Bearer ${tokens.tuan}`)
+      .set('Content-Type', 'application/json')
+      .send({ status: 'Đang thực hiện' });
+    assert.equal(unlockedAfterExpiry.status, 200);
+    assert.equal(unlockedAfterExpiry.body?.job?.status, 'Đang thực hiện');
+
+    // Lock 1b (PO #3 Q1, PO #7 Q8): after booking is fully paid (GS-1022: Đã thanh toán đủ),
+    // makeup and shoot are permanently locked even for assigned staff and admin
+    for (const [jobId, token, targetStatus] of [
+      ['JOB-1022-SHOOT', tokens.tuan, 'Đang thực hiện'],
+      ['JOB-1022-MAKEUP', tokens.mai, 'Chưa thực hiện'],
+      ['JOB-1022-SHOOT', tokens.thao, 'Chưa thực hiện'],
+    ]) {
+      const paidLockRes = await request(app)
+        .patch(`/api/staff/jobs/${jobId}`)
+        .set('Authorization', `Bearer ${token}`)
+        .set('Content-Type', 'application/json')
+        .send({ status: targetStatus });
+      assert.equal(paidLockRes.status, 409, `Expected 409 for ${jobId} after full 70% payment`);
+      assertErrorShape(paidLockRes.body, {
+        expectedCode: 'CONFLICT',
+        expectEmptyFields: true,
+      });
+    }
+
+    const { rows: gs1022Jobs } = await pool.query(
+      `SELECT id, status FROM staff_jobs WHERE id IN ('JOB-1022-SHOOT', 'JOB-1022-MAKEUP')`
+    );
+    assert.ok(gs1022Jobs.every((j) => j.status === 'Hoàn thành'));
+  });
+
+  test('R6 edit job requires photo selection and full 70% payment to start, and locks after finalLink', async () => {
+    const tokens = await getTokens(['tuan', 'thao']);
+
+    // Ensure edit jobs exist for GS-1023 (30% deposit only) and GS-1022 (paid 70% + selected photos)
+    await pool.query(
+      `INSERT INTO staff_jobs (
+         id, booking_id, staff_id, task_type, title, job_date, start_time, end_time, location, status
+       ) VALUES
+         ('JOB-1023-EDIT', 'GS-1023', 'u-tuan', 'edit', 'Chỉnh ảnh tốt nghiệp', '2026-10-18', '14:00', '16:00', 'Phòng B', 'Chưa thực hiện'),
+         ('JOB-1022-EDIT', 'GS-1022', 'u-tuan', 'edit', 'Chỉnh ảnh tốt nghiệp', '2026-10-10', '14:00', '16:00', 'Phòng B', 'Chưa thực hiện')
+       ON CONFLICT (id) DO UPDATE SET status = EXCLUDED.status`
+    );
+
+    // 1. GS-1023 has neither photo selection nor 70% payment -> edit cannot move to Đang thực hiện or Hoàn thành
+    for (const targetStatus of ['Đang thực hiện', 'Hoàn thành']) {
+      const earlyEditRes = await request(app)
+        .patch('/api/staff/jobs/JOB-1023-EDIT')
+        .set('Authorization', `Bearer ${tokens.tuan}`)
+        .set('Content-Type', 'application/json')
+        .send({ status: targetStatus });
+      assert.equal(earlyEditRes.status, 409);
+      assertErrorShape(earlyEditRes.body, {
+        expectedCode: 'CONFLICT',
+        expectEmptyFields: true,
+      });
+    }
+
+    // 2. Even after customer selects photos on GS-1023, 70% is not paid yet -> still 409
+    await pool.query(
+      `INSERT INTO booking_photo_selections (booking_id, preview_id)
+       VALUES ('GS-1023', 'PREV-1023-01')
+       ON CONFLICT DO NOTHING`
+    );
+    const unpaidAfterSelectRes = await request(app)
+      .patch('/api/staff/jobs/JOB-1023-EDIT')
+      .set('Authorization', `Bearer ${tokens.tuan}`)
+      .set('Content-Type', 'application/json')
+      .send({ status: 'Đang thực hiện' });
+    assert.equal(unpaidAfterSelectRes.status, 409);
+    assertErrorShape(unpaidAfterSelectRes.body, {
+      expectedCode: 'CONFLICT',
+      expectEmptyFields: true,
+    });
+
+    // 3. Even if booking payment_status is Đã thanh toán đủ, if no photos are selected -> still 409
+    await pool.query(`DELETE FROM booking_photo_selections WHERE booking_id = 'GS-1023'`);
+    await pool.query(`UPDATE bookings SET payment_status = 'Đã thanh toán đủ' WHERE id = 'GS-1023'`);
+    const paidNoSelectionRes = await request(app)
+      .patch('/api/staff/jobs/JOB-1023-EDIT')
+      .set('Authorization', `Bearer ${tokens.tuan}`)
+      .set('Content-Type', 'application/json')
+      .send({ status: 'Đang thực hiện' });
+    assert.equal(paidNoSelectionRes.status, 409);
+    assertErrorShape(paidNoSelectionRes.body, {
+      expectedCode: 'CONFLICT',
+      expectEmptyFields: true,
+    });
+
+    const { rows: gs1023EditDb } = await pool.query(`SELECT status FROM staff_jobs WHERE id = 'JOB-1023-EDIT'`);
+    assert.equal(gs1023EditDb[0].status, 'Chưa thực hiện');
+
+    // 4. Positive: GS-1022 has photo selection (PREV-1022-01) AND Đã thanh toán đủ, finalLink is null
+    // -> staff can freely move edit job across statuses
+    const startEditRes = await request(app)
+      .patch('/api/staff/jobs/JOB-1022-EDIT')
+      .set('Authorization', `Bearer ${tokens.tuan}`)
+      .set('Content-Type', 'application/json')
+      .send({ status: 'Đang thực hiện' });
+    assert.equal(startEditRes.status, 200);
+    assertJobShape(startEditRes.body?.job);
+    assert.equal(startEditRes.body.job.status, 'Đang thực hiện');
+
+    const finishEditRes = await request(app)
+      .patch('/api/staff/jobs/JOB-1022-EDIT')
+      .set('Authorization', `Bearer ${tokens.tuan}`)
+      .set('Content-Type', 'application/json')
+      .send({ status: 'Hoàn thành' });
+    assert.equal(finishEditRes.status, 200);
+    assert.equal(finishEditRes.body?.job?.status, 'Hoàn thành');
+
+    // Before finalLink is set, reversing edit job is still allowed
+    const reverseEditRes = await request(app)
+      .patch('/api/staff/jobs/JOB-1022-EDIT')
+      .set('Authorization', `Bearer ${tokens.tuan}`)
+      .set('Content-Type', 'application/json')
+      .send({ status: 'Đang thực hiện' });
+    assert.equal(reverseEditRes.status, 200);
+    assert.equal(reverseEditRes.body?.job?.status, 'Đang thực hiện');
+
+    const reFinishEditRes = await request(app)
+      .patch('/api/staff/jobs/JOB-1022-EDIT')
+      .set('Authorization', `Bearer ${tokens.tuan}`)
+      .set('Content-Type', 'application/json')
+      .send({ status: 'Hoàn thành' });
+    assert.equal(reFinishEditRes.status, 200);
+    assert.equal(reFinishEditRes.body?.job?.status, 'Hoàn thành');
+
+    // 5. Once Admin attaches finalLink, edit job is permanently locked -> 409 CONFLICT (PO #7 Q8 & Q11)
+    const setLinkRes = await request(app)
+      .patch('/api/bookings/GS-1022/final-link')
+      .set('Authorization', `Bearer ${tokens.thao}`)
+      .set('Content-Type', 'application/json')
+      .send({ finalLink: 'https://drive.gradstudio.test/final/GS-1022' });
+    assert.equal(setLinkRes.status, 200);
+
+    for (const targetStatus of ['Đang thực hiện', 'Chưa thực hiện']) {
+      const lockedAfterLinkRes = await request(app)
+        .patch('/api/staff/jobs/JOB-1022-EDIT')
+        .set('Authorization', `Bearer ${tokens.tuan}`)
+        .set('Content-Type', 'application/json')
+        .send({ status: targetStatus });
+      assert.equal(lockedAfterLinkRes.status, 409);
+      assertErrorShape(lockedAfterLinkRes.body, {
+        expectedCode: 'CONFLICT',
+        expectEmptyFields: true,
+      });
+    }
+
+    const { rows: gs1022EditDb } = await pool.query(`SELECT status FROM staff_jobs WHERE id = 'JOB-1022-EDIT'`);
+    assert.equal(gs1022EditDb[0].status, 'Hoàn thành');
   });
 });

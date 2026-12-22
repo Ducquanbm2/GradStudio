@@ -291,6 +291,27 @@ async function createBookingOperationalRecords(client, booking, { staffNameById,
     );
   }
 
+  if (!existingTaskTypes.has('edit')) {
+    await client.query(
+      `INSERT INTO staff_jobs (
+         id, booking_id, staff_id, task_type, title, job_date, start_time, end_time,
+         location, status
+       )
+       VALUES ($1, $2, $3, 'edit', $4, $5, $6, $7, $8, 'Chưa thực hiện')
+       ON CONFLICT (id) DO NOTHING`,
+      [
+        `JOB-${bookingSuffix}-EDIT`,
+        booking.id,
+        booking.photographer_id,
+        'Chỉnh ảnh tốt nghiệp',
+        booking.booking_date,
+        booking.shoot_start,
+        booking.shoot_end,
+        roomName,
+      ]
+    );
+  }
+
   // 3. Pending reminder notification using system_settings.reminder_hours_before (default 24h)
   const { rows: settingRows } = await client.query(
     'SELECT reminder_hours_before FROM system_settings WHERE id = 1'
