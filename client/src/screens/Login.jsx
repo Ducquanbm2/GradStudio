@@ -1,7 +1,7 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
-import { ApiError } from '../api/client.js';
+import { applyApiErrorToForm } from '../api/client.js';
 import { DEMO_ACCOUNTS } from '../constants/demoAccounts.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { getReturnPath } from '../utils/authRouting.js';
@@ -12,7 +12,16 @@ const SUPPORTED_LOGIN_FIELDS = new Set(['email', 'password']);
 
 export default function Login() {
   const location = useLocation();
-  const { isAuthenticated, isLoading, login, retrySession, role, sessionError } = useAuth();
+  const {
+    authNotice,
+    clearAuthNotice,
+    isAuthenticated,
+    isLoading,
+    login,
+    retrySession,
+    role,
+    sessionError,
+  } = useAuth();
   const [selectedDemoId, setSelectedDemoId] = useState('');
   const [demoAnnouncement, setDemoAnnouncement] = useState('');
   const inFlightSubmitRef = useRef(false);
@@ -29,6 +38,12 @@ export default function Login() {
   } = useForm({
     defaultValues: { email: '', password: '' },
   });
+
+  useEffect(() => {
+    if (authNotice && !isLoading && !sessionError && !isAuthenticated) {
+      serverErrorRef.current?.focus();
+    }
+  }, [authNotice, isAuthenticated, isLoading, sessionError]);
 
   if (isLoading) return <Loading message="Đang xác minh phiên đăng nhập…" />;
   if (sessionError) {
@@ -50,6 +65,7 @@ export default function Login() {
   const onSubmit = async (values) => {
     if (inFlightSubmitRef.current) return;
     inFlightSubmitRef.current = true;
+    clearAuthNotice();
     clearErrors('root.server');
 
     try {
@@ -58,39 +74,19 @@ export default function Login() {
         password: values.password,
       });
     } catch (error) {
-      if (error instanceof ApiError) {
-        const extraFieldMessages = [];
-        let firstFocusedField = null;
-
-        Object.entries(error.fields || {}).forEach(([field, message]) => {
-          if (SUPPORTED_LOGIN_FIELDS.has(field)) {
-            setError(field, { type: 'server', message });
-            if (!firstFocusedField) firstFocusedField = field;
-          } else if (message) {
-            extraFieldMessages.push(message);
-          }
-        });
-
-        const combinedMessage = [error.message, ...extraFieldMessages].filter(Boolean).join(' ');
-        setError('root.server', { type: 'server', message: combinedMessage });
-
-        if (firstFocusedField) {
-          setFocus(firstFocusedField);
-        } else {
-          setTimeout(() => serverErrorRef.current?.focus(), 0);
-        }
-        return;
-      }
-
-      setError('root.server', {
-        type: 'network',
-        message: LOGIN_NETWORK_ERROR,
+      applyApiErrorToForm(error, {
+        setError,
+        setFocus,
+        supportedFields: SUPPORTED_LOGIN_FIELDS,
+        alertRef: serverErrorRef,
+        fallbackMessage: LOGIN_NETWORK_ERROR,
       });
-      setTimeout(() => serverErrorRef.current?.focus(), 0);
     } finally {
       inFlightSubmitRef.current = false;
     }
   };
+
+  const alertMessage = errors.root?.server?.message || authNotice;
 
   return (
     <div className="login-layout">
@@ -101,14 +97,15 @@ export default function Login() {
           <p className="muted">Đăng nhập để tiếp tục theo đúng vai trò của bạn.</p>
         </div>
 
-        {errors.root?.server?.message && (
+        {alertMessage && (
           <div
             ref={serverErrorRef}
             className="form-alert"
             role="alert"
             tabIndex={-1}
+            data-session-notice={Boolean(!errors.root?.server?.message && authNotice) ? 'expired' : undefined}
           >
-            <p>{errors.root.server.message}</p>
+            <p>{alertMessage}</p>
           </div>
         )}
 

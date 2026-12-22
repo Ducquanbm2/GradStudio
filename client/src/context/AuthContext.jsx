@@ -1,13 +1,39 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { getMeApi, loginApi, logoutApi } from '../api/auth.js';
-import { ApiError, configureApiClient } from '../api/client.js';
+import {
+  ApiError,
+  configureApiClient,
+  formatApiErrorMessage,
+  formatSessionExpiredMessage,
+} from '../api/client.js';
 
 const TOKEN_STORAGE_KEY = 'gradstudio.auth.token';
 const USER_STORAGE_KEY = 'gradstudio.auth.user';
 const SESSION_VERIFY_ERROR_MESSAGE = 'Không thể kết nối máy chủ để xác minh phiên đăng nhập.';
 
 export const AuthContext = createContext(null);
+
+function readStoredToken() {
+  const raw = localStorage.getItem(TOKEN_STORAGE_KEY);
+  if (typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    localStorage.removeItem(TOKEN_STORAGE_KEY);
+    localStorage.removeItem(USER_STORAGE_KEY);
+    return null;
+  }
+  return trimmed;
+}
 
 function getCurrentLocation(location) {
   return {
@@ -21,14 +47,17 @@ export function AuthProvider({ children }) {
   const location = useLocation();
   const navigate = useNavigate();
   const navigateRef = useRef(navigate);
-  const [token, setToken] = useState(() => localStorage.getItem(TOKEN_STORAGE_KEY));
+  const [token, setToken] = useState(() => readStoredToken());
   const tokenRef = useRef(token);
   const [user, setUser] = useState(null);
-  const [isLoading, setIsLoading] = useState(() => Boolean(localStorage.getItem(TOKEN_STORAGE_KEY)));
+  const [isLoading, setIsLoading] = useState(() => Boolean(readStoredToken()));
   const [sessionError, setSessionError] = useState(null);
+  const [authNotice, setAuthNotice] = useState(null);
   const [suppressReturnFrom, setSuppressReturnFrom] = useState(false);
   const verifyRequestIdRef = useRef(0);
   const isMountedRef = useRef(true);
+  const isLoggingOutRef = useRef(false);
+  const prevPathnameRef = useRef(location.pathname);
 
   useEffect(() => {
     navigateRef.current = navigate;
@@ -41,16 +70,29 @@ export function AuthProvider({ children }) {
   }, [location.pathname, suppressReturnFrom]);
 
   useEffect(() => {
+    const previousPath = prevPathnameRef.current;
+    prevPathnameRef.current = location.pathname;
+    if (previousPath === '/login' && location.pathname !== '/login') {
+      setAuthNotice(null);
+    }
+  }, [location.pathname]);
+
+  useEffect(() => {
     isMountedRef.current = true;
     return () => {
       isMountedRef.current = false;
     };
   }, []);
 
+  const clearAuthNotice = useCallback(() => {
+    setAuthNotice(null);
+  }, []);
+
   const clearSession = useCallback((options = false) => {
     const {
       redirectToLogin = typeof options === 'boolean' ? options : false,
       preserveFrom = typeof options === 'boolean' ? options : true,
+      notice,
     } = typeof options === 'object' && options !== null ? options : {};
 
     verifyRequestIdRef.current += 1;
@@ -59,6 +101,9 @@ export function AuthProvider({ children }) {
     setUser(null);
     setSessionError(null);
     setIsLoading(false);
+    if (notice !== undefined) {
+      setAuthNotice(notice || null);
+    }
     setSuppressReturnFrom(Boolean(redirectToLogin && !preserveFrom));
     localStorage.removeItem(TOKEN_STORAGE_KEY);
     localStorage.removeItem(USER_STORAGE_KEY);
@@ -77,8 +122,22 @@ export function AuthProvider({ children }) {
     }
   }, []);
 
+  const handleUnauthorized = useCallback(
+    (apiError) => {
+      if (isLoggingOutRef.current) return;
+      const notice = formatSessionExpiredMessage(apiError);
+      const currentPathname = window.location.pathname;
+      clearSession({
+        redirectToLogin: currentPathname !== '/login',
+        preserveFrom: currentPathname !== '/' && currentPathname !== '/login',
+        notice,
+      });
+    },
+    [clearSession],
+  );
+
   const verifySession = useCallback(async () => {
-    const storedToken = localStorage.getItem(TOKEN_STORAGE_KEY);
+    const storedToken = readStoredToken();
 
     if (!storedToken) {
       tokenRef.current = null;
@@ -104,11 +163,16 @@ export function AuthProvider({ children }) {
     } catch (error) {
       if (!isMountedRef.current || verifyRequestIdRef.current !== requestId) return;
       if (error instanceof ApiError && error.status === 401) {
-        clearSession(false);
+        const currentPathname = window.location.pathname;
+        clearSession({
+          redirectToLogin: currentPathname !== '/login',
+          preserveFrom: currentPathname !== '/' && currentPathname !== '/login',
+          notice: formatSessionExpiredMessage(error),
+        });
         return;
       }
       setUser(null);
-      setSessionError(error instanceof ApiError ? error.message : SESSION_VERIFY_ERROR_MESSAGE);
+      setSessionError(formatApiErrorMessage(error, SESSION_VERIFY_ERROR_MESSAGE));
     } finally {
       if (isMountedRef.current && verifyRequestIdRef.current === requestId) {
         setIsLoading(false);
@@ -116,13 +180,16 @@ export function AuthProvider({ children }) {
     }
   }, [clearSession]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     configureApiClient({
       getToken: () => tokenRef.current,
-      onUnauthorized: () => clearSession({ redirectToLogin: true, preserveFrom: true }),
+      onUnauthorized: handleUnauthorized,
     });
+  }, [handleUnauthorized]);
+
+  useEffect(() => {
     verifySession();
-  }, [clearSession, verifySession]);
+  }, [verifySession]);
 
   const login = useCallback(async (credentials) => {
     const response = await loginApi(credentials);
@@ -136,33 +203,53 @@ export function AuthProvider({ children }) {
     setToken(nextToken);
     setUser(nextUser);
     setSessionError(null);
+    setAuthNotice(null);
     setIsLoading(false);
     return response;
   }, []);
 
   const logout = useCallback(async () => {
+    isLoggingOutRef.current = true;
     try {
-      if (tokenRef.current) await logoutApi();
+      if (tokenRef.current) await logoutApi({ skipUnauthorizedHandler: true });
     } catch {
       // Best-effort server logout: local session cleanup must always proceed.
     } finally {
-      clearSession({ redirectToLogin: true, preserveFrom: false });
+      isLoggingOutRef.current = false;
+      clearSession({ redirectToLogin: true, preserveFrom: false, notice: null });
     }
   }, [clearSession]);
 
-  const value = useMemo(() => ({
-    user,
-    token,
-    role: user?.role || null,
-    isLoading,
-    sessionError,
-    suppressReturnFrom,
-    isAuthenticated: Boolean(user && token),
-    login,
-    logout,
-    clearSession,
-    retrySession: verifySession,
-  }), [clearSession, isLoading, login, logout, sessionError, suppressReturnFrom, token, user, verifySession]);
+  const value = useMemo(
+    () => ({
+      user,
+      token,
+      role: user?.role || null,
+      isLoading,
+      sessionError,
+      authNotice,
+      suppressReturnFrom,
+      isAuthenticated: Boolean(user && token),
+      login,
+      logout,
+      clearSession,
+      clearAuthNotice,
+      retrySession: verifySession,
+    }),
+    [
+      authNotice,
+      clearAuthNotice,
+      clearSession,
+      isLoading,
+      login,
+      logout,
+      sessionError,
+      suppressReturnFrom,
+      token,
+      user,
+      verifySession,
+    ],
+  );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

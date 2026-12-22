@@ -1,8 +1,10 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { useController, useForm } from 'react-hook-form';
+import { applyApiErrorToForm } from '../api/client.js';
 import Icon from '../components/Icon.jsx';
 import PaymentAction from '../components/PaymentAction.jsx';
+import ProtectedImage from '../components/ProtectedImage.jsx';
 import { EmptyState, ErrorState, Loading } from '../components/StateViews.jsx';
 import { useBookingGallery } from '../hooks/useBookingGallery.js';
 import {
@@ -13,6 +15,8 @@ import {
 } from '../utils/bookingRules.js';
 import { formatCurrencyVnd, formatDateTimeVi, formatDateVi } from '../utils/formatters.js';
 
+const SUPPORTED_SELECTION_FIELDS = new Set(['selectedPhotoIds']);
+
 function PreviewPhotoTile({
   preview,
   bookingId,
@@ -22,7 +26,6 @@ function PreviewPhotoTile({
   inputRef,
   ariaDescribedBy,
 }) {
-  const [hasImageError, setHasImageError] = useState(false);
   const checkboxId = `preview-select-${preview.id}`;
 
   return (
@@ -32,19 +35,12 @@ function PreviewPhotoTile({
       }`}
     >
       <figure className="stack gap-2">
-        {hasImageError ? (
-          <div className="home-photo-fallback" role="status">
-            <p className="muted">Không thể tải ảnh preview {preview.fileName}.</p>
-          </div>
-        ) : (
-          <img
-            className="studio-photo"
-            src={preview.imageUrl}
-            alt={`Ảnh preview ${preview.fileName} của booking ${bookingId}`}
-            loading="lazy"
-            onError={() => setHasImageError(true)}
-          />
-        )}
+        <ProtectedImage
+          className="studio-photo"
+          src={preview.imageUrl}
+          alt={`Ảnh preview ${preview.fileName} của booking ${bookingId}`}
+          fallbackMessage={`Không thể tải ảnh preview ${preview.fileName}.`}
+        />
         <figcaption className="stack gap-1">
           <strong className="[overflow-wrap:anywhere]">{preview.fileName}</strong>
           <span className="muted">
@@ -203,17 +199,12 @@ export default function BookingGallery() {
         reset({ selectedPhotoIds: response.selectedPhotoIds });
       }
     } catch (err) {
-      if (err?.fields?.selectedPhotoIds) {
-        setError('selectedPhotoIds', {
-          type: 'server',
-          message: err.fields.selectedPhotoIds,
-        });
-      }
-      setError('root.server', {
-        type: 'server',
-        message: err?.message || 'Không thể lưu danh sách ảnh chọn.',
+      applyApiErrorToForm(err, {
+        setError,
+        supportedFields: SUPPORTED_SELECTION_FIELDS,
+        alertRef: selectionErrorRef,
+        fallbackMessage: err?.message || 'Không thể lưu danh sách ảnh chọn.',
       });
-      setTimeout(() => selectionErrorRef.current?.focus(), 0);
     }
   };
 

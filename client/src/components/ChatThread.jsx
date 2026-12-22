@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
-import { ApiError } from '../api/client.js';
+import { applyApiErrorToForm } from '../api/client.js';
 import { EmptyState, ErrorState, Loading } from './StateViews.jsx';
 import { formatDateVi } from '../utils/formatters.js';
 import {
@@ -94,30 +94,13 @@ function ProposalCard({ conversation, viewerRole, onRespondProposal }) {
       });
       reset({ decision: values.decision, note: '' });
     } catch (err) {
-      if (err instanceof ApiError) {
-        let firstField = null;
-        const extra = [];
-        Object.entries(err.fields || {}).forEach(([field, msg]) => {
-          if (RESPOND_FIELDS.has(field)) {
-            setError(field, { type: 'server', message: msg });
-            if (!firstField) firstField = field;
-          } else if (msg) {
-            extra.push(msg);
-          }
-        });
-        setError('root.server', {
-          type: 'server',
-          message: [err.message, ...extra].filter(Boolean).join(' '),
-        });
-        if (firstField) {
-          setFocus(firstField);
-        } else {
-          setTimeout(() => alertRef.current?.focus(), 0);
-        }
-      } else {
-        setError('root.server', { type: 'network', message: NETWORK_ERROR_MESSAGE });
-        setTimeout(() => alertRef.current?.focus(), 0);
-      }
+      applyApiErrorToForm(err, {
+        setError,
+        setFocus,
+        supportedFields: RESPOND_FIELDS,
+        alertRef,
+        fallbackMessage: NETWORK_ERROR_MESSAGE,
+      });
     } finally {
       inFlightRef.current = false;
     }
@@ -327,30 +310,13 @@ export default function ChatThread({
       await onSendMessage({ content: values.content.trim() });
       reset({ content: '' });
     } catch (err) {
-      if (err instanceof ApiError) {
-        let firstField = null;
-        const extra = [];
-        Object.entries(err.fields || {}).forEach(([field, msg]) => {
-          if (MESSAGE_FIELDS.has(field)) {
-            setError(field, { type: 'server', message: msg });
-            if (!firstField) firstField = field;
-          } else if (msg) {
-            extra.push(msg);
-          }
-        });
-        setError('root.server', {
-          type: 'server',
-          message: [err.message, ...extra].filter(Boolean).join(' '),
-        });
-        if (firstField) {
-          setFocus(firstField);
-        } else {
-          setTimeout(() => messageAlertRef.current?.focus(), 0);
-        }
-      } else {
-        setError('root.server', { type: 'network', message: NETWORK_ERROR_MESSAGE });
-        setTimeout(() => messageAlertRef.current?.focus(), 0);
-      }
+      applyApiErrorToForm(err, {
+        setError,
+        setFocus,
+        supportedFields: MESSAGE_FIELDS,
+        alertRef: messageAlertRef,
+        fallbackMessage: NETWORK_ERROR_MESSAGE,
+      });
     } finally {
       inFlightMessageRef.current = false;
     }

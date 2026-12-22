@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
+import { applyApiErrorToForm } from '../api/client.js';
 import Icon from '../components/Icon.jsx';
 import { ErrorState, Loading } from '../components/StateViews.jsx';
 import { useTestPayment } from '../hooks/useTestPayment.js';
@@ -74,26 +75,13 @@ export default function TestPayment() {
     try {
       await confirmPayment(payload);
     } catch (err) {
-      const extraMessages = [];
-      let firstField = null;
-
-      Object.entries(err?.fields || {}).forEach(([field, message]) => {
-        if (SUPPORTED_CONFIRM_FIELDS.has(field)) {
-          setError(field, { type: 'server', message });
-          if (!firstField) firstField = field;
-        } else if (message) {
-          extraMessages.push(message);
-        }
+      applyApiErrorToForm(err, {
+        setError,
+        setFocus,
+        supportedFields: SUPPORTED_CONFIRM_FIELDS,
+        alertRef: serverAlertRef,
+        fallbackMessage: err?.message || 'Không thể xác nhận thanh toán. Vui lòng thử lại.',
       });
-
-      const combinedMessage = [err?.message, ...extraMessages].filter(Boolean).join(' ');
-      setError('root.server', { type: 'server', message: combinedMessage });
-
-      if (firstField) {
-        setFocus(firstField);
-      } else {
-        setTimeout(() => serverAlertRef.current?.focus(), 0);
-      }
     }
   };
 

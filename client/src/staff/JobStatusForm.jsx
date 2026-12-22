@@ -1,7 +1,10 @@
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
+import { applyApiErrorToForm } from '../api/client.js';
 import { updateStaffJob } from '../api/staff.js';
 import { nextJobStatus } from './validation.js';
+
+const SUPPORTED_JOB_STATUS_FIELDS = new Set(['status']);
 
 export default function JobStatusForm({ job, onUpdated }) {
   const next = nextJobStatus(job.status);
@@ -15,13 +18,15 @@ export default function JobStatusForm({ job, onUpdated }) {
       const response = await updateStaffJob(job.id, status);
       onUpdated(response.job);
     } catch (error) {
-      if (error.fields?.status) setError('status', { type: 'server', message: error.fields.status });
-      const message = error.status
-        ? error.message
-        : error instanceof TypeError
+      const fallbackMessage =
+        error instanceof TypeError
           ? 'Không thể kết nối để cập nhật công việc. Kiểm tra mạng rồi thử lại.'
-          : error.message || 'Chưa cập nhật được công việc. Vui lòng thử lại.';
-      setError('root.server', { message });
+          : error?.message || 'Chưa cập nhật được công việc. Vui lòng thử lại.';
+      applyApiErrorToForm(error, {
+        setError,
+        supportedFields: SUPPORTED_JOB_STATUS_FIELDS,
+        fallbackMessage,
+      });
     }
   };
   const fieldId = `status-${job.id}`;

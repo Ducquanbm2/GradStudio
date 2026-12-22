@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ApiError } from '../api/client.js';
+import { ApiError, formatApiErrorMessage } from '../api/client.js';
 import { confirmPaymentApi, getPaymentByIdApi } from '../api/payments.js';
 import {
   isValidPaymentId,
@@ -11,12 +11,12 @@ const PAYMENT_LOAD_NETWORK_ERROR =
 const PAYMENT_CONFIRM_NETWORK_ERROR =
   'Mất kết nối khi xác nhận thanh toán. Hãy kiểm tra lại trạng thái phiên trước khi gửi lại.';
 
-function normalizeError(err, fallbackMessage) {
+function normalizeError(err, fallbackMessage, { includeFieldsInMessage = false } = {}) {
   if (err instanceof ApiError) {
     return {
       status: err.status,
       code: err.code,
-      message: err.message,
+      message: includeFieldsInMessage ? formatApiErrorMessage(err, fallbackMessage) : err.message,
       fields: err.fields || {},
     };
   }
@@ -113,7 +113,9 @@ export function useTestPayment(paymentId) {
           phase: 'error',
           payment: null,
           booking: null,
-          error: normalizeError(error, PAYMENT_LOAD_NETWORK_ERROR),
+          error: normalizeError(error, PAYMENT_LOAD_NETWORK_ERROR, {
+            includeFieldsInMessage: true,
+          }),
           isRetrying: false,
         });
       } finally {

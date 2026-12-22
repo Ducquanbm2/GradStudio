@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
-import { ApiError } from '../api/client.js';
+import { ApiError, applyApiErrorToForm, formatApiErrorMessage } from '../api/client.js';
 import {
   getBookingDetailApi,
   listBookingPaymentsApi,
@@ -15,6 +15,8 @@ import { formatCurrencyVnd, formatDateVi } from '../utils/formatters.js';
 import { validateCancelReason, validateFinalLinkUrl } from '../utils/adminValidation.js';
 
 const NETWORK_ERROR_MESSAGE = 'Không thể kết nối máy chủ. Vui lòng thử lại.';
+const FINAL_LINK_FIELDS = new Set(['finalLink']);
+const CANCEL_BOOKING_FIELDS = new Set(['cancelReason']);
 
 const BOOKING_FILTER_OPTIONS = [
   { value: '', label: 'Tất cả' },
@@ -82,18 +84,13 @@ function FinalLinkFormCard({ booking, onUpdated }) {
         onUpdated({ ...booking, ...data.booking }, `Đã lưu link bộ ảnh hoàn chỉnh cho booking ${booking.id}.`);
       }
     } catch (err) {
-      if (err instanceof ApiError) {
-        if (err.fields?.finalLink) {
-          setError('finalLink', { type: 'server', message: err.fields.finalLink });
-          setFocus('finalLink');
-        } else {
-          setTimeout(() => alertRef.current?.focus(), 0);
-        }
-        setError('root.server', { type: 'server', message: err.message });
-      } else {
-        setError('root.server', { type: 'network', message: NETWORK_ERROR_MESSAGE });
-        setTimeout(() => alertRef.current?.focus(), 0);
-      }
+      applyApiErrorToForm(err, {
+        setError,
+        setFocus,
+        supportedFields: FINAL_LINK_FIELDS,
+        alertRef,
+        fallbackMessage: NETWORK_ERROR_MESSAGE,
+      });
     } finally {
       inFlightRef.current = false;
     }
@@ -214,18 +211,13 @@ function CancelBookingFormCard({ booking, onUpdated }) {
         onUpdated(data.booking, `Đã hủy booking ${booking.id}.`);
       }
     } catch (err) {
-      if (err instanceof ApiError) {
-        if (err.fields?.cancelReason) {
-          setError('cancelReason', { type: 'server', message: err.fields.cancelReason });
-          setFocus('cancelReason');
-        } else {
-          setTimeout(() => alertRef.current?.focus(), 0);
-        }
-        setError('root.server', { type: 'server', message: err.message });
-      } else {
-        setError('root.server', { type: 'network', message: NETWORK_ERROR_MESSAGE });
-        setTimeout(() => alertRef.current?.focus(), 0);
-      }
+      applyApiErrorToForm(err, {
+        setError,
+        setFocus,
+        supportedFields: CANCEL_BOOKING_FIELDS,
+        alertRef,
+        fallbackMessage: NETWORK_ERROR_MESSAGE,
+      });
     } finally {
       inFlightRef.current = false;
     }
@@ -346,12 +338,7 @@ export default function AdminBookings() {
         setBookings(Array.isArray(data?.bookings) ? data.bookings : []);
       } catch (err) {
         if (err?.name === 'AbortError' || reqId !== listReqIdRef.current) return;
-        if (err instanceof ApiError) {
-          const extra = err.fields?.status ? ` ${err.fields.status}` : '';
-          setListError(`${err.message}${extra}`);
-        } else {
-          setListError(NETWORK_ERROR_MESSAGE);
-        }
+        setListError(formatApiErrorMessage(err, NETWORK_ERROR_MESSAGE));
       } finally {
         if (reqId === listReqIdRef.current) {
           setIsListLoading(false);
@@ -395,9 +382,9 @@ export default function AdminBookings() {
       if (err instanceof ApiError && err.status === 404) {
         setActiveBooking(null);
         setDetailNotFound(true);
-        setDetailError(err.message);
+        setDetailError(formatApiErrorMessage(err, NETWORK_ERROR_MESSAGE));
       } else {
-        setDetailError(err instanceof ApiError ? err.message : NETWORK_ERROR_MESSAGE);
+        setDetailError(formatApiErrorMessage(err, NETWORK_ERROR_MESSAGE));
       }
     } finally {
       if (reqId === detailReqIdRef.current) {
@@ -427,7 +414,7 @@ export default function AdminBookings() {
       setPayments(Array.isArray(data?.payments) ? data.payments : []);
     } catch (err) {
       if (err?.name === 'AbortError' || reqId !== paymentsReqIdRef.current) return;
-      setPaymentsError(err instanceof ApiError ? err.message : NETWORK_ERROR_MESSAGE);
+      setPaymentsError(formatApiErrorMessage(err, NETWORK_ERROR_MESSAGE));
     } finally {
       if (reqId === paymentsReqIdRef.current) {
         setIsPaymentsLoading(false);

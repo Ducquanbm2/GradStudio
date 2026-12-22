@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ApiError } from '../api/client.js';
+import { ApiError, formatApiErrorMessage } from '../api/client.js';
 import { createPaymentApi, getPaymentsApi } from '../api/payments.js';
 import {
   getAvailablePaymentType,
@@ -72,7 +72,7 @@ export function usePaymentCheckout({ booking, onRevalidate } = {}) {
     } catch (error) {
       if (!isMountedRef.current) return;
       if (error instanceof ApiError) {
-        setErrorMessage(error.message);
+        setErrorMessage(formatApiErrorMessage(error, CHECKOUT_NETWORK_ERROR));
         if (error.status === 409) {
           onRevalidate?.();
         }
@@ -131,7 +131,7 @@ export function usePaymentCheckout({ booking, onRevalidate } = {}) {
     } catch (error) {
       if (controller.signal.aborted || error?.name === 'AbortError') return;
       if (!isMountedRef.current) return;
-      setErrorMessage(error instanceof ApiError ? error.message : CHECK_PENDING_NETWORK_ERROR);
+      setErrorMessage(formatApiErrorMessage(error, CHECK_PENDING_NETWORK_ERROR));
     } finally {
       inFlightRef.current = false;
       if (isMountedRef.current) {

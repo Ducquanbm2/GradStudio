@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { ApiError } from '../api/client.js';
+import { applyApiErrorToForm, formatApiErrorMessage } from '../api/client.js';
 import {
   createAdminAccountApi,
   getAdminSettingsApi,
@@ -19,6 +19,12 @@ import {
 
 const NETWORK_ERROR_MESSAGE = 'Không thể kết nối máy chủ. Vui lòng thử lại.';
 const ACCOUNT_FIELDS = new Set(['name', 'email', 'password']);
+const SETTINGS_FIELDS = new Set(['openingStart', 'openingEnd', 'reminderHoursBefore']);
+const SETTINGS_FIELD_MAP = {
+  openingHours: 'openingEnd',
+  'openingHours.start': 'openingStart',
+  'openingHours.end': 'openingEnd',
+};
 
 export default function SuperadminPanel() {
   const [accounts, setAccounts] = useState([]);
@@ -89,7 +95,7 @@ export default function SuperadminPanel() {
       setAccounts(Array.isArray(data?.accounts) ? data.accounts : []);
     } catch (err) {
       if (err?.name === 'AbortError' || reqId !== accountsReqIdRef.current) return;
-      setAccountsError(err instanceof ApiError ? err.message : NETWORK_ERROR_MESSAGE);
+      setAccountsError(formatApiErrorMessage(err, NETWORK_ERROR_MESSAGE));
     } finally {
       if (reqId === accountsReqIdRef.current) {
         setIsAccountsLoading(false);
@@ -119,7 +125,7 @@ export default function SuperadminPanel() {
         }
       } catch (err) {
         if (err?.name === 'AbortError' || reqId !== settingsReqIdRef.current) return;
-        setSettingsError(err instanceof ApiError ? err.message : NETWORK_ERROR_MESSAGE);
+        setSettingsError(formatApiErrorMessage(err, NETWORK_ERROR_MESSAGE));
       } finally {
         if (reqId === settingsReqIdRef.current) {
           setIsSettingsLoading(false);
@@ -156,30 +162,13 @@ export default function SuperadminPanel() {
         setAccountNotice(`Đã tạo tài khoản Admin mới cho ${created.name} (${created.email}).`);
       }
     } catch (err) {
-      if (err instanceof ApiError) {
-        let firstField = null;
-        const extra = [];
-        Object.entries(err.fields || {}).forEach(([field, msg]) => {
-          if (ACCOUNT_FIELDS.has(field)) {
-            setAccountError(field, { type: 'server', message: msg });
-            if (!firstField) firstField = field;
-          } else if (msg) {
-            extra.push(msg);
-          }
-        });
-        setAccountError('root.server', {
-          type: 'server',
-          message: [err.message, ...extra].filter(Boolean).join(' '),
-        });
-        if (firstField) {
-          setAccountFocus(firstField);
-        } else {
-          setTimeout(() => accountAlertRef.current?.focus(), 0);
-        }
-      } else {
-        setAccountError('root.server', { type: 'network', message: NETWORK_ERROR_MESSAGE });
-        setTimeout(() => accountAlertRef.current?.focus(), 0);
-      }
+      applyApiErrorToForm(err, {
+        setError: setAccountError,
+        setFocus: setAccountFocus,
+        supportedFields: ACCOUNT_FIELDS,
+        alertRef: accountAlertRef,
+        fallbackMessage: NETWORK_ERROR_MESSAGE,
+      });
     } finally {
       createAccountInFlightRef.current = false;
     }
@@ -232,33 +221,14 @@ export default function SuperadminPanel() {
         );
       }
     } catch (err) {
-      if (err instanceof ApiError) {
-        let firstField = null;
-        const extra = [];
-        Object.entries(err.fields || {}).forEach(([field, msg]) => {
-          if (field === 'openingHours') {
-            setSettingsErrorField('openingEnd', { type: 'server', message: msg });
-            if (!firstField) firstField = 'openingEnd';
-          } else if (field === 'reminderHoursBefore') {
-            setSettingsErrorField('reminderHoursBefore', { type: 'server', message: msg });
-            if (!firstField) firstField = 'reminderHoursBefore';
-          } else if (msg) {
-            extra.push(msg);
-          }
-        });
-        setSettingsErrorField('root.server', {
-          type: 'server',
-          message: [err.message, ...extra].filter(Boolean).join(' '),
-        });
-        if (firstField) {
-          setSettingsFocus(firstField);
-        } else {
-          setTimeout(() => settingsAlertRef.current?.focus(), 0);
-        }
-      } else {
-        setSettingsErrorField('root.server', { type: 'network', message: NETWORK_ERROR_MESSAGE });
-        setTimeout(() => settingsAlertRef.current?.focus(), 0);
-      }
+      applyApiErrorToForm(err, {
+        setError: setSettingsErrorField,
+        setFocus: setSettingsFocus,
+        supportedFields: SETTINGS_FIELDS,
+        fieldMap: SETTINGS_FIELD_MAP,
+        alertRef: settingsAlertRef,
+        fallbackMessage: NETWORK_ERROR_MESSAGE,
+      });
     } finally {
       updateSettingsInFlightRef.current = false;
     }

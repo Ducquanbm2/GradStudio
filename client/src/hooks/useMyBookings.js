@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getBookingsApi } from '../api/bookings.js';
-import { ApiError } from '../api/client.js';
+import { ApiError, formatApiErrorMessage } from '../api/client.js';
 import { getNotificationsApi } from '../api/notifications.js';
 
 const BOOKINGS_NETWORK_ERROR = 'Không thể kết nối máy chủ để tải danh sách lịch chụp. Vui lòng thử lại.';
@@ -11,7 +11,7 @@ function normalizeError(err, fallbackMessage) {
     return {
       status: err.status,
       code: err.code,
-      message: err.message,
+      message: formatApiErrorMessage(err, fallbackMessage),
       fields: err.fields || {},
     };
   }
@@ -41,7 +41,7 @@ export function useMyBookings() {
   const bookingsControl = useRef({ inFlight: false, requestId: 0, controller: null });
   const notificationsControl = useRef({ inFlight: false, requestId: 0, controller: null });
 
-  const loadBookings = useCallback(async ({ isRetry = false } = {}) => {
+  const loadBookings = useCallback(async ({ isRetry = false, background = false } = {}) => {
     const ctrl = bookingsControl.current;
     if (ctrl.inFlight) return;
     ctrl.inFlight = true;
@@ -49,12 +49,16 @@ export function useMyBookings() {
     const controller = new AbortController();
     ctrl.controller = controller;
 
-    setBookingsState((prev) => ({
-      ...prev,
-      phase: 'loading',
-      error: null,
-      isRetrying: isRetry,
-    }));
+    setBookingsState((prev) =>
+      background && prev.phase === 'ready'
+        ? prev
+        : {
+            ...prev,
+            phase: 'loading',
+            error: null,
+            isRetrying: isRetry,
+          },
+    );
 
     try {
       const response = await getBookingsApi({ signal: controller.signal });
@@ -71,12 +75,16 @@ export function useMyBookings() {
     } catch (error) {
       if (controller.signal.aborted || error?.name === 'AbortError') return;
       if (!isMountedRef.current || ctrl.requestId !== requestId) return;
-      setBookingsState((prev) => ({
-        phase: 'error',
-        data: prev.data,
-        error: normalizeError(error, BOOKINGS_NETWORK_ERROR),
-        isRetrying: false,
-      }));
+      setBookingsState((prev) =>
+        background && prev.phase === 'ready'
+          ? prev
+          : {
+              phase: 'error',
+              data: prev.data,
+              error: normalizeError(error, BOOKINGS_NETWORK_ERROR),
+              isRetrying: false,
+            },
+      );
     } finally {
       if (ctrl.requestId === requestId) {
         ctrl.inFlight = false;
@@ -84,7 +92,7 @@ export function useMyBookings() {
     }
   }, []);
 
-  const loadNotifications = useCallback(async ({ isRetry = false } = {}) => {
+  const loadNotifications = useCallback(async ({ isRetry = false, background = false } = {}) => {
     const ctrl = notificationsControl.current;
     if (ctrl.inFlight) return;
     ctrl.inFlight = true;
@@ -92,12 +100,16 @@ export function useMyBookings() {
     const controller = new AbortController();
     ctrl.controller = controller;
 
-    setNotificationsState((prev) => ({
-      ...prev,
-      phase: 'loading',
-      error: null,
-      isRetrying: isRetry,
-    }));
+    setNotificationsState((prev) =>
+      background && prev.phase === 'ready'
+        ? prev
+        : {
+            ...prev,
+            phase: 'loading',
+            error: null,
+            isRetrying: isRetry,
+          },
+    );
 
     try {
       const response = await getNotificationsApi({ signal: controller.signal });
@@ -114,12 +126,16 @@ export function useMyBookings() {
     } catch (error) {
       if (controller.signal.aborted || error?.name === 'AbortError') return;
       if (!isMountedRef.current || ctrl.requestId !== requestId) return;
-      setNotificationsState((prev) => ({
-        phase: 'error',
-        data: prev.data,
-        error: normalizeError(error, NOTIFICATIONS_NETWORK_ERROR),
-        isRetrying: false,
-      }));
+      setNotificationsState((prev) =>
+        background && prev.phase === 'ready'
+          ? prev
+          : {
+              phase: 'error',
+              data: prev.data,
+              error: normalizeError(error, NOTIFICATIONS_NETWORK_ERROR),
+              isRetrying: false,
+            },
+      );
     } finally {
       if (ctrl.requestId === requestId) {
         ctrl.inFlight = false;
@@ -164,8 +180,8 @@ export function useMyBookings() {
 
   const revalidateAll = useCallback(() => {
     Promise.allSettled([
-      loadBookings({ isRetry: false }),
-      loadNotifications({ isRetry: false }),
+      loadBookings({ isRetry: false, background: true }),
+      loadNotifications({ isRetry: false, background: true }),
     ]);
   }, [loadBookings, loadNotifications]);
 
