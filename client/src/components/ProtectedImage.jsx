@@ -1,9 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   apiBlobClient,
   formatApiErrorMessage,
   isProtectedPreviewUrl,
 } from '../api/client.js';
+
+function requiresAuthenticatedBlobFetch(url) {
+  return typeof url === 'string' && (isProtectedPreviewUrl(url) || url.startsWith('/api/'));
+}
 
 export default function ProtectedImage({
   src,
@@ -14,7 +18,10 @@ export default function ProtectedImage({
   height,
   loading = 'lazy',
 }) {
-  const needsAuthFetch = isProtectedPreviewUrl(src);
+  const needsAuthFetch = requiresAuthenticatedBlobFetch(src);
+  const fallbackMessageRef = useRef(fallbackMessage);
+  fallbackMessageRef.current = fallbackMessage;
+
   const [state, setState] = useState(() => ({
     objectUrl: null,
     isLoading: needsAuthFetch,
@@ -36,7 +43,15 @@ export default function ProtectedImage({
     apiBlobClient(src, { signal: controller.signal })
       .then((blob) => {
         if (!active) return;
-        createdObjectUrl = URL.createObjectURL(blob);
+        if (!blob || blob.size === 0 || (blob.type && !blob.type.startsWith('image/'))) {
+          throw new Error(fallbackMessageRef.current);
+        }
+        const nextObjectUrl = URL.createObjectURL(blob);
+        if (!active) {
+          URL.revokeObjectURL(nextObjectUrl);
+          return;
+        }
+        createdObjectUrl = nextObjectUrl;
         setState({ objectUrl: createdObjectUrl, isLoading: false, errorMessage: null });
       })
       .catch((error) => {
@@ -44,7 +59,7 @@ export default function ProtectedImage({
         setState({
           objectUrl: null,
           isLoading: false,
-          errorMessage: formatApiErrorMessage(error, fallbackMessage),
+          errorMessage: formatApiErrorMessage(error, fallbackMessageRef.current),
         });
       });
 
@@ -53,9 +68,10 @@ export default function ProtectedImage({
       controller.abort();
       if (createdObjectUrl) {
         URL.revokeObjectURL(createdObjectUrl);
+        createdObjectUrl = null;
       }
     };
-  }, [fallbackMessage, needsAuthFetch, src]);
+  }, [needsAuthFetch, src]);
 
   if (state.isLoading) {
     return (
@@ -89,11 +105,11 @@ export default function ProtectedImage({
       alt={alt}
       width={width}
       height={height}
-      loading={loading}
+      loading={needsAuthFetch ? 'eager' : loading}
       onError={() =>
         setState((prev) => ({
           ...prev,
-          errorMessage: fallbackMessage,
+          errorMessage: fallbackMessageRef.current,
         }))
       }
     />
