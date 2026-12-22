@@ -345,4 +345,58 @@ tiến hành review lại 1 lần nữa pr của quân đi xem đã khắc phụ
 
 tiến hành lên kế hoạch để fix cái đó cho đồng đội tôi rồi merge cái PR đó luôn đi
 
+## Prompt 30 — Nối tầng API và Auth của client/ vào server/ thật (Bearer token, 401/JWT_SECRET, error shape)
 
+Hãy đọc trực tiếp codebase thực tế trong `client/` và `server/` trước khi sửa — KHÔNG tự suy đoán tên file, route hay field nếu chưa kiểm chứng trong repo:
+- `client/src/` (nơi cấu hình API client/baseURL, `AuthContext.jsx`, `Login.jsx`, nơi gọi fetch/axios)
+- `server/src/routes/*` và `docs/api/README.md` (xem error shape chuẩn)
+- `client/vite.config.*` (kiểm tra proxy `/api` nếu có)
+
+Nhiệm vụ: nối tầng gọi API và Auth của `client/` vào `server/` thật (tuyệt đối không dùng mock/server.mjs):
+1. Đảm bảo mọi request tới endpoint có bảo vệ đều gửi header `Authorization: Bearer <token>`.
+2. Xử lý `401` (bao gồm trường hợp server restart với `JWT_SECRET` khác khiến token cũ bị từ chối):
+   - Tự xóa token đã lưu phía client.
+   - Điều hướng về `/login` và hiển thị thông báo tiếng Việt rõ ràng (ví dụ: phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại).
+   - Khi người dùng đăng xuất (`logout`), xóa sạch token.
+3. Đọc và hiển thị **đúng message lỗi thật từ server** theo error shape chuẩn (400 lỗi theo từng field, 403, 409 kèm lý do trùng lịch 09:00 hoặc đang chờ thanh toán đến `HH:MM`...), thay vì thông báo lỗi chung chung.
+
+Ràng buộc bắt buộc:
+- KHÔNG chỉnh sửa `server/test/`, `docs/api/`, `server/src/db/seed.js`.
+- Chỉ sửa `server/` nếu thực sự cần bật/chỉnh CORS cho `http://localhost:4173` — nếu có, hãy dừng lại báo rõ lý do trước khi sửa.
+- Tinh chỉnh mọi đường dẫn file và tên field theo đúng codebase thực tế.
+
+## Prompt 31 — Nối luồng thanh toán cổng sandbox thật (VNPay Return URL, tiếp tục phiên chờ, R4 cọc bảo lưu, R8 nhận sau hạn, R6 khóa 70%)
+
+Hãy đọc trực tiếp codebase thực tế liên quan tới thanh toán và booking trong `client/` và `server/`:
+- `client/src/` (hook/component checkout như `usePaymentCheckout.js`, trang Lịch chụp của tôi, màn chi tiết booking phía Admin, router FE)
+- `docs/api/06-payments.md`, `server/src/routes/payments.js`, `server/.env.example` (kiểm tra path của `VNP_RETURN_URL`, ví dụ `http://localhost:4173/thanh-toan/ket-qua`)
+
+Nhiệm vụ: nối luồng thanh toán của `client/` vào cổng sandbox thật và đồng bộ đúng các quyết định Product Owner:
+1. **Checkout & Return URL (R8):**
+   - Khi khách bấm thanh toán cọc 30% hoặc 70%, chuyển hướng trình duyệt tới URL cổng sandbox do server trả về (không giả lập thanh toán ở FE).
+   - Tạo/cập nhật trang nhận Return URL khớp chính xác với path của `VNP_RETURN_URL` (ví dụ `/thanh-toan/ket-qua`), lấy nguyên query params cổng trả về gửi lên endpoint xác thực trên `server/` để hiển thị kết quả thật (thành công, thất bại, nhận sau hạn, cọc bảo lưu do trùng lịch...).
+2. **Đang có phiên chờ thanh toán còn hạn:**
+   - Khi cùng booking + cùng đợt đã có giao dịch `"Chờ thanh toán"` còn hạn, cho phép khách **tiếp tục giao dịch đó** thay vì tạo mới; nếu server trả `409` kèm giờ hết hạn `HH:MM`, hiển thị rõ thông báo đó trên giao diện.
+   - Đóng tab hoặc mất kết nối không tự đánh dấu giao dịch là thất bại.
+3. **Cọc thành công nhưng lịch vừa bị chiếm (R4):**
+   - Booking giữ `"Chờ cọc 30%"`, hiển thị rõ đã nhận cọc + số tiền + lý do trùng + "studio sẽ liên hệ đổi giờ", và **ẩn nút thanh toán cọc** (không cho trả lại).
+4. **Khoản "nhận sau hạn" (R8) ở màn Admin:**
+   - Trong chi tiết booking phía Admin, nếu có khoản nhận sau hạn thì hiển thị rõ số tiền đã nhận sau hạn và ghi chú **"hoàn tiền ngoài hệ thống"** (không cần làm màn theo dõi thanh toán riêng; hiển thị thêm ở danh sách là tùy chọn).
+5. **Khóa nút trả 70% (R6):**
+   - Nếu việc chụp ảnh chưa ở `Hoàn thành` hoặc khách chưa lưu danh sách ảnh chọn hợp lệ (1 đến tối đa số ảnh gói), khóa nút trả 70% kèm lý do.
+
+Ràng buộc bắt buộc:
+- KHÔNG chỉnh sửa `server/test/`, `docs/api/`, `server/src/db/seed.js`.
+- Tinh chỉnh mọi đường dẫn file và tên field theo đúng codebase thực tế.
+
+## Prompt 32 — Hiển thị ảnh preview bảo vệ bằng Bearer token + blob URL (`URL.revokeObjectURL`) và rebuild `client/dist/`
+
+Hãy đọc trực tiếp component hiển thị ảnh preview/gallery (ví dụ `BookingGallery.jsx`) và endpoint đọc ảnh preview trong `server/src/routes/`.
+
+Nhiệm vụ:
+1. Vì endpoint ảnh preview được bảo vệ bởi Bearer token (S4/S5), không dùng `<img src="/api/...">` trực tiếp. Hãy fetch ảnh kèm header `Authorization: Bearer <token>`, tạo blob URL bằng `URL.createObjectURL(...)` để hiển thị cho người có quyền, và gọi `URL.revokeObjectURL(...)` khi unmount hoặc khi danh sách ảnh thay đổi để tránh rò rỉ bộ nhớ.
+2. Chạy `npm run build` trong `client/` để rebuild `client/dist/` mới nhất và đảm bảo không còn lỗi build.
+
+Ràng buộc bắt buộc:
+- KHÔNG chỉnh sửa `server/test/`, `docs/api/`, `server/src/db/seed.js`.
+- Báo lại danh sách file đã sửa và kết quả build.
