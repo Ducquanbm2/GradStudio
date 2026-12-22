@@ -333,3 +333,16 @@ Ràng buộc bắt buộc:
 - KHÔNG chỉnh sửa bất kỳ file nào trong `server/test/`, `docs/api/` hay `server/src/db/seed.js`.
 - Chạy `npm test` trong `server/` để đảm bảo 100% PASS.
 
+## Prompt 27 — Kiểm tra PR trên Git của Quân
+
+tiến hành kiểm tra pr trên git của quân
+
+## Prompt 28 — Review lại PR của Quân
+
+tiến hành review lại 1 lần nữa pr của quân đi xem đã khắc phục chưa
+
+## Prompt 29 — Lên kế hoạch fix PR #33 và merge vào pa4
+
+tiến hành lên kế hoạch để fix cái đó cho đồng đội tôi rồi merge cái PR đó luôn đi
+
+
