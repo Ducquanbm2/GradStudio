@@ -22,8 +22,8 @@
 |---|---|---|
 | `studio` | `object` | Thông tin chung: `name`, `tagline`, `address`, `openingHours` (phản ánh cấu hình `system_settings` đang có hiệu lực theo định dạng `openingStart–openingEnd`, mặc định `08:00–20:00`), `holdPolicy` |
 | `services` | `array` | Danh sách nhóm dịch vụ (`id`, `name`, `startingPrice`, `unit`, `description`) |
-| `packages` | `array` | Danh sách gói chụp chi tiết (`id`, `serviceId`, `name`, `shootType`, `durationHours`, `editedPhotosLimit`, `price`, `depositRate`, `depositAmount`, `remainingAmount`, `description`, `includes`) |
-| `extras` | `array` | Dịch vụ bổ sung (`id`, `name`, `price`, `unit`, `description`). Danh sách bao gồm `ext-makeup` (`Make-up chuyên nghiệp`) và `ext-outfit` (`Thuê trang phục`, `price: 0`, không tính thêm phí và không kiểm trùng trang phục theo **PO #4 câu 2 & #8 câu 10**) |
+| `packages` | `array` | Danh sách gói chụp chi tiết (`id`, `serviceId`, `name`, `shootType`, `durationHours`, `editedPhotosLimit`, `price`, `depositRate`, `depositAmount`, `remainingAmount`, `description`, `includes`). Mỗi nhóm dịch vụ (`class`, `graduation`, `portrait`) có ít nhất 1 gói trong `packages` (bổ sung `pkg-class-basic` và `pkg-portrait-cv` bên cạnh `pkg-grad-premium`). |
+| `extras` | `array` | Dịch vụ bổ sung (`id`, `name`, `price`, `unit`, `description`). Danh sách bao gồm `ext-makeup` (`Make-up chuyên nghiệp`, `price: 350000` chỉ giữ làm giá tham khảo tương thích ngược — giá booking luôn tính chặt theo giá gói, phụ thu `+0₫` theo **R3, PO #4 câu 2 & #8 câu 6**) và `ext-outfit` (`Thuê trang phục`, `price: 0`, không tính thêm phí và không kiểm trùng trang phục theo **PO #4 câu 2 & #8 câu 10**) |
 | `samplePhotos` | `array` | Ảnh mẫu minh họa không chứa người thật (`id`, `serviceId`, `title`, `imageUrl`, `alt`) |
 | `reviews` | `array` | Đánh giá khách hàng (`id`, `author`, `packageName`, `rating`, `comment`, `date`) |
 
@@ -208,5 +208,6 @@ Content-Type: application/json
 
 ## Changes
 
+- `2026-12-22`: Làm rõ mỗi dịch vụ (`class`, `graduation`, `portrait`) có ít nhất 1 gói trong `packages` (`pkg-class-basic`, `pkg-portrait-cv`, `pkg-grad-premium`) và `ext-makeup.price` (`350000`) chỉ giữ làm giá tham khảo tương thích ngược — giá booking luôn theo giá gói (`+0₫` phụ thu, R3, PO #4 câu 2 & #8 câu 6).
 - `2026-12-22`: Bổ sung quy tắc endpoint ảnh tĩnh công khai `GET /api/assets/:filename` (allowlist `studio.webp`), đồng bộ `studio.openingHours` theo `system_settings`, và ghi nhận extra `ext-outfit` (`Thuê trang phục`, giá `0`, không kiểm trùng) theo PO #4 câu 2 & #7 câu 4.
 - `2026-11-27`: Khởi tạo contract cho `02-catalogue.md` (Task T03).

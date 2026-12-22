@@ -27,7 +27,7 @@ Các giới hạn upload dưới đây là quyết định khởi tạo T05; đ�
 
 Các ví dụ chạy trong `MOCK_MODE=normal` hoặc trên PostgreSQL vừa chạy `npm run seed`, **độc lập không phụ thuộc file khác**:
 - **Lịch `2026-10-28` (`GS-1021` của Linh):** `JOB-1021-SHOOT` giao cho `Tuấn` (`u-tuan`), `10:00–12:00`, `Phòng B`, trạng thái ban đầu `Chưa thực hiện`, booking ở `Đã đặt lịch` / `Đã cọc 30%`.
-- **Lịch `2026-10-18` (`GS-1023` của Linh):** `JOB-1023-MAKEUP` giao cho `Mai` (`u-mai`, `13:00–14:00`) và `JOB-1023-SHOOT` giao cho `Tuấn` (`u-tuan`, `14:00–16:00`) tại `Phòng B`, đều ở trạng thái `Hoàn thành`, kèm preview `PREV-1023-01`, `PREV-1023-02`.
+- **Lịch `2026-10-18` (`GS-1023` của Linh):** `JOB-1023-MAKEUP` giao cho `Mai` (`u-mai`, `13:00–14:00`, `Hoàn thành`), `JOB-1023-SHOOT` giao cho `Tuấn` (`u-tuan`, `14:00–16:00`, `Hoàn thành`) và `JOB-1023-EDIT` giao cho `Tuấn` (`u-tuan`, `taskType: "edit"`, `16:00–17:00`, title `"Chỉnh ảnh tốt nghiệp"`, `Chưa thực hiện`) tại `Phòng B`, kèm preview `PREV-1023-01`, `PREV-1023-02`.
 - **Lịch `2026-10-10` (`GS-1022` của Linh):** booking đã trả đủ 70% (`paymentStatus = "Đã thanh toán đủ"`), có `JOB-1022-MAKEUP` (`u-mai`) và `JOB-1022-SHOOT` (`u-tuan`) đều ở trạng thái `Hoàn thành` (bị khóa vĩnh viễn theo PO #1 Q1, PO #3 Q1, PO #7 Q8).
 - **Lịch `2026-10-27` (`GS-2001` của `customer2`):** `JOB-2001-SHOOT` giao cho `Hùng` (`u-staff3`). `staff3` **không** được phân công vào `GS-1021` hay `GS-1023` (dùng kiểm thử S4 `403 Forbidden`).
 
@@ -105,7 +105,7 @@ Content-Type: application/json
 }
 ```
 
-### Thành công — Admin thấy cả hai job `GS-1023`
+### Thành công — Admin thấy cả ba job `GS-1023`
 
 ```http
 GET /api/staff/jobs?date=2026-10-18
@@ -145,6 +145,20 @@ Content-Type: application/json
       "end": "16:00",
       "location": "Phòng B",
       "status": "Hoàn thành"
+    },
+    {
+      "id": "JOB-1023-EDIT",
+      "bookingId": "GS-1023",
+      "staffId": "u-tuan",
+      "staffName": "Tuấn",
+      "customerName": "Linh",
+      "taskType": "edit",
+      "title": "Chỉnh ảnh tốt nghiệp",
+      "date": "2026-10-18",
+      "start": "16:00",
+      "end": "17:00",
+      "location": "Phòng B",
+      "status": "Chưa thực hiện"
     }
   ]
 }
@@ -946,6 +960,7 @@ Tiền đề normal/PATCH/upload vẫn cần mock thật xác minh trong T06; pa
 
 ## Changes
 
+- `2026-12-22`: Bổ sung `JOB-1023-EDIT` (`u-tuan`, `taskType: "edit"`, `16:00–17:00`, `Phòng B`, `"Chỉnh ảnh tốt nghiệp"`, `Chưa thực hiện`) vào mô tả seed `GS-1023` và ví dụ Admin `GET /api/staff/jobs?date=2026-10-18`.
 - `2026-12-22`: Bổ sung trường tùy chọn `bookingStatus: "Đã hủy"` trên job thuộc booking đã hủy ở `GET /api/staff/jobs` để màn Staff hiển thị nhãn "Booking đã hủy" (PO #7 câu 8).
 - `2026-12-21`: Cập nhật quy định chuyển trạng thái công việc Staff theo quyết định chính thức của Product Owner (**PO #1 Q1, PO #3 Q1, PO #7 Q8 & Q11**): cho phép nhân viên chuyển giữa 3 trạng thái (`Chưa thực hiện` / `Đang thực hiện` / `Hoàn thành`) theo thứ tự bất kỳ (nhảy bước và chuyển ngược), ngoại trừ 2 khóa bắt buộc trả `409 CONFLICT`: (a) việc `Trang điểm` (`makeup`) và `Chụp ảnh` (`shoot`) bị khóa (trả `409` kèm giờ hết hạn `HH:MM`) khi booking đang có phiên thanh toán 70% `pending` còn hạn và khóa vĩnh viễn sau khi booking đã trả đủ 70% (`Đã thanh toán đủ`); (b) việc `Chỉnh ảnh` (`edit`) chỉ được bắt đầu sau khi khách đã chọn ảnh và trả đủ 70% (trước đó trả `409`) và bị khóa vĩnh viễn sau khi Admin đã gắn `finalLink` (`409`); cập nhật ví dụ `PATCH /api/staff/jobs/:id` tương ứng (`JOB-1021-SHOOT` chuyển ngược `200`, `JOB-1022-SHOOT` bị khóa sau trả đủ 70% trả `409`).
 - `2026-12-18`: Làm rõ quy tắc S5 cho tệp JPEG/PNG thật có tên chứa đường dẫn/phần mở rộng lạ (ví dụ `../../index.js`) được chuẩn hóa `fileName`, lưu dưới tên UUID trong `UPLOAD_DIR` và phục vụ bằng `Content-Type` ảnh tương ứng; giữ nguyên từ chối `400` với tệp giả mạo magic bytes hoặc sai MIME (Task P08).

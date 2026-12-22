@@ -38,6 +38,7 @@ Quy ước chung, `Authorization: Bearer <token>`, tên trạng thái và error 
 | `customerName` | `string` | Tên khách hàng (`Linh`) |
 | `packageId` | `string` | Mã gói chụp (`pkg-grad-premium`) |
 | `packageName` | `string` | Tên gói chụp (`Gói Tốt nghiệp Premium`) |
+| `extraIds` | `string[]` | Danh sách ID dịch vụ bổ sung được lưu từ hội thoại (có thể rỗng `[]`) |
 | `shootType` | `string` | Loại chụp (`Tốt nghiệp cá nhân`) |
 | `editedPhotosLimit` | `integer` | Số ảnh chỉnh sửa tối đa theo gói (`30`) |
 | `price` | `integer` | Tổng giá trị gói tính bằng VNĐ (`1800000`) |
@@ -52,12 +53,13 @@ Quy ước chung, `Authorization: Bearer <token>`, tên trạng thái và error 
 | `shootEnd` | `string` | Giờ kết thúc chụp (`HH:mm`) |
 | `photographerId` | `string` | ID thợ chụp (`u-tuan`) |
 | `photographerName` | `string` | Tên thợ chụp (`Tuấn`) |
+| `editStaffId` | `string` (tùy chọn) | ID tài khoản `staff` phụ trách công việc `Chỉnh ảnh` (`edit`), trả về khi đã được phân công |
 | `roomId` | `string` | ID phòng studio (`room-b`) |
 | `roomName` | `string` | Tên phòng studio (`Phòng B`) |
 | `status` | `string` | `Chờ cọc 30%`, `Đã đặt lịch`, `Hoàn thành`, `Đã hủy` |
 | `paymentStatus` | `string` | `Chờ cọc 30%`, `Đã cọc 30%`, `Đã thanh toán đủ` |
 | `depositReserved` | `boolean` | Mặc định `false`; `true` khi đã thu cọc 30% nhưng slot bị trùng lúc xác nhận (**R4**), đang chờ Admin đổi lịch |
-| `depositClashReason` | `string` (tùy chọn) | Chỉ xuất hiện khi `depositReserved === true` và hệ thống có ghi nhận lý do trùng lịch khi xác nhận cọc 30%, giúp màn Customer & Admin hiển thị lại chính xác sau khi tải lại trang (**PO #2 câu 2 & #7 I.1**) |
+| `depositClashReason` | `string` (tùy chọn) | Chỉ xuất hiện khi `depositReserved === true` và hệ thống có ghi nhận lý do trùng lịch khi xác nhận cọc 30%, bao gồm số tiền cọc định dạng VNĐ (ví dụ `540.000₫`) kèm lý do trùng nhân sự/phòng, giúp màn Customer & Admin hiển thị lại chính xác sau khi tải lại trang (**PO #2 câu 2 & #7 I.1**) |
 | `lateReceivedAmount` | `integer` | Mặc định `0`; tổng tiền VNĐ của các giao dịch `receivedAfterExpiry = true` để Admin đối soát hoàn ngoài hệ thống (không tính vào phần đã thanh toán của booking, **PO #2 câu 3**) |
 | `holdPolicy` | `string` | Ghi chú chính sách giữ lịch sau cọc 30% |
 | `finalLink` | `string \| null` | Link file ảnh hoàn chỉnh do Admin gắn, `null` nếu chưa có |
@@ -1083,6 +1085,7 @@ Content-Type: application/json
 
 ## Changes
 
+- `2026-12-22`: Bổ sung `extraIds` và `editStaffId` (tùy chọn) vào `Schema Booking`; làm rõ `depositClashReason` kèm số tiền cọc định dạng VNĐ (ví dụ `540.000₫`) cùng lý do trùng nhân sự/phòng.
 - `2026-12-22`: Làm rõ thông điệp `409` chứa "Khách đã gửi yêu cầu đổi giờ" khi khách gửi yêu cầu đổi lịch trước khi tạo booking, yêu cầu make-up khi có `ext-makeup`, trường tùy chọn `depositClashReason` khi `depositReserved: true`, và `editStaffId` tùy chọn khi tạo booking (PO #2 câu 2, #3 câu 3, #4 câu 2, #7 câu 11).
 - `2026-12-21`: Đồng bộ quy tắc tạo công việc nhân viên và điều kiện gắn `finalLink` theo quyết định chính thức của Product Owner (**PO #5 Q1, PO #7 Q8 & Q11**): khi booking chuyển sang `Đã đặt lịch` (cọc thành công hoặc Admin đổi lịch khôi phục từ cọc bảo lưu `depositReserved = true`), hệ thống tạo đủ 3 việc gồm `Trang điểm` (`makeup`, nếu booking có make-up), `Chụp ảnh` (`shoot`) và `Chỉnh ảnh` (`edit`); `PATCH /api/bookings/:id/final-link` chỉ thành công khi booking đang `Đã đặt lịch`, đã thanh toán đủ 70% (`Đã thanh toán đủ`) **và** công việc `Chỉnh ảnh` (`edit`) đã `Hoàn thành` (trước đó trả `409 CONFLICT`), đồng thời khóa việc `edit` sau khi gắn link.
 - `2026-12-19`: Đồng bộ `05-bookings.md` với P04 (`depositReserved`, `lateReceivedAmount`) và toàn bộ quyết định PO (khôi phục cọc giữ chỗ khi đổi lịch, khóa đổi/hủy khi có phiên thanh toán còn hạn, phạm vi đổi lịch theo trạng thái việc chụp & giờ mở cửa, khóa chọn ảnh sau trả 70%, gắn `finalLink` sau trả đủ và tự chuyển hội thoại sang `Hoàn thành` khi `Nhận ảnh`) (Fix P02).

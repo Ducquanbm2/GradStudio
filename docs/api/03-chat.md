@@ -14,7 +14,8 @@ Quy ước chung, `Authorization: Bearer <token>`, tên trạng thái và error 
 - **Chính sách giữ lịch:** Đồng ý đề xuất trong chat chuyển hội thoại sang `Đã chốt lịch` để Admin mở khóa nút **Tạo booking**, **không** giữ slot trước khi thanh toán cọc 30% thành công.
 - **Quy tắc vòng đời & đa hội thoại (PO #3 câu 3, PO #7 câu 2 & câu 5, PO #8 câu 4):**
   - Mỗi khách chỉ có tối đa một hội thoại đang mở chưa gắn booking (`status !== "Hoàn thành"` và `bookingId === null`). Khi khách gửi `POST /api/conversations` trong lúc đã có hội thoại chưa có booking, hệ thống nối yêu cầu/tin nhắn vào hội thoại đó (`200 OK`) thay vì tạo hội thoại trùng; nếu chưa có thì mở hội thoại mới (`201 Created`).
-  - Khi hội thoại đang `Đã chốt lịch` (chưa tạo booking) mà khách gửi yêu cầu đặt lịch mới đổi ngày/giờ/gói (hoặc thêm `make-up` cần phân công người), đề xuất đã đồng ý hết hiệu lực ngay và hội thoại quay về `Đang tư vấn`. Nếu khách chỉ thêm dịch vụ không cần kiểm trùng người/phòng (như `Thuê trang phục`), hội thoại vẫn giữ `Đã chốt lịch`.
+  - Khi hội thoại đang `Đã chốt lịch` (chưa tạo booking) mà khách gửi yêu cầu đặt lịch mới đổi ngày/giờ/gói (hoặc thêm `make-up` cần phân công người), đề xuất đã đồng ý hết hiệu lực ngay và hội thoại quay về `Đang tư vấn`. Nếu khách chỉ thêm dịch vụ không cần kiểm trùng người/phòng (như `ext-outfit` — `Thuê trang phục`) mà không đổi gói/ngày/giờ, hệ thống giữ nguyên trạng thái `Đã chốt lịch` và gộp/giữ lại `ext-makeup` hiện có (nếu có) thay vì âm thầm loại bỏ.
+  - Các gói chụp đã bao gồm make-up (ví dụ `pkg-grad-premium`) cũng bắt buộc có đầy đủ trường make-up (`makeupStart`, `makeupEnd`, `makeupStaffId`) trên đề xuất/booking hợp lệ kể cả khi `extraIds` rỗng (sau bước kiểm tra giờ mở cửa và trùng lịch).
   - Hội thoại tự chuyển sang `Hoàn thành` khi booking gắn với hội thoại hoàn tất qua `POST /api/bookings/:id/receive` (Admin không tự đặt tay). Khi hội thoại đã ở trạng thái `Hoàn thành`, mọi yêu cầu gửi tin nhắn mới qua `POST /api/conversations/:id/messages` đều bị từ chối `409 CONFLICT` (khách cần mở hội thoại mới qua `POST /api/conversations`, theo **PO #7 câu 6 & #7a câu 5**). Nếu booking bị hủy (`Đã hủy`), hội thoại giữ nguyên `Đã chốt lịch`.
   - Khi đề xuất bị hệ thống tự động vô hiệu hóa (do khách gửi yêu cầu đổi ngày/giờ/gói/make-up hoặc Admin gửi đề xuất mới thay thế), đề xuất giữ `status: "rejected"` để tương thích ngược và gắn thêm trường tùy chọn `invalidationReason` (`'customer_changed_schedule' | 'admin_replaced_proposal'`) để UI phân biệt với trường hợp khách chủ động bấm từ chối (**PO #3 câu 3, #7 câu 5, #7b câu 3**).
 - **Fixture ban đầu (cho `T06`):**
@@ -39,6 +40,7 @@ Quy ước chung, `Authorization: Bearer <token>`, tên trạng thái và error 
 | `preferredTime` | `string` | Giờ khách mong muốn (`HH:mm`) |
 | `status` | `string` | `Chưa trả lời`, `Đang tư vấn`, `Đã chốt lịch`, `Hoàn thành` |
 | `bookingId` | `string \| null` | Mã booking đã tạo từ hội thoại, `null` nếu chưa tạo |
+| `bookingStatus` | `string` (tùy chọn) | Chỉ xuất hiện khi hội thoại đã gắn booking (`bookingId !== null`), ví dụ `"Đã hủy"` hoặc `"Hoàn thành"`, giúp UI Khách hàng ẩn lưu ý chính sách cọc trên booking đã hủy/hoàn thành |
 | `proposal` | `Proposal \| null` | Khung giờ đề xuất mới nhất, `null` nếu Admin chưa đề xuất |
 | `lastMessage` | `string` | Nội dung tin nhắn gần nhất (`1–1000` ký tự) |
 | `updatedAt` | `string` | ISO 8601 timestamp có timezone |
@@ -791,6 +793,7 @@ Content-Type: application/json
 
 ## Changes
 
+- `2026-12-22`: Bổ sung trường tùy chọn `bookingStatus` trên `Schema Conversation`, làm rõ việc gộp/giữ lại `ext-makeup` khi thêm `ext-outfit` trên hội thoại `Đã chốt lịch` chưa tạo booking, và yêu cầu trường make-up với gói đã bao gồm make-up (`pkg-grad-premium`) kể cả khi `extraIds` rỗng.
 - `2026-12-22`: Làm rõ chặn gửi tin vào hội thoại `Hoàn thành` (`409`), trường tùy chọn `proposal.invalidationReason` phân biệt đề xuất bị thay thế / khách đổi giờ, và yêu cầu bắt buộc khung giờ/thợ make-up khi hội thoại có `ext-makeup` (PO #3 câu 3, #4 câu 2, #7 câu 5–6).
 - `2026-12-19`: Đồng bộ quy tắc PO cho `03-chat.md` (nối hội thoại chưa có booking, đổi `201 Created` sang `customer2`, thay thế đề xuất mới/hủy hiệu lực đề xuất cũ, kiểm tra giờ mở cửa khi đề xuất và vòng đời tự động sang `Hoàn thành`) (Fix P02).
 - `2026-12-14`: Ghi rõ chạy độc lập trên database vừa `npm run seed` và bổ sung kiểm thử S4 `403 Forbidden` cho `customer2` truy cập `CONV-1024` (PA#4 P02).

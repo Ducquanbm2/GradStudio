@@ -147,6 +147,7 @@ Mọi phản hồi lỗi (`400`, `401`, `403`, `404`, `409`, `500`) từ API đ�
 | `POST` | `/api/auth/logout` | `customer`, `staff`, `admin`, `superadmin` | [01-auth.md](01-auth.md) | Đăng xuất phiên làm việc hiện tại |
 | `GET` | `/api/catalogue` | `public` | [02-catalogue.md](02-catalogue.md) | Lấy thông tin studio, dịch vụ, gói chụp, extras, ảnh mẫu và reviews |
 | `GET` | `/api/packages/:id` | `public` | [02-catalogue.md](02-catalogue.md) | Lấy chi tiết một gói chụp theo ID |
+| `GET` | `/api/assets/:filename` | `public` | [02-catalogue.md](02-catalogue.md) | Phục vụ ảnh mẫu tĩnh công khai (allowlist `studio.webp`) |
 | `GET` | `/api/conversations` | `customer`, `admin` | [03-chat.md](03-chat.md) | Lấy danh sách hội thoại (hỗ trợ lọc `?status=...`) |
 | `POST` | `/api/conversations` | `customer` | [03-chat.md](03-chat.md) | Tạo hội thoại mới / gửi Booking Request |
 | `GET` | `/api/conversations/:id` | `customer`, `admin` | [03-chat.md](03-chat.md) | Lấy chi tiết hội thoại, tin nhắn và đề xuất lịch |
@@ -181,5 +182,6 @@ Mọi phản hồi lỗi (`400`, `401`, `403`, `404`, `409`, `500`) từ API đ�
 
 ## Changes
 
+- `2026-12-22`: Bổ sung `GET /api/assets/:filename` vào bảng mục lục endpoint.
 - `2026-12-14`: Bổ sung quy tắc chạy độc lập sau `npm run seed`, 2 tài khoản demo (`customer2`, `staff3`) và endpoint `GET /api/bookings/:id/previews/:previewId/file` (PA#4 P02).
 - `2026-11-27`: Khởi tạo quy ước chung và bảng toàn bộ endpoint cho GradStudio API Contract (Task T03).
