@@ -241,6 +241,7 @@ const SEED_BOOKINGS = [
     finalLink: null,
     cancelReason: null,
     jobStatus: 'Hoàn thành',
+    editJobStatus: 'Hoàn thành',
   },
   {
     id: 'GS-1021',
@@ -611,6 +612,28 @@ export async function seedDatabase() {
           SEED_TIMESTAMP,
         ]
       );
+
+      if (b.editJobStatus) {
+        await client.query(
+          `INSERT INTO staff_jobs (
+             id, booking_id, staff_id, task_type, title, job_date, start_time, end_time,
+             location, status, created_at, updated_at
+           )
+           VALUES ($1, $2, $3, 'edit', $4, $5, $6, $7, $8, $9, $10, $10)`,
+          [
+            `JOB-${bookingNumber}-EDIT`,
+            b.id,
+            b.photographerId,
+            'Chỉnh ảnh tốt nghiệp',
+            b.date,
+            b.shootStart,
+            b.shootEnd,
+            b.roomName,
+            b.editJobStatus,
+            SEED_TIMESTAMP,
+          ]
+        );
+      }
 
       const reminder = computeReminderTimes(b, 24);
       await client.query(
