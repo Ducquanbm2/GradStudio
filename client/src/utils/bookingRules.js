@@ -4,6 +4,8 @@ export const PAYMENT_ID_PATTERN = /^[A-Za-z0-9-]{1,40}$/;
 
 const CONTROL_CHAR_PATTERN = /[\u0000-\u001F\u007F]/;
 const DUMMY_ORIGIN = 'https://gradstudio.local';
+const FORBIDDEN_PARAM_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+const DEPOSIT_CLASH_STORAGE_PREFIX = 'gradstudio_deposit_clash_reason_';
 
 export function isValidBookingId(id) {
   return typeof id === 'string' && BOOKING_ID_PATTERN.test(id);
@@ -19,6 +21,7 @@ export function isValidPaymentId(id) {
 
 export function getAvailablePaymentType(booking) {
   if (!booking || typeof booking !== 'object') return null;
+  if (booking.depositReserved) return null;
   if (booking.status === 'Chờ cọc 30%' && booking.paymentStatus === 'Chờ cọc 30%') {
     return 'deposit';
   }
@@ -59,6 +62,9 @@ export function getPaymentIneligibleReason(payment, booking) {
   if (booking.status === 'Hoàn thành') {
     return 'Booking đã hoàn thành nên không cần thanh toán thêm.';
   }
+  if (booking.depositReserved) {
+    return 'Booking đã ghi nhận cọc 30% bảo lưu và đang chờ studio liên hệ đổi giờ.';
+  }
   const availableType = getAvailablePaymentType(booking);
   if (availableType !== payment.type) {
     if (payment.type === 'deposit' && booking.paymentStatus !== 'Chờ cọc 30%') {
@@ -91,6 +97,149 @@ export function isValidCheckoutUrl(url) {
   return /^\/test-payment\/[A-Za-z0-9-]{1,40}$/.test(parsed.pathname);
 }
 
+export function isSafeHttpUrl(url) {
+  if (typeof url !== 'string' || !/^https?:\/\//.test(url)) return false;
+  if (CONTROL_CHAR_PATTERN.test(url)) return false;
+  try {
+    const parsed = new URL(url);
+    return (parsed.protocol === 'http:' || parsed.protocol === 'https:') && Boolean(parsed.hostname);
+  } catch {
+    return false;
+  }
+}
+
+export function isValidGatewayCheckoutUrl(url) {
+  if (!isSafeHttpUrl(url)) return false;
+  try {
+    const parsed = new URL(url);
+    if (parsed.username || parsed.password) return false;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function isPendingPaymentUnexpired(payment, nowMs = Date.now()) {
+  if (!payment || payment.status !== 'pending') return false;
+  if (!payment.expiresAt) return true;
+  const expiresMs = Date.parse(payment.expiresAt);
+  if (Number.isNaN(expiresMs)) return true;
+  return expiresMs > nowMs;
+}
+
+export function findActivePendingPayment(payments, bookingId, paymentType, nowMs = Date.now()) {
+  if (!Array.isArray(payments) || !bookingId || !paymentType) return null;
+  for (let i = payments.length - 1; i >= 0; i -= 1) {
+    const item = payments[i];
+    if (
+      item?.bookingId === bookingId &&
+      item?.type === paymentType &&
+      isPendingPaymentUnexpired(item, nowMs) &&
+      isValidGatewayCheckoutUrl(item?.checkoutUrl)
+    ) {
+      return item;
+    }
+  }
+  return null;
+}
+
+export function extractGatewayReturnParams(search) {
+  const rawSearch = typeof search === 'string' ? search : '';
+  const params = new URLSearchParams(rawSearch.startsWith('?') ? rawSearch.slice(1) : rawSearch);
+  const gatewayParams = {};
+  let hasParams = false;
+
+  for (const [key, value] of params.entries()) {
+    if (!key || FORBIDDEN_PARAM_KEYS.has(key)) continue;
+    gatewayParams[key] = value;
+    hasParams = true;
+  }
+
+  const rawTxnRef = typeof gatewayParams.vnp_TxnRef === 'string' ? gatewayParams.vnp_TxnRef.trim() : '';
+  const paymentId = isValidPaymentId(rawTxnRef) ? rawTxnRef : null;
+
+  return {
+    gatewayParams,
+    paymentId,
+    rawTxnRef,
+    hasParams,
+  };
+}
+
+export function getRemainingPaymentBlockReason(
+  booking,
+  gallery,
+  { galleryPhase = 'ready', hasUnsavedSelection = false } = {},
+) {
+  if (getAvailablePaymentType(booking) !== 'remaining') return null;
+
+  if (galleryPhase === 'loading') {
+    return 'Đang kiểm tra trạng thái buổi chụp và danh sách ảnh chọn trước khi mở thanh toán 70%…';
+  }
+  if (galleryPhase === 'error' || !gallery) {
+    return 'Chưa thể kiểm tra trạng thái buổi chụp và danh sách ảnh chọn. Vui lòng tải lại trang trước khi thanh toán 70% còn lại.';
+  }
+
+  const shootStatus = gallery.shootStatus ?? booking?.shootStatus ?? null;
+  if (shootStatus && shootStatus !== 'Hoàn thành') {
+    return 'Buổi chụp ảnh chưa ở trạng thái Hoàn thành nên chưa thể thanh toán 70% còn lại.';
+  }
+
+  const previews = Array.isArray(gallery.previews) ? gallery.previews : [];
+  if (previews.length === 0) {
+    return 'Chưa thể thanh toán 70% còn lại vì buổi chụp ảnh chưa hoàn thành hoặc studio chưa tải ảnh preview để bạn chọn ảnh chỉnh sửa.';
+  }
+
+  const limit =
+    Number.isInteger(gallery.editedPhotosLimit) && gallery.editedPhotosLimit > 0
+      ? gallery.editedPhotosLimit
+      : Number.isInteger(booking?.editedPhotosLimit) && booking.editedPhotosLimit > 0
+        ? booking.editedPhotosLimit
+        : 30;
+
+  const selectedPhotoIds = Array.isArray(gallery.selectedPhotoIds) ? gallery.selectedPhotoIds : [];
+  if (selectedPhotoIds.length < 1) {
+    if (hasUnsavedSelection) {
+      return `Bạn đang có thay đổi ảnh chọn chưa lưu. Vui lòng bấm "Lưu danh sách ảnh chọn" (từ 1 đến ${limit} ảnh) trước khi thanh toán 70% còn lại.`;
+    }
+    return `Vui lòng chọn và lưu danh sách ảnh chỉnh sửa (từ 1 đến ${limit} ảnh) trong thư viện ảnh trước khi thanh toán 70% còn lại.`;
+  }
+
+  if (selectedPhotoIds.length > limit) {
+    return `Danh sách ảnh đã chọn (${selectedPhotoIds.length} ảnh) vượt quá giới hạn tối đa ${limit} ảnh của gói. Vui lòng điều chỉnh và lưu lại trước khi thanh toán 70% còn lại.`;
+  }
+
+  return null;
+}
+
+export function saveDepositClashReason(bookingId, message) {
+  if (!isValidBookingId(bookingId) || typeof message !== 'string' || !message.trim()) return;
+  try {
+    window.sessionStorage.setItem(`${DEPOSIT_CLASH_STORAGE_PREFIX}${bookingId}`, message.trim());
+  } catch {
+    // Ignore storage unavailability (SSR/private mode)
+  }
+}
+
+export function readDepositClashReason(bookingId) {
+  if (!isValidBookingId(bookingId)) return null;
+  try {
+    const value = window.sessionStorage.getItem(`${DEPOSIT_CLASH_STORAGE_PREFIX}${bookingId}`);
+    return value && value.trim() ? value.trim() : null;
+  } catch {
+    return null;
+  }
+}
+
+export function clearDepositClashReason(bookingId) {
+  if (!isValidBookingId(bookingId)) return;
+  try {
+    window.sessionStorage.removeItem(`${DEPOSIT_CLASH_STORAGE_PREFIX}${bookingId}`);
+  } catch {
+    // Ignore storage unavailability
+  }
+}
+
 export function sanitizePostPaymentRedirectUrl(url) {
   const parsed = parseSafeInternalPath(url);
   if (!parsed) return null;
@@ -98,16 +247,6 @@ export function sanitizePostPaymentRedirectUrl(url) {
   const isGallery = /^\/bookings\/[A-Za-z0-9-]{1,40}\/gallery$/.test(parsed.pathname);
   if (!isMyBookings && !isGallery) return null;
   return `${parsed.pathname}${parsed.search}${parsed.hash}`;
-}
-
-export function isSafeHttpUrl(url) {
-  if (typeof url !== 'string' || !/^https?:\/\//.test(url)) return false;
-  try {
-    const parsed = new URL(url);
-    return (parsed.protocol === 'http:' || parsed.protocol === 'https:') && Boolean(parsed.hostname);
-  } catch {
-    return false;
-  }
 }
 
 export function validatePhotoSelection(selectedPhotoIds, previews, editedPhotosLimit) {

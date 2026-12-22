@@ -11,7 +11,7 @@ import {
 } from '../api/bookings.js';
 import ClashChecker from '../components/ClashChecker.jsx';
 import { EmptyState, ErrorState, Loading } from '../components/StateViews.jsx';
-import { formatCurrencyVnd, formatDateVi } from '../utils/formatters.js';
+import { formatCurrencyVnd, formatDateTimeVi, formatDateVi, formatTimeVi } from '../utils/formatters.js';
 import { validateCancelReason, validateFinalLinkUrl } from '../utils/adminValidation.js';
 
 const NETWORK_ERROR_MESSAGE = 'Không thể kết nối máy chủ. Vui lòng thử lại.';
@@ -597,6 +597,15 @@ export default function AdminBookings() {
                           Thanh toán: <strong>{b.paymentStatus}</strong> · Tổng{' '}
                           {formatCurrencyVnd(b.price)}
                         </span>
+                        {b.depositReserved && b.status === 'Chờ cọc 30%' && (
+                          <span className="status">Cọc 30% bảo lưu · cần đổi giờ</span>
+                        )}
+                        {Number(b.lateReceivedAmount) > 0 && (
+                          <span className="field-error">
+                            Nhận sau hạn: {formatCurrencyVnd(b.lateReceivedAmount)} (hoàn tiền ngoài
+                            hệ thống)
+                          </span>
+                        )}
                       </Link>
                     </li>
                   );
@@ -651,152 +660,235 @@ export default function AdminBookings() {
               message="Chọn một booking trong danh sách để xem đối soát thanh toán, đổi lịch, hủy lịch hoặc gắn link ảnh cuối."
             />
           ) : (
-            <>
-              <section
-                className="surface stack"
-                aria-labelledby={`booking-detail-title-${activeBooking.id}`}
-              >
-                <div className="panel-heading">
-                  <div className="stack" style={{ gap: '0.25rem' }}>
-                    <p className="eyebrow">CHI TIẾT BOOKING · {activeBooking.id}</p>
-                    <h2 id={`booking-detail-title-${activeBooking.id}`}>
-                      {activeBooking.packageName} — {activeBooking.customerName}
-                    </h2>
-                  </div>
-                  <div className="admin-filter-bar">
-                    <span className={getBookingBadgeClass(activeBooking.status)}>
-                      {activeBooking.status}
-                    </span>
-                    <span className={getPaymentBadgeClass(activeBooking.paymentStatus)}>
-                      {activeBooking.paymentStatus}
-                    </span>
-                  </div>
-                </div>
+            (() => {
+              const latePayments = payments.filter((pay) => Boolean(pay?.receivedAfterExpiry));
+              const latePaymentsTotal = latePayments.reduce(
+                (sum, pay) => sum + (Number(pay.amount) || 0),
+                0,
+              );
+              const lateReceivedAmount = Math.max(
+                Number(activeBooking.lateReceivedAmount) || 0,
+                latePaymentsTotal,
+              );
+              const hasLateReceived = lateReceivedAmount > 0 || latePayments.length > 0;
 
-                {statusAnnouncement && (
-                  <p className="demo-announcement" role="status" aria-live="polite">
-                    {statusAnnouncement}
-                  </p>
-                )}
+              return (
+                <>
+                  <section
+                    className="surface stack"
+                    aria-labelledby={`booking-detail-title-${activeBooking.id}`}
+                  >
+                    <div className="panel-heading">
+                      <div className="stack" style={{ gap: '0.25rem' }}>
+                        <p className="eyebrow">CHI TIẾT BOOKING · {activeBooking.id}</p>
+                        <h2 id={`booking-detail-title-${activeBooking.id}`}>
+                          {activeBooking.packageName} — {activeBooking.customerName}
+                        </h2>
+                      </div>
+                      <div className="admin-filter-bar">
+                        <span className={getBookingBadgeClass(activeBooking.status)}>
+                          {activeBooking.status}
+                        </span>
+                        <span className={getPaymentBadgeClass(activeBooking.paymentStatus)}>
+                          {activeBooking.paymentStatus}
+                        </span>
+                      </div>
+                    </div>
 
-                <dl className="facts">
-                  <div className="fact">
-                    <dt>Ngày chụp</dt>
-                    <dd>{formatDateVi(activeBooking.date)}</dd>
-                  </div>
-                  <div className="fact">
-                    <dt>Phòng studio</dt>
-                    <dd>{activeBooking.roomName}</dd>
-                  </div>
-                  <div className="fact">
-                    <dt>Khung giờ Make-up</dt>
-                    <dd>
-                      {activeBooking.makeupStaffName && activeBooking.makeupStart
-                        ? `${activeBooking.makeupStart}–${activeBooking.makeupEnd} · ${activeBooking.makeupStaffName}`
-                        : 'Không đăng ký Make-up'}
-                    </dd>
-                  </div>
-                  <div className="fact">
-                    <dt>Khung giờ Chụp ảnh</dt>
-                    <dd>
-                      {activeBooking.shootStart}–{activeBooking.shootEnd} ·{' '}
-                      {activeBooking.photographerName}
-                    </dd>
-                  </div>
-                  <div className="fact">
-                    <dt>Tổng giá / Cọc 30% / Còn lại 70%</dt>
-                    <dd>
-                      {formatCurrencyVnd(activeBooking.price)} /{' '}
-                      {formatCurrencyVnd(activeBooking.depositAmount)} /{' '}
-                      {formatCurrencyVnd(activeBooking.remainingAmount)}
-                    </dd>
-                  </div>
-                  <div className="fact">
-                    <dt>Giới hạn ảnh chỉnh sửa</dt>
-                    <dd>Tối đa {activeBooking.editedPhotosLimit} ảnh</dd>
-                  </div>
-                </dl>
+                    {statusAnnouncement && (
+                      <p className="demo-announcement" role="status" aria-live="polite">
+                        {statusAnnouncement}
+                      </p>
+                    )}
 
-                <div className="stack">
-                  <h3>Lịch sử giao dịch thanh toán</h3>
-                  {isPaymentsLoading && (
-                    <Loading
-                      headingLevel={4}
-                      message={
-                        isPaymentsRetrying
-                          ? 'Đang thử lại lịch sử giao dịch…'
-                          : 'Đang tải lịch sử giao dịch…'
-                      }
-                    />
-                  )}
-                  {!isPaymentsLoading && paymentsError && (
-                    <ErrorState
-                      headingLevel={4}
-                      message={paymentsError}
-                      onRetry={() => loadBookingPayments(activeBooking.id, { isRetry: true })}
-                      isRetrying={isPaymentsRetrying}
-                    />
-                  )}
-                  {!isPaymentsLoading && !paymentsError && payments.length === 0 && (
-                    <EmptyState
-                      headingLevel={4}
-                      message="Chưa có giao dịch thanh toán nào được khởi tạo cho booking này."
-                    />
-                  )}
-                  {!isPaymentsLoading && !paymentsError && payments.length > 0 && (
-                    <ul className="clash-resource-list" aria-label="Các giao dịch thanh toán">
-                      {payments.map((pay) => (
-                        <li key={pay.id} className="clash-resource-item">
-                          <div className="clash-resource-header">
-                            <strong>
-                              {pay.id} · {PAYMENT_TYPE_LABELS[pay.type] || pay.type}
-                            </strong>
-                            <span
-                              className={pay.status === 'succeeded' ? 'status agreed' : 'status'}
+                    {activeBooking.depositReserved && activeBooking.status === 'Chờ cọc 30%' && (
+                      <div
+                        className="rounded-lg border border-solid border-[var(--line)] bg-[var(--blue-light)] p-3 stack gap-1 text-[var(--blue-ink)]"
+                        role="status"
+                        data-admin-deposit-reserved-notice="true"
+                      >
+                        <strong>
+                          Đã nhận cọc 30% bảo lưu ({formatCurrencyVnd(activeBooking.depositAmount)})
+                          — Cần đổi giờ trống
+                        </strong>
+                        <p>
+                          Khung giờ ban đầu đã bị lịch khác đặt trước lúc xác nhận cọc nên booking
+                          tạm giữ trạng thái <strong>Chờ cọc 30%</strong>. Khi Admin đổi sang khung
+                          giờ trống bên dưới, hệ thống sẽ tự chuyển booking sang{' '}
+                          <strong>Đã đặt lịch</strong> mà khách không phải thanh toán lại cọc.
+                        </p>
+                      </div>
+                    )}
+
+                    {hasLateReceived && (
+                      <div
+                        className="form-alert stack gap-1"
+                        role="status"
+                        data-admin-late-payment-notice="true"
+                      >
+                        <strong>
+                          Khoản thanh toán nhận sau hạn: {formatCurrencyVnd(lateReceivedAmount)}
+                        </strong>
+                        <p>
+                          Giao dịch nhận sau hạn không được tính vào số tiền đã thanh toán của
+                          booking. Ghi chú xử lý: <strong>hoàn tiền ngoài hệ thống</strong> sau khi
+                          đối soát với khách hàng.
+                        </p>
+                      </div>
+                    )}
+
+                    <dl className="facts">
+                      <div className="fact">
+                        <dt>Ngày chụp</dt>
+                        <dd>{formatDateVi(activeBooking.date)}</dd>
+                      </div>
+                      <div className="fact">
+                        <dt>Phòng studio</dt>
+                        <dd>{activeBooking.roomName}</dd>
+                      </div>
+                      <div className="fact">
+                        <dt>Khung giờ Make-up</dt>
+                        <dd>
+                          {activeBooking.makeupStaffName && activeBooking.makeupStart
+                            ? `${activeBooking.makeupStart}–${activeBooking.makeupEnd} · ${activeBooking.makeupStaffName}`
+                            : 'Không đăng ký Make-up'}
+                        </dd>
+                      </div>
+                      <div className="fact">
+                        <dt>Khung giờ Chụp ảnh</dt>
+                        <dd>
+                          {activeBooking.shootStart}–{activeBooking.shootEnd} ·{' '}
+                          {activeBooking.photographerName}
+                        </dd>
+                      </div>
+                      <div className="fact">
+                        <dt>Tổng giá / Cọc 30% / Còn lại 70%</dt>
+                        <dd>
+                          {formatCurrencyVnd(activeBooking.price)} /{' '}
+                          {formatCurrencyVnd(activeBooking.depositAmount)} /{' '}
+                          {formatCurrencyVnd(activeBooking.remainingAmount)}
+                        </dd>
+                      </div>
+                      <div className="fact">
+                        <dt>Giới hạn ảnh chỉnh sửa</dt>
+                        <dd>Tối đa {activeBooking.editedPhotosLimit} ảnh</dd>
+                      </div>
+                      {hasLateReceived && (
+                        <div className="fact" data-admin-late-received-fact="true">
+                          <dt>Khoản nhận sau hạn</dt>
+                          <dd>
+                            <strong>{formatCurrencyVnd(lateReceivedAmount)}</strong> · hoàn tiền
+                            ngoài hệ thống
+                          </dd>
+                        </div>
+                      )}
+                    </dl>
+
+                    <div className="stack">
+                      <h3>Lịch sử giao dịch thanh toán</h3>
+                      {isPaymentsLoading && (
+                        <Loading
+                          headingLevel={4}
+                          message={
+                            isPaymentsRetrying
+                              ? 'Đang thử lại lịch sử giao dịch…'
+                              : 'Đang tải lịch sử giao dịch…'
+                          }
+                        />
+                      )}
+                      {!isPaymentsLoading && paymentsError && (
+                        <ErrorState
+                          headingLevel={4}
+                          message={paymentsError}
+                          onRetry={() => loadBookingPayments(activeBooking.id, { isRetry: true })}
+                          isRetrying={isPaymentsRetrying}
+                        />
+                      )}
+                      {!isPaymentsLoading && !paymentsError && payments.length === 0 && (
+                        <EmptyState
+                          headingLevel={4}
+                          message="Chưa có giao dịch thanh toán nào được khởi tạo cho booking này."
+                        />
+                      )}
+                      {!isPaymentsLoading && !paymentsError && payments.length > 0 && (
+                        <ul className="clash-resource-list" aria-label="Các giao dịch thanh toán">
+                          {payments.map((pay) => (
+                            <li
+                              key={pay.id}
+                              className="clash-resource-item"
+                              data-payment-id={pay.id}
+                              data-received-after-expiry={pay.receivedAfterExpiry ? 'true' : 'false'}
                             >
-                              {PAYMENT_TX_STATUS_LABELS[pay.status] || pay.status}
-                            </span>
-                          </div>
-                          <p className="muted">
-                            Số tiền: <strong>{formatCurrencyVnd(pay.amount)}</strong>
-                            {pay.failureReason ? ` · Lý do lỗi: ${pay.failureReason}` : ''}
-                          </p>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-              </section>
+                              <div className="clash-resource-header">
+                                <strong>
+                                  {pay.id} · {PAYMENT_TYPE_LABELS[pay.type] || pay.type}
+                                </strong>
+                                <div className="flex flex-wrap gap-2">
+                                  {pay.receivedAfterExpiry && (
+                                    <span className="status bg-[var(--red-bg)] text-[var(--red-ink)]">
+                                      Nhận sau hạn
+                                    </span>
+                                  )}
+                                  <span
+                                    className={pay.status === 'succeeded' ? 'status agreed' : 'status'}
+                                  >
+                                    {PAYMENT_TX_STATUS_LABELS[pay.status] || pay.status}
+                                  </span>
+                                </div>
+                              </div>
+                              <p className="muted">
+                                Số tiền: <strong>{formatCurrencyVnd(pay.amount)}</strong>
+                                {pay.paidAt
+                                  ? ` · Thanh toán lúc ${formatDateTimeVi(pay.paidAt)}`
+                                  : pay.status === 'pending' && pay.expiresAt
+                                    ? ` · Hết hạn lúc ${formatTimeVi(pay.expiresAt)}`
+                                    : ''}
+                                {pay.failureReason ? ` · ${pay.failureReason}` : ''}
+                              </p>
+                              {pay.receivedAfterExpiry && (
+                                <p className="field-error">
+                                  Khoản nhận sau hạn ({formatCurrencyVnd(pay.amount)}): không tính
+                                  vào booking — <strong>hoàn tiền ngoài hệ thống</strong>.
+                                </p>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  </section>
 
-              <FinalLinkFormCard
-                booking={activeBooking}
-                onUpdated={applyInPlaceBookingUpdate}
-              />
+                  <FinalLinkFormCard
+                    booking={activeBooking}
+                    onUpdated={applyInPlaceBookingUpdate}
+                  />
 
-              <ClashChecker
-                idPrefix={`reschedule-${activeBooking.id}`}
-                title={`Đổi lịch chụp cho ${activeBooking.id}`}
-                eyebrow="ĐỔI LỊCH CÓ KIỂM TRA TRÙNG TÀI NGUYÊN (G10)"
-                headingLevel={2}
-                initialValues={rescheduleInitialValues}
-                resetKey={`${activeBooking.id}-${activeBooking.date}-${activeBooking.shootStart}-${activeBooking.makeupStart || 'no-mk'}`}
-                excludeBookingId={activeBooking.id}
-                showNoteField={false}
-                submitLabel="Lưu lịch chụp mới"
-                submittingLabel="Đang lưu lịch mới…"
-                submitDisabledReason={
-                  isBookingLockedForSchedule
-                    ? `Booking đang ở trạng thái ${activeBooking.status} nên đã khóa đổi lịch.`
-                    : ''
-                }
-                onSubmitSchedule={handleRescheduleSubmit}
-              />
+                  <ClashChecker
+                    idPrefix={`reschedule-${activeBooking.id}`}
+                    title={`Đổi lịch chụp cho ${activeBooking.id}`}
+                    eyebrow="ĐỔI LỊCH CÓ KIỂM TRA TRÙNG TÀI NGUYÊN (G10)"
+                    headingLevel={2}
+                    initialValues={rescheduleInitialValues}
+                    resetKey={`${activeBooking.id}-${activeBooking.date}-${activeBooking.shootStart}-${activeBooking.makeupStart || 'no-mk'}`}
+                    excludeBookingId={activeBooking.id}
+                    showNoteField={false}
+                    submitLabel="Lưu lịch chụp mới"
+                    submittingLabel="Đang lưu lịch mới…"
+                    submitDisabledReason={
+                      isBookingLockedForSchedule
+                        ? `Booking đang ở trạng thái ${activeBooking.status} nên đã khóa đổi lịch.`
+                        : ''
+                    }
+                    onSubmitSchedule={handleRescheduleSubmit}
+                  />
 
-              <CancelBookingFormCard
-                booking={activeBooking}
-                onUpdated={applyInPlaceBookingUpdate}
-              />
-            </>
+                  <CancelBookingFormCard
+                    booking={activeBooking}
+                    onUpdated={applyInPlaceBookingUpdate}
+                  />
+                </>
+              );
+            })()
           )}
         </div>
       </div>

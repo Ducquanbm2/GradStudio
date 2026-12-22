@@ -57,6 +57,9 @@ function ReminderItem({ notification }) {
 
 function BookingCard({
   booking,
+  payments,
+  galleryEntry,
+  depositClashReason,
   reminders,
   notificationsPhase,
   notificationsError,
@@ -67,7 +70,11 @@ function BookingCard({
 }) {
   const hasMakeup = Boolean(booking.makeupStart && booking.makeupEnd);
   const isWaitingDeposit =
-    booking.status === 'Chờ cọc 30%' || booking.paymentStatus === 'Chờ cọc 30%';
+    !booking.depositReserved &&
+    (booking.status === 'Chờ cọc 30%' || booking.paymentStatus === 'Chờ cọc 30%');
+  const needsGalleryForRemaining =
+    booking.status === 'Đã đặt lịch' && booking.paymentStatus === 'Đã cọc 30%';
+  const galleryPhase = galleryEntry?.phase || (needsGalleryForRemaining ? 'loading' : 'ready');
 
   return (
     <li
@@ -149,7 +156,14 @@ function BookingCard({
 
       <div className="stack gap-3 border-0 border-t border-solid border-[var(--neutral-line)] pt-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <PaymentAction booking={booking} onRevalidate={onRevalidate} />
+          <PaymentAction
+            booking={booking}
+            payments={payments}
+            gallery={galleryEntry?.data || null}
+            galleryPhase={galleryPhase}
+            depositClashReason={depositClashReason}
+            onRevalidate={onRevalidate}
+          />
           <Link
             className="button button-secondary"
             to={`/bookings/${encodeURIComponent(booking.id)}/gallery`}
@@ -204,6 +218,8 @@ export default function MyBookings() {
     bookingsState,
     notificationsState,
     notificationsByBookingId,
+    paymentsByBookingId,
+    galleriesByBookingId,
     retryBookings,
     retryNotifications,
     revalidateAll,
@@ -220,6 +236,7 @@ export default function MyBookings() {
     bookingsState.data.some((b) => b.id === requestedBookingId);
 
   const paymentNotice = location.state?.paymentNotice || null;
+  const locationClashReason = location.state?.depositClashReason || null;
 
   return (
     <div className="stack gap-6">
@@ -306,6 +323,11 @@ export default function MyBookings() {
               <BookingCard
                 key={booking.id}
                 booking={booking}
+                payments={paymentsByBookingId.get(booking.id) || []}
+                galleryEntry={galleriesByBookingId[booking.id] || null}
+                depositClashReason={
+                  locationClashReason?.bookingId === booking.id ? locationClashReason.message : null
+                }
                 reminders={notificationsByBookingId.get(booking.id) || []}
                 notificationsPhase={notificationsState.phase}
                 notificationsError={notificationsState.error}

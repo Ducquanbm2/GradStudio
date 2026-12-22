@@ -83,6 +83,7 @@ export default function BookingGallery() {
     validId,
     bookingState,
     galleryState,
+    paymentsState,
     mutationState,
     retryBooking,
     retryGallery,
@@ -329,7 +330,7 @@ export default function BookingGallery() {
                   </div>
                 </dl>
 
-                {effectiveBooking.status === 'Chờ cọc 30%' ? (
+                {effectiveBooking.status === 'Chờ cọc 30%' && !effectiveBooking.depositReserved ? (
                   <div className="rounded-lg bg-[var(--blue-light)] p-3 stack gap-2 text-[var(--blue-ink)]">
                     <p>
                       Booking đang chờ thanh toán cọc 30%. Màn thư viện ảnh chỉ hỗ trợ thanh toán 70% còn lại sau khi đã đặt cọc.
@@ -344,7 +345,14 @@ export default function BookingGallery() {
                     </div>
                   </div>
                 ) : (
-                  <PaymentAction booking={effectiveBooking} onRevalidate={revalidateAll} />
+                  <PaymentAction
+                    booking={effectiveBooking}
+                    payments={paymentsState.data}
+                    gallery={gallery}
+                    galleryPhase={galleryState.phase}
+                    hasUnsavedSelection={isDirty && selectedIds.length > 0}
+                    onRevalidate={revalidateAll}
+                  />
                 )}
               </div>
             )}
