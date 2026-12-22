@@ -400,3 +400,7 @@ Nhiệm vụ:
 Ràng buộc bắt buộc:
 - KHÔNG chỉnh sửa `server/test/`, `docs/api/`, `server/src/db/seed.js`.
 - Báo lại danh sách file đã sửa và kết quả build.
+
+## Prompt 33 — Khắc phục các mục Required/High (R1–R3) và Medium (M4–M8) từ review PR #34 (P10)
+
+tiến hành lên kế hoạch chi tiết khắc phục như phương án này đi Sửa trực tiếp các mục Required/High (và Medium quan trọng) theo kế hoạch rõ ràng? tiến hành lên kế hoạch siêu chi tiết để sửa sau đó sửa đi nhé
