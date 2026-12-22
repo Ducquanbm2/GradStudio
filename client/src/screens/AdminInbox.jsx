@@ -110,6 +110,9 @@ function getCreateBookingDisabledReason(conversation) {
   if (conversation.proposal.status === 'pending') {
     return 'Chưa thể tạo booking: Đang chờ khách hàng đồng ý khung giờ đề xuất trong hội thoại.';
   }
+  if (conversation.proposal.invalidationReason === 'customer_changed_schedule') {
+    return 'Khách đã gửi yêu cầu đổi giờ — nút Tạo booking tạm khóa cho đến khi khách đồng ý giờ mới.';
+  }
   if (conversation.proposal.status === 'rejected') {
     return 'Chưa thể tạo booking: Khách hàng đã từ chối khung giờ đề xuất trước đó. Vui lòng gửi đề xuất mới và chờ khách đồng ý.';
   }
@@ -224,7 +227,7 @@ function AdminBookingActionCard({
         </button>
 
         {conversation.bookingId && (
-          <Link className="button button-secondary" to="/admin">
+          <Link className="button button-secondary" to={`/admin/${encodeURIComponent(conversation.bookingId)}`}>
             Mở danh sách Booking
           </Link>
         )}
@@ -626,6 +629,7 @@ export default function AdminInbox() {
                 viewerRole="admin"
                 onSendMessage={handleSendMessage}
                 statusAnnouncement={statusAnnouncement}
+                bookingStatus={linkedBooking?.status}
                 adminActionsSlot={
                   activeConversation ? (
                     <AdminBookingActionCard

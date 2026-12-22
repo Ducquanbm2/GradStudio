@@ -9,11 +9,12 @@ const SUPPORTED_UPLOAD_FIELDS = new Set(['file']);
 const UPLOAD_NETWORK_ERROR =
   'Kết nối bị gián đoạn. Kiểm tra booking trước khi gửi lại để tránh trùng ảnh.';
 
-export default function PreviewUploadForm({ job }) {
+export default function PreviewUploadForm({ job, disabled = false }) {
   const [preview, setPreview] = useState(null);
   const { register, handleSubmit, reset, setError, clearErrors, formState: { errors, isSubmitting } } = useForm({ mode: 'onChange' });
   const fieldId = `preview-${job.id}`;
   const submit = async ({ file }) => {
+    if (disabled) return;
     try {
       const response = await uploadStaffPreview(job.bookingId, file[0]);
       setPreview(response.preview);
@@ -29,8 +30,13 @@ export default function PreviewUploadForm({ job }) {
   return (
     <div className="border-0 border-t border-solid border-[var(--neutral-line)] pt-5">
       <form onSubmit={handleSubmit(submit)} noValidate aria-busy={isSubmitting}>
-        <fieldset disabled={isSubmitting} className="m-0 min-w-0 border-0 p-0">
+        <fieldset disabled={disabled || isSubmitting} className="m-0 min-w-0 border-0 p-0">
           <legend className="mb-3 font-bold">Thêm ảnh preview</legend>
+          {disabled && (
+            <p className="mb-3 rounded-lg bg-[var(--red-bg)] p-3 text-sm text-[var(--red-ink)]" role="status">
+              Booking gốc đã hủy nên không thể tải thêm ảnh preview.
+            </p>
+          )}
           <label htmlFor={fieldId} className="mb-2 block">Ảnh cho booking {job.bookingId}</label>
           <p id={`${fieldId}-hint`} className="mb-3 text-[var(--muted)]">Một ảnh JPEG hoặc PNG, tối đa 5 MiB. Booking phải đã cọc và hoàn thành công việc chụp.</p>
           <input id={fieldId} type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png"

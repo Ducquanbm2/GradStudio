@@ -157,7 +157,7 @@ function FinalLinkFormCard({ booking, onUpdated }) {
             type="url"
             className="form-input"
             placeholder="https://drive.gradstudio.test/final/GS-1024"
-            disabled={isCancelled}
+            disabled={isCancelled || isSubmitting}
             aria-invalid={Boolean(errors.finalLink)}
             aria-describedby={errors.finalLink ? `final-link-error-${booking.id}` : undefined}
             {...register('finalLink', { validate: validateFinalLinkUrl })}
@@ -444,17 +444,15 @@ export default function AdminBookings() {
     const view = currentViewRef.current;
     if (view.bookingId === updatedBooking.id) {
       setActiveBooking((previous) =>
-        previous?.id === updatedBooking.id ? { ...previous, ...updatedBooking } : previous,
+        previous?.id === updatedBooking.id ? updatedBooking : previous,
       );
       if (announcement) setStatusAnnouncement(announcement);
     }
-    setBookings((previous) => {
-      const existing = previous.find((item) => item.id === updatedBooking.id);
-      const updated = { ...existing, ...updatedBooking };
-      return [...previous.filter((item) => item.id !== updated.id), updated]
+    setBookings((previous) =>
+      [...previous.filter((item) => item.id !== updatedBooking.id), updatedBooking]
         .filter((item) => !view.statusFilter || item.status === view.statusFilter)
-        .sort((left, right) => right.id.localeCompare(left.id));
-    });
+        .sort((left, right) => right.id.localeCompare(left.id)),
+    );
   };
 
   const handleRescheduleSubmit = async (schedulePayload) => {
@@ -720,6 +718,11 @@ export default function AdminBookings() {
                           Đã nhận cọc 30% bảo lưu ({formatCurrencyVnd(activeBooking.depositAmount)})
                           — Cần đổi giờ trống
                         </strong>
+                        {activeBooking.depositClashReason && (
+                          <p>
+                            <strong>Lý do trùng lịch:</strong> {activeBooking.depositClashReason}
+                          </p>
+                        )}
                         <p>
                           Khung giờ ban đầu đã bị lịch khác đặt trước lúc xác nhận cọc nên booking
                           tạm giữ trạng thái <strong>Chờ cọc 30%</strong>. Khi Admin đổi sang khung
