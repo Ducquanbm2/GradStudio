@@ -408,3 +408,7 @@ tiến hành lên kế hoạch chi tiết khắc phục như phương án này �
 ## Prompt 34 — Lên kế hoạch chi tiết và triển khai sửa toàn bộ sai lệch nghiệp vụ PO (Wave 1–4 + Opt-A)
 
 tiến hành lên kế hoạch chi tiết để sửa toàn bộ đi
+
+## Prompt 35 — Lên kế hoạch và sửa hết các lỗi nghiệp vụ PO còn tồn đọng (Wave A–E)
+
+tiến hành lên kế hoạch sửa hết các lỗi còn tồn động cho chuẩn nghiệp vụ đi
