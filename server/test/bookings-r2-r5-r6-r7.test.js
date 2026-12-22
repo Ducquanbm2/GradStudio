@@ -436,7 +436,7 @@ describe('Bookings & Gallery API (R2, R5, R6, R7 & S4)', () => {
       `UPDATE payments SET expires_at = NOW() - INTERVAL '1 minute' WHERE id = 'PAY-LOCK-TEST'`
     );
 
-    // Mark existing reminder sent to verify PO #7 Q12 reschedule resets to pending for new milestone
+    // Mark existing reminder sent to verify PO #7 Q12 reschedule preserves sent history and creates a new pending reminder
     await pool.query(
       `UPDATE notifications SET email_status = 'sent', email_sent_at = NOW(), email_error = NULL WHERE booking_id = 'GS-1021'`
     );
@@ -462,10 +462,15 @@ describe('Bookings & Gallery API (R2, R5, R6, R7 & S4)', () => {
     const { rows: reschedJobs } = await pool.query(`SELECT job_date FROM staff_jobs WHERE booking_id = 'GS-1021'`);
     assert.equal(reschedJobs[0].job_date, '2026-10-29');
     const { rows: reschedNotifs } = await pool.query(
-      `SELECT email_status, email_sent_at FROM notifications WHERE booking_id = 'GS-1021'`
+      `SELECT email_status, email_sent_at FROM notifications WHERE booking_id = 'GS-1021' ORDER BY email_status ASC`
     );
-    assert.equal(reschedNotifs[0].email_status, 'pending');
-    assert.equal(reschedNotifs[0].email_sent_at, null);
+    assert.equal(reschedNotifs.length, 2, 'Rescheduling after sent must preserve old sent reminder and create a new pending reminder');
+    const pendingNotif = reschedNotifs.find((n) => n.email_status === 'pending');
+    const sentNotif = reschedNotifs.find((n) => n.email_status === 'sent');
+    assert.ok(pendingNotif, 'Must create a new pending reminder');
+    assert.equal(pendingNotif.email_sent_at, null);
+    assert.ok(sentNotif, 'Must preserve the previously sent reminder');
+    assert.ok(sentNotif.email_sent_at !== null);
 
     // Shoot-status lock (PO #7 Q7): GS-1023 has Hoàn thành shoot job -> 409 CONFLICT
     const shootDoneResched = await request(app)
@@ -550,13 +555,14 @@ describe('Bookings & Gallery API (R2, R5, R6, R7 & S4)', () => {
       `SELECT id FROM schedule_blocks WHERE booking_id = 'GS-1021'`
     );
     const { rows: afterCancelNotifs } = await pool.query(
-      `SELECT id FROM notifications WHERE booking_id = 'GS-1021'`
+      `SELECT id, email_status FROM notifications WHERE booking_id = 'GS-1021'`
     );
     const { rows: afterCancelJobs } = await pool.query(
       `SELECT id FROM staff_jobs WHERE booking_id = 'GS-1021'`
     );
     assert.equal(afterCancelBlocks.length, 0);
-    assert.equal(afterCancelNotifs.length, 0);
+    assert.equal(afterCancelNotifs.length, 1, 'Cancel must remove unsent reminders and preserve previously sent history');
+    assert.equal(afterCancelNotifs[0].email_status, 'sent');
     assert.ok(afterCancelJobs.length >= 1);
 
     const doubleCancelRes = await request(app)
