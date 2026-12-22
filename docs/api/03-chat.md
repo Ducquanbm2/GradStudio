@@ -15,7 +15,8 @@ Quy ước chung, `Authorization: Bearer <token>`, tên trạng thái và error 
 - **Quy tắc vòng đời & đa hội thoại (PO #3 câu 3, PO #7 câu 2 & câu 5, PO #8 câu 4):**
   - Mỗi khách chỉ có tối đa một hội thoại đang mở chưa gắn booking (`status !== "Hoàn thành"` và `bookingId === null`). Khi khách gửi `POST /api/conversations` trong lúc đã có hội thoại chưa có booking, hệ thống nối yêu cầu/tin nhắn vào hội thoại đó (`200 OK`) thay vì tạo hội thoại trùng; nếu chưa có thì mở hội thoại mới (`201 Created`).
   - Khi hội thoại đang `Đã chốt lịch` (chưa tạo booking) mà khách gửi yêu cầu đặt lịch mới đổi ngày/giờ/gói (hoặc thêm `make-up` cần phân công người), đề xuất đã đồng ý hết hiệu lực ngay và hội thoại quay về `Đang tư vấn`. Nếu khách chỉ thêm dịch vụ không cần kiểm trùng người/phòng (như `Thuê trang phục`), hội thoại vẫn giữ `Đã chốt lịch`.
-  - Hội thoại tự chuyển sang `Hoàn thành` khi booking gắn với hội thoại hoàn tất qua `POST /api/bookings/:id/receive` (Admin không tự đặt tay). Nếu booking bị hủy (`Đã hủy`), hội thoại giữ nguyên `Đã chốt lịch`.
+  - Hội thoại tự chuyển sang `Hoàn thành` khi booking gắn với hội thoại hoàn tất qua `POST /api/bookings/:id/receive` (Admin không tự đặt tay). Khi hội thoại đã ở trạng thái `Hoàn thành`, mọi yêu cầu gửi tin nhắn mới qua `POST /api/conversations/:id/messages` đều bị từ chối `409 CONFLICT` (khách cần mở hội thoại mới qua `POST /api/conversations`, theo **PO #7 câu 6 & #7a câu 5**). Nếu booking bị hủy (`Đã hủy`), hội thoại giữ nguyên `Đã chốt lịch`.
+  - Khi đề xuất bị hệ thống tự động vô hiệu hóa (do khách gửi yêu cầu đổi ngày/giờ/gói/make-up hoặc Admin gửi đề xuất mới thay thế), đề xuất giữ `status: "rejected"` để tương thích ngược và gắn thêm trường tùy chọn `invalidationReason` (`'customer_changed_schedule' | 'admin_replaced_proposal'`) để UI phân biệt với trường hợp khách chủ động bấm từ chối (**PO #3 câu 3, #7 câu 5, #7b câu 3**).
 - **Fixture ban đầu (cho `T06`):**
   - `CONV-1024`: hội thoại của `Linh` (`u-linh`), `status = "Chưa trả lời"`, yêu cầu `Gói Tốt nghiệp Premium` (`pkg-grad-premium`) ngày `2026-10-24` lúc `09:00`, kèm extra `ext-makeup`, `proposal = null`, `bookingId = null`.
   - `CONV-1023`: hội thoại trước đó của `Linh` (`u-linh`), `status = "Hoàn thành"`, `bookingId = "GS-1023"`.
@@ -72,6 +73,7 @@ Quy ước chung, `Authorization: Bearer <token>`, tên trạng thái và error 
 | `roomName` | `string` | Tên phòng studio (`Phòng B`) |
 | `note` | `string` | Ghi chú đề xuất (`0–500` ký tự), gồm nhắc lịch chỉ giữ sau cọc 30% |
 | `status` | `string` | `pending`, `accepted`, `rejected` |
+| `invalidationReason` | `string` (tùy chọn) | `'customer_changed_schedule' \| 'admin_replaced_proposal'` — chỉ xuất hiện khi đề xuất bị hệ thống tự động vô hiệu hóa (không xuất hiện khi đang `pending`/`accepted` hoặc khi khách chủ động từ chối), giữ tương thích với `status: "rejected"` (**PO #3 câu 3, #7 câu 5, #7b câu 3**) |
 | `customerNote` | `string \| null` | Phản hồi thêm của khách hàng khi đồng ý/từ chối (`0–500` ký tự) |
 | `proposedAt` | `string` | ISO 8601 timestamp |
 | `respondedAt` | `string \| null` | ISO 8601 timestamp khi khách phản hồi, `null` nếu đang `pending` |
@@ -445,6 +447,7 @@ Content-Type: application/json
 
 - **Roles được phép:** `customer` (chủ hội thoại), `admin`.
 - **Mô tả:** Gửi tin nhắn mới trong hội thoại. Khi `admin` trả lời lần đầu vào hội thoại đang `Chưa trả lời`, trạng thái hội thoại tự động chuyển thành `Đang tư vấn`.
+  - **Chặn gửi tin khi hội thoại đã `Hoàn thành` (PO #7 câu 6 & #7a câu 5):** Nếu hội thoại đang ở trạng thái `Hoàn thành`, mọi yêu cầu gửi tin nhắn mới đều bị từ chối với `409 CONFLICT` (khách hàng cần mở hội thoại mới qua `POST /api/conversations`).
 
 ### Request Body
 
@@ -521,7 +524,8 @@ Content-Type: application/json
 - **Roles được phép:** `admin`.
 - **Mô tả:** Admin gửi khung giờ đề xuất vào hội thoại sau khi kiểm tra trùng lịch.
   - Server kiểm tra lại giờ mở cửa hiện tại trong `system_settings.openingHours` (**PO #7 câu 4**, ngoài giờ trả `409 CONFLICT` nêu rõ khung giờ mở cửa bằng tiếng Việt; **không** chặn ngày quá khứ như `2026-10-24`) và kiểm tra trùng lịch nhân sự/phòng (**R1**, nếu trùng trả `409 SCHEDULE_CLASH`).
-  - **Thay thế đề xuất & khóa khi đã có booking (PO #7 câu 5 & #7 tiếp câu 3):** Nếu hội thoại đã có `bookingId !== null`, từ chối `409 CONFLICT` (phải đổi lịch qua `PATCH /api/bookings/:id`). Khi chưa có booking, gửi đề xuất mới sẽ **vô hiệu hóa đề xuất cũ** (kể cả đề xuất cũ từng `accepted`), chuyển hội thoại về `Đang tư vấn` và khóa tạo booking cho đến khi khách đồng ý đề xuất mới nhất; chỉ đề xuất mới nhất ở trạng thái `pending` mới phản hồi được.
+  - **Yêu cầu bắt buộc khi có `ext-makeup` (PO #4 câu 2):** Khi hội thoại có dịch vụ bổ sung `ext-makeup`, đề xuất của Admin bắt buộc phải có đầy đủ `makeupStart`, `makeupEnd` và `makeupStaffId` hợp lệ (nếu thiếu hoặc không hợp lệ trả `400 VALIDATION_ERROR`) và hệ thống phải kiểm tra trùng lịch cho nhân sự make-up đó.
+  - **Thay thế đề xuất & khóa khi đã có booking (PO #7 câu 5 & #7 tiếp câu 3):** Nếu hội thoại đã có `bookingId !== null`, từ chối `409 CONFLICT` (phải đổi lịch qua `PATCH /api/bookings/:id`). Khi chưa có booking, gửi đề xuất mới sẽ **vô hiệu hóa đề xuất cũ** (kể cả đề xuất cũ từng `accepted`, giữ `status: "rejected"` kèm `invalidationReason: "admin_replaced_proposal"`), chuyển hội thoại về `Đang tư vấn` và khóa tạo booking cho đến khi khách đồng ý đề xuất mới nhất; chỉ đề xuất mới nhất ở trạng thái `pending` mới phản hồi được.
   - Đề xuất mới có `proposal.status = "pending"`, hội thoại ở `Đang tư vấn` và tự động thêm một tin nhắn hệ thống/tư vấn mô tả khung giờ đề xuất vào hội thoại.
 
 ### Request Body
@@ -529,9 +533,9 @@ Content-Type: application/json
 | Trường | Kiểu | Bắt buộc | Giới hạn & Ràng buộc |
 |---|---|---|---|
 | `date` | `string` | Có | Ngày lịch hợp lệ `YYYY-MM-DD` |
-| `makeupStart` | `string \| null` | Không | `HH:mm`; nếu có thì bắt buộc đi kèm `makeupEnd` và `makeupStaffId`, `makeupStart < makeupEnd` |
-| `makeupEnd` | `string \| null` | Không | `HH:mm`; `makeupEnd <= shootStart` |
-| `makeupStaffId` | `string \| null` | Không | ID nhân sự make-up (`u-mai`) |
+| `makeupStart` | `string \| null` | Khi có `ext-makeup` | `HH:mm`; bắt buộc nếu hội thoại có `ext-makeup` (thiếu trả `400 VALIDATION_ERROR`); nếu có thì bắt buộc đi kèm `makeupEnd` và `makeupStaffId`, `makeupStart < makeupEnd` |
+| `makeupEnd` | `string \| null` | Khi có `ext-makeup` | `HH:mm`; bắt buộc nếu hội thoại có `ext-makeup`, `makeupEnd <= shootStart` |
+| `makeupStaffId` | `string \| null` | Khi có `ext-makeup` | ID nhân sự make-up (`u-mai`); bắt buộc và được kiểm tra trùng lịch nếu hội thoại có `ext-makeup` |
 | `shootStart` | `string` | Có | `HH:mm` |
 | `shootEnd` | `string` | Có | `HH:mm`, `shootStart < shootEnd` |
 | `photographerId` | `string` | Có | ID thợ chụp (`u-tuan`) |
@@ -787,6 +791,7 @@ Content-Type: application/json
 
 ## Changes
 
+- `2026-12-22`: Làm rõ chặn gửi tin vào hội thoại `Hoàn thành` (`409`), trường tùy chọn `proposal.invalidationReason` phân biệt đề xuất bị thay thế / khách đổi giờ, và yêu cầu bắt buộc khung giờ/thợ make-up khi hội thoại có `ext-makeup` (PO #3 câu 3, #4 câu 2, #7 câu 5–6).
 - `2026-12-19`: Đồng bộ quy tắc PO cho `03-chat.md` (nối hội thoại chưa có booking, đổi `201 Created` sang `customer2`, thay thế đề xuất mới/hủy hiệu lực đề xuất cũ, kiểm tra giờ mở cửa khi đề xuất và vòng đời tự động sang `Hoàn thành`) (Fix P02).
 - `2026-12-14`: Ghi rõ chạy độc lập trên database vừa `npm run seed` và bổ sung kiểm thử S4 `403 Forbidden` cho `customer2` truy cập `CONV-1024` (PA#4 P02).
 - `2026-11-29`: Khởi tạo contract cho `03-chat.md` (Task T04) phục vụ luồng G3, G4, G6 và nối chuỗi dữ kiện `CONV-1024` sang `05-bookings.md`.

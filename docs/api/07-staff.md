@@ -21,6 +21,7 @@ Các giới hạn upload dưới đây là quyết định khởi tạo T05; đ�
 | `start`, `end` | `string` | `HH:mm`, khoảng thời gian được giao |
 | `location` | `string` | 1–200 ký tự; ví dụ `Phòng B` |
 | `status` | `string` | `Chưa thực hiện`, `Đang thực hiện`, `Hoàn thành` |
+| `bookingStatus` | `string` (tùy chọn) | Chỉ xuất hiện với giá trị `"Đã hủy"` trên object `Job` từ `GET /api/staff/jobs` khi booking cha đã bị hủy để màn Staff hiển thị nhãn `"Booking đã hủy"` và vô hiệu hóa thao tác, không làm thay đổi schema 12 trường bắt buộc của các booking đang hoạt động (**PO #7 III.8**) |
 
 ### Thứ tự chạy độc lập và dữ liệu seed cho PA#4
 
@@ -39,7 +40,7 @@ Các ví dụ ở mục 1 → 2 → 3 → 4 chạy theo thứ tự: đọc việ
 - **Roles:** `staff`, `admin` theo phạm vi ở mục 0.
 - **Body:** không có. Không phân trang trong PA#3; trả toàn bộ fixture trong phạm vi được phép.
 - **Query:** chỉ `date` (không bắt buộc); nếu có phải là đúng một chuỗi ngày hợp lệ. Không có date thì không lọc ngày. Query không hỗ trợ hoặc lặp date trả `400` với field tương ứng.
-- **Response 200:** `{ "jobs": Job[] }`, sắp xếp `date`, `start`, `id` tăng dần sau khi lọc quyền và ngày. Không có việc trả `{ "jobs": [] }`, không trả `404`.
+- **Response 200:** `{ "jobs": Job[] }`, sắp xếp `date`, `start`, `id` tăng dần sau khi lọc quyền và ngày. Không có việc trả `{ "jobs": [] }`, không trả `404`. Với các job thuộc booking đã hủy, mỗi object `Job` bổ sung trường tùy chọn `bookingStatus: "Đã hủy"` (các booking chưa hủy không kèm trường này, giữ nguyên đủ 12 trường ở mục 0, **PO #7 III.8**).
 - **Lỗi:** `400 VALIDATION_ERROR` (query), `401 UNAUTHORIZED` (token thiếu/sai), `403 FORBIDDEN` (role khác staff/admin). `404` và `409` không áp dụng cho danh sách này.
 
 ### Thành công — việc được giao cho Tuấn
@@ -945,6 +946,7 @@ Tiền đề normal/PATCH/upload vẫn cần mock thật xác minh trong T06; pa
 
 ## Changes
 
+- `2026-12-22`: Bổ sung trường tùy chọn `bookingStatus: "Đã hủy"` trên job thuộc booking đã hủy ở `GET /api/staff/jobs` để màn Staff hiển thị nhãn "Booking đã hủy" (PO #7 câu 8).
 - `2026-12-21`: Cập nhật quy định chuyển trạng thái công việc Staff theo quyết định chính thức của Product Owner (**PO #1 Q1, PO #3 Q1, PO #7 Q8 & Q11**): cho phép nhân viên chuyển giữa 3 trạng thái (`Chưa thực hiện` / `Đang thực hiện` / `Hoàn thành`) theo thứ tự bất kỳ (nhảy bước và chuyển ngược), ngoại trừ 2 khóa bắt buộc trả `409 CONFLICT`: (a) việc `Trang điểm` (`makeup`) và `Chụp ảnh` (`shoot`) bị khóa (trả `409` kèm giờ hết hạn `HH:MM`) khi booking đang có phiên thanh toán 70% `pending` còn hạn và khóa vĩnh viễn sau khi booking đã trả đủ 70% (`Đã thanh toán đủ`); (b) việc `Chỉnh ảnh` (`edit`) chỉ được bắt đầu sau khi khách đã chọn ảnh và trả đủ 70% (trước đó trả `409`) và bị khóa vĩnh viễn sau khi Admin đã gắn `finalLink` (`409`); cập nhật ví dụ `PATCH /api/staff/jobs/:id` tương ứng (`JOB-1021-SHOOT` chuyển ngược `200`, `JOB-1022-SHOOT` bị khóa sau trả đủ 70% trả `409`).
 - `2026-12-18`: Làm rõ quy tắc S5 cho tệp JPEG/PNG thật có tên chứa đường dẫn/phần mở rộng lạ (ví dụ `../../index.js`) được chuẩn hóa `fileName`, lưu dưới tên UUID trong `UPLOAD_DIR` và phục vụ bằng `Content-Type` ảnh tương ứng; giữ nguyên từ chối `400` với tệp giả mạo magic bytes hoặc sai MIME (Task P08).
 - `2026-12-14`: Chuyển các ví dụ sang chạy độc lập trên database vừa `npm run seed` (`GS-1021` / `JOB-1021-SHOOT` và `GS-1023`), bổ sung kiểm thử S4 (`staff3`, `customer2`) và S5 (kiểm tra magic bytes `spoof.jpg` + endpoint bảo vệ `GET /api/bookings/:id/previews/:previewId/file`) cho PA#4 (Task P02).
