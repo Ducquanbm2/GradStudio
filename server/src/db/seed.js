@@ -117,6 +117,36 @@ const PACKAGES = [
     includes: ['Chụp ảnh 2 giờ', 'Make-up trước buổi chụp', '30 ảnh chỉnh sửa'],
     sortOrder: 1,
   },
+  {
+    id: 'pkg-class-basic',
+    serviceId: 'class',
+    name: 'Gói Kỷ yếu lớp Cơ bản',
+    shootType: 'Kỷ yếu lớp',
+    durationHours: 3,
+    editedPhotosLimit: 40,
+    price: 350000,
+    depositRate: 30,
+    depositAmount: 105000,
+    remainingAmount: 245000,
+    description: 'Gói chụp kỷ yếu lớp cơ bản trong 3 giờ, chọn tối đa 40 ảnh chỉnh sửa.',
+    includes: ['Chụp ảnh 3 giờ', '40 ảnh chỉnh sửa'],
+    sortOrder: 2,
+  },
+  {
+    id: 'pkg-portrait-cv',
+    serviceId: 'portrait',
+    name: 'Gói Chân dung/CV Tiêu chuẩn',
+    shootType: 'Chân dung/CV',
+    durationHours: 1,
+    editedPhotosLimit: 10,
+    price: 690000,
+    depositRate: 30,
+    depositAmount: 207000,
+    remainingAmount: 483000,
+    description: 'Gói chụp chân dung chuyên nghiệp trong 1 giờ, chọn tối đa 10 ảnh chỉnh sửa.',
+    includes: ['Chụp ảnh 1 giờ', '10 ảnh chỉnh sửa'],
+    sortOrder: 3,
+  },
 ];
 
 const EXTRAS = [
@@ -222,6 +252,9 @@ const SEED_BOOKINGS = [
     finalLink: null,
     cancelReason: null,
     jobStatus: 'Hoàn thành',
+    editJobStatus: 'Chưa thực hiện',
+    editJobStart: '16:00',
+    editJobEnd: '17:00',
   },
   {
     id: 'GS-1022',
@@ -307,6 +340,14 @@ const SEED_BOOKINGS = [
   },
 ];
 
+function formatDateDdMmYyyy(dateStr) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr || '').trim());
+  if (!match) {
+    return String(dateStr || '').trim();
+  }
+  return `${match[3]}/${match[2]}/${match[1]}`;
+}
+
 function computeReminderTimes(booking, leadHours = 24) {
   const earliest =
     booking.makeupStart && booking.makeupStart < booking.shootStart
@@ -315,9 +356,11 @@ function computeReminderTimes(booking, leadHours = 24) {
   const milestoneAt = `${booking.date}T${earliest}:00+07:00`;
   const remindMs = Date.parse(milestoneAt) - leadHours * 3600 * 1000;
   const remindAt = `${new Date(remindMs + 7 * 3600 * 1000).toISOString().slice(0, 19)}+07:00`;
-  const message = `Bạn có lịch ${
-    booking.makeupStaffId ? `make-up với ${booking.makeupStaffName} lúc ${booking.makeupStart}, ` : ''
-  }chụp với ${booking.photographerName} lúc ${booking.shootStart} tại ${booking.roomName}.`;
+  const dateLabel = formatDateDdMmYyyy(booking.date);
+  const message =
+    booking.makeupStaffId && booking.makeupStart && booking.makeupEnd
+      ? `Nhắc lịch ${booking.id} ngày ${dateLabel}: make-up ${booking.makeupStart}–${booking.makeupEnd} với ${booking.makeupStaffName}, chụp ${booking.shootStart}–${booking.shootEnd} với ${booking.photographerName} tại ${booking.roomName}.`
+      : `Nhắc lịch ${booking.id} ngày ${dateLabel}: chụp ${booking.shootStart}–${booking.shootEnd} với ${booking.photographerName} tại ${booking.roomName}.`;
 
   return {
     id: `N-${booking.id}-REMINDER`,
@@ -634,8 +677,8 @@ export async function seedDatabase() {
             b.photographerId,
             'Chỉnh ảnh tốt nghiệp',
             b.date,
-            b.shootStart,
-            b.shootEnd,
+            b.editJobStart || b.shootStart,
+            b.editJobEnd || b.shootEnd,
             b.roomName,
             b.editJobStatus,
             SEED_TIMESTAMP,

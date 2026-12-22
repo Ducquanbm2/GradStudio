@@ -64,8 +64,17 @@ function serializeMessage(row) {
   };
 }
 
+function packageIncludesMakeup(pkg) {
+  return Boolean(
+    pkg &&
+      (pkg.id === 'pkg-grad-premium' ||
+        (Array.isArray(pkg.includes) &&
+          pkg.includes.some((item) => /make-?up/i.test(String(item)))))
+  );
+}
+
 function serializeConversation(row, proposal = null) {
-  return {
+  const conversation = {
     id: row.id,
     customerId: row.customer_id,
     customerName: row.customer_name,
@@ -80,6 +89,10 @@ function serializeConversation(row, proposal = null) {
     lastMessage: row.last_message ?? '',
     updatedAt: formatVietnamIso(row.updated_at),
   };
+  if (row.booking_id && row.booking_status) {
+    conversation.bookingStatus = row.booking_status;
+  }
+  return conversation;
 }
 
 async function nextMessageId(client) {
@@ -153,11 +166,13 @@ async function loadConversationRow(db, conversationId, { forUpdate = false } = {
        u.name AS customer_name,
        c.package_id,
        pkg.name AS package_name,
+       pkg.includes AS package_includes,
        c.extra_ids,
        c.preferred_date,
        c.preferred_time,
        c.status,
        b.id AS booking_id,
+       b.status AS booking_status,
        c.last_message,
        c.updated_at
      FROM conversations c
@@ -196,11 +211,13 @@ export async function listConversations({ user, status }) {
        u.name AS customer_name,
        c.package_id,
        pkg.name AS package_name,
+       pkg.includes AS package_includes,
        c.extra_ids,
        c.preferred_date,
        c.preferred_time,
        c.status,
        b.id AS booking_id,
+       b.status AS booking_status,
        c.last_message,
        c.updated_at
      FROM conversations c
@@ -339,6 +356,11 @@ export async function createOrAppendConversation({
       );
     }
 
+    const finalExtraIds =
+      existing.status === 'Đã chốt lịch' && !changedScheduleOrPkg
+        ? Array.from(new Set([...oldExtras, ...uniqueExtraIds]))
+        : uniqueExtraIds;
+
     const messageId = await nextMessageId(client);
     await client.query(
       `UPDATE conversations
@@ -353,7 +375,7 @@ export async function createOrAppendConversation({
       [
         existingId,
         packageId,
-        JSON.stringify(uniqueExtraIds),
+        JSON.stringify(finalExtraIds),
         preferredDate,
         preferredTime,
         nextStatus,
@@ -504,7 +526,11 @@ export async function sendConversationProposal({
     }
 
     const extraIds = Array.isArray(row.extra_ids) ? row.extra_ids : [];
-    if (extraIds.includes('ext-makeup')) {
+    const hasPkgMakeup = packageIncludesMakeup({
+      id: row.package_id,
+      includes: row.package_includes,
+    });
+    if (extraIds.includes('ext-makeup') || hasPkgMakeup) {
       const makeupErrors = {};
       if (!makeupStart) {
         makeupErrors.makeupStart = 'Vui lòng chọn giờ bắt đầu make-up.';
@@ -517,7 +543,9 @@ export async function sendConversationProposal({
       }
       if (Object.keys(makeupErrors).length > 0) {
         throw badRequest(
-          'Hội thoại có dịch vụ make-up bổ sung, vui lòng chọn khung giờ và thợ make-up.',
+          hasPkgMakeup && !extraIds.includes('ext-makeup')
+            ? 'Gói chụp đã bao gồm make-up, vui lòng chọn khung giờ và thợ make-up.'
+            : 'Hội thoại có dịch vụ make-up bổ sung, vui lòng chọn khung giờ và thợ make-up.',
           makeupErrors
         );
       }

@@ -39,6 +39,15 @@ function formatDateDdMmYyyy(dateStr) {
   return `${match[3]}/${match[2]}/${match[1]}`;
 }
 
+function packageIncludesMakeup(pkg) {
+  return Boolean(
+    pkg &&
+      (pkg.id === 'pkg-grad-premium' ||
+        (Array.isArray(pkg.includes) &&
+          pkg.includes.some((item) => /make-?up/i.test(String(item)))))
+  );
+}
+
 function serializeBooking(row) {
   const booking = {
     id: row.id,
@@ -47,6 +56,7 @@ function serializeBooking(row) {
     customerName: row.customer_name,
     packageId: row.package_id,
     packageName: row.package_name,
+    extraIds: Array.isArray(row.extra_ids) ? row.extra_ids : [],
     shootType: row.shoot_type,
     editedPhotosLimit: Number(row.edited_photos_limit),
     price: Number(row.price),
@@ -66,6 +76,7 @@ function serializeBooking(row) {
     status: row.status,
     paymentStatus: row.payment_status,
     depositReserved: Boolean(row.deposit_reserved),
+    editStaffId: row.edit_staff_id ?? null,
     lateReceivedAmount: Number(row.late_received_amount ?? 0),
     holdPolicy: row.hold_policy,
     finalLink: row.final_link ?? null,
@@ -87,6 +98,7 @@ const BOOKING_SELECT_SQL = `
     cu.name AS customer_name,
     b.package_id,
     pkg.name AS package_name,
+    b.extra_ids,
     b.shoot_type,
     b.edited_photos_limit,
     b.price,
@@ -101,6 +113,7 @@ const BOOKING_SELECT_SQL = `
     b.shoot_end,
     b.photographer_id,
     pu.name AS photographer_name,
+    b.edit_staff_id,
     b.room_id,
     r.name AS room_name,
     b.status,
@@ -505,8 +518,10 @@ export async function listBookings({ user, status }) {
 export async function createBookingFromConversation({ conversationId, editStaffId = null }) {
   return withTransaction(async (client) => {
     const { rows: convRows } = await client.query(
-      `SELECT c.id, c.customer_id, c.package_id, c.extra_ids, c.status, b.id AS booking_id
+      `SELECT c.id, c.customer_id, c.package_id, c.extra_ids, c.status,
+              b.id AS booking_id, pkg.includes AS package_includes
        FROM conversations c
+       JOIN packages pkg ON pkg.id = c.package_id
        LEFT JOIN bookings b ON b.conversation_id = c.id
        WHERE c.id = $1
        FOR UPDATE OF c`,
@@ -544,7 +559,11 @@ export async function createBookingFromConversation({ conversationId, editStaffI
 
     const prop = propRows[0];
     const convExtraIds = Array.isArray(conv.extra_ids) ? conv.extra_ids : [];
-    if (convExtraIds.includes('ext-makeup')) {
+    const hasPkgMakeup = packageIncludesMakeup({
+      id: conv.package_id,
+      includes: conv.package_includes,
+    });
+    if (convExtraIds.includes('ext-makeup') || hasPkgMakeup) {
       const makeupErrors = {};
       if (!prop.makeup_start) {
         makeupErrors.makeupStart = 'Đề xuất đang thiếu giờ bắt đầu make-up.';
@@ -557,7 +576,9 @@ export async function createBookingFromConversation({ conversationId, editStaffI
       }
       if (Object.keys(makeupErrors).length > 0) {
         throw badRequest(
-          'Hội thoại có dịch vụ make-up bổ sung, vui lòng cập nhật đề xuất kèm khung giờ và thợ make-up trước khi tạo booking.',
+          hasPkgMakeup && !convExtraIds.includes('ext-makeup')
+            ? 'Gói chụp đã bao gồm make-up, vui lòng cập nhật đề xuất kèm khung giờ và thợ make-up trước khi tạo booking.'
+            : 'Hội thoại có dịch vụ make-up bổ sung, vui lòng cập nhật đề xuất kèm khung giờ và thợ make-up trước khi tạo booking.',
           makeupErrors
         );
       }
@@ -619,24 +640,25 @@ export async function createBookingFromConversation({ conversationId, editStaffI
 
     await client.query(
       `INSERT INTO bookings (
-         id, conversation_id, customer_id, package_id, shoot_type, edited_photos_limit,
+         id, conversation_id, customer_id, package_id, extra_ids, shoot_type, edited_photos_limit,
          price, deposit_amount, remaining_amount, booking_date,
          makeup_start, makeup_end, makeup_staff_id,
          shoot_start, shoot_end, photographer_id, edit_staff_id, room_id,
          status, payment_status, deposit_reserved, hold_policy, final_link, cancel_reason, created_at, updated_at
        )
        VALUES (
-         $1, $2, $3, $4, $5, $6,
-         $7, $8, $9, $10,
-         $11, $12, $13,
-         $14, $15, $16, $17, $18,
-         'Chờ cọc 30%', 'Chờ cọc 30%', FALSE, $19, NULL, NULL, $20, $20
+         $1, $2, $3, $4, $5::jsonb, $6, $7,
+         $8, $9, $10, $11,
+         $12, $13, $14,
+         $15, $16, $17, $18, $19,
+         'Chờ cọc 30%', 'Chờ cọc 30%', FALSE, $20, NULL, NULL, $21, $21
        )`,
       [
         bookingId,
         conversationId,
         conv.customer_id,
         pkg.id,
+        JSON.stringify(convExtraIds),
         pkg.shoot_type,
         pkg.edited_photos_limit,
         pkg.price,

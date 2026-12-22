@@ -1012,7 +1012,8 @@ export async function confirmPayment({ user, paymentId, gatewayParams }) {
 
         if (clashes.length > 0) {
           // R4 Clash: commit payment succeeded + booking deposit_reserved = TRUE, keep status Chờ cọc 30%, no jobs/reminders.
-          const clashReasonText = `Khung giờ đã bị booking khác đặt trước (${clashes.join('; ')}). Khoản cọc 30% đã được ghi nhận giữ chỗ; vui lòng liên hệ Admin để đổi lịch.`;
+          const formatVnd = (n) => new Intl.NumberFormat('vi-VN').format(Number(n || 0));
+          const clashReasonText = `Đã nhận cọc ${formatVnd(booking.deposit_amount)}₫ nhưng lịch vừa bị trùng (${clashes.join('; ')}). Studio sẽ liên hệ đổi lịch.`;
 
           await client.query(
             `UPDATE payments

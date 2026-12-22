@@ -177,6 +177,7 @@ CREATE TABLE IF NOT EXISTS bookings (
   deposit_reserved BOOLEAN NOT NULL DEFAULT FALSE,
   deposit_clash_reason TEXT,
   edit_staff_id VARCHAR(40) REFERENCES users(id),
+  extra_ids JSONB NOT NULL DEFAULT '[]'::jsonb,
   hold_policy TEXT NOT NULL,
   final_link VARCHAR(500),
   cancel_reason VARCHAR(300),
@@ -199,6 +200,7 @@ CREATE TABLE IF NOT EXISTS bookings (
 ALTER TABLE bookings ADD COLUMN IF NOT EXISTS deposit_reserved BOOLEAN NOT NULL DEFAULT FALSE;
 ALTER TABLE bookings ADD COLUMN IF NOT EXISTS deposit_clash_reason TEXT;
 ALTER TABLE bookings ADD COLUMN IF NOT EXISTS edit_staff_id VARCHAR(40) REFERENCES users(id);
+ALTER TABLE bookings ADD COLUMN IF NOT EXISTS extra_ids JSONB NOT NULL DEFAULT '[]'::jsonb;
 
 CREATE INDEX IF NOT EXISTS idx_bookings_customer ON bookings (customer_id);
 CREATE INDEX IF NOT EXISTS idx_bookings_status ON bookings (status);
