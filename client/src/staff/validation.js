@@ -1,9 +1,21 @@
 export const MAX_PREVIEW_BYTES = 5242880;
-const statuses = ['Chưa thực hiện', 'Đang thực hiện', 'Hoàn thành'];
+export const JOB_STATUSES = ['Chưa thực hiện', 'Đang thực hiện', 'Hoàn thành'];
+export const TASK_TYPE_LABELS = {
+  makeup: 'Trang điểm',
+  shoot: 'Chụp ảnh',
+  edit: 'Chỉnh ảnh',
+};
+
+export function getTaskTypeLabel(taskType) {
+  if (typeof taskType === 'string' && Object.prototype.hasOwnProperty.call(TASK_TYPE_LABELS, taskType)) {
+    return TASK_TYPE_LABELS[taskType];
+  }
+  return typeof taskType === 'string' && taskType ? taskType : 'Không rõ';
+}
 
 export function nextJobStatus(status) {
-  const index = statuses.indexOf(status);
-  return index >= 0 ? statuses[index + 1] || null : null;
+  const index = JOB_STATUSES.indexOf(status);
+  return index >= 0 ? JOB_STATUSES[index + 1] || null : null;
 }
 
 export function validateJobDate(value, hasNativeError = false) {

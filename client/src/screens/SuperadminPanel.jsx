@@ -454,8 +454,7 @@ export default function SuperadminPanel() {
               </dl>
 
               <p className="muted">
-                Khi thay đổi số giờ nhắc lịch trước buổi chụp, hệ thống tự động tính lại thời điểm{' '}
-                <strong>remindAt</strong> cho toàn bộ nhắc lịch đang ở trạng thái chờ gửi (pending).
+                Thay đổi số giờ nhắc lịch trước buổi chụp sẽ áp dụng cho các đề xuất, booking, lần dời lịch và nhắc lịch tạo mới về sau; các booking và nhắc lịch đã tạo trước đó vẫn giữ nguyên thời điểm hiện tại.
               </p>
 
               <form

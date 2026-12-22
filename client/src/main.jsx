@@ -19,7 +19,6 @@ import MyBookings from './screens/MyBookings.jsx';
 import PaymentResult from './screens/PaymentResult.jsx';
 import StaffJobs from './screens/StaffJobs.jsx';
 import SuperadminPanel from './screens/SuperadminPanel.jsx';
-import TestPayment from './screens/TestPayment.jsx';
 import './tailwind.css';
 import Layout from './components/Layout.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
@@ -73,8 +72,6 @@ function AppRoutes() {
             <Route path="bookings/:id/gallery" element={<BookingGallery />} />
             <Route path="bookings/:id" element={<BookingGalleryRedirect />} />
             <Route path="thanh-toan/ket-qua" element={<PaymentResult />} />
-            <Route path="test-payment" element={<TestPayment />} />
-            <Route path="test-payment/:id" element={<TestPayment />} />
             <Route path="review" element={<LegacyReviewRedirect />} />
           </Route>
           <Route element={<ProtectedRoute allowedRoles="admin" />}>
