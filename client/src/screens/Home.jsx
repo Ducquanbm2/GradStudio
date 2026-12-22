@@ -233,18 +233,21 @@ export default function Home() {
                 <p className="eyebrow">TÙY CHỌN THÊM</p>
                 <h2 id="home-extras-title">Dịch vụ bổ sung</h2>
               </div>
-              <p className="muted">Tính riêng theo nhu cầu thực tế của buổi chụp.</p>
+              <p className="muted">
+                Ghi nhận theo nhu cầu buổi chụp — giá booking luôn tính theo gói (không cộng thêm
+                phí extras).
+              </p>
             </div>
             {extras.length === 0 ? (
               <EmptyState headingLevel={3} message="Hiện chưa có dịch vụ bổ sung nào." />
             ) : (
               <ul className="home-card-grid">
-                {extras.map(({ id, name, price, unit, description }) => (
+                {extras.map(({ id, name, description }) => (
                   <li key={id} className="surface stack home-extra-card">
                     <h3>{name}</h3>
                     <p className="muted">{description}</p>
                     <p className="price">
-                      <strong>{formatCurrencyVnd(price)}{unit || ''}</strong>
+                      <strong>Không tính thêm phí</strong>
                     </p>
                   </li>
                 ))}

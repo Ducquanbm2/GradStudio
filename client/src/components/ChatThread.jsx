@@ -58,7 +58,12 @@ function getStatusBadgeClass(status) {
   return 'status';
 }
 
-function ProposalCard({ conversation, viewerRole, onRespondProposal }) {
+function ProposalCard({
+  conversation,
+  viewerRole,
+  onRespondProposal,
+  hideDepositPolicy = false,
+}) {
   const proposal = conversation?.proposal;
   const inFlightRef = useRef(false);
   const alertRef = useRef(null);
@@ -155,10 +160,12 @@ function ProposalCard({ conversation, viewerRole, onRespondProposal }) {
           <dt>Địa điểm</dt>
           <dd>{proposal.roomName}</dd>
         </div>
-        <div className="fact">
-          <dt>Chính sách giữ lịch</dt>
-          <dd>Lịch chỉ được giữ chính thức sau khi thanh toán cọc 30% thành công.</dd>
-        </div>
+        {!hideDepositPolicy && (
+          <div className="fact">
+            <dt>Chính sách giữ lịch</dt>
+            <dd>Lịch chỉ được giữ chính thức sau khi thanh toán cọc 30% thành công.</dd>
+          </div>
+        )}
       </dl>
 
       {proposal.note && (
@@ -390,6 +397,7 @@ export default function ChatThread({
         conversation={conversation}
         viewerRole={viewerRole}
         onRespondProposal={onRespondProposal}
+        hideDepositPolicy={hideDepositPolicy}
       />
 
       {adminActionsSlot}

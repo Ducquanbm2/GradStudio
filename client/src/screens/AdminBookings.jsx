@@ -9,6 +9,7 @@ import {
   updateBookingApi,
   updateBookingFinalLinkApi,
 } from '../api/bookings.js';
+import { getScheduleResourcesApi } from '../api/schedule.js';
 import ClashChecker from '../components/ClashChecker.jsx';
 import { EmptyState, ErrorState, Loading } from '../components/StateViews.jsx';
 import { formatCurrencyVnd, formatDateTimeVi, formatDateVi, formatTimeVi } from '../utils/formatters.js';
@@ -37,6 +38,17 @@ const PAYMENT_TX_STATUS_LABELS = {
   succeeded: 'Thành công',
   failed: 'Thất bại',
 };
+
+const EXTRA_LABELS = {
+  'ext-makeup': 'Make-up chuyên nghiệp',
+  'ext-outfit': 'Thuê trang phục',
+};
+
+function formatExtraLabel(extraId) {
+  return Object.prototype.hasOwnProperty.call(EXTRA_LABELS, extraId)
+    ? EXTRA_LABELS[extraId]
+    : extraId;
+}
 
 function getBookingBadgeClass(status) {
   if (status === 'Đã đặt lịch' || status === 'Hoàn thành') return 'status agreed';
@@ -322,6 +334,7 @@ export default function AdminBookings() {
   const [isPaymentsLoading, setIsPaymentsLoading] = useState(false);
   const [isPaymentsRetrying, setIsPaymentsRetrying] = useState(false);
   const [paymentsError, setPaymentsError] = useState(null);
+  const [staffList, setStaffList] = useState([]);
 
   const [statusAnnouncement, setStatusAnnouncement] = useState('');
   const currentViewRef = useRef(null);
@@ -439,6 +452,21 @@ export default function AdminBookings() {
     loadBookingPayments(targetBookingId, { isRetry: false, signal: controller.signal });
     return () => controller.abort();
   }, [targetBookingId, routeBookingId, isListLoading, loadBookingDetail, loadBookingPayments]);
+
+  useEffect(() => {
+    if (!activeBooking?.editStaffId || activeBooking?.editStaffName || !activeBooking?.date) {
+      return undefined;
+    }
+    const controller = new AbortController();
+    getScheduleResourcesApi(activeBooking.date, { signal: controller.signal })
+      .then((data) => {
+        if (Array.isArray(data?.staff)) {
+          setStaffList(data.staff);
+        }
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [activeBooking?.editStaffId, activeBooking?.editStaffName, activeBooking?.date]);
 
   const applyInPlaceBookingUpdate = (updatedBooking, announcement) => {
     const view = currentViewRef.current;
@@ -785,6 +813,22 @@ export default function AdminBookings() {
                         <dt>Giới hạn ảnh chỉnh sửa</dt>
                         <dd>Tối đa {activeBooking.editedPhotosLimit} ảnh</dd>
                       </div>
+                      {activeBooking.editStaffId && (
+                        <div className="fact">
+                          <dt>Nhân sự chỉnh ảnh</dt>
+                          <dd>
+                            {activeBooking.editStaffName ||
+                              staffList.find((s) => s.id === activeBooking.editStaffId)?.name ||
+                              activeBooking.editStaffId}
+                          </dd>
+                        </div>
+                      )}
+                      {Array.isArray(activeBooking.extraIds) && activeBooking.extraIds.length > 0 && (
+                        <div className="fact">
+                          <dt>Dịch vụ bổ sung</dt>
+                          <dd>{activeBooking.extraIds.map(formatExtraLabel).join(', ')}</dd>
+                        </div>
+                      )}
                       {hasLateReceived && (
                         <div className="fact" data-admin-late-received-fact="true">
                           <dt>Khoản nhận sau hạn</dt>

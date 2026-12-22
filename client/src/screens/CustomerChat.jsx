@@ -583,10 +583,7 @@ export default function CustomerChat() {
                             value={extra.id}
                             {...register('extraIds')}
                           />
-                          <span>
-                            {extra.name} (+{formatCurrencyVnd(extra.price)}
-                            {extra.unit || ''})
-                          </span>
+                          <span>{extra.name} (không cộng thêm vào giá gói)</span>
                         </label>
                       ))}
                     </div>
@@ -661,6 +658,7 @@ export default function CustomerChat() {
               onSendMessage={handleSendMessage}
               onRespondProposal={handleRespondProposal}
               statusAnnouncement={statusAnnouncement}
+              bookingStatus={activeConversation?.bookingStatus}
             />
           )}
         </div>

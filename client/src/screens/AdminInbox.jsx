@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { ApiError, formatApiErrorMessage } from '../api/client.js';
 import { createBookingApi, getBookingDetailApi } from '../api/bookings.js';
+import { getScheduleResourcesApi } from '../api/schedule.js';
 import {
   getConversationDetailApi,
   listConversationsApi,
@@ -128,6 +129,9 @@ function AdminBookingActionCard({
   isCreating,
   createError,
   onCreateBooking,
+  editStaffOptions = [],
+  selectedEditStaffId = '',
+  onSelectEditStaff,
 }) {
   const alertRef = useRef(null);
   const disabledReason = getCreateBookingDisabledReason(conversation);
@@ -210,6 +214,30 @@ function AdminBookingActionCard({
         </p>
       )}
 
+      {!linkedBooking && conversation.proposal?.status === 'accepted' && (
+        <div className="form-field">
+          <label htmlFor="create-booking-edit-staff">
+            <strong>Nhân sự chỉnh ảnh (tùy chọn)</strong>
+          </label>
+          <select
+            id="create-booking-edit-staff"
+            className="form-input"
+            value={selectedEditStaffId}
+            onChange={(event) => onSelectEditStaff?.(event.target.value)}
+            disabled={isCreating || Boolean(disabledReason)}
+          >
+            <option value="">
+              {`Mặc định theo thợ chụp (${conversation.proposal.photographerName || 'đã phân công'})`}
+            </option>
+            {editStaffOptions.map((staff) => (
+              <option key={staff.id} value={staff.id}>
+                {staff.specialty ? `${staff.name} (${staff.specialty})` : staff.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+
       {disabledReason && (
         <div className="chat-info-box" role="status">
           <p>{disabledReason}</p>
@@ -257,10 +285,14 @@ export default function AdminInbox() {
   const [isCreatingBooking, setIsCreatingBooking] = useState(false);
   const [createBookingError, setCreateBookingError] = useState('');
   const [statusAnnouncement, setStatusAnnouncement] = useState('');
+  const [editStaffOptions, setEditStaffOptions] = useState([]);
+  const [selectedEditStaffId, setSelectedEditStaffId] = useState('');
 
   const listReqIdRef = useRef(0);
   const detailReqIdRef = useRef(0);
   const createBookingInFlightRef = useRef(false);
+  const activeConvIdRef = useRef('');
+  activeConvIdRef.current = activeConversation?.id || '';
 
   const loadConversations = useCallback(
     async ({ isRetry = false, signal } = {}) => {
@@ -363,6 +395,35 @@ export default function AdminInbox() {
     return () => controller.abort();
   }, [targetConversationId, routeConversationId, isListLoading, loadDetail]);
 
+  const acceptedProposalDate =
+    !activeConversation?.bookingId && activeConversation?.proposal?.status === 'accepted'
+      ? activeConversation.proposal.date
+      : null;
+  const activeProposalId = activeConversation?.proposal?.id || null;
+
+  useEffect(() => {
+    setSelectedEditStaffId('');
+  }, [activeConversation?.id, activeProposalId]);
+
+  useEffect(() => {
+    if (!acceptedProposalDate) {
+      setEditStaffOptions([]);
+      return undefined;
+    }
+    const controller = new AbortController();
+    getScheduleResourcesApi(acceptedProposalDate, { signal: controller.signal })
+      .then((data) => {
+        if (controller.signal.aborted) return;
+        setEditStaffOptions(Array.isArray(data?.staff) ? data.staff : []);
+      })
+      .catch((err) => {
+        if (err?.name !== 'AbortError') {
+          setEditStaffOptions([]);
+        }
+      });
+    return () => controller.abort();
+  }, [acceptedProposalDate]);
+
   const initialSchedule = useMemo(
     () => computeInitialScheduleForConversation(activeConversation),
     [activeConversation],
@@ -431,32 +492,53 @@ export default function AdminInbox() {
 
   const handleCreateBooking = async () => {
     if (!activeConversation || createBookingInFlightRef.current) return;
+    const targetConvId = activeConversation.id;
     createBookingInFlightRef.current = true;
     setIsCreatingBooking(true);
     setCreateBookingError('');
     setStatusAnnouncement('');
 
     try {
-      const data = await createBookingApi({ conversationId: activeConversation.id });
+      const data = await createBookingApi({
+        conversationId: activeConversation.id,
+        editStaffId: selectedEditStaffId || undefined,
+      });
       const created = data?.booking;
       if (created) {
-        setLinkedBooking(created);
-        setActiveConversation((prev) =>
-          prev ? { ...prev, bookingId: created.id, updatedAt: created.updatedAt } : prev,
-        );
         setConversations((prev) =>
           prev.map((item) =>
-            item.id === activeConversation.id
-              ? { ...item, bookingId: created.id, updatedAt: created.updatedAt }
+            item.id === targetConvId
+              ? {
+                  ...item,
+                  bookingId: created.id,
+                  bookingStatus: created.status,
+                  updatedAt: created.updatedAt,
+                }
               : item,
           ),
         );
-        setStatusAnnouncement(
-          `Đã khởi tạo booking ${created.id} ở trạng thái ${created.status} (cọc 30%: ${formatCurrencyVnd(created.depositAmount)}).`,
-        );
+        if (activeConvIdRef.current === targetConvId) {
+          setLinkedBooking(created);
+          setSelectedEditStaffId('');
+          setActiveConversation((prev) =>
+            prev && prev.id === targetConvId
+              ? {
+                  ...prev,
+                  bookingId: created.id,
+                  bookingStatus: created.status,
+                  updatedAt: created.updatedAt,
+                }
+              : prev,
+          );
+          setStatusAnnouncement(
+            `Đã khởi tạo booking ${created.id} ở trạng thái ${created.status} (cọc 30%: ${formatCurrencyVnd(created.depositAmount)}).`,
+          );
+        }
       }
     } catch (err) {
-      setCreateBookingError(formatApiErrorMessage(err, NETWORK_ERROR_MESSAGE));
+      if (activeConvIdRef.current === targetConvId) {
+        setCreateBookingError(formatApiErrorMessage(err, NETWORK_ERROR_MESSAGE));
+      }
     } finally {
       setIsCreatingBooking(false);
       createBookingInFlightRef.current = false;
@@ -638,6 +720,9 @@ export default function AdminInbox() {
                       isCreating={isCreatingBooking}
                       createError={createBookingError}
                       onCreateBooking={handleCreateBooking}
+                      editStaffOptions={editStaffOptions}
+                      selectedEditStaffId={selectedEditStaffId}
+                      onSelectEditStaff={setSelectedEditStaffId}
                     />
                   ) : null
                 }

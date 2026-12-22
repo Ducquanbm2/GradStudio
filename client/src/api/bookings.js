@@ -35,10 +35,13 @@ export function listBookingsApi({ status, signal } = {}) {
   return apiClient(query ? `/api/bookings?${query}` : '/api/bookings', { signal });
 }
 
-export function createBookingApi(payload) {
+export function createBookingApi({ conversationId, editStaffId } = {}) {
   return apiClient('/api/bookings', {
     method: 'POST',
-    body: payload,
+    body: {
+      conversationId,
+      ...(editStaffId ? { editStaffId } : {}),
+    },
   });
 }
 
