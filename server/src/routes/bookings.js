@@ -64,6 +64,19 @@ const createBookingSchema = {
         pattern: 'Mã hội thoại không hợp lệ.',
       },
     },
+    editStaffId: {
+      type: 'string',
+      required: false,
+      nullable: true,
+      minLength: 1,
+      maxLength: 40,
+      pattern: ID_PATTERN,
+      messages: {
+        minLength: 'Nhân viên chỉnh ảnh không hợp lệ.',
+        maxLength: 'Nhân viên chỉnh ảnh không hợp lệ.',
+        pattern: 'Nhân viên chỉnh ảnh không hợp lệ.',
+      },
+    },
   },
 };
 
@@ -163,6 +176,7 @@ bookingsRouter.post(
     try {
       const booking = await createBookingFromConversation({
         conversationId: req.body.conversationId,
+        editStaffId: req.body.editStaffId ?? null,
       });
       return res.status(201).json({ booking });
     } catch (err) {

@@ -27,7 +27,7 @@ function serializeProposal(row) {
   if (!row || !row.id) {
     return null;
   }
-  return {
+  const proposal = {
     id: row.id,
     date: row.proposal_date,
     makeupStart: row.makeup_start ? String(row.makeup_start).trim() : null,
@@ -46,6 +46,10 @@ function serializeProposal(row) {
     proposedAt: formatVietnamIso(row.proposed_at),
     respondedAt: formatVietnamIso(row.responded_at),
   };
+  if (row.invalidation_reason) {
+    proposal.invalidationReason = row.invalidation_reason;
+  }
+  return proposal;
 }
 
 function serializeMessage(row) {
@@ -106,6 +110,7 @@ async function loadLatestProposal(db, conversationId) {
        p.note,
        p.status,
        p.customer_note,
+       p.invalidation_reason,
        p.proposed_at,
        p.responded_at
      FROM proposals p
@@ -326,6 +331,7 @@ export async function createOrAppendConversation({
       await client.query(
         `UPDATE proposals
          SET status = 'rejected',
+             invalidation_reason = 'customer_changed_schedule',
              responded_at = COALESCE(responded_at, $2)
          WHERE conversation_id = $1
            AND status IN ('pending', 'accepted')`,
@@ -407,6 +413,11 @@ export async function sendConversationMessage({ user, conversationId, content })
     }
     if (user.role === 'customer' && row.customer_id !== user.id) {
       throw forbidden('Bạn không có quyền gửi tin nhắn trong hội thoại của khách hàng khác.');
+    }
+    if (row.status === 'Hoàn thành') {
+      throw conflict(
+        'Hội thoại này đã hoàn thành. Vui lòng gửi yêu cầu đặt lịch mới để mở hội thoại mới.'
+      );
     }
 
     const nextStatus =
@@ -492,12 +503,33 @@ export async function sendConversationProposal({
       throw conflict(`Khung giờ đề xuất bị trùng lịch: ${clash.summary}`, 'SCHEDULE_CLASH');
     }
 
+    const extraIds = Array.isArray(row.extra_ids) ? row.extra_ids : [];
+    if (extraIds.includes('ext-makeup')) {
+      const makeupErrors = {};
+      if (!makeupStart) {
+        makeupErrors.makeupStart = 'Vui lòng chọn giờ bắt đầu make-up.';
+      }
+      if (!makeupEnd) {
+        makeupErrors.makeupEnd = 'Vui lòng chọn giờ kết thúc make-up.';
+      }
+      if (!makeupStaffId) {
+        makeupErrors.makeupStaffId = 'Vui lòng chọn thợ make-up.';
+      }
+      if (Object.keys(makeupErrors).length > 0) {
+        throw badRequest(
+          'Hội thoại có dịch vụ make-up bổ sung, vui lòng chọn khung giờ và thợ make-up.',
+          makeupErrors
+        );
+      }
+    }
+
     const now = new Date().toISOString();
 
     // Supersede any existing pending/accepted proposals (PO #7 Q5 & #7 cont. Q3).
     await client.query(
       `UPDATE proposals
        SET status = 'rejected',
+           invalidation_reason = 'admin_replaced_proposal',
            responded_at = COALESCE(responded_at, $2)
        WHERE conversation_id = $1
          AND status IN ('pending', 'accepted')`,

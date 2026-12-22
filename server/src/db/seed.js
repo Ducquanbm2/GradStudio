@@ -128,6 +128,14 @@ const EXTRAS = [
     description: 'Trang điểm và làm tóc trước buổi chụp 60 phút.',
     sortOrder: 1,
   },
+  {
+    id: 'ext-outfit',
+    name: 'Thuê trang phục',
+    price: 0,
+    unit: '/lần',
+    description: 'Ghi nhận nhu cầu mượn áo/mũ tốt nghiệp theo gói, không tính thêm phí và không kiểm trùng trang phục.',
+    sortOrder: 2,
+  },
 ];
 
 const SAMPLE_PHOTOS = [

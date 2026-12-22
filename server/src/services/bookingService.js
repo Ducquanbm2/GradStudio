@@ -31,8 +31,16 @@ function formatVnHHMM(value) {
   return `${hh}:${mm}`;
 }
 
+function formatDateDdMmYyyy(dateStr) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr || '').trim());
+  if (!match) {
+    return String(dateStr || '').trim();
+  }
+  return `${match[3]}/${match[2]}/${match[1]}`;
+}
+
 function serializeBooking(row) {
-  return {
+  const booking = {
     id: row.id,
     conversationId: row.conversation_id ?? null,
     customerId: row.customer_id,
@@ -65,6 +73,10 @@ function serializeBooking(row) {
     createdAt: formatVietnamIso(row.created_at),
     updatedAt: formatVietnamIso(row.updated_at),
   };
+  if (row.deposit_reserved && row.deposit_clash_reason) {
+    booking.depositClashReason = row.deposit_clash_reason;
+  }
+  return booking;
 }
 
 const BOOKING_SELECT_SQL = `
@@ -94,6 +106,7 @@ const BOOKING_SELECT_SQL = `
     b.status,
     b.payment_status,
     b.deposit_reserved,
+    b.deposit_clash_reason,
     COALESCE((
       SELECT SUM(p.amount)::int
       FROM payments p
@@ -136,6 +149,53 @@ async function nextBookingId(client) {
   return `GS-${rows[0].seq}`;
 }
 
+function buildReminderMessage({
+  bookingId,
+  bookingDate,
+  makeupStart,
+  makeupEnd,
+  makeupName,
+  shootStart,
+  shootEnd,
+  photographerName,
+  roomName,
+}) {
+  const dateLabel = formatDateDdMmYyyy(bookingDate);
+  const body =
+    makeupName && makeupStart && makeupEnd
+      ? `Nhắc lịch ${bookingId} ngày ${dateLabel}: make-up ${makeupStart}–${makeupEnd} với ${makeupName}, chụp ${shootStart}–${shootEnd} với ${photographerName} tại ${roomName}.`
+      : `Nhắc lịch ${bookingId} ngày ${dateLabel}: chụp ${shootStart}–${shootEnd} với ${photographerName} tại ${roomName}.`;
+  return body.slice(0, 500);
+}
+
+function nextReminderId(bookingId, existingIds) {
+  const used = new Set(existingIds || []);
+  const idStr = String(bookingId);
+  const baseCandidate = `N-${idStr}-REMINDER`;
+  if (baseCandidate.length <= 40 && !used.has(baseCandidate)) {
+    return baseCandidate;
+  }
+
+  if (baseCandidate.length <= 38) {
+    for (let n = 2; n < 1000000; n += 1) {
+      const candidate = `${baseCandidate}-${n}`;
+      if (candidate.length > 40) break;
+      if (!used.has(candidate)) {
+        return candidate;
+      }
+    }
+  }
+
+  const prefix = `N-${idStr.slice(0, 24)}-R`;
+  for (let n = 2; n < 1000000; n += 1) {
+    const candidate = `${prefix}-${n}`;
+    if (candidate.length <= 40 && !used.has(candidate)) {
+      return candidate;
+    }
+  }
+  throw new Error(`Unable to allocate unique reminder notification ID for booking ${idStr}`);
+}
+
 async function computeReminderFields(client, bookingRow) {
   const { rows: settingRows } = await client.query(
     'SELECT reminder_hours_before FROM system_settings WHERE id = 1'
@@ -143,7 +203,9 @@ async function computeReminderFields(client, bookingRow) {
   const leadHours = Number(settingRows[0]?.reminder_hours_before) || 24;
 
   const makeupStart = bookingRow.makeup_start ? String(bookingRow.makeup_start).trim() : null;
+  const makeupEnd = bookingRow.makeup_end ? String(bookingRow.makeup_end).trim() : null;
   const shootStart = String(bookingRow.shoot_start).trim();
+  const shootEnd = String(bookingRow.shoot_end).trim();
   const earliest = makeupStart && makeupStart < shootStart ? makeupStart : shootStart;
   const milestoneIso = `${bookingRow.booking_date}T${earliest}:00+07:00`;
   const remindDate = new Date(Date.parse(milestoneIso) - leadHours * 3600 * 1000);
@@ -166,12 +228,19 @@ async function computeReminderFields(client, bookingRow) {
     : null;
   const photographerName = staffMap.get(bookingRow.photographer_id) || bookingRow.photographer_id;
 
-  const message = `Bạn có lịch ${
-    makeupName && makeupStart ? `make-up với ${makeupName} lúc ${makeupStart}, ` : ''
-  }chụp với ${photographerName} lúc ${shootStart} tại ${roomName}.`;
+  const message = buildReminderMessage({
+    bookingId: bookingRow.id,
+    bookingDate: bookingRow.booking_date,
+    makeupStart,
+    makeupEnd,
+    makeupName,
+    shootStart,
+    shootEnd,
+    photographerName,
+    roomName,
+  });
 
   return {
-    id: `N-${bookingRow.id}-REMINDER`,
     title: `Nhắc lịch chụp ${bookingRow.id}`,
     message,
     milestoneIso,
@@ -186,6 +255,7 @@ async function syncScheduleBlocksAndJobsForConfirmedBooking(client, bookingRow, 
   const makeupEnd = bookingRow.makeup_end ? String(bookingRow.makeup_end).trim() : null;
   const shootStart = String(bookingRow.shoot_start).trim();
   const shootEnd = String(bookingRow.shoot_end).trim();
+  const editStaffId = bookingRow.edit_staff_id || bookingRow.photographer_id;
 
   // Replace schedule blocks for this booking atomically.
   await client.query('DELETE FROM schedule_blocks WHERE booking_id = $1', [bookingRow.id]);
@@ -305,7 +375,7 @@ async function syncScheduleBlocksAndJobsForConfirmedBooking(client, bookingRow, 
     );
   }
 
-  // Sync edit job (PO #5 Q1 & PO #7 Q11)
+  // Sync edit job (PO #5 Q1, PO #7 Q11 & Opt-A edit_staff_id)
   const { rows: existingEdit } = await client.query(
     `SELECT id FROM staff_jobs WHERE booking_id = $1 AND task_type = 'edit' LIMIT 1`,
     [bookingRow.id]
@@ -316,7 +386,7 @@ async function syncScheduleBlocksAndJobsForConfirmedBooking(client, bookingRow, 
        SET staff_id = $1, job_date = $2, start_time = $3, end_time = $4, location = $5, updated_at = NOW()
        WHERE id = $6`,
       [
-        bookingRow.photographer_id,
+        editStaffId,
         bookingRow.booking_date,
         shootStart,
         shootEnd,
@@ -334,7 +404,7 @@ async function syncScheduleBlocksAndJobsForConfirmedBooking(client, bookingRow, 
       [
         `JOB-${bookingSuffix}-EDIT`,
         bookingRow.id,
-        bookingRow.photographer_id,
+        editStaffId,
         bookingRow.booking_date,
         shootStart,
         shootEnd,
@@ -346,14 +416,18 @@ async function syncScheduleBlocksAndJobsForConfirmedBooking(client, bookingRow, 
 
 async function upsertReminderForBooking(client, bookingRow) {
   const rem = await computeReminderFields(client, bookingRow);
-  const { rows: existing } = await client.query(
-    'SELECT id FROM notifications WHERE booking_id = $1 LIMIT 1',
+  const { rows: existingRows } = await client.query(
+    'SELECT id, email_status FROM notifications WHERE booking_id = $1 ORDER BY id ASC FOR UPDATE',
     [bookingRow.id]
   );
 
-  if (existing.length > 0) {
-    // PO #7 Q12: reschedule recalculates reminder and resets sent -> pending for new milestone.
-    await client.query(
+  const existingTarget =
+    existingRows.find((r) => r.email_status === 'pending') ||
+    existingRows.find((r) => r.email_status === 'failed');
+
+  if (existingTarget) {
+    // Update the unsent reminder row in place; leave any previously sent history rows untouched.
+    const updateResult = await client.query(
       `UPDATE notifications
        SET title = $2,
            message = $3,
@@ -363,27 +437,40 @@ async function upsertReminderForBooking(client, bookingRow) {
            email_sent_at = NULL,
            email_error = NULL,
            updated_at = NOW()
-       WHERE booking_id = $1`,
-      [bookingRow.id, rem.title, rem.message, rem.milestoneIso, rem.remindIso]
+       WHERE id = $1 AND email_status IN ('pending', 'failed')`,
+      [existingTarget.id, rem.title, rem.message, rem.milestoneIso, rem.remindIso]
     );
-  } else {
-    await client.query(
-      `INSERT INTO notifications (
-         id, booking_id, customer_id, title, message, milestone_at, remind_at,
-         email_status, email_sent_at, email_error
-       )
-       VALUES ($1, $2, $3, $4, $5, $6, $7, 'pending', NULL, NULL)`,
-      [
-        rem.id,
-        bookingRow.id,
-        bookingRow.customer_id,
-        rem.title,
-        rem.message,
-        rem.milestoneIso,
-        rem.remindIso,
-      ]
-    );
+    if (updateResult.rowCount === 1) {
+      return rem.roomName;
+    }
   }
+
+  // No unsent row exists (or concurrent worker committed 'sent'): preserve sent history and insert new pending row.
+  const { rows: freshRows } = await client.query(
+    'SELECT id FROM notifications WHERE booking_id = $1',
+    [bookingRow.id]
+  );
+  const newId = nextReminderId(
+    bookingRow.id,
+    freshRows.map((r) => r.id)
+  );
+  await client.query(
+    `INSERT INTO notifications (
+       id, booking_id, customer_id, title, message, milestone_at, remind_at,
+       email_status, email_sent_at, email_error
+     )
+     VALUES ($1, $2, $3, $4, $5, $6, $7, 'pending', NULL, NULL)
+     ON CONFLICT (booking_id) WHERE email_status = 'pending' DO NOTHING`,
+    [
+      newId,
+      bookingRow.id,
+      bookingRow.customer_id,
+      rem.title,
+      rem.message,
+      rem.milestoneIso,
+      rem.remindIso,
+    ]
+  );
   return rem.roomName;
 }
 
@@ -415,10 +502,10 @@ export async function listBookings({ user, status }) {
 /**
  * Creates a booking (status Chờ cọc 30%) from an agreed conversation (R2, R3, R1).
  */
-export async function createBookingFromConversation({ conversationId }) {
+export async function createBookingFromConversation({ conversationId, editStaffId = null }) {
   return withTransaction(async (client) => {
     const { rows: convRows } = await client.query(
-      `SELECT c.id, c.customer_id, c.package_id, c.status, b.id AS booking_id
+      `SELECT c.id, c.customer_id, c.package_id, c.extra_ids, c.status, b.id AS booking_id
        FROM conversations c
        LEFT JOIN bookings b ON b.conversation_id = c.id
        WHERE c.id = $1
@@ -445,12 +532,52 @@ export async function createBookingFromConversation({ conversationId }) {
     );
 
     if (propRows.length === 0 || propRows[0].status !== 'accepted' || conv.status !== 'Đã chốt lịch') {
+      if (propRows.length > 0 && propRows[0].invalidation_reason === 'customer_changed_schedule') {
+        throw conflict(
+          'Khách đã gửi yêu cầu đổi giờ. Vui lòng kiểm tra lịch và gửi đề xuất mới để khách đồng ý trước khi tạo booking.'
+        );
+      }
       throw conflict(
         'Không thể tạo booking vì khách hàng chưa đồng ý khung giờ đề xuất trong hội thoại.'
       );
     }
 
     const prop = propRows[0];
+    const convExtraIds = Array.isArray(conv.extra_ids) ? conv.extra_ids : [];
+    if (convExtraIds.includes('ext-makeup')) {
+      const makeupErrors = {};
+      if (!prop.makeup_start) {
+        makeupErrors.makeupStart = 'Đề xuất đang thiếu giờ bắt đầu make-up.';
+      }
+      if (!prop.makeup_end) {
+        makeupErrors.makeupEnd = 'Đề xuất đang thiếu giờ kết thúc make-up.';
+      }
+      if (!prop.makeup_staff_id) {
+        makeupErrors.makeupStaffId = 'Đề xuất đang thiếu thợ make-up.';
+      }
+      if (Object.keys(makeupErrors).length > 0) {
+        throw badRequest(
+          'Hội thoại có dịch vụ make-up bổ sung, vui lòng cập nhật đề xuất kèm khung giờ và thợ make-up trước khi tạo booking.',
+          makeupErrors
+        );
+      }
+    }
+
+    let resolvedEditStaffId = prop.photographer_id;
+    if (editStaffId !== null && editStaffId !== undefined && String(editStaffId).trim() !== '') {
+      const normalizedEditStaffId = String(editStaffId).trim();
+      const { rows: editStaffRows } = await client.query(
+        `SELECT id FROM users WHERE id = $1 AND role = 'staff' LIMIT 1`,
+        [normalizedEditStaffId]
+      );
+      if (editStaffRows.length === 0) {
+        throw badRequest('Thông tin đặt lịch không hợp lệ.', {
+          editStaffId: 'Nhân viên chỉnh ảnh không hợp lệ.',
+        });
+      }
+      resolvedEditStaffId = normalizedEditStaffId;
+    }
+
     const clash = await checkScheduleClash(
       {
         date: prop.proposal_date,
@@ -495,15 +622,15 @@ export async function createBookingFromConversation({ conversationId }) {
          id, conversation_id, customer_id, package_id, shoot_type, edited_photos_limit,
          price, deposit_amount, remaining_amount, booking_date,
          makeup_start, makeup_end, makeup_staff_id,
-         shoot_start, shoot_end, photographer_id, room_id,
+         shoot_start, shoot_end, photographer_id, edit_staff_id, room_id,
          status, payment_status, deposit_reserved, hold_policy, final_link, cancel_reason, created_at, updated_at
        )
        VALUES (
          $1, $2, $3, $4, $5, $6,
          $7, $8, $9, $10,
          $11, $12, $13,
-         $14, $15, $16, $17,
-         'Chờ cọc 30%', 'Chờ cọc 30%', FALSE, $18, NULL, NULL, $19, $19
+         $14, $15, $16, $17, $18,
+         'Chờ cọc 30%', 'Chờ cọc 30%', FALSE, $19, NULL, NULL, $20, $20
        )`,
       [
         bookingId,
@@ -522,6 +649,7 @@ export async function createBookingFromConversation({ conversationId }) {
         String(prop.shoot_start).trim(),
         String(prop.shoot_end).trim(),
         prop.photographer_id,
+        resolvedEditStaffId,
         prop.room_id,
         holdPolicy,
         now,
@@ -632,6 +760,7 @@ export async function updateBooking({
           `UPDATE bookings
            SET status = 'Đã hủy',
                deposit_reserved = FALSE,
+               deposit_clash_reason = NULL,
                cancel_reason = $2,
                updated_at = $3
            WHERE id = $1`,
@@ -687,6 +816,7 @@ export async function updateBooking({
       const isRecoveringDeposit = booking.status === 'Chờ cọc 30%' && booking.deposit_reserved;
       const nextStatus = isRecoveringDeposit ? 'Đã đặt lịch' : booking.status;
       const nextDepositReserved = isRecoveringDeposit ? false : booking.deposit_reserved;
+      const nextDepositClashReason = isRecoveringDeposit ? null : booking.deposit_clash_reason;
 
       const { rows: updatedRows } = await client.query(
         `UPDATE bookings
@@ -700,7 +830,8 @@ export async function updateBooking({
              room_id = $9,
              status = $10,
              deposit_reserved = $11,
-             updated_at = $12
+             deposit_clash_reason = $12,
+             updated_at = $13
          WHERE id = $1
          RETURNING *`,
         [
@@ -715,6 +846,7 @@ export async function updateBooking({
           roomId,
           nextStatus,
           nextDepositReserved,
+          nextDepositClashReason,
           now.toISOString(),
         ]
       );

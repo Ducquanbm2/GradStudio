@@ -1,15 +1,19 @@
 import { query } from '../db/pool.js';
 import { notFound } from '../utils/appError.js';
 
-function mapStudio(row) {
+function mapStudio(row, settingsRow) {
   if (!row) {
     return null;
   }
+  const openingHours =
+    settingsRow?.opening_start && settingsRow?.opening_end
+      ? `${String(settingsRow.opening_start).trim()}–${String(settingsRow.opening_end).trim()}`
+      : row.opening_hours;
   return {
     name: row.name,
     tagline: row.tagline,
     address: row.address,
-    openingHours: row.opening_hours,
+    openingHours,
     holdPolicy: row.hold_policy,
   };
 }
@@ -103,36 +107,50 @@ export async function getCatalogue({ serviceId } = {}) {
          ORDER BY sort_order ASC, id ASC`
       );
 
-  const [studioResult, servicesResult, packagesResult, extrasResult, photosResult, reviewsResult] =
-    await Promise.all([
-      query(
-        `SELECT name, tagline, address, opening_hours, hold_policy
-         FROM studio_info
-         WHERE id = $1
-         LIMIT 1`,
-        [1]
-      ),
-      query(
-        `SELECT id, name, starting_price, unit, description
-         FROM services
-         ORDER BY sort_order ASC, id ASC`
-      ),
-      packagesQuery,
-      query(
-        `SELECT id, name, price, unit, description
-         FROM extras
-         ORDER BY sort_order ASC, id ASC`
-      ),
-      samplePhotosQuery,
-      query(
-        `SELECT id, author, package_name, rating, comment, review_date
-         FROM reviews
-         ORDER BY review_date DESC, id ASC`
-      ),
-    ]);
+  const [
+    studioResult,
+    settingsResult,
+    servicesResult,
+    packagesResult,
+    extrasResult,
+    photosResult,
+    reviewsResult,
+  ] = await Promise.all([
+    query(
+      `SELECT name, tagline, address, opening_hours, hold_policy
+       FROM studio_info
+       WHERE id = $1
+       LIMIT 1`,
+      [1]
+    ),
+    query(
+      `SELECT opening_start, opening_end
+       FROM system_settings
+       WHERE id = $1
+       LIMIT 1`,
+      [1]
+    ),
+    query(
+      `SELECT id, name, starting_price, unit, description
+       FROM services
+       ORDER BY sort_order ASC, id ASC`
+    ),
+    packagesQuery,
+    query(
+      `SELECT id, name, price, unit, description
+       FROM extras
+       ORDER BY sort_order ASC, id ASC`
+    ),
+    samplePhotosQuery,
+    query(
+      `SELECT id, author, package_name, rating, comment, review_date
+       FROM reviews
+       ORDER BY review_date DESC, id ASC`
+    ),
+  ]);
 
   return {
-    studio: mapStudio(studioResult.rows[0]),
+    studio: mapStudio(studioResult.rows[0], settingsResult.rows[0]),
     services: servicesResult.rows.map(mapService),
     packages: packagesResult.rows.map(mapPackage),
     extras: extrasResult.rows.map(mapExtra),
