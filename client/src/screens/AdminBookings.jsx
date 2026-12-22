@@ -13,6 +13,7 @@ import ClashChecker from '../components/ClashChecker.jsx';
 import { EmptyState, ErrorState, Loading } from '../components/StateViews.jsx';
 import { formatCurrencyVnd, formatDateTimeVi, formatDateVi, formatTimeVi } from '../utils/formatters.js';
 import { validateCancelReason, validateFinalLinkUrl } from '../utils/adminValidation.js';
+import { isSafeHttpUrl } from '../utils/bookingRules.js';
 
 const NETWORK_ERROR_MESSAGE = 'Không thể kết nối máy chủ. Vui lòng thử lại.';
 const FINAL_LINK_FIELDS = new Set(['finalLink']);
@@ -112,17 +113,25 @@ function FinalLinkFormCard({ booking, onUpdated }) {
       </div>
 
       <p className="muted">
-        Sau khi chỉnh sửa xong các ảnh khách chọn, Admin gắn đường dẫn tải bộ ảnh hoàn chỉnh tại
-        đây. Khách hàng chỉ bấm được <strong>Nhận ảnh</strong> khi đã thanh toán đủ 100% và có link
-        này.
+        Admin chỉ có thể gắn đường dẫn tải bộ ảnh hoàn chỉnh khi booking đã{' '}
+        <strong>Đã thanh toán đủ</strong> và công việc <strong>Chỉnh ảnh</strong> (<code>edit</code>) đã{' '}
+        <strong>Hoàn thành</strong>. Khách hàng chỉ bấm được <strong>Nhận ảnh</strong> khi booking đã{' '}
+        <strong>Đã thanh toán đủ</strong> và đã có đường dẫn này.
       </p>
 
       {booking.finalLink && (
         <p>
           <strong>Link hiện tại:</strong>{' '}
-          <a href={booking.finalLink} target="_blank" rel="noreferrer">
-            {booking.finalLink}
-          </a>
+          {isSafeHttpUrl(booking.finalLink) ? (
+            <a href={booking.finalLink} target="_blank" rel="noopener noreferrer">
+              {booking.finalLink}
+            </a>
+          ) : (
+            <>
+              <span>{booking.finalLink}</span>{' '}
+              <span className="muted">(đường dẫn không hợp lệ, chỉ hỗ trợ http/https)</span>
+            </>
+          )}
         </p>
       )}
 

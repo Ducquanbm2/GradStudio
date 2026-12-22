@@ -350,7 +350,7 @@ export default function BookingGallery() {
                     payments={paymentsState.data}
                     gallery={gallery}
                     galleryPhase={galleryState.phase}
-                    hasUnsavedSelection={isDirty && selectedIds.length > 0}
+                    hasUnsavedSelection={isDirty}
                     onRevalidate={revalidateAll}
                   />
                 )}
