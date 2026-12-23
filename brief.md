@@ -416,3 +416,7 @@ tiến hành lên kế hoạch sửa hết các lỗi còn tồn động cho chu
 ## Prompt 36 — Tạo PR cho các nhánh sửa PR #34 & đồng bộ PO, sau đó chuyển sang P12 (E2E G1–G11 & SMTP QA)
 
 tiến hành tạo pr rồi chuyển sang p12 đi
+
+## Prompt 37 — P13: Soạn tài liệu BACKEND.md
+
+Hình như mọi người đã làm và xong hết rồi, còn mỗi P13 của tôi, đọc lại kiểm tra và làm giúp tôi
