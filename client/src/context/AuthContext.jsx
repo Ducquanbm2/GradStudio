@@ -15,6 +15,7 @@ import {
   configureApiClient,
   formatApiErrorMessage,
   formatSessionExpiredMessage,
+  shouldHandleUnauthorized,
 } from '../api/client.js';
 
 const TOKEN_STORAGE_KEY = 'gradstudio.auth.token';
@@ -123,8 +124,9 @@ export function AuthProvider({ children }) {
   }, []);
 
   const handleUnauthorized = useCallback(
-    (apiError) => {
+    (apiError, meta = {}) => {
       if (isLoggingOutRef.current) return;
+      if (!shouldHandleUnauthorized(tokenRef.current, meta?.requestToken)) return;
       const notice = formatSessionExpiredMessage(apiError);
       const currentPathname = window.location.pathname;
       clearSession({

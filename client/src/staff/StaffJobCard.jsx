@@ -1,6 +1,7 @@
 import Icon from '../components/Icon.jsx';
 import JobStatusForm from './JobStatusForm.jsx';
 import PreviewUploadForm from './PreviewUploadForm.jsx';
+import { getTaskTypeLabel } from './validation.js';
 
 export default function StaffJobCard({ job, onUpdated }) {
   const date = new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${job.date}T00:00:00Z`));
@@ -12,6 +13,7 @@ export default function StaffJobCard({ job, onUpdated }) {
           <h2 id={`title-${job.id}`} className="mb-3">{job.title}</h2>
           <p className="mb-5 inline-flex rounded-lg bg-[var(--blue-light)] px-3 py-2 font-bold text-[var(--blue-ink)]" data-job-status>{job.status}</p>
           <dl className="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-4 gap-y-3">
+            <dt className="text-[var(--muted)]">Loại việc</dt><dd className="font-semibold">{getTaskTypeLabel(job.taskType)}</dd>
             <dt className="text-[var(--muted)]">Khách hàng</dt><dd className="font-semibold">{job.customerName}</dd>
             <dt className="text-[var(--muted)]">Địa điểm</dt><dd className="font-semibold">{job.location}</dd>
             <dt className="text-[var(--muted)]">Nhân sự</dt><dd>{job.staffName}</dd>

@@ -3,10 +3,11 @@ import {
   apiBlobClient,
   formatApiErrorMessage,
   isProtectedPreviewUrl,
+  isValidImageBlob,
 } from '../api/client.js';
 
 function requiresAuthenticatedBlobFetch(url) {
-  return typeof url === 'string' && (isProtectedPreviewUrl(url) || url.startsWith('/api/'));
+  return isProtectedPreviewUrl(url);
 }
 
 export default function ProtectedImage({
@@ -43,7 +44,7 @@ export default function ProtectedImage({
     apiBlobClient(src, { signal: controller.signal })
       .then((blob) => {
         if (!active) return;
-        if (!blob || blob.size === 0 || (blob.type && !blob.type.startsWith('image/'))) {
+        if (!isValidImageBlob(blob)) {
           throw new Error(fallbackMessageRef.current);
         }
         const nextObjectUrl = URL.createObjectURL(blob);
