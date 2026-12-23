@@ -183,7 +183,8 @@ Content-Type: application/json
 
 {
   "hasClash": true,
-  "summary": "Trùng lịch: Mai bận 08:00–12:00 ngày 2026-10-24 (Lịch make-up nhóm sáng), nên khung 09:00 không khả dụng.",
+  "outsideOpeningHours": false,
+  "summary": "Trùng lịch ngày 2026-10-24: Mai bận 08:00–12:00 (Lịch make-up nhóm sáng).",
   "conflicts": [
     {
       "resourceType": "staff",
@@ -351,7 +352,7 @@ Content-Type: application/json
 { "selectedPhotoIds": ["PREV-2001-01"] }
 ```
 
-Returns `400 Bad Request` / `409 Conflict` (preview does not belong to `GS-1023`).
+Returns `400 Bad Request` (`VALIDATION_ERROR`, `fields.selectedPhotoIds` — preview does not belong to `GS-1023`). Selecting more than `editedPhotosLimit` (`30`) previews returns `409 Conflict` (verified in `bookings-r2-r5-r6-r7.test.js`).
 
 3. Valid owner selection:
 
@@ -537,18 +538,109 @@ Expected: no `Access-Control-Allow-Origin: *` and no `Access-Control-Allow-Origi
 
 #### S4 — Strict ownership and role checks
 
-Prerequisites for `GS-1024`: run the proposal → accept → `POST /api/bookings` steps from **R2** (or use seeded `GS-1023`/`GS-1021`/`JOB-1021-SHOOT`).
+All requests below run directly on a fresh `npm run seed` (using seeded `GS-1023`, `CONV-1024`, `JOB-1021-SHOOT`, `PREV-1023-01`; the same `403` holds for `GS-1024` after running **R2**):
 
-- `customer2` reading `GS-1024` (`GET /api/bookings/GS-1024`) → `403`
-- `customer2` initiating deposit (`POST /api/payments` with `bookingId: "GS-1024"`) → `403`
-- `customer2` choosing photos (`PUT /api/bookings/GS-1023/gallery/selection`) → `403`
-- `customer2` reading Linh's conversation (`GET /api/conversations/CONV-1024`) → `403`
-- `staff3` updating unassigned job (`PATCH /api/staff/jobs/JOB-1021-SHOOT`) → `403`
-- `staff3` uploading preview (`POST /api/bookings/GS-1023/previews`) → `403`
-- `linh` creating/changing/cancelling booking or attaching `finalLink` → `403`
-- `thao` creating Admin account (`POST /api/admin/accounts`) or changing settings (`PUT /api/admin/settings`) → `403`
-- Unauthenticated preview file request (`GET /api/bookings/GS-1023/previews/PREV-1023-01/file`) → `401`
-- `customer2` preview file request (`GET /api/bookings/GS-1023/previews/PREV-1023-01/file`) → `403`
+1. `customer2` reading Linh's booking & conversation (`403 Forbidden`):
+
+```http
+GET /api/bookings/GS-1023
+Authorization: Bearer {{token:customer2}}
+```
+
+```http
+GET /api/conversations/CONV-1024
+Authorization: Bearer {{token:customer2}}
+```
+
+2. `customer2` initiating payment or choosing photos on Linh's booking (`403 Forbidden`):
+
+```http
+POST /api/payments
+Authorization: Bearer {{token:customer2}}
+Content-Type: application/json
+
+{ "bookingId": "GS-1023", "type": "remaining" }
+```
+
+```http
+PUT /api/bookings/GS-1023/gallery/selection
+Authorization: Bearer {{token:customer2}}
+Content-Type: application/json
+
+{ "selectedPhotoIds": ["PREV-1023-01"] }
+```
+
+3. `staff3` updating unassigned job or uploading previews (`403 Forbidden`):
+
+```http
+PATCH /api/staff/jobs/JOB-1021-SHOOT
+Authorization: Bearer {{token:staff3}}
+Content-Type: application/json
+
+{ "status": "Đang thực hiện" }
+```
+
+```http
+POST /api/bookings/GS-1023/previews
+Authorization: Bearer {{token:staff3}}
+```
+
+4. `linh` calling Admin booking mutations (`403 Forbidden`):
+
+```http
+POST /api/bookings
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{ "conversationId": "CONV-1024" }
+```
+
+```http
+PATCH /api/bookings/GS-1021
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{ "action": "cancel", "cancelReason": "Khách hàng tự gọi API hủy." }
+```
+
+```http
+PATCH /api/bookings/GS-1022/final-link
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{ "finalLink": "https://drive.gradstudio.test/final/GS-1022" }
+```
+
+5. `thao` (Admin) calling Superadmin routes (`403 Forbidden`):
+
+```http
+POST /api/admin/accounts
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{ "name": "Admin Mới", "email": "newadmin@gradstudio.test", "password": "password123" }
+```
+
+```http
+PUT /api/admin/settings
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{ "openingStart": "08:00", "openingEnd": "20:00", "reminderHoursBefore": 12 }
+```
+
+6. Opening a preview file without token (`401 Unauthorized`) or as `customer2` (`403 Forbidden`):
+
+```http
+GET /api/bookings/GS-1023/previews/PREV-1023-01/file
+```
+
+```http
+GET /api/bookings/GS-1023/previews/PREV-1023-01/file
+Authorization: Bearer {{token:customer2}}
+```
+
+7. Scoped lists: `GET /api/bookings` as `customer2` returns only `GS-2001`; `GET /api/staff/jobs` as `staff3` returns only `GS-2001` jobs.
 
 #### S5 — Safe file uploads
 
