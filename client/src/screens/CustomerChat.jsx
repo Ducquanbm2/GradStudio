@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
-import { ApiError } from '../api/client.js';
+import { ApiError, applyApiErrorToForm, formatApiErrorMessage } from '../api/client.js';
 import {
   createConversationApi,
   getConversationDetailApi,
@@ -123,7 +123,7 @@ export default function CustomerChat() {
       setConversations(items);
     } catch (err) {
       if (err?.name === 'AbortError' || reqId !== listRequestIdRef.current) return;
-      setListError(err instanceof ApiError ? err.message : NETWORK_ERROR_MESSAGE);
+      setListError(formatApiErrorMessage(err, NETWORK_ERROR_MESSAGE));
     } finally {
       if (reqId === listRequestIdRef.current) {
         setIsListLoading(false);
@@ -188,9 +188,9 @@ export default function CustomerChat() {
           setActiveConversation(null);
           setActiveMessages([]);
           setDetailNotFound(true);
-          setDetailError(err.message);
+          setDetailError(formatApiErrorMessage(err, NETWORK_ERROR_MESSAGE));
         } else {
-          setDetailError(err instanceof ApiError ? err.message : NETWORK_ERROR_MESSAGE);
+          setDetailError(formatApiErrorMessage(err, NETWORK_ERROR_MESSAGE));
         }
       } finally {
         if (reqId === detailRequestIdRef.current) {
@@ -279,30 +279,13 @@ export default function CustomerChat() {
         navigate(`/chat/${createdConv.id}`);
       }
     } catch (err) {
-      if (err instanceof ApiError) {
-        let firstField = null;
-        const extraMessages = [];
-        Object.entries(err.fields || {}).forEach(([field, msg]) => {
-          if (BOOKING_REQUEST_FIELDS.has(field)) {
-            setError(field, { type: 'server', message: msg });
-            if (!firstField) firstField = field;
-          } else if (msg) {
-            extraMessages.push(msg);
-          }
-        });
-        setError('root.server', {
-          type: 'server',
-          message: [err.message, ...extraMessages].filter(Boolean).join(' '),
-        });
-        if (firstField) {
-          setFocus(firstField);
-        } else {
-          setTimeout(() => requestAlertRef.current?.focus(), 0);
-        }
-      } else {
-        setError('root.server', { type: 'network', message: NETWORK_ERROR_MESSAGE });
-        setTimeout(() => requestAlertRef.current?.focus(), 0);
-      }
+      applyApiErrorToForm(err, {
+        setError,
+        setFocus,
+        supportedFields: BOOKING_REQUEST_FIELDS,
+        alertRef: requestAlertRef,
+        fallbackMessage: NETWORK_ERROR_MESSAGE,
+      });
     } finally {
       requestFormInFlightRef.current = false;
     }

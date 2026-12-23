@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { ApiError } from '../api/client.js';
+import { ApiError, formatApiErrorMessage } from '../api/client.js';
 import { createBookingApi, getBookingDetailApi } from '../api/bookings.js';
 import {
   getConversationDetailApi,
@@ -275,12 +275,7 @@ export default function AdminInbox() {
         setConversations(Array.isArray(data?.conversations) ? data.conversations : []);
       } catch (err) {
         if (err?.name === 'AbortError' || reqId !== listReqIdRef.current) return;
-        if (err instanceof ApiError) {
-          const fieldMsg = err.fields?.status ? ` ${err.fields.status}` : '';
-          setListError(`${err.message}${fieldMsg}`);
-        } else {
-          setListError(NETWORK_ERROR_MESSAGE);
-        }
+        setListError(formatApiErrorMessage(err, NETWORK_ERROR_MESSAGE));
       } finally {
         if (reqId === listReqIdRef.current) {
           setIsListLoading(false);
@@ -346,9 +341,9 @@ export default function AdminInbox() {
         setActiveMessages([]);
         setLinkedBooking(null);
         setDetailNotFound(true);
-        setDetailError(err.message);
+        setDetailError(formatApiErrorMessage(err, NETWORK_ERROR_MESSAGE));
       } else {
-        setDetailError(err instanceof ApiError ? err.message : NETWORK_ERROR_MESSAGE);
+        setDetailError(formatApiErrorMessage(err, NETWORK_ERROR_MESSAGE));
       }
     } finally {
       if (reqId === detailReqIdRef.current) {
@@ -458,7 +453,7 @@ export default function AdminInbox() {
         );
       }
     } catch (err) {
-      setCreateBookingError(err instanceof ApiError ? err.message : NETWORK_ERROR_MESSAGE);
+      setCreateBookingError(formatApiErrorMessage(err, NETWORK_ERROR_MESSAGE));
     } finally {
       setIsCreatingBooking(false);
       createBookingInFlightRef.current = false;

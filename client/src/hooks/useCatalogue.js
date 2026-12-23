@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getCatalogueApi } from '../api/catalogue.js';
-import { ApiError } from '../api/client.js';
+import { formatApiErrorMessage } from '../api/client.js';
 
 const CATALOGUE_NETWORK_ERROR = 'Không thể kết nối máy chủ để tải danh mục dịch vụ. Vui lòng thử lại.';
 
@@ -36,7 +36,7 @@ export function useCatalogue() {
       if (controller.signal.aborted || err?.name === 'AbortError') return;
       if (!isMountedRef.current || requestIdRef.current !== requestId) return;
       setCatalogue(null);
-      setError(err instanceof ApiError ? err.message : CATALOGUE_NETWORK_ERROR);
+      setError(formatApiErrorMessage(err, CATALOGUE_NETWORK_ERROR));
     } finally {
       if (requestIdRef.current === requestId) {
         inFlightRef.current = false;

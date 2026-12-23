@@ -1,11 +1,23 @@
 import { useId } from 'react';
 import { usePaymentCheckout } from '../hooks/usePaymentCheckout.js';
-import { formatCurrencyVnd } from '../utils/formatters.js';
+import { readDepositClashReason } from '../utils/bookingRules.js';
+import { formatCurrencyVnd, formatDateVi, formatTimeVi } from '../utils/formatters.js';
 
-export default function PaymentAction({ booking, onRevalidate }) {
+export default function PaymentAction({
+  booking,
+  payments = [],
+  gallery = null,
+  galleryPhase = 'ready',
+  hasUnsavedSelection = false,
+  depositClashReason = null,
+  onRevalidate,
+}) {
   const hintId = useId();
+  const blockedReasonId = useId();
   const {
     paymentType,
+    activePendingPayment,
+    remainingBlockReason,
     hasValidBookingId,
     isCreating,
     isCheckingPending,
@@ -15,9 +27,45 @@ export default function PaymentAction({ booking, onRevalidate }) {
     needsRecoveryCheck,
     startPayment,
     checkPendingSession,
-  } = usePaymentCheckout({ booking, onRevalidate });
+  } = usePaymentCheckout({
+    booking,
+    payments,
+    gallery,
+    galleryPhase,
+    hasUnsavedSelection,
+    onRevalidate,
+  });
 
   if (!booking) return null;
+
+  // R4: Deposit succeeded on gateway, but slot was taken in the meantime -> keep Chờ cọc 30%, hide pay button.
+  if (booking.depositReserved && booking.status === 'Chờ cọc 30%') {
+    const paidDepositPayment = Array.isArray(payments)
+      ? payments.find((item) => item?.type === 'deposit' && item?.status === 'succeeded')
+      : null;
+    const paidAmount = paidDepositPayment?.amount ?? booking.depositAmount;
+    const cachedClashReason = depositClashReason || readDepositClashReason(booking.id);
+    const fallbackClashReason = `Khung giờ dự kiến (${formatDateVi(booking.date)} · ${booking.shootStart}–${booking.shootEnd}${booking.roomName ? `, ${booking.roomName}` : ''}) vừa bị lịch khác đặt trước ngay thời điểm xác nhận cọc.`;
+
+    return (
+      <div
+        className="rounded-lg border border-solid border-[var(--line)] bg-[var(--blue-light)] p-3 stack gap-2 text-[var(--blue-ink)]"
+        role="status"
+        data-deposit-reserved-notice="true"
+      >
+        <strong>
+          Đã nhận cọc 30% ({formatCurrencyVnd(paidAmount)}) — Booking giữ trạng thái Chờ cọc 30%
+        </strong>
+        <p>
+          <strong>Lý do trùng lịch:</strong> {cachedClashReason || fallbackClashReason}
+        </p>
+        <p>
+          Khoản cọc 30% đã được ghi nhận bảo lưu (bạn không cần thanh toán lại).{' '}
+          <strong>Studio sẽ liên hệ đổi giờ</strong> chụp phù hợp cho bạn.
+        </p>
+      </div>
+    );
+  }
 
   if (!paymentType) {
     let reason = 'Booking hiện không ở trạng thái cần thanh toán.';
@@ -36,24 +84,62 @@ export default function PaymentAction({ booking, onRevalidate }) {
     );
   }
 
-  const amount = paymentType === 'deposit' ? booking.depositAmount : booking.remainingAmount;
-  const actionLabel =
-    paymentType === 'deposit'
+  const amount =
+    activePendingPayment?.amount ??
+    (paymentType === 'deposit' ? booking.depositAmount : booking.remainingAmount);
+  const installmentLabel = paymentType === 'deposit' ? 'cọc 30%' : '70% còn lại';
+  const expiryTimeLabel = activePendingPayment?.expiresAt
+    ? formatTimeVi(activePendingPayment.expiresAt)
+    : '';
+
+  const actionLabel = activePendingPayment
+    ? paymentType === 'deposit'
+      ? `Tiếp tục thanh toán cọc 30% (${formatCurrencyVnd(amount)})`
+      : `Tiếp tục thanh toán 70% còn lại (${formatCurrencyVnd(amount)})`
+    : paymentType === 'deposit'
       ? `Thanh toán cọc 30% (${formatCurrencyVnd(amount)})`
       : `Thanh toán 70% còn lại (${formatCurrencyVnd(amount)})`;
 
   const pendingLabel =
-    paymentType === 'deposit' ? 'Đang mở cổng cọc 30%…' : 'Đang mở cổng thanh toán 70%…';
+    paymentType === 'deposit'
+      ? 'Đang chuyển tới cổng cọc 30%…'
+      : 'Đang chuyển tới cổng thanh toán 70%…';
+
+  const isDisabled = isBusy || !hasValidBookingId || Boolean(remainingBlockReason);
+  const describedByIds = [
+    !hasValidBookingId ? hintId : null,
+    remainingBlockReason ? blockedReasonId : null,
+  ]
+    .filter(Boolean)
+    .join(' ');
 
   return (
     <div className="stack gap-2">
+      {activePendingPayment && (
+        <div
+          className="rounded-lg border border-solid border-[var(--line)] bg-[var(--blue-light)] p-3 stack gap-1 text-[var(--blue-ink)]"
+          role="status"
+          data-pending-payment-banner="true"
+          data-pending-payment-id={activePendingPayment.id}
+        >
+          <strong>Đang có phiên thanh toán chờ hoàn tất ({activePendingPayment.id})</strong>
+          <p>
+            Giao dịch {installmentLabel} đang ở trạng thái <strong>Chờ thanh toán</strong>
+            {expiryTimeLabel ? ` (hết hạn lúc ${expiryTimeLabel})` : ''}. Bạn có thể tiếp tục hoàn
+            tất giao dịch này mà không cần tạo phiên mới.
+          </p>
+        </div>
+      )}
+
       <div className="flex flex-wrap items-center gap-3">
         <button
           className="button"
           type="button"
           onClick={startPayment}
-          disabled={isBusy || !hasValidBookingId}
-          aria-describedby={!hasValidBookingId ? hintId : undefined}
+          disabled={isDisabled}
+          aria-describedby={describedByIds || undefined}
+          data-payment-action={paymentType}
+          data-payment-continue={activePendingPayment ? 'true' : 'false'}
         >
           {isCreating ? pendingLabel : actionLabel}
         </button>
@@ -69,6 +155,12 @@ export default function PaymentAction({ booking, onRevalidate }) {
           </button>
         )}
       </div>
+
+      {remainingBlockReason && (
+        <p id={blockedReasonId} className="muted" data-remaining-blocked-reason="true">
+          {remainingBlockReason}
+        </p>
+      )}
 
       {!hasValidBookingId && (
         <p id={hintId} className="field-error" role="alert">

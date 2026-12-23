@@ -1,15 +1,21 @@
 import { useCallback, useEffect, useState } from 'react';
+import { getFieldErrorEntries, normalizeErrorFields } from '../api/client.js';
 import { getStaffJobs } from '../api/staff.js';
 
 function toLoadError(reason) {
   const status = Number.isInteger(reason?.status) ? reason.status : null;
-  const message = status !== null
+  const fields = normalizeErrorFields(reason?.fields);
+  const baseMessage = status !== null
     ? reason.message
     : reason instanceof TypeError
       ? 'Không thể kết nối để tải công việc. Kiểm tra mạng rồi thử lại.'
       : reason?.message || 'Không thể tải công việc. Vui lòng thử lại.';
+  const extraFields = getFieldErrorEntries(fields)
+    .filter(([field, msg]) => field !== 'date' && !baseMessage.includes(msg))
+    .map(([, msg]) => msg);
+  const message = [baseMessage, ...extraFields].filter(Boolean).join(' ');
 
-  return { status, message, fields: reason?.fields || {}, code: reason?.code || 'INTERNAL_ERROR' };
+  return { status, message, fields, code: reason?.code || 'INTERNAL_ERROR' };
 }
 
 export function useStaffJobs(date) {

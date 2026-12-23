@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { ApiError } from '../api/client.js';
+import { applyApiErrorToForm, formatApiErrorMessage } from '../api/client.js';
 import { checkScheduleClashApi, getScheduleResourcesApi } from '../api/schedule.js';
 import { EmptyState, ErrorState, Loading } from './StateViews.jsx';
 import { formatDateVi } from '../utils/formatters.js';
@@ -153,7 +153,7 @@ export default function ClashChecker({
       setResourcesData(data || null);
     } catch (err) {
       if (err?.name === 'AbortError' || reqId !== resourcesReqIdRef.current) return;
-      setResourcesError(err instanceof ApiError ? err.message : NETWORK_ERROR_MESSAGE);
+      setResourcesError(formatApiErrorMessage(err, NETWORK_ERROR_MESSAGE));
     } finally {
       if (reqId === resourcesReqIdRef.current) {
         setIsResourcesLoading(false);
@@ -195,30 +195,13 @@ export default function ClashChecker({
   };
 
   const mapServerErrorToForm = (err) => {
-    if (err instanceof ApiError) {
-      let firstField = null;
-      const extra = [];
-      Object.entries(err.fields || {}).forEach(([field, msg]) => {
-        if (SCHEDULE_FIELDS.has(field)) {
-          setError(field, { type: 'server', message: msg });
-          if (!firstField) firstField = field;
-        } else if (msg) {
-          extra.push(msg);
-        }
-      });
-      setError('root.server', {
-        type: 'server',
-        message: [err.message, ...extra].filter(Boolean).join(' '),
-      });
-      if (firstField) {
-        setFocus(firstField);
-      } else {
-        setTimeout(() => alertRef.current?.focus(), 0);
-      }
-      return;
-    }
-    setError('root.server', { type: 'network', message: NETWORK_ERROR_MESSAGE });
-    setTimeout(() => alertRef.current?.focus(), 0);
+    applyApiErrorToForm(err, {
+      setError,
+      setFocus,
+      supportedFields: SCHEDULE_FIELDS,
+      alertRef,
+      fallbackMessage: NETWORK_ERROR_MESSAGE,
+    });
   };
 
   const handleRunClashCheck = async () => {

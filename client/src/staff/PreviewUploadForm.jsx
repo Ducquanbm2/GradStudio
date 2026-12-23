@@ -1,7 +1,13 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { applyApiErrorToForm } from '../api/client.js';
 import { uploadStaffPreview } from '../api/staff.js';
+import ProtectedImage from '../components/ProtectedImage.jsx';
 import { validatePreviewFiles } from './validation.js';
+
+const SUPPORTED_UPLOAD_FIELDS = new Set(['file']);
+const UPLOAD_NETWORK_ERROR =
+  'Kết nối bị gián đoạn. Kiểm tra booking trước khi gửi lại để tránh trùng ảnh.';
 
 export default function PreviewUploadForm({ job }) {
   const [preview, setPreview] = useState(null);
@@ -13,8 +19,11 @@ export default function PreviewUploadForm({ job }) {
       setPreview(response.preview);
       reset();
     } catch (error) {
-      if (error.fields?.file) setError('file', { type: 'server', message: error.fields.file });
-      setError('root.server', { message: error.status ? error.message : 'Kết nối bị gián đoạn. Kiểm tra booking trước khi gửi lại để tránh trùng ảnh.' });
+      applyApiErrorToForm(error, {
+        setError,
+        supportedFields: SUPPORTED_UPLOAD_FIELDS,
+        fallbackMessage: UPLOAD_NETWORK_ERROR,
+      });
     }
   };
   return (
@@ -36,7 +45,14 @@ export default function PreviewUploadForm({ job }) {
       {preview && (
         <figure className="mt-4 rounded-lg bg-[var(--blue-light)] p-3">
           <p role="status" className="mb-3 font-bold text-[var(--blue-ink)]">Đã thêm ảnh vào booking {preview.bookingId}.</p>
-          <img src={preview.imageUrl} alt={`Ảnh preview ${preview.fileName} của booking ${preview.bookingId}`} width="320" height="240" className="block h-auto w-full max-w-sm rounded-lg" />
+          <ProtectedImage
+            src={preview.imageUrl}
+            alt={`Ảnh preview ${preview.fileName} của booking ${preview.bookingId}`}
+            width="320"
+            height="240"
+            className="block h-auto w-full max-w-sm rounded-lg"
+            fallbackMessage={`Không thể tải ảnh preview ${preview.fileName}.`}
+          />
           <figcaption className="mt-2 [overflow-wrap:anywhere]">{preview.fileName} · {new Intl.NumberFormat('vi-VN').format(preview.size)} byte</figcaption>
         </figure>
       )}

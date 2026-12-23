@@ -5,8 +5,9 @@ import {
   receiveBookingPhotosApi,
   saveBookingSelectionApi,
 } from '../api/bookings.js';
-import { ApiError } from '../api/client.js';
-import { isValidBookingId } from '../utils/bookingRules.js';
+import { ApiError, formatApiErrorMessage } from '../api/client.js';
+import { getPaymentsApi } from '../api/payments.js';
+import { clearDepositClashReason, isValidBookingId } from '../utils/bookingRules.js';
 
 const DETAIL_NETWORK_ERROR =
   'Không thể kết nối máy chủ để tải thông tin booking. Vui lòng thử lại.';
@@ -15,12 +16,12 @@ const GALLERY_NETWORK_ERROR =
 const MUTATION_NETWORK_ERROR =
   'Mất kết nối khi lưu thao tác. Hệ thống đang đối soát lại dữ liệu từ máy chủ.';
 
-function normalizeError(err, fallbackMessage) {
+function normalizeError(err, fallbackMessage, { includeFieldsInMessage = true } = {}) {
   if (err instanceof ApiError) {
     return {
       status: err.status,
       code: err.code,
-      message: err.message,
+      message: includeFieldsInMessage ? formatApiErrorMessage(err, fallbackMessage) : err.message,
       fields: err.fields || {},
       isAmbiguous: false,
     };
@@ -49,6 +50,11 @@ export function useBookingGallery(bookingId) {
     error: null,
     isRetrying: false,
   }));
+  const [paymentsState, setPaymentsState] = useState(() => ({
+    phase: validId ? 'loading' : 'invalid-id',
+    data: [],
+    error: null,
+  }));
   const [mutationState, setMutationState] = useState({
     activeType: null, // 'selection' | 'receive' | null
     selectionNotice: null,
@@ -59,10 +65,11 @@ export function useBookingGallery(bookingId) {
   const isMountedRef = useRef(true);
   const bookingCtrlRef = useRef({ inFlight: false, requestId: 0, controller: null });
   const galleryCtrlRef = useRef({ inFlight: false, requestId: 0, controller: null });
+  const paymentsCtrlRef = useRef({ inFlight: false, requestId: 0, controller: null });
   const mutationInFlightRef = useRef(false);
 
   const loadBooking = useCallback(
-    async ({ isRetry = false } = {}) => {
+    async ({ isRetry = false, background = false } = {}) => {
       if (!isValidBookingId(bookingId)) {
         setBookingState({ phase: 'invalid-id', data: null, error: null, isRetrying: false });
         return;
@@ -75,18 +82,25 @@ export function useBookingGallery(bookingId) {
       const controller = new AbortController();
       ctrl.controller = controller;
 
-      setBookingState((prev) => ({
-        ...prev,
-        phase: 'loading',
-        error: null,
-        isRetrying: isRetry,
-      }));
+      setBookingState((prev) =>
+        background && prev.phase === 'ready'
+          ? prev
+          : {
+              ...prev,
+              phase: 'loading',
+              error: null,
+              isRetrying: isRetry,
+            },
+      );
 
       try {
         const response = await getBookingByIdApi(bookingId, { signal: controller.signal });
         if (!isMountedRef.current || ctrl.requestId !== requestId) return;
         if (!response?.booking || typeof response.booking !== 'object') {
           throw new Error('Dữ liệu chi tiết booking chưa hợp lệ.');
+        }
+        if (!response.booking.depositReserved) {
+          clearDepositClashReason(response.booking.id);
         }
         setBookingState({
           phase: 'ready',
@@ -97,12 +111,16 @@ export function useBookingGallery(bookingId) {
       } catch (error) {
         if (controller.signal.aborted || error?.name === 'AbortError') return;
         if (!isMountedRef.current || ctrl.requestId !== requestId) return;
-        setBookingState((prev) => ({
-          phase: 'error',
-          data: prev.data,
-          error: normalizeError(error, DETAIL_NETWORK_ERROR),
-          isRetrying: false,
-        }));
+        setBookingState((prev) =>
+          background && prev.phase === 'ready'
+            ? prev
+            : {
+                phase: 'error',
+                data: prev.data,
+                error: normalizeError(error, DETAIL_NETWORK_ERROR),
+                isRetrying: false,
+              },
+        );
       } finally {
         if (ctrl.requestId === requestId) {
           ctrl.inFlight = false;
@@ -113,7 +131,7 @@ export function useBookingGallery(bookingId) {
   );
 
   const loadGallery = useCallback(
-    async ({ isRetry = false } = {}) => {
+    async ({ isRetry = false, background = false } = {}) => {
       if (!isValidBookingId(bookingId)) {
         setGalleryState({ phase: 'invalid-id', data: null, error: null, isRetrying: false });
         return;
@@ -126,12 +144,16 @@ export function useBookingGallery(bookingId) {
       const controller = new AbortController();
       ctrl.controller = controller;
 
-      setGalleryState((prev) => ({
-        ...prev,
-        phase: 'loading',
-        error: null,
-        isRetrying: isRetry,
-      }));
+      setGalleryState((prev) =>
+        background && prev.phase === 'ready'
+          ? prev
+          : {
+              ...prev,
+              phase: 'loading',
+              error: null,
+              isRetrying: isRetry,
+            },
+      );
 
       try {
         const response = await getBookingGalleryApi(bookingId, { signal: controller.signal });
@@ -152,12 +174,65 @@ export function useBookingGallery(bookingId) {
       } catch (error) {
         if (controller.signal.aborted || error?.name === 'AbortError') return;
         if (!isMountedRef.current || ctrl.requestId !== requestId) return;
-        setGalleryState((prev) => ({
-          phase: 'error',
-          data: prev.data,
-          error: normalizeError(error, GALLERY_NETWORK_ERROR),
-          isRetrying: false,
-        }));
+        setGalleryState((prev) =>
+          background && prev.phase === 'ready'
+            ? prev
+            : {
+                phase: 'error',
+                data: prev.data,
+                error: normalizeError(error, GALLERY_NETWORK_ERROR),
+                isRetrying: false,
+              },
+        );
+      } finally {
+        if (ctrl.requestId === requestId) {
+          ctrl.inFlight = false;
+        }
+      }
+    },
+    [bookingId],
+  );
+
+  const loadPayments = useCallback(
+    async ({ background = false } = {}) => {
+      if (!isValidBookingId(bookingId)) {
+        setPaymentsState({ phase: 'invalid-id', data: [], error: null });
+        return;
+      }
+
+      const ctrl = paymentsCtrlRef.current;
+      if (ctrl.inFlight) return;
+      ctrl.inFlight = true;
+      const requestId = ++ctrl.requestId;
+      const controller = new AbortController();
+      ctrl.controller = controller;
+
+      if (!background) {
+        setPaymentsState((prev) =>
+          prev.phase === 'ready' ? prev : { ...prev, phase: 'loading', error: null },
+        );
+      }
+
+      try {
+        const response = await getPaymentsApi({ bookingId, signal: controller.signal });
+        if (!isMountedRef.current || ctrl.requestId !== requestId) return;
+        setPaymentsState({
+          phase: 'ready',
+          data: Array.isArray(response?.payments) ? response.payments : [],
+          error: null,
+        });
+      } catch (error) {
+        if (controller.signal.aborted || error?.name === 'AbortError') return;
+        if (!isMountedRef.current || ctrl.requestId !== requestId) return;
+        setPaymentsState((prev) =>
+          background && prev.phase === 'ready'
+            ? prev
+            : {
+                phase: 'error',
+                data: prev.data,
+                error: normalizeError(error, DETAIL_NETWORK_ERROR),
+              },
+        );
       } finally {
         if (ctrl.requestId === requestId) {
           ctrl.inFlight = false;
@@ -173,6 +248,8 @@ export function useBookingGallery(bookingId) {
     bookingCtrlRef.current.inFlight = false;
     galleryCtrlRef.current.controller?.abort();
     galleryCtrlRef.current.inFlight = false;
+    paymentsCtrlRef.current.controller?.abort();
+    paymentsCtrlRef.current.inFlight = false;
     mutationInFlightRef.current = false;
 
     setBookingState({
@@ -187,6 +264,11 @@ export function useBookingGallery(bookingId) {
       error: null,
       isRetrying: false,
     });
+    setPaymentsState({
+      phase: validId ? 'loading' : 'invalid-id',
+      data: [],
+      error: null,
+    });
     setMutationState({
       activeType: null,
       selectionNotice: null,
@@ -198,6 +280,7 @@ export function useBookingGallery(bookingId) {
       Promise.allSettled([
         loadBooking({ isRetry: false }),
         loadGallery({ isRetry: false }),
+        loadPayments({ background: false }),
       ]);
     }
 
@@ -207,12 +290,15 @@ export function useBookingGallery(bookingId) {
       bookingCtrlRef.current.inFlight = false;
       galleryCtrlRef.current.controller?.abort();
       galleryCtrlRef.current.inFlight = false;
+      paymentsCtrlRef.current.controller?.abort();
+      paymentsCtrlRef.current.inFlight = false;
     };
-  }, [bookingId, loadBooking, loadGallery, validId]);
+  }, [bookingId, loadBooking, loadGallery, loadPayments, validId]);
 
   const retryBooking = useCallback(() => {
     loadBooking({ isRetry: true });
-  }, [loadBooking]);
+    loadPayments({ background: false });
+  }, [loadBooking, loadPayments]);
 
   const retryGallery = useCallback(() => {
     loadGallery({ isRetry: true });
@@ -221,10 +307,11 @@ export function useBookingGallery(bookingId) {
   const revalidateAll = useCallback(() => {
     if (!isValidBookingId(bookingId)) return;
     Promise.allSettled([
-      loadBooking({ isRetry: false }),
-      loadGallery({ isRetry: false }),
+      loadBooking({ isRetry: false, background: true }),
+      loadGallery({ isRetry: false, background: true }),
+      loadPayments({ background: true }),
     ]);
-  }, [bookingId, loadBooking, loadGallery]);
+  }, [bookingId, loadBooking, loadGallery, loadPayments]);
 
   const saveSelection = useCallback(
     async (selectedPhotoIds) => {
@@ -262,7 +349,9 @@ export function useBookingGallery(bookingId) {
         return response;
       } catch (error) {
         if (!isMountedRef.current) return null;
-        const normalized = normalizeError(error, MUTATION_NETWORK_ERROR);
+        const normalized = normalizeError(error, MUTATION_NETWORK_ERROR, {
+          includeFieldsInMessage: false,
+        });
         setMutationState((prev) => ({
           ...prev,
           activeType: null,
@@ -341,6 +430,7 @@ export function useBookingGallery(bookingId) {
     validId,
     bookingState,
     galleryState,
+    paymentsState,
     mutationState,
     retryBooking,
     retryGallery,
