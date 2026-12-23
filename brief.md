@@ -420,3 +420,9 @@ tiến hành tạo pr rồi chuyển sang p12 đi
 ## Prompt 37 — P13: Soạn tài liệu BACKEND.md
 
 Hình như mọi người đã làm và xong hết rồi, còn mỗi P13 của tôi, đọc lại kiểm tra và làm giúp tôi
+
+## Prompt 38 — Review PR, chấm lại kỹ theo nhận xét PA#3, viết SELF_ASSESSMENT_REPORT.md và đóng gói zip nộp bài (P14)
+
+Review pr hiện có trên github rồi đưa ra tiến độ hiện tại
+
+okee merge pr đó vào đi. Sau đó kiểm tra rồi chấm lại thật kỹ lại đi. Trên hình là nhận xét của PA3, bạn hãy chấm kĩ như ấy. Sau đó viết self_assessment_report rồi đóng zip lại cho tôi (đóng những file cần thiết nhé, đừng gói các file thừa)
