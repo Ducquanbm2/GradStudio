@@ -412,3 +412,7 @@ tiến hành lên kế hoạch chi tiết để sửa toàn bộ đi
 ## Prompt 35 — Lên kế hoạch và sửa hết các lỗi nghiệp vụ PO còn tồn đọng (Wave A–E)
 
 tiến hành lên kế hoạch sửa hết các lỗi còn tồn động cho chuẩn nghiệp vụ đi
+
+## Prompt 36 — Tạo PR cho các nhánh sửa PR #34 & đồng bộ PO, sau đó chuyển sang P12 (E2E G1–G11 & SMTP QA)
+
+tiến hành tạo pr rồi chuyển sang p12 đi
