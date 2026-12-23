@@ -326,7 +326,8 @@ export default function MyBookings() {
                 payments={paymentsByBookingId.get(booking.id) || []}
                 galleryEntry={galleriesByBookingId[booking.id] || null}
                 depositClashReason={
-                  locationClashReason?.bookingId === booking.id ? locationClashReason.message : null
+                  booking?.depositClashReason ||
+                  (locationClashReason?.bookingId === booking.id ? locationClashReason.message : null)
                 }
                 reminders={notificationsByBookingId.get(booking.id) || []}
                 notificationsPhase={notificationsState.phase}

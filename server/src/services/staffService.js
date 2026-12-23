@@ -20,7 +20,7 @@ function formatVnHHMM(value) {
 }
 
 function mapJobRow(row) {
-  return {
+  const job = {
     id: row.id,
     bookingId: row.booking_id,
     staffId: row.staff_id,
@@ -34,6 +34,10 @@ function mapJobRow(row) {
     location: row.location,
     status: row.status,
   };
+  if (row.booking_status === 'Đã hủy') {
+    job.bookingStatus = 'Đã hủy';
+  }
+  return job;
 }
 
 /**
@@ -75,7 +79,8 @@ export async function listStaffJobs({ user, date } = {}) {
        sj.start_time,
        sj.end_time,
        sj.location,
-       sj.status
+       sj.status,
+       b.status AS booking_status
      FROM staff_jobs sj
      JOIN bookings b ON b.id = sj.booking_id
      JOIN users staff ON staff.id = sj.staff_id

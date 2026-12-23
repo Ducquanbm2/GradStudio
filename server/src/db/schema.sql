@@ -132,6 +132,7 @@ CREATE TABLE IF NOT EXISTS proposals (
   note VARCHAR(500) NOT NULL DEFAULT '',
   status VARCHAR(20) NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'accepted', 'rejected')),
   customer_note VARCHAR(500),
+  invalidation_reason VARCHAR(60),
   proposed_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   responded_at TIMESTAMPTZ,
   CHECK (shoot_start < shoot_end),
@@ -146,6 +147,8 @@ CREATE TABLE IF NOT EXISTS proposals (
     )
   )
 );
+
+ALTER TABLE proposals ADD COLUMN IF NOT EXISTS invalidation_reason VARCHAR(60);
 
 CREATE INDEX IF NOT EXISTS idx_proposals_conversation ON proposals (conversation_id, proposed_at DESC);
 
@@ -172,6 +175,9 @@ CREATE TABLE IF NOT EXISTS bookings (
   payment_status VARCHAR(30) NOT NULL DEFAULT 'Chờ cọc 30%'
     CHECK (payment_status IN ('Chờ cọc 30%', 'Đã cọc 30%', 'Đã thanh toán đủ')),
   deposit_reserved BOOLEAN NOT NULL DEFAULT FALSE,
+  deposit_clash_reason TEXT,
+  edit_staff_id VARCHAR(40) REFERENCES users(id),
+  extra_ids JSONB NOT NULL DEFAULT '[]'::jsonb,
   hold_policy TEXT NOT NULL,
   final_link VARCHAR(500),
   cancel_reason VARCHAR(300),
@@ -192,6 +198,9 @@ CREATE TABLE IF NOT EXISTS bookings (
 );
 
 ALTER TABLE bookings ADD COLUMN IF NOT EXISTS deposit_reserved BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE bookings ADD COLUMN IF NOT EXISTS deposit_clash_reason TEXT;
+ALTER TABLE bookings ADD COLUMN IF NOT EXISTS edit_staff_id VARCHAR(40) REFERENCES users(id);
+ALTER TABLE bookings ADD COLUMN IF NOT EXISTS extra_ids JSONB NOT NULL DEFAULT '[]'::jsonb;
 
 CREATE INDEX IF NOT EXISTS idx_bookings_customer ON bookings (customer_id);
 CREATE INDEX IF NOT EXISTS idx_bookings_status ON bookings (status);
@@ -286,7 +295,7 @@ CREATE TABLE IF NOT EXISTS booking_photo_selections (
 
 CREATE TABLE IF NOT EXISTS notifications (
   id VARCHAR(40) PRIMARY KEY,
-  booking_id VARCHAR(40) NOT NULL UNIQUE REFERENCES bookings(id) ON DELETE CASCADE,
+  booking_id VARCHAR(40) NOT NULL REFERENCES bookings(id) ON DELETE CASCADE,
   customer_id VARCHAR(40) NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
   title VARCHAR(120) NOT NULL,
   message VARCHAR(500) NOT NULL,
@@ -304,6 +313,11 @@ CREATE TABLE IF NOT EXISTS notifications (
     OR (email_status = 'pending' AND email_sent_at IS NULL AND email_error IS NULL)
   )
 );
+
+ALTER TABLE notifications DROP CONSTRAINT IF EXISTS notifications_booking_id_key;
+CREATE UNIQUE INDEX IF NOT EXISTS idx_notifications_one_pending_per_booking
+  ON notifications (booking_id)
+  WHERE email_status = 'pending';
 
 CREATE INDEX IF NOT EXISTS idx_notifications_customer ON notifications (customer_id);
 CREATE INDEX IF NOT EXISTS idx_notifications_pending_remind ON notifications (email_status, remind_at);

@@ -716,7 +716,7 @@ describe('Notifications & Reminders API + SMTP Worker (R9, S4)', () => {
     assert.equal(gs1023.title, 'Nhắc lịch chụp GS-1023');
     assert.equal(
       gs1023.message,
-      'Bạn có lịch make-up với Mai lúc 13:00, chụp với Tuấn lúc 14:00 tại Phòng B.'
+      'Nhắc lịch GS-1023 ngày 18/10/2026: make-up 13:00–14:00 với Mai, chụp 14:00–16:00 với Tuấn tại Phòng B.'
     );
     assert.match(gs1023.milestoneAt, ISO_WITH_TZ_PATTERN);
     assert.equal(Date.parse(gs1023.milestoneAt), Date.parse('2026-10-18T13:00:00+07:00'));

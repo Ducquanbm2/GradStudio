@@ -38,6 +38,7 @@ Quy ước chung, `Authorization: Bearer <token>`, tên trạng thái và error 
 | `customerName` | `string` | Tên khách hàng (`Linh`) |
 | `packageId` | `string` | Mã gói chụp (`pkg-grad-premium`) |
 | `packageName` | `string` | Tên gói chụp (`Gói Tốt nghiệp Premium`) |
+| `extraIds` | `string[]` | Danh sách ID dịch vụ bổ sung được lưu từ hội thoại (có thể rỗng `[]`) |
 | `shootType` | `string` | Loại chụp (`Tốt nghiệp cá nhân`) |
 | `editedPhotosLimit` | `integer` | Số ảnh chỉnh sửa tối đa theo gói (`30`) |
 | `price` | `integer` | Tổng giá trị gói tính bằng VNĐ (`1800000`) |
@@ -52,11 +53,13 @@ Quy ước chung, `Authorization: Bearer <token>`, tên trạng thái và error 
 | `shootEnd` | `string` | Giờ kết thúc chụp (`HH:mm`) |
 | `photographerId` | `string` | ID thợ chụp (`u-tuan`) |
 | `photographerName` | `string` | Tên thợ chụp (`Tuấn`) |
+| `editStaffId` | `string` (tùy chọn) | ID tài khoản `staff` phụ trách công việc `Chỉnh ảnh` (`edit`), trả về khi đã được phân công |
 | `roomId` | `string` | ID phòng studio (`room-b`) |
 | `roomName` | `string` | Tên phòng studio (`Phòng B`) |
 | `status` | `string` | `Chờ cọc 30%`, `Đã đặt lịch`, `Hoàn thành`, `Đã hủy` |
 | `paymentStatus` | `string` | `Chờ cọc 30%`, `Đã cọc 30%`, `Đã thanh toán đủ` |
 | `depositReserved` | `boolean` | Mặc định `false`; `true` khi đã thu cọc 30% nhưng slot bị trùng lúc xác nhận (**R4**), đang chờ Admin đổi lịch |
+| `depositClashReason` | `string` (tùy chọn) | Chỉ xuất hiện khi `depositReserved === true` và hệ thống có ghi nhận lý do trùng lịch khi xác nhận cọc 30%, bao gồm số tiền cọc định dạng VNĐ (ví dụ `540.000₫`) kèm lý do trùng nhân sự/phòng, giúp màn Customer & Admin hiển thị lại chính xác sau khi tải lại trang (**PO #2 câu 2 & #7 I.1**) |
 | `lateReceivedAmount` | `integer` | Mặc định `0`; tổng tiền VNĐ của các giao dịch `receivedAfterExpiry = true` để Admin đối soát hoàn ngoài hệ thống (không tính vào phần đã thanh toán của booking, **PO #2 câu 3**) |
 | `holdPolicy` | `string` | Ghi chú chính sách giữ lịch sau cọc 30% |
 | `finalLink` | `string \| null` | Link file ảnh hoàn chỉnh do Admin gắn, `null` nếu chưa có |
@@ -74,12 +77,16 @@ Mỗi phần tử trong `previews` của `GET /api/bookings/:id/gallery` dùng �
 
 - **Roles được phép:** `admin`.
 - **Mô tả:** Tạo booking mới từ một hội thoại đã chốt lịch (`proposal.status === "accepted"`). Booking mới có `status = "Chờ cọc 30%"`, `paymentStatus = "Chờ cọc 30%"`, gắn `conversation.bookingId` và kiểm tra lại trùng lịch trước khi tạo.
+  - **Chặn khi khách vừa gửi yêu cầu đổi giờ (PO #3 câu 3):** Nếu hội thoại đã quay từ `Đã chốt lịch` về `Đang tư vấn` vì khách gửi yêu cầu đổi ngày/giờ/gói mới trước lúc tạo booking, server trả `409 CONFLICT` với `error.message` chứa cụm `"Khách đã gửi yêu cầu đổi giờ"`.
+  - **Yêu cầu make-up khi có `ext-makeup` (PO #4 câu 2):** Nếu hội thoại có dịch vụ bổ sung `ext-makeup`, đề xuất/dữ liệu tạo booking bắt buộc phải có đầy đủ `makeupStart`, `makeupEnd` và `makeupStaffId` hợp lệ; nếu thiếu trả `400 VALIDATION_ERROR`.
+  - **Phân công nhân sự chỉnh ảnh tùy chọn (PO #7 III.11):** Hỗ trợ trường tùy chọn `editStaffId` trong request body (mặc định dùng `photographerId` nếu bỏ trống; nếu truyền vào thì phải là một tài khoản có vai trò `staff` tồn tại).
 
 ### Request Body
 
 | Trường | Kiểu | Bắt buộc | Giới hạn & Ràng buộc |
 |---|---|---|---|
 | `conversationId` | `string` | Có | Mã hội thoại đã `Đã chốt lịch` (`[A-Za-z0-9-]{1,40}`) |
+| `editStaffId` | `string` | Không | ID tài khoản `staff` phụ trách công việc `Chỉnh ảnh` (`edit`, `[A-Za-z0-9-]{1,40}`); mặc định bằng `photographerId` nếu bỏ trống, phải là người dùng `staff` tồn tại nếu có truyền (**PO #7 III.11**) |
 
 ### Ví dụ lỗi xung đột khi khách chưa đồng ý đề xuất (`409 Conflict`)
 
@@ -208,6 +215,8 @@ Content-Type: application/json
     "status": "Chờ cọc 30%",
     "paymentStatus": "Chờ cọc 30%",
     "depositReserved": false,
+    "extraIds": ["ext-makeup"],
+    "editStaffId": "u-tuan",
     "lateReceivedAmount": 0,
     "holdPolicy": "Lịch được giữ sau khi thanh toán cọc 30% thành công và hệ thống kiểm tra lại tài nguyên.",
     "finalLink": null,
@@ -347,6 +356,8 @@ Content-Type: application/json
       "status": "Chờ cọc 30%",
       "paymentStatus": "Chờ cọc 30%",
       "depositReserved": false,
+      "extraIds": ["ext-makeup"],
+      "editStaffId": "u-tuan",
       "lateReceivedAmount": 0,
       "holdPolicy": "…",
       "finalLink": null,
@@ -445,6 +456,8 @@ Content-Type: application/json
     "status": "Chờ cọc 30%",
     "paymentStatus": "Chờ cọc 30%",
     "depositReserved": false,
+    "extraIds": ["ext-makeup"],
+    "editStaffId": "u-tuan",
     "lateReceivedAmount": 0,
     "holdPolicy": "…",
     "finalLink": null,
@@ -608,6 +621,8 @@ Content-Type: application/json
     "status": "Đã đặt lịch",
     "paymentStatus": "Đã cọc 30%",
     "depositReserved": false,
+    "extraIds": [],
+    "editStaffId": null,
     "lateReceivedAmount": 0,
     "holdPolicy": "…",
     "finalLink": null,
@@ -662,6 +677,8 @@ Content-Type: application/json
     "status": "Đã hủy",
     "paymentStatus": "Đã cọc 30%",
     "depositReserved": false,
+    "extraIds": [],
+    "editStaffId": null,
     "lateReceivedAmount": 0,
     "holdPolicy": "…",
     "finalLink": null,
@@ -1078,6 +1095,8 @@ Content-Type: application/json
 
 ## Changes
 
+- `2026-12-22`: Bổ sung `extraIds` và `editStaffId` (tùy chọn) vào `Schema Booking`; làm rõ `depositClashReason` kèm số tiền cọc định dạng VNĐ (ví dụ `540.000₫`) cùng lý do trùng nhân sự/phòng.
+- `2026-12-22`: Làm rõ thông điệp `409` chứa "Khách đã gửi yêu cầu đổi giờ" khi khách gửi yêu cầu đổi lịch trước khi tạo booking, yêu cầu make-up khi có `ext-makeup`, trường tùy chọn `depositClashReason` khi `depositReserved: true`, và `editStaffId` tùy chọn khi tạo booking (PO #2 câu 2, #3 câu 3, #4 câu 2, #7 câu 11).
 - `2026-12-21`: Đồng bộ quy tắc tạo công việc nhân viên và điều kiện gắn `finalLink` theo quyết định chính thức của Product Owner (**PO #5 Q1, PO #7 Q8 & Q11**): khi booking chuyển sang `Đã đặt lịch` (cọc thành công hoặc Admin đổi lịch khôi phục từ cọc bảo lưu `depositReserved = true`), hệ thống tạo đủ 3 việc gồm `Trang điểm` (`makeup`, nếu booking có make-up), `Chụp ảnh` (`shoot`) và `Chỉnh ảnh` (`edit`); `PATCH /api/bookings/:id/final-link` chỉ thành công khi booking đang `Đã đặt lịch`, đã thanh toán đủ 70% (`Đã thanh toán đủ`) **và** công việc `Chỉnh ảnh` (`edit`) đã `Hoàn thành` (trước đó trả `409 CONFLICT`), đồng thời khóa việc `edit` sau khi gắn link.
 - `2026-12-19`: Đồng bộ `05-bookings.md` với P04 (`depositReserved`, `lateReceivedAmount`) và toàn bộ quyết định PO (khôi phục cọc giữ chỗ khi đổi lịch, khóa đổi/hủy khi có phiên thanh toán còn hạn, phạm vi đổi lịch theo trạng thái việc chụp & giờ mở cửa, khóa chọn ảnh sau trả 70%, gắn `finalLink` sau trả đủ và tự chuyển hội thoại sang `Hoàn thành` khi `Nhận ảnh`) (Fix P02).
 - `2026-12-14`: Bổ sung bước tiên quyết tự chạy cho `CONV-1024` để `05-bookings.md` chạy độc lập sau `npm run seed`, bổ sung kiểm thử S4 `403 Forbidden` cho `customer2` và quy tắc R1/R2/R5/R6/R7 (PA#4 P02).

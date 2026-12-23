@@ -16,6 +16,15 @@ function toMinutes(hhmm) {
   return hh * 60 + mm;
 }
 
+const WEEKDAYS_VI = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+
+function getVietnameseWeekday(dateStr) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr || ''));
+  if (!match) return '';
+  const dt = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
+  return WEEKDAYS_VI[dt.getUTCDay()] || '';
+}
+
 function fromMinutes(total) {
   const hh = String(Math.floor(total / 60)).padStart(2, '0');
   const mm = String(total % 60).padStart(2, '0');
@@ -303,6 +312,11 @@ export async function checkScheduleClash(input, db = pool) {
   const earliestStart = hasMakeup && makeupStart < shootStart ? makeupStart : shootStart;
   const latestEnd = hasMakeup && makeupEnd > shootEnd ? makeupEnd : shootEnd;
 
+  const weekday = getVietnameseWeekday(date);
+  const openingHoursLabel = weekday
+    ? `${weekday} studio mở cửa ${openingHours.start}–${openingHours.end}`
+    : `studio mở cửa ${openingHours.start}–${openingHours.end}`;
+
   if (earliestStart < openingHours.start || latestEnd > openingHours.end) {
     outsideOpeningHours = true;
     conflicts.push({
@@ -311,7 +325,7 @@ export async function checkScheduleClash(input, db = pool) {
       resourceName: 'GradStudio',
       busyStart: openingHours.start,
       busyEnd: openingHours.end,
-      reason: `Khung giờ nằm ngoài giờ mở cửa studio (${openingHours.start}–${openingHours.end}).`,
+      reason: `Khung giờ nằm ngoài giờ mở cửa (${openingHoursLabel}).`,
     });
   }
 
@@ -368,7 +382,7 @@ export async function checkScheduleClash(input, db = pool) {
   } else {
     const reasonsText = conflicts.map((c) => c.reason.replace(/\.$/, '')).join('; ');
     summary = outsideOpeningHours && conflicts.length === 1
-      ? `Khung giờ nằm ngoài giờ mở cửa studio (${openingHours.start}–${openingHours.end}) ngày ${date}.`
+      ? `Khung giờ nằm ngoài giờ mở cửa (${openingHoursLabel}) ngày ${date}.`
       : `Trùng lịch ngày ${date}: ${reasonsText}.`;
 
     suggestedSlots = buildSuggestedSlots({

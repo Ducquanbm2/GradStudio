@@ -26,6 +26,20 @@ const ADMIN_PROPOSAL_STATUS_LABELS = {
   rejected: 'Khách từ chối khung giờ',
 };
 
+const INVALIDATION_REASON_LABELS = {
+  customer_changed_schedule: 'Khách đã gửi yêu cầu đổi giờ — đề xuất cũ hết hiệu lực',
+  admin_replaced_proposal: 'Đề xuất này đã được thay bằng đề xuất mới',
+};
+
+function getProposalStatusLabel(proposal, viewerRole) {
+  if (proposal?.invalidationReason && INVALIDATION_REASON_LABELS[proposal.invalidationReason]) {
+    return INVALIDATION_REASON_LABELS[proposal.invalidationReason];
+  }
+  const statusLabels =
+    viewerRole === 'customer' ? PROPOSAL_STATUS_LABELS : ADMIN_PROPOSAL_STATUS_LABELS;
+  return statusLabels[proposal?.status] || proposal?.status;
+}
+
 function formatTimestampVi(isoString) {
   if (typeof isoString !== 'string' || !isoString.trim()) return '';
   const parsed = new Date(isoString);
@@ -44,7 +58,12 @@ function getStatusBadgeClass(status) {
   return 'status';
 }
 
-function ProposalCard({ conversation, viewerRole, onRespondProposal }) {
+function ProposalCard({
+  conversation,
+  viewerRole,
+  onRespondProposal,
+  hideDepositPolicy = false,
+}) {
   const proposal = conversation?.proposal;
   const inFlightRef = useRef(false);
   const alertRef = useRef(null);
@@ -78,8 +97,7 @@ function ProposalCard({ conversation, viewerRole, onRespondProposal }) {
     !isLockedConversation &&
     typeof onRespondProposal === 'function';
 
-  const statusLabels =
-    viewerRole === 'customer' ? PROPOSAL_STATUS_LABELS : ADMIN_PROPOSAL_STATUS_LABELS;
+  const proposalStatusLabel = getProposalStatusLabel(proposal, viewerRole);
 
   const onSubmitDecision = async (values) => {
     if (inFlightRef.current) return;
@@ -119,7 +137,7 @@ function ProposalCard({ conversation, viewerRole, onRespondProposal }) {
           </h3>
         </div>
         <span className={proposal.status === 'accepted' ? 'status agreed' : 'status'}>
-          {statusLabels[proposal.status] || proposal.status}
+          {proposalStatusLabel}
         </span>
       </div>
 
@@ -142,10 +160,12 @@ function ProposalCard({ conversation, viewerRole, onRespondProposal }) {
           <dt>Địa điểm</dt>
           <dd>{proposal.roomName}</dd>
         </div>
-        <div className="fact">
-          <dt>Chính sách giữ lịch</dt>
-          <dd>Lịch chỉ được giữ chính thức sau khi thanh toán cọc 30% thành công.</dd>
-        </div>
+        {!hideDepositPolicy && (
+          <div className="fact">
+            <dt>Chính sách giữ lịch</dt>
+            <dd>Lịch chỉ được giữ chính thức sau khi thanh toán cọc 30% thành công.</dd>
+          </div>
+        )}
       </dl>
 
       {proposal.note && (
@@ -250,6 +270,7 @@ export default function ChatThread({
   onRespondProposal,
   adminActionsSlot = null,
   statusAnnouncement = '',
+  bookingStatus = null,
 }) {
   const inFlightMessageRef = useRef(false);
   const messageAlertRef = useRef(null);
@@ -322,6 +343,13 @@ export default function ChatThread({
     }
   };
 
+  const isCompletedConversation = conversation.status === 'Hoàn thành';
+  const effectiveBookingStatus = bookingStatus || conversation.bookingStatus || null;
+  const hideDepositPolicy =
+    isCompletedConversation ||
+    effectiveBookingStatus === 'Đã hủy' ||
+    effectiveBookingStatus === 'Hoàn thành';
+
   return (
     <section
       className="surface stack chat-thread-panel"
@@ -351,12 +379,14 @@ export default function ChatThread({
             <p>
               <strong>Đã tạo booking: {conversation.bookingId}</strong>
             </p>
-            <p className="muted">
-              Lịch chụp chỉ được giữ chính thức sau khi hoàn tất thanh toán cọc 30%.
-            </p>
+            {!hideDepositPolicy && (
+              <p className="muted">
+                Lịch chụp chỉ được giữ chính thức sau khi hoàn tất thanh toán cọc 30%.
+              </p>
+            )}
           </div>
           {viewerRole === 'customer' && (
-            <Link className="button button-secondary" to="/review">
+            <Link className="button button-secondary" to="/my-bookings">
               Xem lịch chụp của tôi
             </Link>
           )}
@@ -367,6 +397,7 @@ export default function ChatThread({
         conversation={conversation}
         viewerRole={viewerRole}
         onRespondProposal={onRespondProposal}
+        hideDepositPolicy={hideDepositPolicy}
       />
 
       {adminActionsSlot}
@@ -401,47 +432,66 @@ export default function ChatThread({
         )}
       </div>
 
-      <form className="stack chat-composer-form" onSubmit={handleSubmit(handleSendMessage)} noValidate>
-        {errors.root?.server?.message && (
-          <div ref={messageAlertRef} className="form-alert" role="alert" tabIndex={-1}>
-            <p>{errors.root.server.message}</p>
-          </div>
-        )}
-
-        <div className="form-field">
-          <label htmlFor={`chat-message-input-${conversation.id}`}>
-            <strong>
-              {viewerRole === 'admin' ? 'Phản hồi khách hàng' : 'Gửi tin nhắn cho Studio'}
-            </strong>
-          </label>
-          <textarea
-            id={`chat-message-input-${conversation.id}`}
-            className="form-input chat-textarea"
-            rows={3}
-            placeholder={
-              viewerRole === 'admin'
-                ? 'Nhập nội dung tư vấn cho khách hàng…'
-                : 'Nhập câu hỏi hoặc yêu cầu trao đổi với Studio…'
-            }
-            aria-invalid={Boolean(errors.content)}
-            aria-describedby={
-              errors.content ? `chat-message-error-${conversation.id}` : undefined
-            }
-            {...register('content', { validate: validateChatMessageContent })}
-          />
-          {errors.content?.message && (
-            <p id={`chat-message-error-${conversation.id}`} className="field-error" role="alert">
-              {errors.content.message}
+      {isCompletedConversation ? (
+        <div className="chat-info-box stack" role="status" data-conversation-completed-notice="true">
+          <p>
+            Hội thoại này đã hoàn thành. Vui lòng gửi yêu cầu đặt lịch mới để mở hội thoại mới.
+          </p>
+          {viewerRole === 'customer' ? (
+            <div>
+              <Link className="button button-secondary" to="/chat">
+                Mở hội thoại mới
+              </Link>
+            </div>
+          ) : (
+            <p className="muted">
+              Khách hàng cần gửi yêu cầu đặt lịch mới từ trang Tư vấn để mở hội thoại mới.
             </p>
           )}
         </div>
+      ) : (
+        <form className="stack chat-composer-form" onSubmit={handleSubmit(handleSendMessage)} noValidate>
+          {errors.root?.server?.message && (
+            <div ref={messageAlertRef} className="form-alert" role="alert" tabIndex={-1}>
+              <p>{errors.root.server.message}</p>
+            </div>
+          )}
 
-        <div className="chat-form-actions">
-          <button className="button" type="submit" disabled={isSubmitting}>
-            {isSubmitting ? 'Đang gửi tin nhắn…' : 'Gửi tin nhắn'}
-          </button>
-        </div>
-      </form>
+          <div className="form-field">
+            <label htmlFor={`chat-message-input-${conversation.id}`}>
+              <strong>
+                {viewerRole === 'admin' ? 'Phản hồi khách hàng' : 'Gửi tin nhắn cho Studio'}
+              </strong>
+            </label>
+            <textarea
+              id={`chat-message-input-${conversation.id}`}
+              className="form-input chat-textarea"
+              rows={3}
+              placeholder={
+                viewerRole === 'admin'
+                  ? 'Nhập nội dung tư vấn cho khách hàng…'
+                  : 'Nhập câu hỏi hoặc yêu cầu trao đổi với Studio…'
+              }
+              aria-invalid={Boolean(errors.content)}
+              aria-describedby={
+                errors.content ? `chat-message-error-${conversation.id}` : undefined
+              }
+              {...register('content', { validate: validateChatMessageContent })}
+            />
+            {errors.content?.message && (
+              <p id={`chat-message-error-${conversation.id}`} className="field-error" role="alert">
+                {errors.content.message}
+              </p>
+            )}
+          </div>
+
+          <div className="chat-form-actions">
+            <button className="button" type="submit" disabled={isSubmitting}>
+              {isSubmitting ? 'Đang gửi tin nhắn…' : 'Gửi tin nhắn'}
+            </button>
+          </div>
+        </form>
+      )}
     </section>
   );
 }

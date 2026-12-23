@@ -180,7 +180,7 @@ export default function ClashChecker({
         shootStartBadInput: shootStartRef.current?.validity?.badInput === true,
         shootEndBadInput: shootEndRef.current?.validity?.badInput === true,
       },
-      openingHours,
+      null,
     );
 
     const fieldEntries = Object.entries(validationErrors);

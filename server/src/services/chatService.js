@@ -27,7 +27,7 @@ function serializeProposal(row) {
   if (!row || !row.id) {
     return null;
   }
-  return {
+  const proposal = {
     id: row.id,
     date: row.proposal_date,
     makeupStart: row.makeup_start ? String(row.makeup_start).trim() : null,
@@ -46,6 +46,10 @@ function serializeProposal(row) {
     proposedAt: formatVietnamIso(row.proposed_at),
     respondedAt: formatVietnamIso(row.responded_at),
   };
+  if (row.invalidation_reason) {
+    proposal.invalidationReason = row.invalidation_reason;
+  }
+  return proposal;
 }
 
 function serializeMessage(row) {
@@ -60,8 +64,17 @@ function serializeMessage(row) {
   };
 }
 
+function packageIncludesMakeup(pkg) {
+  return Boolean(
+    pkg &&
+      (pkg.id === 'pkg-grad-premium' ||
+        (Array.isArray(pkg.includes) &&
+          pkg.includes.some((item) => /make-?up/i.test(String(item)))))
+  );
+}
+
 function serializeConversation(row, proposal = null) {
-  return {
+  const conversation = {
     id: row.id,
     customerId: row.customer_id,
     customerName: row.customer_name,
@@ -76,6 +89,10 @@ function serializeConversation(row, proposal = null) {
     lastMessage: row.last_message ?? '',
     updatedAt: formatVietnamIso(row.updated_at),
   };
+  if (row.booking_id && row.booking_status) {
+    conversation.bookingStatus = row.booking_status;
+  }
+  return conversation;
 }
 
 async function nextMessageId(client) {
@@ -106,6 +123,7 @@ async function loadLatestProposal(db, conversationId) {
        p.note,
        p.status,
        p.customer_note,
+       p.invalidation_reason,
        p.proposed_at,
        p.responded_at
      FROM proposals p
@@ -148,11 +166,13 @@ async function loadConversationRow(db, conversationId, { forUpdate = false } = {
        u.name AS customer_name,
        c.package_id,
        pkg.name AS package_name,
+       pkg.includes AS package_includes,
        c.extra_ids,
        c.preferred_date,
        c.preferred_time,
        c.status,
        b.id AS booking_id,
+       b.status AS booking_status,
        c.last_message,
        c.updated_at
      FROM conversations c
@@ -191,11 +211,13 @@ export async function listConversations({ user, status }) {
        u.name AS customer_name,
        c.package_id,
        pkg.name AS package_name,
+       pkg.includes AS package_includes,
        c.extra_ids,
        c.preferred_date,
        c.preferred_time,
        c.status,
        b.id AS booking_id,
+       b.status AS booking_status,
        c.last_message,
        c.updated_at
      FROM conversations c
@@ -326,12 +348,18 @@ export async function createOrAppendConversation({
       await client.query(
         `UPDATE proposals
          SET status = 'rejected',
+             invalidation_reason = 'customer_changed_schedule',
              responded_at = COALESCE(responded_at, $2)
          WHERE conversation_id = $1
            AND status IN ('pending', 'accepted')`,
         [existingId, now]
       );
     }
+
+    const finalExtraIds =
+      existing.status === 'Đã chốt lịch' && !changedScheduleOrPkg
+        ? Array.from(new Set([...oldExtras, ...uniqueExtraIds]))
+        : uniqueExtraIds;
 
     const messageId = await nextMessageId(client);
     await client.query(
@@ -347,7 +375,7 @@ export async function createOrAppendConversation({
       [
         existingId,
         packageId,
-        JSON.stringify(uniqueExtraIds),
+        JSON.stringify(finalExtraIds),
         preferredDate,
         preferredTime,
         nextStatus,
@@ -407,6 +435,11 @@ export async function sendConversationMessage({ user, conversationId, content })
     }
     if (user.role === 'customer' && row.customer_id !== user.id) {
       throw forbidden('Bạn không có quyền gửi tin nhắn trong hội thoại của khách hàng khác.');
+    }
+    if (row.status === 'Hoàn thành') {
+      throw conflict(
+        'Hội thoại này đã hoàn thành. Vui lòng gửi yêu cầu đặt lịch mới để mở hội thoại mới.'
+      );
     }
 
     const nextStatus =
@@ -492,12 +525,39 @@ export async function sendConversationProposal({
       throw conflict(`Khung giờ đề xuất bị trùng lịch: ${clash.summary}`, 'SCHEDULE_CLASH');
     }
 
+    const extraIds = Array.isArray(row.extra_ids) ? row.extra_ids : [];
+    const hasPkgMakeup = packageIncludesMakeup({
+      id: row.package_id,
+      includes: row.package_includes,
+    });
+    if (extraIds.includes('ext-makeup') || hasPkgMakeup) {
+      const makeupErrors = {};
+      if (!makeupStart) {
+        makeupErrors.makeupStart = 'Vui lòng chọn giờ bắt đầu make-up.';
+      }
+      if (!makeupEnd) {
+        makeupErrors.makeupEnd = 'Vui lòng chọn giờ kết thúc make-up.';
+      }
+      if (!makeupStaffId) {
+        makeupErrors.makeupStaffId = 'Vui lòng chọn thợ make-up.';
+      }
+      if (Object.keys(makeupErrors).length > 0) {
+        throw badRequest(
+          hasPkgMakeup && !extraIds.includes('ext-makeup')
+            ? 'Gói chụp đã bao gồm make-up, vui lòng chọn khung giờ và thợ make-up.'
+            : 'Hội thoại có dịch vụ make-up bổ sung, vui lòng chọn khung giờ và thợ make-up.',
+          makeupErrors
+        );
+      }
+    }
+
     const now = new Date().toISOString();
 
     // Supersede any existing pending/accepted proposals (PO #7 Q5 & #7 cont. Q3).
     await client.query(
       `UPDATE proposals
        SET status = 'rejected',
+           invalidation_reason = 'admin_replaced_proposal',
            responded_at = COALESCE(responded_at, $2)
        WHERE conversation_id = $1
          AND status IN ('pending', 'accepted')`,

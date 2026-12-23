@@ -9,6 +9,7 @@ import {
   updateBookingApi,
   updateBookingFinalLinkApi,
 } from '../api/bookings.js';
+import { getScheduleResourcesApi } from '../api/schedule.js';
 import ClashChecker from '../components/ClashChecker.jsx';
 import { EmptyState, ErrorState, Loading } from '../components/StateViews.jsx';
 import { formatCurrencyVnd, formatDateTimeVi, formatDateVi, formatTimeVi } from '../utils/formatters.js';
@@ -37,6 +38,17 @@ const PAYMENT_TX_STATUS_LABELS = {
   succeeded: 'Thành công',
   failed: 'Thất bại',
 };
+
+const EXTRA_LABELS = {
+  'ext-makeup': 'Make-up chuyên nghiệp',
+  'ext-outfit': 'Thuê trang phục',
+};
+
+function formatExtraLabel(extraId) {
+  return Object.prototype.hasOwnProperty.call(EXTRA_LABELS, extraId)
+    ? EXTRA_LABELS[extraId]
+    : extraId;
+}
 
 function getBookingBadgeClass(status) {
   if (status === 'Đã đặt lịch' || status === 'Hoàn thành') return 'status agreed';
@@ -157,7 +169,7 @@ function FinalLinkFormCard({ booking, onUpdated }) {
             type="url"
             className="form-input"
             placeholder="https://drive.gradstudio.test/final/GS-1024"
-            disabled={isCancelled}
+            disabled={isCancelled || isSubmitting}
             aria-invalid={Boolean(errors.finalLink)}
             aria-describedby={errors.finalLink ? `final-link-error-${booking.id}` : undefined}
             {...register('finalLink', { validate: validateFinalLinkUrl })}
@@ -322,6 +334,7 @@ export default function AdminBookings() {
   const [isPaymentsLoading, setIsPaymentsLoading] = useState(false);
   const [isPaymentsRetrying, setIsPaymentsRetrying] = useState(false);
   const [paymentsError, setPaymentsError] = useState(null);
+  const [staffList, setStaffList] = useState([]);
 
   const [statusAnnouncement, setStatusAnnouncement] = useState('');
   const currentViewRef = useRef(null);
@@ -440,21 +453,34 @@ export default function AdminBookings() {
     return () => controller.abort();
   }, [targetBookingId, routeBookingId, isListLoading, loadBookingDetail, loadBookingPayments]);
 
+  useEffect(() => {
+    if (!activeBooking?.editStaffId || activeBooking?.editStaffName || !activeBooking?.date) {
+      return undefined;
+    }
+    const controller = new AbortController();
+    getScheduleResourcesApi(activeBooking.date, { signal: controller.signal })
+      .then((data) => {
+        if (Array.isArray(data?.staff)) {
+          setStaffList(data.staff);
+        }
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [activeBooking?.editStaffId, activeBooking?.editStaffName, activeBooking?.date]);
+
   const applyInPlaceBookingUpdate = (updatedBooking, announcement) => {
     const view = currentViewRef.current;
     if (view.bookingId === updatedBooking.id) {
       setActiveBooking((previous) =>
-        previous?.id === updatedBooking.id ? { ...previous, ...updatedBooking } : previous,
+        previous?.id === updatedBooking.id ? updatedBooking : previous,
       );
       if (announcement) setStatusAnnouncement(announcement);
     }
-    setBookings((previous) => {
-      const existing = previous.find((item) => item.id === updatedBooking.id);
-      const updated = { ...existing, ...updatedBooking };
-      return [...previous.filter((item) => item.id !== updated.id), updated]
+    setBookings((previous) =>
+      [...previous.filter((item) => item.id !== updatedBooking.id), updatedBooking]
         .filter((item) => !view.statusFilter || item.status === view.statusFilter)
-        .sort((left, right) => right.id.localeCompare(left.id));
-    });
+        .sort((left, right) => right.id.localeCompare(left.id)),
+    );
   };
 
   const handleRescheduleSubmit = async (schedulePayload) => {
@@ -720,6 +746,11 @@ export default function AdminBookings() {
                           Đã nhận cọc 30% bảo lưu ({formatCurrencyVnd(activeBooking.depositAmount)})
                           — Cần đổi giờ trống
                         </strong>
+                        {activeBooking.depositClashReason && (
+                          <p>
+                            <strong>Lý do trùng lịch:</strong> {activeBooking.depositClashReason}
+                          </p>
+                        )}
                         <p>
                           Khung giờ ban đầu đã bị lịch khác đặt trước lúc xác nhận cọc nên booking
                           tạm giữ trạng thái <strong>Chờ cọc 30%</strong>. Khi Admin đổi sang khung
@@ -782,6 +813,22 @@ export default function AdminBookings() {
                         <dt>Giới hạn ảnh chỉnh sửa</dt>
                         <dd>Tối đa {activeBooking.editedPhotosLimit} ảnh</dd>
                       </div>
+                      {activeBooking.editStaffId && (
+                        <div className="fact">
+                          <dt>Nhân sự chỉnh ảnh</dt>
+                          <dd>
+                            {activeBooking.editStaffName ||
+                              staffList.find((s) => s.id === activeBooking.editStaffId)?.name ||
+                              activeBooking.editStaffId}
+                          </dd>
+                        </div>
+                      )}
+                      {Array.isArray(activeBooking.extraIds) && activeBooking.extraIds.length > 0 && (
+                        <div className="fact">
+                          <dt>Dịch vụ bổ sung</dt>
+                          <dd>{activeBooking.extraIds.map(formatExtraLabel).join(', ')}</dd>
+                        </div>
+                      )}
                       {hasLateReceived && (
                         <div className="fact" data-admin-late-received-fact="true">
                           <dt>Khoản nhận sau hạn</dt>

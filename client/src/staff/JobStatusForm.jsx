@@ -6,12 +6,13 @@ import { JOB_STATUSES } from './validation.js';
 
 const SUPPORTED_JOB_STATUS_FIELDS = new Set(['status']);
 
-export default function JobStatusForm({ job, onUpdated }) {
+export default function JobStatusForm({ job, onUpdated, disabled = false }) {
   const { register, handleSubmit, reset, setError, formState: { errors, isSubmitting } } = useForm({
     defaultValues: { status: job.status },
   });
   useEffect(() => reset({ status: job.status }), [job.id, job.status, reset]);
   const submit = async ({ status }) => {
+    if (disabled) return;
     try {
       const response = await updateStaffJob(job.id, status);
       onUpdated(response.job);
@@ -32,8 +33,13 @@ export default function JobStatusForm({ job, onUpdated }) {
   const describedBy = [hintId, errors.status ? `${fieldId}-error` : null].filter(Boolean).join(' ');
   return (
     <form onSubmit={handleSubmit(submit)} noValidate aria-busy={isSubmitting}>
-      <fieldset disabled={isSubmitting} className="m-0 min-w-0 border-0 p-0">
+      <fieldset disabled={disabled || isSubmitting} className="m-0 min-w-0 border-0 p-0">
         <legend className="mb-3 font-bold">Cập nhật tiến độ</legend>
+        {disabled && (
+          <p className="mb-3 rounded-lg bg-[var(--red-bg)] p-3 text-sm text-[var(--red-ink)]" role="status">
+            Booking gốc đã hủy nên không thể cập nhật trạng thái công việc này.
+          </p>
+        )}
         {job.status === 'Hoàn thành' && (
           <p className="mb-3 rounded-lg bg-[var(--green-bg)] p-3 text-[var(--green-ink)]">
             Công việc đang ở trạng thái Hoàn thành.

@@ -40,7 +40,7 @@ function confirmWithDeduplication(requestKey, paymentId, gatewayParams) {
           message:
             payment.type === 'deposit'
               ? `Đã thanh toán cọc 30% (${formatCurrencyVnd(payment.amount)}) cho booking ${payment.bookingId}. Lịch chụp đã được giữ chỗ ở trạng thái Đã đặt lịch.`
-              : `Đã thanh toán 70% còn lại (${formatCurrencyVnd(payment.amount)}) cho booking ${payment.bookingId}. Booking đã chuyển sang trạng thái Đã thanh toán đủ.`,
+              : `Đã thanh toán 70% còn lại (${formatCurrencyVnd(payment.amount)}) cho booking ${payment.bookingId}. Thanh toán 70% hoàn tất — trạng thái thanh toán của booking đã chuyển sang Đã thanh toán đủ.`,
           canRetry: false,
         };
       }

@@ -351,6 +351,7 @@ export default function BookingGallery() {
                     gallery={gallery}
                     galleryPhase={galleryState.phase}
                     hasUnsavedSelection={isDirty}
+                    depositClashReason={effectiveBooking?.depositClashReason}
                     onRevalidate={revalidateAll}
                   />
                 )}

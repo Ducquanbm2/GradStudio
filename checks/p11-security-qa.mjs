@@ -327,14 +327,14 @@ async function runS1InjectionAudit(httpRequest, tokens) {
         ? Array.isArray(res2.json?.services) &&
           res2.json.services.length === 3 &&
           Array.isArray(res2.json?.packages) &&
-          res2.json.packages.length === 1
+          res2.json.packages.length === 3
         : isValidErrorShape(res2.json));
     recordCheck({
       section: 'S1',
       id: `S1-catalogue-sfs-${p.label}`,
       name: `GET /api/catalogue?search&filter&sort resists ${p.label}`,
       passed: passed2,
-      expected: 'HTTP 200 (exact 3 services / 1 package) or 400 One Error Shape, never 500',
+      expected: 'HTTP 200 (exact 3 services / 3 packages) or 400 One Error Shape, never 500',
       actual: `HTTP ${res2.status}, services=${res2.json?.services?.length ?? 'N/A'}, packages=${res2.json?.packages?.length ?? 'N/A'}`,
     });
   }

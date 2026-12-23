@@ -182,6 +182,14 @@ export function createSmtpTransport() {
   return nodemailer.createTransport(options);
 }
 
+function formatDateDdMmYyyy(dateStr) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr || '').trim());
+  if (!match) {
+    return String(dateStr || '').trim();
+  }
+  return `${match[3]}/${match[2]}/${match[1]}`;
+}
+
 function buildReminderEmailText(row) {
   const earliestTime =
     row.makeup_start && row.makeup_start < row.shoot_start ? row.makeup_start : row.shoot_start;
@@ -191,7 +199,7 @@ function buildReminderEmailText(row) {
     `Xin chào ${row.customer_name},`,
     '',
     `GradStudio nhắc bạn lịch chụp cho booking ${row.booking_id}:`,
-    `- Ngày chụp: ${row.booking_date}`,
+    `- Ngày chụp: ${formatDateDdMmYyyy(row.booking_date)}`,
     `- Mốc có mặt sớm nhất: ${earliestTime} (${milestoneIso})`,
     `- Địa điểm: ${row.room_name}`,
     `- Chi tiết lịch: ${row.message}`,

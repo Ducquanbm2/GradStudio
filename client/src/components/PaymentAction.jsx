@@ -44,8 +44,12 @@ export default function PaymentAction({
       ? payments.find((item) => item?.type === 'deposit' && item?.status === 'succeeded')
       : null;
     const paidAmount = paidDepositPayment?.amount ?? booking.depositAmount;
-    const cachedClashReason = depositClashReason || readDepositClashReason(booking.id);
     const fallbackClashReason = `Khung giờ dự kiến (${formatDateVi(booking.date)} · ${booking.shootStart}–${booking.shootEnd}${booking.roomName ? `, ${booking.roomName}` : ''}) vừa bị lịch khác đặt trước ngay thời điểm xác nhận cọc.`;
+    const resolvedClashReason =
+      booking?.depositClashReason ||
+      depositClashReason ||
+      readDepositClashReason(booking?.id) ||
+      fallbackClashReason;
 
     return (
       <div
@@ -57,7 +61,7 @@ export default function PaymentAction({
           Đã nhận cọc 30% ({formatCurrencyVnd(paidAmount)}) — Booking giữ trạng thái Chờ cọc 30%
         </strong>
         <p>
-          <strong>Lý do trùng lịch:</strong> {cachedClashReason || fallbackClashReason}
+          <strong>Lý do trùng lịch:</strong> {resolvedClashReason}
         </p>
         <p>
           Khoản cọc 30% đã được ghi nhận bảo lưu (bạn không cần thanh toán lại).{' '}
@@ -105,6 +109,13 @@ export default function PaymentAction({
       ? 'Đang chuyển tới cổng cọc 30%…'
       : 'Đang chuyển tới cổng thanh toán 70%…';
 
+  const savedPhotoCount = gallery?.selectedPhotoIds?.length ?? 0;
+  const showUnsavedSelectionWarning =
+    paymentType === 'remaining' &&
+    booking.paymentStatus !== 'Đã thanh toán đủ' &&
+    hasUnsavedSelection === true &&
+    savedPhotoCount > 0;
+
   const isDisabled = isBusy || !hasValidBookingId || Boolean(remainingBlockReason);
   const describedByIds = [
     !hasValidBookingId ? hintId : null,
@@ -129,6 +140,17 @@ export default function PaymentAction({
             tất giao dịch này mà không cần tạo phiên mới.
           </p>
         </div>
+      )}
+
+      {showUnsavedSelectionWarning && (
+        <p
+          className="rounded-lg border border-solid border-[var(--line)] bg-[var(--red-bg)] p-3 text-[var(--red-ink)]"
+          role="alert"
+          data-unsaved-selection-warning="true"
+        >
+          Bạn có thay đổi chọn ảnh chưa lưu. Nếu thanh toán 70% ngay bây giờ, hệ thống sẽ khóa danh
+          sách ảnh đã lưu gần nhất ({savedPhotoCount} ảnh).
+        </p>
       )}
 
       <div className="flex flex-wrap items-center gap-3">

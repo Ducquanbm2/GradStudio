@@ -404,3 +404,11 @@ Ràng buộc bắt buộc:
 ## Prompt 33 — Khắc phục các mục Required/High (R1–R3) và Medium (M4–M8) từ review PR #34 (P10)
 
 tiến hành lên kế hoạch chi tiết khắc phục như phương án này đi Sửa trực tiếp các mục Required/High (và Medium quan trọng) theo kế hoạch rõ ràng? tiến hành lên kế hoạch siêu chi tiết để sửa sau đó sửa đi nhé
+
+## Prompt 34 — Lên kế hoạch chi tiết và triển khai sửa toàn bộ sai lệch nghiệp vụ PO (Wave 1–4 + Opt-A)
+
+tiến hành lên kế hoạch chi tiết để sửa toàn bộ đi
+
+## Prompt 35 — Lên kế hoạch và sửa hết các lỗi nghiệp vụ PO còn tồn đọng (Wave A–E)
+
+tiến hành lên kế hoạch sửa hết các lỗi còn tồn động cho chuẩn nghiệp vụ đi
