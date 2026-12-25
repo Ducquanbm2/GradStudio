@@ -420,3 +420,11 @@ tiến hành tạo pr rồi chuyển sang p12 đi
 ## Prompt 37 — P13: Soạn tài liệu BACKEND.md
 
 Hình như mọi người đã làm và xong hết rồi, còn mỗi P13 của tôi, đọc lại kiểm tra và làm giúp tôi
+
+## Prompt 38 — Nghiên cứu rubric PA#5, lập kế hoạch chi tiết và chia việc song song ít phụ thuộc
+
+tiến hành nghiên cứu bài này, sau đó tiến hành lên kế hoạch chi tiết sau đó tiến hành chia việc tương tự PA4 cho tôi sao cho its phần phụ thuộc vào nhau nhất, đảm bảo ít việc chờ đợi lẫn nhau nhất có thể
+
+## Prompt 39 — Tạo nhánh PA05 và đẩy bảng phân công chi tiết lên remote
+
+tiến hành tạo nhánh PA05 đẩy cái phân công chi tiết naỳ lên
