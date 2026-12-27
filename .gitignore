@@ -15,7 +15,8 @@ uploads/
 *.zip
 24120218-24120245-24120486_*/
 
-# Local planning & review notes (PA#3 / scratch)
+# Local planning, reference & review notes (PA#3 / PA#4 / scratch)
 implement_plan_*.md
 review-*.md
 tasks/
+docs/PA#4/
