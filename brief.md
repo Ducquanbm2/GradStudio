@@ -421,10 +421,16 @@ tiến hành tạo pr rồi chuyển sang p12 đi
 
 Hình như mọi người đã làm và xong hết rồi, còn mỗi P13 của tôi, đọc lại kiểm tra và làm giúp tôi
 
-## Prompt 38 — Nghiên cứu rubric PA#5, lập kế hoạch chi tiết và chia việc song song ít phụ thuộc
+## Prompt 38 — Review PR, chấm lại kỹ theo nhận xét PA#3, viết SELF_ASSESSMENT_REPORT.md và đóng gói zip nộp bài (P14)
+
+Review pr hiện có trên github rồi đưa ra tiến độ hiện tại
+
+okee merge pr đó vào đi. Sau đó kiểm tra rồi chấm lại thật kỹ lại đi. Trên hình là nhận xét của PA3, bạn hãy chấm kĩ như ấy. Sau đó viết self_assessment_report rồi đóng zip lại cho tôi (đóng những file cần thiết nhé, đừng gói các file thừa)
+
+## Prompt 39 — Nghiên cứu rubric PA#5, lập kế hoạch chi tiết và chia việc song song ít phụ thuộc
 
 tiến hành nghiên cứu bài này, sau đó tiến hành lên kế hoạch chi tiết sau đó tiến hành chia việc tương tự PA4 cho tôi sao cho its phần phụ thuộc vào nhau nhất, đảm bảo ít việc chờ đợi lẫn nhau nhất có thể
 
-## Prompt 39 — Tạo nhánh PA05 và đẩy bảng phân công chi tiết lên remote
+## Prompt 40 — Tạo nhánh PA05 và đẩy bảng phân công chi tiết lên remote
 
 tiến hành tạo nhánh PA05 đẩy cái phân công chi tiết naỳ lên
