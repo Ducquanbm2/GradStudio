@@ -434,3 +434,11 @@ tiến hành nghiên cứu bài này, sau đó tiến hành lên kế hoạch ch
 ## Prompt 40 — Tạo nhánh PA05 và đẩy bảng phân công chi tiết lên remote
 
 tiến hành tạo nhánh PA05 đẩy cái phân công chi tiết naỳ lên
+
+## Prompt 41 — Review toàn diện trạng thái hiện tại của đồ án
+
+Hãy review kĩ trạng thái hiện tại của đồ án đi
+
+## Prompt 42 — Đồng bộ 2 commit nộp bài cuối PA#4 vào PA05 và làm sạch .gitignore (Bước 0)
+
+Bạn hãy làm bước 0 đi
