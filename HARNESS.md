@@ -16,7 +16,7 @@ Commands run at the repository root. [PR #39](https://github.com/Ducquanbm2/Grad
 
 | Checks | Tool | Command | Where it runs | Commit added | First available failure evidence |
 | --- | --- | --- | --- | --- | --- |
-| Client formatting | Prettier | `npm --prefix client run format:check` | H02 locally, client CI | `cc8c28a` | `cc8c28a` before `df389fc` |
+| Client formatting | Prettier | `npm --prefix client run format:check` | H02 locally, client CI | `cc8c28a` | 60 files at `cc8c28a`, clean at `df389fc` |
 | Client lint | ESLint | `npm --prefix client run lint` | H02 locally, client CI | `084dcbf` | 16 errors at `084dcbf` |
 | Server formatting | Prettier | `npm --prefix server run format:check` | Server CI requires H03 | Pending H03 | Pending H03 |
 | Server lint | ESLint | `npm --prefix server run lint` | Server CI requires H03 | Pending H03 | Pending H03 |
@@ -128,6 +128,8 @@ Two confirmations could each observe availability before either transaction comm
 
 ### PA#5 · The room list changed identity on re-render
 
+The H02 checks caught two separate issues locally. Replaying `npm run format:check` on Node 22 after installing from the lockfile flagged 60 files at `cc8c28a`. The same command passed after the formatting commit `df389fc`. To reproduce each result, use a separate checkout of the corresponding commit and run `npm --prefix client ci --ignore-scripts` followed by `npm --prefix client run format:check` from the root.
+
 At `084dcbf`, ESLint reported 16 client errors locally. In ClashChecker, a newly allocated fallback array could retrigger the room-selection effect. The react-hooks/exhaustive-deps diagnostic identified the dependency. Commit `cffc6a9` memoized room options and corrected the other violations. Replaying lint at the failing revision and at `ee7d71a` reproduced the failure and clean result. The client CI job enforces the same lint command on pushes and pull requests.
 
 ## 6. Human gates
@@ -139,6 +141,10 @@ At `084dcbf`, ESLint reported 16 client errors locally. In ClashChecker, a newly
 | Send email outside Mailpit or charge outside the sandbox | Studio operator with explicit authority | Course verification uses local SMTP fixtures and sandbox settings. No live delivery or charge is required. |
 | Review submission contents and sensitive files | Trường | H09 manual review and its human-authored log entry are pending. |
 | Tag and submit the archive | Quân | H12 requires the final tag, archive inspection and submission record. |
+
+### Review evidence from PR #39
+
+The H02 client checks passed locally, but review of `git diff --numstat 38d11c5 ee7d71a -- brief.md` revealed 429 deletions. The proposed file replaced earlier prompts with four H02 requests. The reviewer preserved the 444 original lines and appended the new material in merge `14976be`. Verify with `git diff --numstat 38d11c5 14976be -- brief.md` (61 additions, zero deletions). The review used AI assistance, recorded in [AI-LOG.md](AI-LOG.md). The separate manual audit belongs to H09.
 
 ## 7. What we would change
 
