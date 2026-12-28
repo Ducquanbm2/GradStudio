@@ -58,13 +58,21 @@ function detectImageFromMagicBytes(buf) {
   return null;
 }
 
+function stripControlChars(value) {
+  let out = '';
+  for (let i = 0; i < value.length; i += 1) {
+    const code = value.charCodeAt(i);
+    if (code > 0x1f && code !== 0x7f) {
+      out += value[i];
+    }
+  }
+  return out;
+}
+
 function sanitizeDisplayFileName(originalName, fallbackExt) {
   const normalizedSlashes = String(originalName || '').replace(/\\/g, '/');
   const base = path.posix.basename(normalizedSlashes);
-  const cleaned = base
-    .replace(/[\x00-\x1f\x7f]/g, '')
-    .replace(/[\\/]/g, '')
-    .trim();
+  const cleaned = stripControlChars(base).replace(/[\\/]/g, '').trim();
 
   if (!cleaned || cleaned === '.' || cleaned === '..') {
     return `preview.${fallbackExt}`;
