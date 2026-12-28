@@ -12,7 +12,7 @@ PA#2 delivered three prototype screens for the catalogue, scheduling advice and 
 
 ## 2. The gates
 
-Commands run at the repository root. The client format and lint checks require Quân's H02 branch at `ee7d71a`. The CI column describes the workflow definition. Hosted run evidence is pending.
+Commands run at the repository root. [PR #39](https://github.com/Ducquanbm2/GradStudio/pull/39) added the H02 client scripts to PA05 at `14976be`. The table lists the intended execution environment for each check. The job results below show which steps actually ran.
 
 | Checks | Tool | Command | Where it runs | Commit added | First available failure evidence |
 | --- | --- | --- | --- | --- | --- |
@@ -24,8 +24,21 @@ Commands run at the repository root. The client format and lint checks require Q
 | Client unit and routing tests | Node test runner | `npm --prefix client test` | Local and client CI | `34ae0fd`, routing included in `cffc6a9` | Staff date validation at `d345d4c` |
 | Production build | Vite | `npm --prefix client run build` | Local and client CI | `2d26c17`, moved in `d267479` | No recorded failed build verified |
 | Staged changes | Git | `git commit` | Local after H05 activation | Pending H05 | Pending H05 |
-| Push and pull request checks | GitHub Actions | Push a branch or open a PR | GitHub | `c5c462f`, `0fa9e98`, `887393f` | Awaiting first hosted run |
+| Push and pull request checks | GitHub Actions | Push a branch or open a PR | GitHub | `c5c462f`, `0fa9e98`, `887393f` | [Push at `31eb78b`](https://github.com/Ducquanbm2/GradStudio/actions/runs/52224366183) |
 | API examples | contract-check | `node tool/contract-check.mjs --only 05-bookings.md` | Local, fresh seed per file | `b621fcb` | `1f8467f` introduced the prerequisite missing from the fixture |
+
+### GitHub Actions evidence · 28 December 2026
+
+[PR #40](https://github.com/Ducquanbm2/GradStudio/pull/40) ran both jobs on each event. Each result links to the individual job.
+
+| Head | Event | Client | Server |
+| --- | --- | --- | --- |
+| `31eb78b` | Push | [Failed](https://github.com/Ducquanbm2/GradStudio/actions/runs/52224366183/job/161497456797) | [Failed](https://github.com/Ducquanbm2/GradStudio/actions/runs/52224366183/job/161497456492) |
+| `31eb78b` | Pull request | [Failed](https://github.com/Ducquanbm2/GradStudio/actions/runs/52224639123/job/161498312151) | [Failed](https://github.com/Ducquanbm2/GradStudio/actions/runs/52224639123/job/161498312010) |
+| `3d91dee` | Push | [Passed](https://github.com/Ducquanbm2/GradStudio/actions/runs/52225539307/job/161501173895) | [Failed](https://github.com/Ducquanbm2/GradStudio/actions/runs/52225539307/job/161501173562) |
+| `3d91dee` | Pull request | [Passed](https://github.com/Ducquanbm2/GradStudio/actions/runs/52225545002/job/161501191532) | [Failed](https://github.com/Ducquanbm2/GradStudio/actions/runs/52225545002/job/161501191704) |
+
+At `31eb78b`, both installs succeeded. Both packages lacked the format:check script, so the jobs stopped before Prettier could inspect any files. Merging PA05 into H04 at `3d91dee` supplied H02. Both client jobs then passed installation, formatting, lint, tests and build with the same workflow. The server still lacked format:check, so GitHub skipped lint, HTTP tests and the S2 startup check. All four workflow runs therefore ended in failure.
 
 ## 3. How to run them
 
@@ -50,7 +63,7 @@ npm --prefix client test
 npm --prefix client run build
 ```
 
-H02 includes the six routing cases in the client test command. Before H02, run `(cd client && node --test src/utils/authRouting.test.js)` separately. The S2 step starts the server with an empty secret and checks both exit status and diagnostic.
+The client test command includes six routing cases. The two server format and lint commands require H03. The S2 step starts the server with an empty secret and checks both exit status and diagnostic.
 
 ```bash
 (
