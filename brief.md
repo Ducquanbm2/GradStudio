@@ -442,3 +442,7 @@ Hãy review kĩ trạng thái hiện tại của đồ án đi
 ## Prompt 42 — Đồng bộ 2 commit nộp bài cuối PA#4 vào PA05 và làm sạch .gitignore (Bước 0)
 
 Bạn hãy làm bước 0 đi
+
+## Prompt 43 — Đồng bộ và đọc phân công PA#5 của Việt
+
+Oke nhiệm vụ của bạn đây, pull code mới nhất từ git về máy, sau đó đọc lại toàn bộ code của GradStudio, nhớ đọc kĩ code của các nhánh PA#1,2,3,4 đã có, đọc kĩ file [CÂU HỎI NGHIỆP VỤ.txt](<CÂU HỎI NGHIỆP VỤ.txt>) để làm theo nghiệp vụ của PO, bây giờ là đến làm PA#5, nhóm tôi đã push task của pa5 lên nhánh pa5 github, pull về và đọc và phân tích task của tôi (Việt), nhớ dùng các skill ponytail, superpowers, agent skills, để phân tích code cũ và nhiệm vụ task mới tốt nhất, chưa cần làm ngay cứ pull code, task mới và đọc task cũ trước khi tôi xác nhận thì bắt đầu làm PA#5
