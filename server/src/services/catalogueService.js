@@ -84,13 +84,13 @@ export async function getCatalogue({ serviceId } = {}) {
          FROM packages
          WHERE service_id = $1
          ORDER BY sort_order ASC, id ASC`,
-        [serviceId]
+        [serviceId],
       )
     : query(
         `SELECT id, service_id, name, shoot_type, duration_hours, edited_photos_limit,
                 price, deposit_rate, deposit_amount, remaining_amount, description, includes
          FROM packages
-         ORDER BY sort_order ASC, id ASC`
+         ORDER BY sort_order ASC, id ASC`,
       );
 
   const samplePhotosQuery = serviceId
@@ -99,12 +99,12 @@ export async function getCatalogue({ serviceId } = {}) {
          FROM sample_photos
          WHERE service_id = $1
          ORDER BY sort_order ASC, id ASC`,
-        [serviceId]
+        [serviceId],
       )
     : query(
         `SELECT id, service_id, title, image_url, alt
          FROM sample_photos
-         ORDER BY sort_order ASC, id ASC`
+         ORDER BY sort_order ASC, id ASC`,
       );
 
   const [
@@ -121,31 +121,31 @@ export async function getCatalogue({ serviceId } = {}) {
        FROM studio_info
        WHERE id = $1
        LIMIT 1`,
-      [1]
+      [1],
     ),
     query(
       `SELECT opening_start, opening_end
        FROM system_settings
        WHERE id = $1
        LIMIT 1`,
-      [1]
+      [1],
     ),
     query(
       `SELECT id, name, starting_price, unit, description
        FROM services
-       ORDER BY sort_order ASC, id ASC`
+       ORDER BY sort_order ASC, id ASC`,
     ),
     packagesQuery,
     query(
       `SELECT id, name, price, unit, description
        FROM extras
-       ORDER BY sort_order ASC, id ASC`
+       ORDER BY sort_order ASC, id ASC`,
     ),
     samplePhotosQuery,
     query(
       `SELECT id, author, package_name, rating, comment, review_date
        FROM reviews
-       ORDER BY review_date DESC, id ASC`
+       ORDER BY review_date DESC, id ASC`,
     ),
   ]);
 
@@ -166,7 +166,7 @@ export async function getPackageById(packageId) {
      FROM packages
      WHERE id = $1
      LIMIT 1`,
-    [packageId]
+    [packageId],
   );
 
   if (!rows[0]) {

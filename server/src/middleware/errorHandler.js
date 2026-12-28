@@ -46,7 +46,9 @@ export function errorHandler(err, _req, res, next) {
 
   // Malformed JSON payload from express.json()
   if (
-    (err instanceof SyntaxError && (err.status === 400 || err.statusCode === 400) && 'body' in err) ||
+    (err instanceof SyntaxError &&
+      (err.status === 400 || err.statusCode === 400) &&
+      'body' in err) ||
     err?.type === 'entity.parse.failed'
   ) {
     return res.status(400).json({

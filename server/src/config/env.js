@@ -35,7 +35,12 @@ if (!JWT_SECRET) {
 
 const rawPort = readTrimmed('PORT');
 const PORT = rawPort === '' ? 3001 : Number.parseInt(rawPort, 10);
-if (!Number.isInteger(PORT) || PORT < 1 || PORT > 65535 || (rawPort !== '' && String(PORT) !== rawPort)) {
+if (
+  !Number.isInteger(PORT) ||
+  PORT < 1 ||
+  PORT > 65535 ||
+  (rawPort !== '' && String(PORT) !== rawPort)
+) {
   errors.push(`PORT must be a valid integer between 1 and 65535 (received "${rawPort}").`);
 }
 
@@ -54,7 +59,7 @@ const CORS_ORIGINS = Object.freeze(
     ? CORS_ORIGIN.split(',')
         .map((origin) => origin.trim())
         .filter((origin) => origin !== '' && origin !== '*')
-    : []
+    : [],
 );
 
 const rawSmtpPort = readTrimmed('SMTP_PORT');

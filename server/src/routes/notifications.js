@@ -42,7 +42,7 @@ notificationsRouter.get(
     } catch (err) {
       return next(err);
     }
-  }
+  },
 );
 
 export default notificationsRouter;

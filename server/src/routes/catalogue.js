@@ -56,7 +56,7 @@ catalogueRouter.get(
     } catch (err) {
       return next(err);
     }
-  }
+  },
 );
 
 catalogueRouter.get(
@@ -72,7 +72,7 @@ catalogueRouter.get(
     } catch (err) {
       return next(err);
     }
-  }
+  },
 );
 
 export default catalogueRouter;

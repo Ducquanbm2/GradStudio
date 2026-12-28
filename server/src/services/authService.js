@@ -26,7 +26,7 @@ export async function findUserForAuthByEmail(email) {
      FROM users
      WHERE LOWER(email) = LOWER($1)
      LIMIT 1`,
-    [email]
+    [email],
   );
   return rows[0] || null;
 }
@@ -37,7 +37,7 @@ export async function findPublicUserById(userId) {
      FROM users
      WHERE id = $1
      LIMIT 1`,
-    [userId]
+    [userId],
   );
   return rows[0] ? toPublicUser(rows[0]) : null;
 }
@@ -68,7 +68,7 @@ export async function loginWithEmailAndPassword(email, password) {
     {
       algorithm: 'HS256',
       expiresIn: JWT_EXPIRES_IN,
-    }
+    },
   );
 
   return { token, user };

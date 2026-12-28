@@ -500,6 +500,7 @@ Yêu cầu bắt buộc:
   3. `npm --prefix client run lint`
   4. `npm --prefix client test`
   5. `npm --prefix client run build`
+
 ## Prompt 43 — Đồng bộ và đọc phân công PA#5 của Việt
 
 Oke nhiệm vụ của bạn đây, pull code mới nhất từ git về máy, sau đó đọc lại toàn bộ code của GradStudio, nhớ đọc kĩ code của các nhánh PA#1,2,3,4 đã có, đọc kĩ file [CÂU HỎI NGHIỆP VỤ.txt](<CÂU HỎI NGHIỆP VỤ.txt>) để làm theo nghiệp vụ của PO, bây giờ là đến làm PA#5, nhóm tôi đã push task của pa5 lên nhánh pa5 github, pull về và đọc và phân tích task của tôi (Việt), nhớ dùng các skill ponytail, superpowers, agent skills, để phân tích code cũ và nhiệm vụ task mới tốt nhất, chưa cần làm ngay cứ pull code, task mới và đọc task cũ trước khi tôi xác nhận thì bắt đầu làm PA#5
@@ -515,3 +516,12 @@ Oke, bạn review và merger code của Quân giúp mình đi
 ## Prompt — Xác nhận đã đẩy bản merge PR #39
 
 push rồi
+
+## Prompt 42 — Kiểm tra tiến độ git/CI PA#5 và triển khai H03 (server Prettier/ESLint) + H05 (pre-commit hook)
+
+tiến hành check task git này kia xem tiến độ thế nào rồi
+tiến hành triển khai theo cái đó đi
+
+## Prompt — Review và merge PR #41 (H03) & PR #42 (H05) của Trường
+
+Hãy review thật kỹ pr 41 và pr 42 rồi merge cho tôi
