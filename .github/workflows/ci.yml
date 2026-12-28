@@ -26,3 +26,40 @@ jobs:
       # H02 includes src/utils/authRouting.test.js in the test script.
       - run: npm test
       - run: npm run build
+
+  server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: server
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: gradstudio_test
+          POSTGRES_PASSWORD: ${{ github.run_id }}
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d gradstudio_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:${{ github.run_id }}@127.0.0.1:5432/gradstudio_test
+      APP_NOW: '2026-10-23T14:00'
+      VNP_TMN_CODE: DEMO_TMN_CODE
+      VNP_URL: https://sandbox.vnpayment.vn/paymentv2/vpcpay.html
+      VNP_RETURN_URL: http://localhost:4173/thanh-toan/ket-qua
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - name: Generate disposable test keys
+        run: |
+          echo "JWT_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+          echo "VNP_HASH_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm test
