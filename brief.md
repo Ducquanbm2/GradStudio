@@ -531,3 +531,7 @@ Hãy review thật kỹ pr 41 và pr 42 rồi merge cho tôi
 tiến hành review phần của tôi mới làm luôn xem có vấn đề gì không
 tiến hành triển khia theo khuyện nghị của b đi
 tiến hành sửa cho việt luôn đi
+
+## Prompt — Review kỹ và merge PR #40 (H04) còn lại
+
+okee, tiếp tuc hãy review kỹ và merge pr còn lại
