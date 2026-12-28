@@ -94,3 +94,25 @@ Reproduce the history with `git log --follow -p -- AGENTS.md`. Dates use the aut
 | 2026-12-13 | `d70e44d` | Added the server contract, R1–R9, S1–S5, RED test commits, test protection and clean-room verification. |
 
 The PA#5 log starts with the full text of each earlier snapshot checked separately at `a8d7717`, `8daeb16` and `fcc1bc3`. The extracted PA#2 submission also matched. PA#3 and PA#4 submission archives were unavailable for comparison.
+
+## 5. Self-review
+
+### PA#3 · An invalid staff date looked like a cleared filter
+
+The date input could return an empty value while the browser still reported bad input. The staff screen treated an impossible date as a request for all jobs. Unit and browser cases in `d345d4c` caught the distinction ([browser log](checks/t13-improve-native-date-red.log)). Commit `3ff8019` passed the native validity flag to validation and kept the current list visible. The regression case captures browser behavior more precisely than another date-format rule would.
+
+### PA#3 · A late cancellation changed the current booking view
+
+The admin screen kept cancelled bookings in a filtered list and could apply a late response after navigation. The [G10 browser run](checks/g10-filter-red.log) in `3619525` reproduced the stale state. Commit `044f037` checked the current selection and filter when applying the response. The browser test now exercises both navigation and mutation timing.
+
+### PA#4 · The fixture omitted the completed edit job
+
+The final-link check in `1f8467f` required completed editing. The GS-1022 fixture lacked that job. Two of 30 bookings examples returned 409, blocking both final-link delivery and receipt. The PR #33 review in [AI-LOG.md](AI-LOG.md) records the failure. Commit `f70fde4` seeded JOB-1022-EDIT as complete. All 30 examples passed in the isolated rerun. Section 3 makes the fresh-seed requirement explicit.
+
+### PA#4 · Concurrent deposits could reserve the same slot
+
+Two confirmations could each observe availability before either transaction committed. The R4 case in `bac98a5` sends three confirmations for the same slot and requires one success and two conflicts. Commit `59b7ab8` serialized slot checks by schedule date across payment confirmation and rescheduling. The test protects the existing R4 requirement in `d70e44d`. A losing customer’s verified deposit remains available when the admin finds a free replacement slot.
+
+### PA#5 · The room list changed identity on re-render
+
+At `084dcbf`, ESLint reported 16 client errors locally. In ClashChecker, a newly allocated fallback array could retrigger the room-selection effect. The react-hooks/exhaustive-deps diagnostic identified the dependency. Commit `cffc6a9` memoized room options and corrected the other violations. Replaying lint at the failing revision and at `ee7d71a` reproduced the failure and clean result. The client CI job enforces the same lint command on pushes and pull requests.
