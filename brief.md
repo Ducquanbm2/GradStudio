@@ -515,3 +515,7 @@ Oke, bạn review và merger code của Quân giúp mình đi
 ## Prompt — Xác nhận đã đẩy bản merge PR #39
 
 push rồi
+
+## Prompt — Cập nhật bằng chứng H06 và H07
+
+oke tôi đã nhắn rồi, giờ tiếp tục h06 07, cập nhật bằng chứng đi

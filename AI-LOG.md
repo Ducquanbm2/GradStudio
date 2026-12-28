@@ -1195,3 +1195,10 @@ Request: Kiểm tra kết quả push PR #39 và cập nhật H04.
 Kept: Giữ toàn bộ prompt và nhật ký hai nhánh theo thứ tự commit, giữ client đã kiểm chứng tại ee7d71a.
 Changed: Xác nhận PR #39 đã merge và git ls-remote trả về 14976be cho PA05. Xử lý xung đột brief.md và AI-LOG.md khi nhập PA05 vào H04. Đã chạy git diff -- server/test và git diff -- docs/api, cả hai đều rỗng.
 Rejected: Không tạo PR từ PA05 vào main vì nhóm đang tích hợp H04 qua PR #40.
+
+### 2026-12-28 — H06/H07 · Kiểm chứng CI trước và sau H02
+Tool: OpenAI Codex
+Request: Tiếp tục H06, H07 và cập nhật bằng chứng sau khi đã liên hệ Trường.
+Kept: Khi đồng bộ 3d91dee, giữ các mục nhật ký của cả hai nhánh theo thời gian. Đối chiếu lại nhật ký với bản PA#2 giải nén và ba mốc Git PA#2–PA#4, tất cả khớp phần đầu theo từng byte.
+Changed: Trong ae25359 và 583533f, thêm liên kết 8 job từ 4 lần chạy, đối chiếu SHA, sự kiện và kết quả qua GitHub API. Chạy lại format:check trên Node 22, cc8c28a báo 60 file và df389fc đạt. Ghi nhận review PR #39 bảo toàn brief.md. Bộ lọc hash ban đầu nhận nhầm mã lần chạy GitHub, đã tách ID khỏi 34 hash ngắn và xác minh bằng git cat-file -e. git diff -- server/test, git diff -- docs/api và git diff --check đều sạch.
+Rejected: Không ghi nhận toàn workflow xanh khi chỉ client đạt. Server dừng vì thiếu script của H03. Mục 7 dành cho nhóm tự viết và H09 dành cho kiểm tra thủ công.
