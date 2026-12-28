@@ -25,10 +25,16 @@ describe('authRouting', () => {
   });
 
   it('returns role home CTA metadata when authenticated', () => {
-    assert.deepEqual(getRoleHomeCta('customer'), { to: '/my-bookings', label: 'Lịch chụp của tôi' });
+    assert.deepEqual(getRoleHomeCta('customer'), {
+      to: '/my-bookings',
+      label: 'Lịch chụp của tôi',
+    });
     assert.deepEqual(getRoleHomeCta('staff'), { to: '/staff', label: 'Công việc của tôi' });
     assert.deepEqual(getRoleHomeCta('admin'), { to: '/advice', label: 'Tư vấn và lịch' });
-    assert.deepEqual(getRoleHomeCta('superadmin'), { to: '/superadmin', label: 'Quản trị hệ thống' });
+    assert.deepEqual(getRoleHomeCta('superadmin'), {
+      to: '/superadmin',
+      label: 'Quản trị hệ thống',
+    });
     assert.equal(getRoleHomeCta(null), null);
   });
 
@@ -37,10 +43,7 @@ describe('authRouting', () => {
     assert.equal(sanitizeReturnFrom(from), '/my-bookings?bookingId=GS-1024#summary');
     assert.equal(getReturnPath(from, 'customer'), '/my-bookings?bookingId=GS-1024#summary');
 
-    assert.equal(
-      getReturnPath({ pathname: '/advice' }, 'admin'),
-      '/advice',
-    );
+    assert.equal(getReturnPath({ pathname: '/advice' }, 'admin'), '/advice');
   });
 
   it('keeps valid cross-role from paths so ProtectedRoute enforces 403', () => {

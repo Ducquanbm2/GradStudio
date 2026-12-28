@@ -2,10 +2,17 @@ export const BOOKING_ID_PATTERN = /^[A-Za-z0-9-]{1,40}$/;
 export const PAYMENT_BOOKING_ID_PATTERN = /^[A-Za-z0-9-]{1,20}$/;
 export const PAYMENT_ID_PATTERN = /^[A-Za-z0-9-]{1,40}$/;
 
-const CONTROL_CHAR_PATTERN = /[\u0000-\u001F\u007F]/;
 const DUMMY_ORIGIN = 'https://gradstudio.local';
 const FORBIDDEN_PARAM_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 const DEPOSIT_CLASH_STORAGE_PREFIX = 'gradstudio_deposit_clash_reason_';
+
+function hasControlChar(value) {
+  for (let i = 0; i < value.length; i += 1) {
+    const code = value.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f) return true;
+  }
+  return false;
+}
 
 export function isValidBookingId(id) {
   return typeof id === 'string' && BOOKING_ID_PATTERN.test(id);
@@ -80,7 +87,7 @@ export function getPaymentIneligibleReason(payment, booking) {
 
 function parseSafeInternalPath(url) {
   if (typeof url !== 'string' || !url.startsWith('/') || url.startsWith('//')) return null;
-  if (url.includes('\\') || CONTROL_CHAR_PATTERN.test(url)) return null;
+  if (url.includes('\\') || hasControlChar(url)) return null;
   try {
     const parsed = new URL(url, DUMMY_ORIGIN);
     if (parsed.origin !== DUMMY_ORIGIN) return null;
@@ -99,10 +106,12 @@ export function isValidCheckoutUrl(url) {
 
 export function isSafeHttpUrl(url) {
   if (typeof url !== 'string' || !/^https?:\/\//.test(url)) return false;
-  if (CONTROL_CHAR_PATTERN.test(url)) return false;
+  if (hasControlChar(url)) return false;
   try {
     const parsed = new URL(url);
-    return (parsed.protocol === 'http:' || parsed.protocol === 'https:') && Boolean(parsed.hostname);
+    return (
+      (parsed.protocol === 'http:' || parsed.protocol === 'https:') && Boolean(parsed.hostname)
+    );
   } catch {
     return false;
   }
@@ -155,7 +164,8 @@ export function extractGatewayReturnParams(search) {
     hasParams = true;
   }
 
-  const rawTxnRef = typeof gatewayParams.vnp_TxnRef === 'string' ? gatewayParams.vnp_TxnRef.trim() : '';
+  const rawTxnRef =
+    typeof gatewayParams.vnp_TxnRef === 'string' ? gatewayParams.vnp_TxnRef.trim() : '';
   const paymentId = isValidPaymentId(rawTxnRef) ? rawTxnRef : null;
 
   return {
@@ -254,12 +264,15 @@ export function validatePhotoSelection(selectedPhotoIds, previews, editedPhotosL
     return { valid: false, message: 'Vui lòng chọn ít nhất 1 ảnh preview.' };
   }
 
-  const limit = Number.isInteger(editedPhotosLimit) && editedPhotosLimit > 0 ? editedPhotosLimit : 30;
+  const limit =
+    Number.isInteger(editedPhotosLimit) && editedPhotosLimit > 0 ? editedPhotosLimit : 30;
   if (selectedPhotoIds.length > limit) {
     return { valid: false, message: `Chỉ được chọn tối đa ${limit} ảnh.` };
   }
 
-  const previewSet = new Set(Array.isArray(previews) ? previews.map((p) => p?.id).filter(Boolean) : []);
+  const previewSet = new Set(
+    Array.isArray(previews) ? previews.map((p) => p?.id).filter(Boolean) : [],
+  );
   const seen = new Set();
   for (const photoId of selectedPhotoIds) {
     if (typeof photoId !== 'string' || seen.has(photoId) || !previewSet.has(photoId)) {

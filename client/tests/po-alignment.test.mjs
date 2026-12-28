@@ -16,7 +16,10 @@ test('Fix #2: StaffJobCard marks cancelled bookings and disables JobStatusForm &
   const staffJobCard = readClientFile('src/staff/StaffJobCard.jsx');
   assert.match(staffJobCard, /const isCancelledBooking = job\.bookingStatus === 'Đã hủy';/);
   assert.match(staffJobCard, /Booking đã hủy/);
-  assert.match(staffJobCard, /Công việc chỉ để theo dõi, không thể cập nhật và không tính vào lịch bận\./);
+  assert.match(
+    staffJobCard,
+    /Công việc chỉ để theo dõi, không thể cập nhật và không tính vào lịch bận\./,
+  );
   assert.match(staffJobCard, /<JobStatusForm[^>]*disabled=\{isCancelledBooking\}/);
   assert.match(staffJobCard, /<PreviewUploadForm[^>]*disabled=\{isCancelledBooking\}/);
 
@@ -35,13 +38,25 @@ test('Fix #4 & #6: ChatThread handles proposal invalidationReason, completed com
   const chatThread = readClientFile('src/components/ChatThread.jsx');
 
   // Fix #6: invalidationReason labels
-  assert.match(chatThread, /customer_changed_schedule:\s*'Khách đã gửi yêu cầu đổi giờ — đề xuất cũ hết hiệu lực'/);
-  assert.match(chatThread, /admin_replaced_proposal:\s*'Đề xuất này đã được thay bằng đề xuất mới'/);
+  assert.match(
+    chatThread,
+    /customer_changed_schedule:\s*'Khách đã gửi yêu cầu đổi giờ — đề xuất cũ hết hiệu lực'/,
+  );
+  assert.match(
+    chatThread,
+    /admin_replaced_proposal:\s*'Đề xuất này đã được thay bằng đề xuất mới'/,
+  );
   assert.match(chatThread, /getProposalStatusLabel\(proposal, viewerRole\)/);
 
   // Fix #4: completed conversation blocks composer & links /chat for customer
-  assert.match(chatThread, /const isCompletedConversation = conversation\.status === 'Hoàn thành';/);
-  assert.match(chatThread, /Hội thoại này đã hoàn thành\. Vui lòng gửi yêu cầu đặt lịch mới để mở hội thoại mới\./);
+  assert.match(
+    chatThread,
+    /const isCompletedConversation = conversation\.status === 'Hoàn thành';/,
+  );
+  assert.match(
+    chatThread,
+    /Hội thoại này đã hoàn thành\. Vui lòng gửi yêu cầu đặt lịch mới để mở hội thoại mới\./,
+  );
   assert.match(chatThread, /to="\/chat"/);
   assert.match(chatThread, /\{isCompletedConversation \? \(/);
 
@@ -59,8 +74,14 @@ test('Fix #4 & #6: ChatThread handles proposal invalidationReason, completed com
 test('Fix #6: AdminInbox displays customer_changed_schedule lock reason and deep-links to /admin/:bookingId', () => {
   const adminInbox = readClientFile('src/screens/AdminInbox.jsx');
 
-  assert.match(adminInbox, /conversation\.proposal\.invalidationReason === 'customer_changed_schedule'/);
-  assert.match(adminInbox, /Khách đã gửi yêu cầu đổi giờ — nút Tạo booking tạm khóa cho đến khi khách đồng ý giờ mới\./);
+  assert.match(
+    adminInbox,
+    /conversation\.proposal\.invalidationReason === 'customer_changed_schedule'/,
+  );
+  assert.match(
+    adminInbox,
+    /Khách đã gửi yêu cầu đổi giờ — nút Tạo booking tạm khóa cho đến khi khách đồng ý giờ mới\./,
+  );
   assert.match(adminInbox, /to=\{`\/admin\/\$\{encodeURIComponent\(conversation\.bookingId\)\}`\}/);
   assert.doesNotMatch(adminInbox, /<Link className="button button-secondary" to="\/admin">/);
   assert.match(adminInbox, /bookingStatus=\{linkedBooking\?\.status\}/);
@@ -81,13 +102,19 @@ test('Fix #8: PaymentAction, BookingGallery, MyBookings, and AdminBookings prefe
 
   const adminBookings = readClientFile('src/screens/AdminBookings.jsx');
   assert.match(adminBookings, /\{activeBooking\.depositClashReason && \(/);
-  assert.match(adminBookings, /<strong>Lý do trùng lịch:<\/strong>\s*\{activeBooking\.depositClashReason\}/);
+  assert.match(
+    adminBookings,
+    /<strong>Lý do trùng lịch:<\/strong>\s*\{activeBooking\.depositClashReason\}/,
+  );
 });
 
 test('Fix #9: PaymentAction warns about unsaved photo edits locking the last saved selection on 70% payment', () => {
   const paymentAction = readClientFile('src/components/PaymentAction.jsx');
 
-  assert.match(paymentAction, /const savedPhotoCount = gallery\?\.selectedPhotoIds\?\.length \?\? 0;/);
+  assert.match(
+    paymentAction,
+    /const savedPhotoCount = gallery\?\.selectedPhotoIds\?\.length \?\? 0;/,
+  );
   assert.match(paymentAction, /paymentType === 'remaining'/);
   assert.match(paymentAction, /booking\.paymentStatus !== 'Đã thanh toán đủ'/);
   assert.match(paymentAction, /hasUnsavedSelection === true/);
@@ -109,8 +136,5 @@ test('Bonus Nit: PaymentResult clarifies paymentStatus transition on remaining 7
     paymentResult,
     /Thanh toán 70% hoàn tất — trạng thái thanh toán của booking đã chuyển sang Đã thanh toán đủ\./,
   );
-  assert.doesNotMatch(
-    paymentResult,
-    /Booking đã chuyển sang trạng thái Đã thanh toán đủ\./,
-  );
+  assert.doesNotMatch(paymentResult, /Booking đã chuyển sang trạng thái Đã thanh toán đủ\./);
 });

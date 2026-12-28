@@ -17,7 +17,10 @@ test('preferredDate accepts real YYYY-MM-DD dates and rejects blank, badInput, o
   assert.equal(validatePreferredDate('2026-10-25', false), true);
   assert.equal(validatePreferredDate('', false), 'Vui lòng chọn ngày chụp mong muốn.');
   assert.equal(validatePreferredDate('', true), 'Ngày mong muốn không hợp lệ (YYYY-MM-DD).');
-  assert.equal(validatePreferredDate('2026-02-30', false), 'Ngày mong muốn không hợp lệ (YYYY-MM-DD).');
+  assert.equal(
+    validatePreferredDate('2026-02-30', false),
+    'Ngày mong muốn không hợp lệ (YYYY-MM-DD).',
+  );
 });
 
 test('preferredTime accepts 24h HH:mm and rejects blank, badInput, or out-of-range times', () => {
@@ -34,9 +37,15 @@ test('booking message and chat message enforce trimmed character limits from 03-
   assert.equal(validateBookingMessage('Xin chào Studio'), true);
   assert.equal(validateBookingMessage('a'.repeat(1001)), 'Tin nhắn tối đa 1000 ký tự.');
 
-  assert.equal(validateChatMessageContent('   '), 'Vui lòng nhập nội dung tin nhắn (1–1000 ký tự).');
+  assert.equal(
+    validateChatMessageContent('   '),
+    'Vui lòng nhập nội dung tin nhắn (1–1000 ký tự).',
+  );
   assert.equal(validateChatMessageContent('Chào Studio'), true);
-  assert.equal(validateChatMessageContent('x'.repeat(1001)), 'Vui lòng nhập nội dung tin nhắn (1–1000 ký tự).');
+  assert.equal(
+    validateChatMessageContent('x'.repeat(1001)),
+    'Vui lòng nhập nội dung tin nhắn (1–1000 ký tự).',
+  );
 });
 
 test('proposal decision and optional note enforce contract rules', () => {

@@ -26,7 +26,7 @@ const navigationByRole = {
 export default function Layout() {
   const { isAuthenticated, isLoading, retrySession, sessionError, user, logout } = useAuth();
   const [isSigningOut, setIsSigningOut] = useState(false);
-  const navItems = isAuthenticated ? (navigationByRole[user?.role] || []) : [];
+  const navItems = isAuthenticated ? navigationByRole[user?.role] || [] : [];
 
   const handleLogout = async () => {
     if (isSigningOut) return;
@@ -45,34 +45,67 @@ export default function Layout() {
       <header className="site-header">
         <div className="shell site-nav">
           <Link className="wordmark" to="/" aria-label="GradStudio, trang dịch vụ">
-            <span className="brand-mark"><Icon name="frame" /></span>
-            <span>Grad<span className="brand-accent">Studio</span></span>
+            <span className="brand-mark">
+              <Icon name="frame" />
+            </span>
+            <span>
+              Grad<span className="brand-accent">Studio</span>
+            </span>
           </Link>
-          <nav aria-label="Điều hướng chính" style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
+          <nav
+            aria-label="Điều hướng chính"
+            style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}
+          >
             {isLoading && (
-              <span className="role-label" role="status" aria-live="polite">Đang xác minh phiên…</span>
+              <span className="role-label" role="status" aria-live="polite">
+                Đang xác minh phiên…
+              </span>
             )}
             {!isLoading && sessionError && (
               <>
-                <span className="role-label" role="alert">Lỗi xác minh phiên</span>
-                <button className="button" type="button" onClick={retrySession} disabled={isLoading}>
+                <span className="role-label" role="alert">
+                  Lỗi xác minh phiên
+                </span>
+                <button
+                  className="button"
+                  type="button"
+                  onClick={retrySession}
+                  disabled={isLoading}
+                >
                   Thử lại
                 </button>
-                <button className="button" type="button" onClick={handleLogout} disabled={isSigningOut}>
+                <button
+                  className="button"
+                  type="button"
+                  onClick={handleLogout}
+                  disabled={isSigningOut}
+                >
                   {isSigningOut ? 'Đang đăng xuất…' : 'Đăng xuất'}
                 </button>
               </>
             )}
             {!isLoading && !sessionError && !isAuthenticated && (
-              <Link className="button" to="/login">Đăng nhập</Link>
+              <Link className="button" to="/login">
+                Đăng nhập
+              </Link>
             )}
             {!isLoading && !sessionError && isAuthenticated && (
               <>
                 {navItems.map(({ to, label }) => (
-                  <NavLink key={to} className="button" to={to}>{label}</NavLink>
+                  <NavLink key={to} className="button" to={to}>
+                    {label}
+                  </NavLink>
                 ))}
-                <span className="role-label"><span className="role-dot" aria-hidden="true" />{user.name} · {roleLabels[user.role]}</span>
-                <button className="button" type="button" onClick={handleLogout} disabled={isSigningOut}>
+                <span className="role-label">
+                  <span className="role-dot" aria-hidden="true" />
+                  {user.name} · {roleLabels[user.role]}
+                </span>
+                <button
+                  className="button"
+                  type="button"
+                  onClick={handleLogout}
+                  disabled={isSigningOut}
+                >
                   {isSigningOut ? 'Đang đăng xuất…' : 'Đăng xuất'}
                 </button>
               </>
