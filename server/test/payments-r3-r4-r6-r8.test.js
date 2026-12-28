@@ -35,12 +35,16 @@ function assertNoStackLeak(body) {
     assert.equal(Object.prototype.hasOwnProperty.call(body.error, 'stack'), false);
   }
   assert.equal(/\n\s+at\s+/.test(serialized), false, 'Response must not expose stack traces');
-  assert.equal(serialized.includes('node_modules'), false, 'Response must not expose internal paths');
+  assert.equal(
+    serialized.includes('node_modules'),
+    false,
+    'Response must not expose internal paths',
+  );
 }
 
 function assertErrorShape(
   body,
-  { expectedCode, requireFields = false, expectedFieldKeys = [], expectEmptyFields = false } = {}
+  { expectedCode, requireFields = false, expectedFieldKeys = [], expectEmptyFields = false } = {},
 ) {
   assert.ok(isPlainObject(body), 'Error response body must be a JSON object');
   assert.ok(isPlainObject(body.error), 'Error response must contain an "error" object');
@@ -53,7 +57,7 @@ function assertErrorShape(
     if (Array.isArray(expectedCode)) {
       assert.ok(
         expectedCode.includes(code),
-        `Expected error.code to be one of ${expectedCode.join(', ')}, got ${code}`
+        `Expected error.code to be one of ${expectedCode.join(', ')}, got ${code}`,
       );
     } else {
       assert.equal(code, expectedCode);
@@ -65,7 +69,10 @@ function assertErrorShape(
   assert.ok(isPlainObject(fields), 'error.fields must be a plain object');
 
   if (requireFields) {
-    assert.ok(Object.keys(fields).length > 0, 'error.fields must include field-level error messages');
+    assert.ok(
+      Object.keys(fields).length > 0,
+      'error.fields must include field-level error messages',
+    );
     for (const [key, val] of Object.entries(fields)) {
       assert.equal(typeof val, 'string', `error.fields.${key} must be a string`);
       assert.ok(val.trim().length > 0, `error.fields.${key} must not be empty`);
@@ -73,7 +80,11 @@ function assertErrorShape(
   }
 
   for (const key of expectedFieldKeys) {
-    assert.equal(typeof fields[key], 'string', `Expected validation message for error.fields.${key}`);
+    assert.equal(
+      typeof fields[key],
+      'string',
+      `Expected validation message for error.fields.${key}`,
+    );
     assert.ok(fields[key].trim().length > 0, `error.fields.${key} must not be empty`);
   }
 
@@ -100,7 +111,7 @@ function computeVnpSecureHash(params, secret = VNP_TEST_SECRET) {
         k !== 'vnp_SecureHashType' &&
         params[k] !== undefined &&
         params[k] !== null &&
-        String(params[k]) !== ''
+        String(params[k]) !== '',
     )
     .sort();
 
@@ -119,7 +130,7 @@ function buildSignedVnpReturnParams(
     payDate = '20261023140500',
     orderInfo = 'ThanhToanGradStudio',
   },
-  secret = VNP_TEST_SECRET
+  secret = VNP_TEST_SECRET,
 ) {
   const params = {
     vnp_Amount: String(amountVnd * 100),
@@ -144,7 +155,7 @@ function assertCheckoutUrlMatchesPayment(checkoutUrl, expectedAmountVnd) {
   assert.equal(
     parsed.searchParams.get('vnp_Amount'),
     String(expectedAmountVnd * 100),
-    `checkoutUrl vnp_Amount must be ${expectedAmountVnd * 100}`
+    `checkoutUrl vnp_Amount must be ${expectedAmountVnd * 100}`,
   );
 
   const txnRef = parsed.searchParams.get('vnp_TxnRef');
@@ -154,7 +165,11 @@ function assertCheckoutUrlMatchesPayment(checkoutUrl, expectedAmountVnd) {
   assert.match(expireDate || '', /^\d{14}$/, 'checkoutUrl must include 14-digit vnp_ExpireDate');
 
   const secureHash = parsed.searchParams.get('vnp_SecureHash');
-  assert.match(secureHash || '', /^[a-f0-9]{128}$/i, 'checkoutUrl must include valid HMAC-SHA512 vnp_SecureHash');
+  assert.match(
+    secureHash || '',
+    /^[a-f0-9]{128}$/i,
+    'checkoutUrl must include valid HMAC-SHA512 vnp_SecureHash',
+  );
 
   const allParams = {};
   for (const [k, v] of parsed.searchParams.entries()) {
@@ -164,7 +179,7 @@ function assertCheckoutUrlMatchesPayment(checkoutUrl, expectedAmountVnd) {
   assert.equal(
     secureHash.toLowerCase(),
     expectedHash.toLowerCase(),
-    'checkoutUrl vnp_SecureHash must verify with VNP_HASH_SECRET'
+    'checkoutUrl vnp_SecureHash must verify with VNP_HASH_SECRET',
   );
 
   return { parsed, txnRef, expireDate };
@@ -229,7 +244,7 @@ async function insertPendingBooking({
       paymentStatus,
       depositReserved,
       HOLD_POLICY,
-    ]
+    ],
   );
 }
 
@@ -265,7 +280,7 @@ async function insertCompetingConfirmedBooking({
      VALUES
        ($1, $2, $3, 'staff', $4, NULL, $6, $7),
        ($1, $2, $3, 'room', NULL, $5, $6, $7)`,
-    [date, shootStart, shootEnd, photographerId, roomId, id, `Booking ${id}`]
+    [date, shootStart, shootEnd, photographerId, roomId, id, `Booking ${id}`],
   );
 }
 
@@ -275,7 +290,7 @@ async function selectPhotosInDb(bookingId, previewIds) {
       `INSERT INTO booking_photo_selections (booking_id, preview_id)
        VALUES ($1, $2)
        ON CONFLICT DO NOTHING`,
-      [bookingId, previewId]
+      [bookingId, previewId],
     );
   }
 }
@@ -312,7 +327,7 @@ describe('Payments API (R3, R4, R6, R8 & S4)', () => {
       assert.equal(
         badRes.status,
         400,
-        `Client-supplied money field must return 400 VALIDATION_ERROR for ${JSON.stringify(tamperedBody)}`
+        `Client-supplied money field must return 400 VALIDATION_ERROR for ${JSON.stringify(tamperedBody)}`,
       );
       const extraField = 'amount' in tamperedBody ? 'amount' : 'price';
       assertErrorShape(badRes.body, {
@@ -323,7 +338,11 @@ describe('Payments API (R3, R4, R6, R8 & S4)', () => {
     }
 
     const { rows: tamperedRows } = await pool.query('SELECT id FROM payments WHERE amount = 1000');
-    assert.equal(tamperedRows.length, 0, 'No payment with client-supplied amount 1000 may exist in DB');
+    assert.equal(
+      tamperedRows.length,
+      0,
+      'No payment with client-supplied amount 1000 may exist in DB',
+    );
 
     // Valid deposit for GS-1024 -> server calculates 30% = 540000 (vnp_Amount=54000000) and 15m expiresAt
     const depositRes = await request(app)
@@ -351,7 +370,7 @@ describe('Payments API (R3, R4, R6, R8 & S4)', () => {
     const depDiffMs = depExpiresMs - depCreatedMs;
     assert.ok(
       depDiffMs >= 14 * 60 * 1000 && depDiffMs <= 16 * 60 * 1000,
-      `Deposit session expiresAt must be ~15 minutes after createdAt, got ${depDiffMs}ms`
+      `Deposit session expiresAt must be ~15 minutes after createdAt, got ${depDiffMs}ms`,
     );
 
     const { txnRef: depTxnRef } = assertCheckoutUrlMatchesPayment(depPayment.checkoutUrl, 540000);
@@ -360,7 +379,7 @@ describe('Payments API (R3, R4, R6, R8 & S4)', () => {
       `SELECT id, amount, status, gateway_txn_ref, expires_at, received_after_expiry
        FROM payments
        WHERE id = $1`,
-      [depPayment.id]
+      [depPayment.id],
     );
     assert.equal(depDbRows.length, 1);
     assert.equal(depDbRows[0].amount, 540000);
@@ -384,7 +403,7 @@ describe('Payments API (R3, R4, R6, R8 & S4)', () => {
     assert.match(
       dupDepositRes.body.error.message,
       /\b(?:[01]\d|2[0-3]):[0-5]\d\b/,
-      '409 message for active pending session must include expiry time in HH:MM format'
+      '409 message for active pending session must include expiry time in HH:MM format',
     );
 
     // Valid remainder for GS-1023 -> server calculates 70% = 1260000 (vnp_Amount=126000000)
@@ -408,7 +427,7 @@ describe('Payments API (R3, R4, R6, R8 & S4)', () => {
 
     const { rows: remDbRows } = await pool.query(
       'SELECT amount, gateway_txn_ref, expires_at FROM payments WHERE id = $1',
-      [remPayment.id]
+      [remPayment.id],
     );
     assert.equal(remDbRows.length, 1);
     assert.equal(remDbRows[0].amount, 1260000);
@@ -459,7 +478,7 @@ describe('Payments API (R3, R4, R6, R8 & S4)', () => {
     const { rows: paidRows } = await pool.query(
       `SELECT status, gateway_transaction_no, gateway_response_code, paid_at, received_after_expiry
        FROM payments WHERE id = $1`,
-      [payment.id]
+      [payment.id],
     );
     assert.equal(paidRows[0].status, 'succeeded');
     assert.equal(paidRows[0].gateway_transaction_no, '14001024');
@@ -469,7 +488,7 @@ describe('Payments API (R3, R4, R6, R8 & S4)', () => {
 
     const { rows: bookingRows } = await pool.query(
       'SELECT status, payment_status, deposit_reserved FROM bookings WHERE id = $1',
-      ['GS-1024']
+      ['GS-1024'],
     );
     assert.equal(bookingRows[0].status, 'Đã đặt lịch');
     assert.equal(bookingRows[0].payment_status, 'Đã cọc 30%');
@@ -480,7 +499,7 @@ describe('Payments API (R3, R4, R6, R8 & S4)', () => {
        FROM schedule_blocks
        WHERE booking_id = $1
        ORDER BY resource_type ASC, start_time ASC`,
-      ['GS-1024']
+      ['GS-1024'],
     );
     assert.equal(blockRows.length, 3, 'Must create 3 schedule_blocks (Mai, Tuấn, Phòng B)');
     assert.ok(
@@ -490,9 +509,9 @@ describe('Payments API (R3, R4, R6, R8 & S4)', () => {
           b.staff_id === 'u-mai' &&
           b.block_date === '2026-10-24' &&
           b.start_time === '13:00' &&
-          b.end_time === '14:00'
+          b.end_time === '14:00',
       ),
-      'Must block Mai 13:00-14:00 on 2026-10-24'
+      'Must block Mai 13:00-14:00 on 2026-10-24',
     );
     assert.ok(
       blockRows.some(
@@ -501,9 +520,9 @@ describe('Payments API (R3, R4, R6, R8 & S4)', () => {
           b.staff_id === 'u-tuan' &&
           b.block_date === '2026-10-24' &&
           b.start_time === '14:00' &&
-          b.end_time === '16:00'
+          b.end_time === '16:00',
       ),
-      'Must block Tuấn 14:00-16:00 on 2026-10-24'
+      'Must block Tuấn 14:00-16:00 on 2026-10-24',
     );
     assert.ok(
       blockRows.some(
@@ -512,9 +531,9 @@ describe('Payments API (R3, R4, R6, R8 & S4)', () => {
           b.room_id === 'room-b' &&
           b.block_date === '2026-10-24' &&
           b.start_time === '14:00' &&
-          b.end_time === '16:00'
+          b.end_time === '16:00',
       ),
-      'Must block Phòng B 14:00-16:00 on 2026-10-24'
+      'Must block Phòng B 14:00-16:00 on 2026-10-24',
     );
 
     const { rows: jobRows } = await pool.query(
@@ -522,7 +541,7 @@ describe('Payments API (R3, R4, R6, R8 & S4)', () => {
        FROM staff_jobs
        WHERE booking_id = $1
        ORDER BY task_type ASC`,
-      ['GS-1024']
+      ['GS-1024'],
     );
     assert.equal(jobRows.length, 3, 'Must create 3 staff_jobs (Mai makeup, Tuấn shoot, and edit)');
 
@@ -549,7 +568,7 @@ describe('Payments API (R3, R4, R6, R8 & S4)', () => {
         start_time: '13:00',
         end_time: '14:00',
         status: 'Chưa thực hiện',
-      }
+      },
     );
     assert.deepEqual(
       {
@@ -567,9 +586,13 @@ describe('Payments API (R3, R4, R6, R8 & S4)', () => {
         start_time: '14:00',
         end_time: '16:00',
         status: 'Chưa thực hiện',
-      }
+      },
     );
-    assert.equal(editJob.staff_id, 'u-tuan', 'Edit job should be assigned to photographer by default');
+    assert.equal(
+      editJob.staff_id,
+      'u-tuan',
+      'Edit job should be assigned to photographer by default',
+    );
     assert.equal(editJob.status, 'Chưa thực hiện');
     assert.ok(editJob.start_time < editJob.end_time, 'Edit job must have valid time range');
 
@@ -595,7 +618,10 @@ describe('Payments API (R3, R4, R6, R8 & S4)', () => {
       .send({ bookingId: 'GS-1026', type: 'deposit' });
     assert.equal(noMakeupCreateRes.status, 201);
     const noMakeupPay = noMakeupCreateRes.body.payment;
-    const { txnRef: noMakeupTxnRef } = assertCheckoutUrlMatchesPayment(noMakeupPay.checkoutUrl, 540000);
+    const { txnRef: noMakeupTxnRef } = assertCheckoutUrlMatchesPayment(
+      noMakeupPay.checkoutUrl,
+      540000,
+    );
 
     const noMakeupConfirmRes = await request(app)
       .post(`/api/payments/${noMakeupPay.id}/confirm`)
@@ -614,12 +640,12 @@ describe('Payments API (R3, R4, R6, R8 & S4)', () => {
 
     const { rows: noMakeupJobs } = await pool.query(
       `SELECT task_type, staff_id, status FROM staff_jobs WHERE booking_id = $1 ORDER BY task_type ASC`,
-      ['GS-1026']
+      ['GS-1026'],
     );
     assert.deepEqual(
       noMakeupJobs.map((j) => j.task_type),
       ['edit', 'shoot'],
-      'Booking without makeup must create only shoot and edit jobs (PO #5 Q1)'
+      'Booking without makeup must create only shoot and edit jobs (PO #5 Q1)',
     );
     assert.ok(noMakeupJobs.every((j) => j.status === 'Chưa thực hiện'));
 
@@ -627,7 +653,7 @@ describe('Payments API (R3, R4, R6, R8 & S4)', () => {
       `SELECT customer_id, title, message, milestone_at, remind_at, email_status
        FROM notifications
        WHERE booking_id = $1`,
-      ['GS-1024']
+      ['GS-1024'],
     );
     assert.equal(notifRows.length, 1, 'Must create 1 pending reminder notification for GS-1024');
     assert.equal(notifRows[0].customer_id, 'u-linh');
@@ -635,12 +661,12 @@ describe('Payments API (R3, R4, R6, R8 & S4)', () => {
     assert.equal(
       Date.parse(notifRows[0].milestone_at),
       Date.parse('2026-10-24T13:00:00+07:00'),
-      'Reminder milestone_at must be earliest milestone (make-up 13:00)'
+      'Reminder milestone_at must be earliest milestone (make-up 13:00)',
     );
     assert.equal(
       Date.parse(notifRows[0].remind_at),
       Date.parse('2026-10-23T13:00:00+07:00'),
-      'Reminder remind_at must be 24h before earliest milestone (2026-10-23T13:00+07:00)'
+      'Reminder remind_at must be 24h before earliest milestone (2026-10-23T13:00+07:00)',
     );
 
     // --- Sub-case 2: Slot taken by another Đã đặt lịch booking before deposit confirm -> 409 + depositReserved ---
@@ -654,7 +680,10 @@ describe('Payments API (R3, R4, R6, R8 & S4)', () => {
       .send({ bookingId: 'GS-1024', type: 'deposit' });
     assert.equal(clashCreateRes.status, 201);
     const clashPayment = clashCreateRes.body.payment;
-    const { txnRef: clashTxnRef } = assertCheckoutUrlMatchesPayment(clashPayment.checkoutUrl, 540000);
+    const { txnRef: clashTxnRef } = assertCheckoutUrlMatchesPayment(
+      clashPayment.checkoutUrl,
+      540000,
+    );
 
     // Competing booking takes Tuấn & Phòng B at 14:00-16:00 on 2026-10-24 while Linh is paying
     await insertCompetingConfirmedBooking({
@@ -688,30 +717,40 @@ describe('Payments API (R3, R4, R6, R8 & S4)', () => {
     assert.match(
       clashConfirmRes.body.error.message,
       /(Tuấn|Phòng B|14:00)/i,
-      '409 clash message must explain the conflicting resource/slot'
+      '409 clash message must explain the conflicting resource/slot',
     );
 
-    const { rows: clashPayDb } = await pool.query('SELECT status, paid_at FROM payments WHERE id = $1', [
-      clashPayment.id,
-    ]);
-    assert.equal(clashPayDb[0].status, 'succeeded', 'Payment succeeded at gateway must be recorded');
+    const { rows: clashPayDb } = await pool.query(
+      'SELECT status, paid_at FROM payments WHERE id = $1',
+      [clashPayment.id],
+    );
+    assert.equal(
+      clashPayDb[0].status,
+      'succeeded',
+      'Payment succeeded at gateway must be recorded',
+    );
     assert.ok(clashPayDb[0].paid_at !== null);
 
     const { rows: clashBookingDb } = await pool.query(
       'SELECT status, payment_status, deposit_reserved FROM bookings WHERE id = $1',
-      ['GS-1024']
+      ['GS-1024'],
     );
     assert.equal(clashBookingDb[0].status, 'Chờ cọc 30%');
     assert.equal(clashBookingDb[0].payment_status, 'Đã cọc 30%');
     assert.equal(clashBookingDb[0].deposit_reserved, true);
 
-    const { rows: clashJobs } = await pool.query('SELECT id FROM staff_jobs WHERE booking_id = $1', ['GS-1024']);
-    const { rows: clashBlocks } = await pool.query('SELECT id FROM schedule_blocks WHERE booking_id = $1', [
-      'GS-1024',
-    ]);
-    const { rows: clashNotifs } = await pool.query('SELECT id FROM notifications WHERE booking_id = $1', [
-      'GS-1024',
-    ]);
+    const { rows: clashJobs } = await pool.query(
+      'SELECT id FROM staff_jobs WHERE booking_id = $1',
+      ['GS-1024'],
+    );
+    const { rows: clashBlocks } = await pool.query(
+      'SELECT id FROM schedule_blocks WHERE booking_id = $1',
+      ['GS-1024'],
+    );
+    const { rows: clashNotifs } = await pool.query(
+      'SELECT id FROM notifications WHERE booking_id = $1',
+      ['GS-1024'],
+    );
     assert.equal(clashJobs.length, 0, 'Clashing deposit must not create staff_jobs');
     assert.equal(clashBlocks.length, 0, 'Clashing deposit must not create schedule_blocks');
     assert.equal(clashNotifs.length, 0, 'Clashing deposit must not create reminder notifications');
@@ -739,7 +778,10 @@ describe('Payments API (R3, R4, R6, R8 & S4)', () => {
       .send({ bookingId: 'GS-1024', type: 'deposit' });
     assert.equal(cancelCreateRes.status, 201);
     const cancelPayment = cancelCreateRes.body.payment;
-    const { txnRef: cancelTxnRef } = assertCheckoutUrlMatchesPayment(cancelPayment.checkoutUrl, 540000);
+    const { txnRef: cancelTxnRef } = assertCheckoutUrlMatchesPayment(
+      cancelPayment.checkoutUrl,
+      540000,
+    );
 
     const cancelConfirmRes = await request(app)
       .post(`/api/payments/${cancelPayment.id}/confirm`)
@@ -764,16 +806,20 @@ describe('Payments API (R3, R4, R6, R8 & S4)', () => {
 
     const { rows: cancelBookingDb } = await pool.query(
       'SELECT status, payment_status, deposit_reserved FROM bookings WHERE id = $1',
-      ['GS-1024']
+      ['GS-1024'],
     );
     assert.equal(cancelBookingDb[0].status, 'Chờ cọc 30%');
     assert.equal(cancelBookingDb[0].payment_status, 'Chờ cọc 30%');
     assert.equal(cancelBookingDb[0].deposit_reserved, false);
 
-    const { rows: cancelJobs } = await pool.query('SELECT id FROM staff_jobs WHERE booking_id = $1', ['GS-1024']);
-    const { rows: cancelNotifs } = await pool.query('SELECT id FROM notifications WHERE booking_id = $1', [
-      'GS-1024',
-    ]);
+    const { rows: cancelJobs } = await pool.query(
+      'SELECT id FROM staff_jobs WHERE booking_id = $1',
+      ['GS-1024'],
+    );
+    const { rows: cancelNotifs } = await pool.query(
+      'SELECT id FROM notifications WHERE booking_id = $1',
+      ['GS-1024'],
+    );
     assert.equal(cancelJobs.length, 0);
     assert.equal(cancelNotifs.length, 0);
 
@@ -823,7 +869,7 @@ describe('Payments API (R3, R4, R6, R8 & S4)', () => {
        VALUES (
          'PREV-1021-01', 'GS-1021', 'gs1021-01.jpg', NULL, 'image/jpeg', 102400,
          '/api/bookings/GS-1021/previews/PREV-1021-01/file', 'u-tuan'
-       )`
+       )`,
     );
     await selectPhotosInDb('GS-1021', ['PREV-1021-01']);
 
@@ -885,9 +931,10 @@ describe('Payments API (R3, R4, R6, R8 & S4)', () => {
     assert.equal(remConfirmRes.body?.booking?.status, 'Đã đặt lịch');
     assert.equal(remConfirmRes.body?.booking?.paymentStatus, 'Đã thanh toán đủ');
 
-    const { rows: bookingDb } = await pool.query('SELECT status, payment_status FROM bookings WHERE id = $1', [
-      'GS-1023',
-    ]);
+    const { rows: bookingDb } = await pool.query(
+      'SELECT status, payment_status FROM bookings WHERE id = $1',
+      ['GS-1023'],
+    );
     assert.equal(bookingDb[0].status, 'Đã đặt lịch');
     assert.equal(bookingDb[0].payment_status, 'Đã thanh toán đủ');
   });
@@ -971,7 +1018,7 @@ describe('Payments API (R3, R4, R6, R8 & S4)', () => {
       });
     assert.ok(
       tamperedAmountRes.status === 409 || tamperedAmountRes.status === 400,
-      `Expected 409 or 400 for tampered vnp_Amount, got ${tamperedAmountRes.status}`
+      `Expected 409 or 400 for tampered vnp_Amount, got ${tamperedAmountRes.status}`,
     );
     assertErrorShape(tamperedAmountRes.body);
 
@@ -991,17 +1038,18 @@ describe('Payments API (R3, R4, R6, R8 & S4)', () => {
       });
     assert.ok(
       wrongTxnRefRes.status === 409 || wrongTxnRefRes.status === 400,
-      `Expected 409 or 400 for mismatched vnp_TxnRef, got ${wrongTxnRefRes.status}`
+      `Expected 409 or 400 for mismatched vnp_TxnRef, got ${wrongTxnRefRes.status}`,
     );
     assertErrorShape(wrongTxnRefRes.body);
 
     // Confirm DB is completely untouched after all tampered attempts
-    const { rows: preValidPay } = await pool.query('SELECT status, paid_at FROM payments WHERE id = $1', [
-      payment.id,
-    ]);
+    const { rows: preValidPay } = await pool.query(
+      'SELECT status, paid_at FROM payments WHERE id = $1',
+      [payment.id],
+    );
     const { rows: preValidBooking } = await pool.query(
       'SELECT status, payment_status FROM bookings WHERE id = $1',
-      ['GS-1024']
+      ['GS-1024'],
     );
     assert.equal(preValidPay[0].status, 'pending');
     assert.equal(preValidPay[0].paid_at, null);
@@ -1031,7 +1079,7 @@ describe('Payments API (R3, R4, R6, R8 & S4)', () => {
     assert.notEqual(secondConfirmRes.status, 500, 'Duplicate confirmation must never return 500');
     assert.ok(
       secondConfirmRes.status === 200 || secondConfirmRes.status === 409,
-      `Expected 200 (or 409) for idempotent replay, got ${secondConfirmRes.status}`
+      `Expected 200 (or 409) for idempotent replay, got ${secondConfirmRes.status}`,
     );
     if (secondConfirmRes.status === 200) {
       assert.equal(secondConfirmRes.body?.payment?.status, 'succeeded');
@@ -1041,23 +1089,31 @@ describe('Payments API (R3, R4, R6, R8 & S4)', () => {
 
     const { rows: jobsAfterReplay } = await pool.query(
       'SELECT COUNT(*)::int AS total FROM staff_jobs WHERE booking_id = $1',
-      ['GS-1024']
+      ['GS-1024'],
     );
     const { rows: blocksAfterReplay } = await pool.query(
       'SELECT COUNT(*)::int AS total FROM schedule_blocks WHERE booking_id = $1',
-      ['GS-1024']
+      ['GS-1024'],
     );
     const { rows: notifsAfterReplay } = await pool.query(
       'SELECT COUNT(*)::int AS total FROM notifications WHERE booking_id = $1',
-      ['GS-1024']
+      ['GS-1024'],
     );
     assert.equal(
       jobsAfterReplay[0].total,
       3,
-      'Idempotent replay must not duplicate staff_jobs (makeup, shoot, edit)'
+      'Idempotent replay must not duplicate staff_jobs (makeup, shoot, edit)',
     );
-    assert.equal(blocksAfterReplay[0].total, 3, 'Idempotent replay must not duplicate schedule_blocks');
-    assert.equal(notifsAfterReplay[0].total, 1, 'Idempotent replay must not duplicate notifications');
+    assert.equal(
+      blocksAfterReplay[0].total,
+      3,
+      'Idempotent replay must not duplicate schedule_blocks',
+    );
+    assert.equal(
+      notifsAfterReplay[0].total,
+      1,
+      'Idempotent replay must not duplicate notifications',
+    );
 
     // 8. Late confirmation (received after expires_at) -> 409 CONFLICT, failed + received_after_expiry = true, booking unchanged
     await insertPendingBooking({
@@ -1110,14 +1166,14 @@ describe('Payments API (R3, R4, R6, R8 & S4)', () => {
 
     const { rows: latePayDb } = await pool.query(
       'SELECT status, received_after_expiry FROM payments WHERE id = $1',
-      [latePayment.id]
+      [latePayment.id],
     );
     assert.equal(latePayDb[0].status, 'failed');
     assert.equal(latePayDb[0].received_after_expiry, true);
 
     const { rows: lateBookingDb } = await pool.query(
       'SELECT status, payment_status, deposit_reserved FROM bookings WHERE id = $1',
-      ['GS-1025']
+      ['GS-1025'],
     );
     assert.equal(lateBookingDb[0].status, 'Chờ cọc 30%');
     assert.equal(lateBookingDb[0].payment_status, 'Chờ cọc 30%');
@@ -1153,7 +1209,7 @@ describe('Payments API (R3, R4, R6, R8 & S4)', () => {
 
     const { rows: afterFailBookingDb } = await pool.query(
       'SELECT status, payment_status, deposit_reserved FROM bookings WHERE id = $1',
-      ['GS-1025']
+      ['GS-1025'],
     );
     assert.equal(afterFailBookingDb[0].status, 'Chờ cọc 30%');
     assert.equal(afterFailBookingDb[0].payment_status, 'Chờ cọc 30%');
@@ -1216,7 +1272,7 @@ describe('Payments API (R3, R4, R6, R8 & S4)', () => {
       .send({ bookingId: 'GS-1024', type: 'deposit' });
     assert.ok(
       customer2CreateRes.status === 403 || customer2CreateRes.status === 404,
-      `Expected 403 or 404 when customer2 initiates GS-1024 payment, got ${customer2CreateRes.status}`
+      `Expected 403 or 404 when customer2 initiates GS-1024 payment, got ${customer2CreateRes.status}`,
     );
     assertErrorShape(customer2CreateRes.body, {
       expectedCode: ['FORBIDDEN', 'NOT_FOUND'],
@@ -1225,7 +1281,7 @@ describe('Payments API (R3, R4, R6, R8 & S4)', () => {
 
     const { rows: gs1024PaysBefore } = await pool.query(
       'SELECT id FROM payments WHERE booking_id = $1',
-      ['GS-1024']
+      ['GS-1024'],
     );
     assert.equal(gs1024PaysBefore.length, 0, 'Unauthorized initiate must not create payment rows');
 
@@ -1255,7 +1311,7 @@ describe('Payments API (R3, R4, R6, R8 & S4)', () => {
     assert.equal(
       linhListRes.body.payments.some((p) => p.id === 'PAY-2001-DEP'),
       false,
-      'Linh must never see customer2 payments'
+      'Linh must never see customer2 payments',
     );
 
     // 5. customer2 list must never include Linh's payments; detail & confirm must return 403/404
@@ -1266,9 +1322,11 @@ describe('Payments API (R3, R4, R6, R8 & S4)', () => {
     assert.ok(Array.isArray(customer2ListRes.body?.payments));
     assert.ok(customer2ListRes.body.payments.every((p) => p.customerId === 'u-customer2'));
     assert.equal(
-      customer2ListRes.body.payments.some((p) => p.bookingId === 'GS-1024' || p.id === 'PAY-1023-DEP'),
+      customer2ListRes.body.payments.some(
+        (p) => p.bookingId === 'GS-1024' || p.id === 'PAY-1023-DEP',
+      ),
       false,
-      'customer2 must never see Linh payments in list'
+      'customer2 must never see Linh payments in list',
     );
 
     const customer2GetRes = await request(app)
@@ -1276,7 +1334,7 @@ describe('Payments API (R3, R4, R6, R8 & S4)', () => {
       .set('Authorization', `Bearer ${customer2Token}`);
     assert.ok(
       customer2GetRes.status === 403 || customer2GetRes.status === 404,
-      `Expected 403 or 404 when customer2 reads Linh payment, got ${customer2GetRes.status}`
+      `Expected 403 or 404 when customer2 reads Linh payment, got ${customer2GetRes.status}`,
     );
     assertErrorShape(customer2GetRes.body, {
       expectedCode: ['FORBIDDEN', 'NOT_FOUND'],
@@ -1298,7 +1356,7 @@ describe('Payments API (R3, R4, R6, R8 & S4)', () => {
       .send({ gatewayParams: validGatewayParams });
     assert.ok(
       customer2ConfirmRes.status === 403 || customer2ConfirmRes.status === 404,
-      `Expected 403 or 404 when customer2 confirms Linh payment, got ${customer2ConfirmRes.status}`
+      `Expected 403 or 404 when customer2 confirms Linh payment, got ${customer2ConfirmRes.status}`,
     );
     assertErrorShape(customer2ConfirmRes.body, {
       expectedCode: ['FORBIDDEN', 'NOT_FOUND'],
@@ -1317,12 +1375,13 @@ describe('Payments API (R3, R4, R6, R8 & S4)', () => {
     });
 
     // Confirm GS-1024 payment and booking remain untouched in DB
-    const { rows: payAfterS4 } = await pool.query('SELECT status, paid_at FROM payments WHERE id = $1', [
-      linhPayment.id,
-    ]);
+    const { rows: payAfterS4 } = await pool.query(
+      'SELECT status, paid_at FROM payments WHERE id = $1',
+      [linhPayment.id],
+    );
     const { rows: bookingAfterS4 } = await pool.query(
       'SELECT status, payment_status FROM bookings WHERE id = $1',
-      ['GS-1024']
+      ['GS-1024'],
     );
     assert.equal(payAfterS4[0].status, 'pending');
     assert.equal(payAfterS4[0].paid_at, null);

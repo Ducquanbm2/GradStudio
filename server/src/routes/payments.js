@@ -120,7 +120,7 @@ function validateConfirmPayload(req, _res, next) {
     return next(
       badRequest('Thiếu tham số xác nhận từ cổng thanh toán.', {
         gatewayParams: 'Vui lòng gửi đầy đủ tham số gatewayParams từ cổng thanh toán.',
-      })
+      }),
     );
   }
 
@@ -192,7 +192,7 @@ paymentsRouter.get(
     } catch (err) {
       return next(err);
     }
-  }
+  },
 );
 
 paymentsRouter.post(
@@ -219,7 +219,7 @@ paymentsRouter.post(
     } catch (err) {
       return next(err);
     }
-  }
+  },
 );
 
 paymentsRouter.get(
@@ -240,7 +240,7 @@ paymentsRouter.get(
     } catch (err) {
       return next(err);
     }
-  }
+  },
 );
 
 paymentsRouter.post(
@@ -263,7 +263,7 @@ paymentsRouter.post(
     } catch (err) {
       return next(err);
     }
-  }
+  },
 );
 
 export default paymentsRouter;

@@ -29,12 +29,16 @@ function assertNoStackLeak(body) {
     assert.equal(Object.prototype.hasOwnProperty.call(body.error, 'stack'), false);
   }
   assert.equal(/\n\s+at\s+/.test(serialized), false, 'Response must not expose stack traces');
-  assert.equal(serialized.includes('node_modules'), false, 'Response must not expose internal paths');
+  assert.equal(
+    serialized.includes('node_modules'),
+    false,
+    'Response must not expose internal paths',
+  );
 }
 
 function assertErrorShape(
   body,
-  { expectedCode, requireFields = false, expectedFieldKeys = [], expectEmptyFields = false } = {}
+  { expectedCode, requireFields = false, expectedFieldKeys = [], expectEmptyFields = false } = {},
 ) {
   assert.ok(isPlainObject(body), 'Error response body must be a JSON object');
   assert.ok(isPlainObject(body.error), 'Error response must contain an "error" object');
@@ -47,7 +51,7 @@ function assertErrorShape(
     if (Array.isArray(expectedCode)) {
       assert.ok(
         expectedCode.includes(code),
-        `Expected error.code to be one of ${expectedCode.join(', ')}, got ${code}`
+        `Expected error.code to be one of ${expectedCode.join(', ')}, got ${code}`,
       );
     } else {
       assert.equal(code, expectedCode);
@@ -59,7 +63,10 @@ function assertErrorShape(
   assert.ok(isPlainObject(fields), 'error.fields must be a plain object');
 
   if (requireFields) {
-    assert.ok(Object.keys(fields).length > 0, 'error.fields must include field-level error messages');
+    assert.ok(
+      Object.keys(fields).length > 0,
+      'error.fields must include field-level error messages',
+    );
     for (const [key, val] of Object.entries(fields)) {
       assert.equal(typeof val, 'string', `error.fields.${key} must be a string`);
       assert.ok(val.trim().length > 0, `error.fields.${key} must not be empty`);
@@ -67,7 +74,11 @@ function assertErrorShape(
   }
 
   for (const key of expectedFieldKeys) {
-    assert.equal(typeof fields[key], 'string', `Expected validation message for error.fields.${key}`);
+    assert.equal(
+      typeof fields[key],
+      'string',
+      `Expected validation message for error.fields.${key}`,
+    );
     assert.ok(fields[key].trim().length > 0, `error.fields.${key} must not be empty`);
   }
 
@@ -80,14 +91,26 @@ function assertErrorShape(
 
 function assertNoPasswordLeak(body) {
   const serialized = JSON.stringify(body ?? {});
-  assert.equal(serialized.includes('password_hash'), false, 'Response must not expose password_hash');
+  assert.equal(
+    serialized.includes('password_hash'),
+    false,
+    'Response must not expose password_hash',
+  );
   assert.equal(serialized.includes('passwordHash'), false, 'Response must not expose passwordHash');
-  assert.equal(serialized.includes('linh-demo'), false, 'Response must not expose plaintext password');
-  assert.equal(serialized.includes('thao-demo'), false, 'Response must not expose plaintext password');
+  assert.equal(
+    serialized.includes('linh-demo'),
+    false,
+    'Response must not expose plaintext password',
+  );
+  assert.equal(
+    serialized.includes('thao-demo'),
+    false,
+    'Response must not expose plaintext password',
+  );
   assert.equal(
     serialized.includes('superadmin-demo'),
     false,
-    'Response must not expose plaintext password'
+    'Response must not expose plaintext password',
   );
 }
 
@@ -152,10 +175,14 @@ describe('Auth, Security (S1-S3), Validation & Catalogue API', () => {
         .set('Content-Type', 'application/json')
         .send(payload);
 
-      assert.notEqual(res.status, 500, `Login injection payload must not return 500: ${JSON.stringify(payload)}`);
+      assert.notEqual(
+        res.status,
+        500,
+        `Login injection payload must not return 500: ${JSON.stringify(payload)}`,
+      );
       assert.ok(
         res.status === 400 || res.status === 401,
-        `Expected 400 or 401 for login injection payload, got ${res.status}`
+        `Expected 400 or 401 for login injection payload, got ${res.status}`,
       );
       assertErrorShape(res.body, {
         expectedCode: res.status === 400 ? 'VALIDATION_ERROR' : 'INVALID_CREDENTIALS',
@@ -192,7 +219,7 @@ describe('Auth, Security (S1-S3), Validation & Catalogue API', () => {
       `/api/catalogue?filter=${encodeURIComponent("'; DROP TABLE users; --")}`,
       '/api/catalogue?filter[$ne]=null',
       `/api/catalogue?sort=${encodeURIComponent("' OR '1'='1")}`,
-      `/api/catalogue?sort=${encodeURIComponent("price; DROP TABLE users; --")}`,
+      `/api/catalogue?sort=${encodeURIComponent('price; DROP TABLE users; --')}`,
       '/api/catalogue?sort[$ne]=null',
     ];
 
@@ -201,7 +228,7 @@ describe('Auth, Security (S1-S3), Validation & Catalogue API', () => {
       assert.notEqual(res.status, 500, `Catalogue query injection must not return 500: ${url}`);
       assert.ok(
         res.status === 200 || res.status === 400,
-        `Expected 200 or 400 for catalogue query injection (${url}), got ${res.status}`
+        `Expected 200 or 400 for catalogue query injection (${url}), got ${res.status}`,
       );
 
       if (res.status === 400) {
@@ -232,7 +259,7 @@ describe('Auth, Security (S1-S3), Validation & Catalogue API', () => {
       assert.notEqual(res.status, 500, `Package id injection must not return 500: ${url}`);
       assert.ok(
         res.status === 400 || res.status === 404,
-        `Expected 400 or 404 for package id injection, got ${res.status}`
+        `Expected 400 or 404 for package id injection, got ${res.status}`,
       );
       assertErrorShape(res.body, {
         expectedCode: res.status === 400 ? 'VALIDATION_ERROR' : 'NOT_FOUND',
@@ -286,18 +313,18 @@ describe('Auth, Security (S1-S3), Validation & Catalogue API', () => {
       assert.equal(
         result.signal,
         null,
-        `Server must exit immediately rather than hang for ${testCase.label}`
+        `Server must exit immediately rather than hang for ${testCase.label}`,
       );
       assert.notEqual(
         result.status,
         0,
-        `Server must exit with non-zero status for ${testCase.label}`
+        `Server must exit with non-zero status for ${testCase.label}`,
       );
       const output = `${result.stderr || ''}\n${result.stdout || ''}`;
       assert.match(
         output,
         /JWT_SECRET/i,
-        `Server startup error must clearly mention JWT_SECRET for ${testCase.label}`
+        `Server startup error must clearly mention JWT_SECRET for ${testCase.label}`,
       );
     }
   });
@@ -382,8 +409,16 @@ describe('Auth, Security (S1-S3), Validation & Catalogue API', () => {
     for (const user of users) {
       const plaintext = demoPlaintexts[user.id];
       assert.ok(plaintext, `Unexpected user id in seed: ${user.id}`);
-      assert.notEqual(user.password_hash, plaintext, `Password for ${user.id} must not be plaintext`);
-      assert.match(user.password_hash, /^\$2[aby]\$\d{2}\$/, `Password for ${user.id} must be bcrypt-hashed`);
+      assert.notEqual(
+        user.password_hash,
+        plaintext,
+        `Password for ${user.id} must not be plaintext`,
+      );
+      assert.match(
+        user.password_hash,
+        /^\$2[aby]\$\d{2}\$/,
+        `Password for ${user.id} must be bcrypt-hashed`,
+      );
       assert.equal(await bcrypt.compare(plaintext, user.password_hash), true);
     }
   });
@@ -411,7 +446,7 @@ describe('Auth, Security (S1-S3), Validation & Catalogue API', () => {
     assert.deepEqual(
       wrongPasswordRes.body,
       unknownEmailRes.body,
-      'Wrong password and unknown email must return the exact same 401 error body'
+      'Wrong password and unknown email must return the exact same 401 error body',
     );
   });
 
@@ -449,7 +484,7 @@ describe('Auth, Security (S1-S3), Validation & Catalogue API', () => {
     const wrongSecretToken = jwt.sign(
       { sub: 'u-linh', id: 'u-linh', role: 'customer', email: 'linh@gradstudio.test' },
       `${env.JWT_SECRET}-wrong-secret`,
-      { algorithm: 'HS256', expiresIn: '1h' }
+      { algorithm: 'HS256', expiresIn: '1h' },
     );
     const wrongSecretRes = await request(app)
       .get('/api/auth/me')
@@ -482,7 +517,7 @@ describe('Auth, Security (S1-S3), Validation & Catalogue API', () => {
     const expiredToken = jwt.sign(
       { sub: 'u-linh', id: 'u-linh', role: 'customer', email: 'linh@gradstudio.test' },
       env.JWT_SECRET,
-      { algorithm: 'HS256', expiresIn: -60 }
+      { algorithm: 'HS256', expiresIn: -60 },
     );
     const expiredRes = await request(app)
       .get('/api/auth/me')
@@ -548,7 +583,7 @@ describe('Auth, Security (S1-S3), Validation & Catalogue API', () => {
 
     assert.ok(
       escalatedLoginRes.status === 200 || escalatedLoginRes.status === 400,
-      `Expected 200 (ignore unknown field) or 400 (reject unknown field), got ${escalatedLoginRes.status}`
+      `Expected 200 (ignore unknown field) or 400 (reject unknown field), got ${escalatedLoginRes.status}`,
     );
 
     if (escalatedLoginRes.status === 200) {
@@ -579,19 +614,24 @@ describe('Auth, Security (S1-S3), Validation & Catalogue API', () => {
     assert.equal(
       typeof requireAuth,
       'function',
-      'server/src/middleware/auth.js must export requireAuth (or authenticate)'
+      'server/src/middleware/auth.js must export requireAuth (or authenticate)',
     );
     assert.equal(
       typeof requireRole,
       'function',
-      'server/src/middleware/auth.js must export requireRole (or authorize)'
+      'server/src/middleware/auth.js must export requireRole (or authorize)',
     );
 
     const roleProbeApp = express();
     roleProbeApp.use(express.json());
-    roleProbeApp.post('/api/role-probe/superadmin', requireAuth, requireRole('superadmin'), (req, res) => {
-      res.status(200).json({ ok: true, role: req.user.role });
-    });
+    roleProbeApp.post(
+      '/api/role-probe/superadmin',
+      requireAuth,
+      requireRole('superadmin'),
+      (req, res) => {
+        res.status(200).json({ ok: true, role: req.user.role });
+      },
+    );
     roleProbeApp.use(errorHandler);
 
     const linhLogin = await loginAs('linh@gradstudio.test', 'linh-demo');
@@ -692,7 +732,9 @@ describe('Auth, Security (S1-S3), Validation & Catalogue API', () => {
     });
 
     // 5. Invalid catalogue serviceId query param -> 400 with field error
-    const invalidServiceIdRes = await request(app).get('/api/catalogue?serviceId=invalid_service_id!');
+    const invalidServiceIdRes = await request(app).get(
+      '/api/catalogue?serviceId=invalid_service_id!',
+    );
     assert.equal(invalidServiceIdRes.status, 400);
     assertErrorShape(invalidServiceIdRes.body, {
       expectedCode: 'VALIDATION_ERROR',
@@ -720,7 +762,7 @@ describe('Auth, Security (S1-S3), Validation & Catalogue API', () => {
     assert.equal(res.body.services.length, 3);
     assert.deepEqual(
       res.body.services.map((s) => s.id),
-      ['class', 'graduation', 'portrait']
+      ['class', 'graduation', 'portrait'],
     );
     for (const svc of res.body.services) {
       assert.equal(typeof svc.id, 'string');

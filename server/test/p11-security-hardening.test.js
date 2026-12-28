@@ -41,12 +41,16 @@ function assertNoStackLeak(body) {
     assert.equal(Object.prototype.hasOwnProperty.call(body.error, 'stack'), false);
   }
   assert.equal(/\n\s+at\s+/.test(serialized), false, 'Response must not expose stack traces');
-  assert.equal(serialized.includes('node_modules'), false, 'Response must not expose internal paths');
+  assert.equal(
+    serialized.includes('node_modules'),
+    false,
+    'Response must not expose internal paths',
+  );
 }
 
 function assertErrorShape(
   body,
-  { expectedCode, requireFields = false, expectedFieldKeys = [], expectEmptyFields = false } = {}
+  { expectedCode, requireFields = false, expectedFieldKeys = [], expectEmptyFields = false } = {},
 ) {
   assert.ok(isPlainObject(body), 'Error response body must be a JSON object');
   assert.ok(isPlainObject(body.error), 'Error response must contain an "error" object');
@@ -59,7 +63,7 @@ function assertErrorShape(
     if (Array.isArray(expectedCode)) {
       assert.ok(
         expectedCode.includes(code),
-        `Expected error.code to be one of ${expectedCode.join(', ')}, got ${code}`
+        `Expected error.code to be one of ${expectedCode.join(', ')}, got ${code}`,
       );
     } else {
       assert.equal(code, expectedCode);
@@ -71,7 +75,10 @@ function assertErrorShape(
   assert.ok(isPlainObject(fields), 'error.fields must be a plain object');
 
   if (requireFields) {
-    assert.ok(Object.keys(fields).length > 0, 'error.fields must include field-level error messages');
+    assert.ok(
+      Object.keys(fields).length > 0,
+      'error.fields must include field-level error messages',
+    );
     for (const [key, val] of Object.entries(fields)) {
       assert.equal(typeof val, 'string', `error.fields.${key} must be a string`);
       assert.ok(val.trim().length > 0, `error.fields.${key} must not be empty`);
@@ -79,7 +86,11 @@ function assertErrorShape(
   }
 
   for (const key of expectedFieldKeys) {
-    assert.equal(typeof fields[key], 'string', `Expected validation message for error.fields.${key}`);
+    assert.equal(
+      typeof fields[key],
+      'string',
+      `Expected validation message for error.fields.${key}`,
+    );
     assert.ok(fields[key].trim().length > 0, `error.fields.${key} must not be empty`);
   }
 
@@ -103,7 +114,7 @@ function computeVnpSecureHash(params, secret = VNP_TEST_SECRET) {
         k !== 'vnp_SecureHashType' &&
         params[k] !== undefined &&
         params[k] !== null &&
-        String(params[k]) !== ''
+        String(params[k]) !== '',
     )
     .sort();
 
@@ -122,7 +133,7 @@ function buildSignedVnpReturnParams(
     payDate = '20261023140500',
     orderInfo = 'ThanhToanGradStudio',
   },
-  secret = VNP_TEST_SECRET
+  secret = VNP_TEST_SECRET,
 ) {
   const params = {
     vnp_Amount: String(amountVnd * 100),
@@ -147,14 +158,18 @@ function assertCheckoutUrlMatchesPayment(checkoutUrl, expectedAmountVnd) {
   assert.equal(
     parsed.searchParams.get('vnp_Amount'),
     String(expectedAmountVnd * 100),
-    `checkoutUrl vnp_Amount must be ${expectedAmountVnd * 100}`
+    `checkoutUrl vnp_Amount must be ${expectedAmountVnd * 100}`,
   );
 
   const txnRef = parsed.searchParams.get('vnp_TxnRef');
   assert.ok(txnRef && txnRef.trim().length > 0, 'checkoutUrl must include non-empty vnp_TxnRef');
 
   const secureHash = parsed.searchParams.get('vnp_SecureHash');
-  assert.match(secureHash || '', /^[a-f0-9]{128}$/i, 'checkoutUrl must include valid HMAC-SHA512 vnp_SecureHash');
+  assert.match(
+    secureHash || '',
+    /^[a-f0-9]{128}$/i,
+    'checkoutUrl must include valid HMAC-SHA512 vnp_SecureHash',
+  );
 
   const allParams = {};
   for (const [k, v] of parsed.searchParams.entries()) {
@@ -164,7 +179,7 @@ function assertCheckoutUrlMatchesPayment(checkoutUrl, expectedAmountVnd) {
   assert.equal(
     secureHash.toLowerCase(),
     expectedHash.toLowerCase(),
-    'checkoutUrl vnp_SecureHash must verify with VNP_HASH_SECRET'
+    'checkoutUrl vnp_SecureHash must verify with VNP_HASH_SECRET',
   );
 
   return { parsed, txnRef };
@@ -229,7 +244,7 @@ async function insertPendingBooking({
       paymentStatus,
       depositReserved,
       HOLD_POLICY,
-    ]
+    ],
   );
 }
 
@@ -262,7 +277,11 @@ describe('P11 Security & Concurrency Hardening Regression Tests (R1, R4, R8, S2,
       });
 
     assert.equal(okRes.status, 200, 'Valid staff clash-check must return 200');
-    assert.equal(okRes.body?.hasClash, false, 'Free afternoon slot on 2026-10-24 must have hasClash === false');
+    assert.equal(
+      okRes.body?.hasClash,
+      false,
+      'Free afternoon slot on 2026-10-24 must have hasClash === false',
+    );
 
     // Negative #1: customer account u-linh passed as photographerId must be rejected with 400 VALIDATION_ERROR
     const customerPhotoRes = await request(app)
@@ -283,7 +302,7 @@ describe('P11 Security & Concurrency Hardening Regression Tests (R1, R4, R8, S2,
     assert.equal(
       customerPhotoRes.status,
       400,
-      'Passing a customer user ID as photographerId must return 400 VALIDATION_ERROR'
+      'Passing a customer user ID as photographerId must return 400 VALIDATION_ERROR',
     );
     assertErrorShape(customerPhotoRes.body, {
       expectedCode: 'VALIDATION_ERROR',
@@ -310,7 +329,7 @@ describe('P11 Security & Concurrency Hardening Regression Tests (R1, R4, R8, S2,
     assert.equal(
       superadminMakeupRes.status,
       400,
-      'Passing a superadmin user ID as makeupStaffId must return 400 VALIDATION_ERROR'
+      'Passing a superadmin user ID as makeupStaffId must return 400 VALIDATION_ERROR',
     );
     assertErrorShape(superadminMakeupRes.body, {
       expectedCode: 'VALIDATION_ERROR',
@@ -326,7 +345,12 @@ describe('P11 Security & Concurrency Hardening Regression Tests (R1, R4, R8, S2,
     // Insert 3 pending bookings competing for the exact same free slot on 2026-10-25 (14:00-16:00, u-tuan, room-b)
     const contenders = [
       { bookingId: 'GS-9101', customerId: 'u-linh', token: linhToken, transactionNo: '14009101' },
-      { bookingId: 'GS-9102', customerId: 'u-customer2', token: customer2Token, transactionNo: '14009102' },
+      {
+        bookingId: 'GS-9102',
+        customerId: 'u-customer2',
+        token: customer2Token,
+        transactionNo: '14009102',
+      },
       { bookingId: 'GS-9103', customerId: 'u-linh', token: linhToken, transactionNo: '14009103' },
     ];
 
@@ -351,7 +375,11 @@ describe('P11 Security & Concurrency Hardening Regression Tests (R1, R4, R8, S2,
         .set('Content-Type', 'application/json')
         .send({ bookingId: item.bookingId, type: 'deposit' });
 
-      assert.equal(createRes.status, 201, `Creating deposit session for ${item.bookingId} must succeed`);
+      assert.equal(
+        createRes.status,
+        201,
+        `Creating deposit session for ${item.bookingId} must succeed`,
+      );
       const payment = createRes.body?.payment;
       const { txnRef } = assertCheckoutUrlMatchesPayment(payment.checkoutUrl, 540000);
 
@@ -381,8 +409,8 @@ describe('P11 Security & Concurrency Hardening Regression Tests (R1, R4, R8, S2,
             .set('Authorization', `Bearer ${s.token}`)
             .set('Content-Type', 'application/json')
             .send({ gatewayParams: s.gatewayParams })
-            .then((res) => ({ bookingId: s.bookingId, res }))
-        )
+            .then((res) => ({ bookingId: s.bookingId, res })),
+        ),
       );
     } finally {
       await new Promise((resolve) => server.close(resolve));
@@ -394,12 +422,12 @@ describe('P11 Security & Concurrency Hardening Regression Tests (R1, R4, R8, S2,
     assert.equal(
       winners.length,
       1,
-      `Exactly 1 concurrent deposit confirmation must succeed (200), got ${winners.length} winners (statuses: ${responses.map((r) => `${r.bookingId}:${r.res.status}`).join(', ')})`
+      `Exactly 1 concurrent deposit confirmation must succeed (200), got ${winners.length} winners (statuses: ${responses.map((r) => `${r.bookingId}:${r.res.status}`).join(', ')})`,
     );
     assert.equal(
       losers.length,
       2,
-      `The other 2 concurrent deposit confirmations must return 409 CONFLICT, got ${losers.length}`
+      `The other 2 concurrent deposit confirmations must return 409 CONFLICT, got ${losers.length}`,
     );
 
     // Positive: winning response transitions booking to Đã đặt lịch
@@ -414,7 +442,7 @@ describe('P11 Security & Concurrency Hardening Regression Tests (R1, R4, R8, S2,
 
       const { rows: loserRows } = await pool.query(
         'SELECT status, deposit_reserved FROM bookings WHERE id = $1',
-        [loser.bookingId]
+        [loser.bookingId],
       );
       assert.equal(loserRows.length, 1);
       assert.equal(loserRows[0].status, 'Chờ cọc 30%');
@@ -427,12 +455,12 @@ describe('P11 Security & Concurrency Hardening Regression Tests (R1, R4, R8, S2,
        FROM bookings
        WHERE booking_date = '2026-10-25'
          AND photographer_id = 'u-tuan'
-         AND status = 'Đã đặt lịch'`
+         AND status = 'Đã đặt lịch'`,
     );
     assert.equal(
       confirmedRows.length,
       1,
-      `Database must contain exactly 1 confirmed booking for u-tuan on 2026-10-25, found ${confirmedRows.length} (${confirmedRows.map((r) => r.id).join(', ')})`
+      `Database must contain exactly 1 confirmed booking for u-tuan on 2026-10-25, found ${confirmedRows.length} (${confirmedRows.map((r) => r.id).join(', ')})`,
     );
   });
 
@@ -489,17 +517,17 @@ describe('P11 Security & Concurrency Hardening Regression Tests (R1, R4, R8, S2,
     assert.equal(
       createRes1.status,
       201,
-      `POST /api/payments with oversized X-Forwarded-For must return 201 Created, got ${createRes1.status}`
+      `POST /api/payments with oversized X-Forwarded-For must return 201 Created, got ${createRes1.status}`,
     );
     const payment1 = createRes1.body?.payment;
     const { parsed: parsedUrl1, txnRef: txnRef1 } = assertCheckoutUrlMatchesPayment(
       payment1.checkoutUrl,
-      540000
+      540000,
     );
     const vnpIpAddr = parsedUrl1.searchParams.get('vnp_IpAddr');
     assert.ok(
       vnpIpAddr === '127.0.0.1' || vnpIpAddr === '::1',
-      `vnp_IpAddr must be a valid local IP (127.0.0.1 or ::1), got "${vnpIpAddr?.slice(0, 60)}"`
+      `vnp_IpAddr must be a valid local IP (127.0.0.1 or ::1), got "${vnpIpAddr?.slice(0, 60)}"`,
     );
 
     // Confirm payment1 with valid HMAC-SHA512 signed failure (vnp_ResponseCode: '24', vnp_TransactionNo: '14000024')
@@ -527,7 +555,11 @@ describe('P11 Security & Concurrency Hardening Regression Tests (R1, R4, R8, S2,
       .set('Content-Type', 'application/json')
       .send({ gatewayParams: failParams24 });
 
-    assert.equal(exactReplayRes.status, 200, 'Replaying the exact same failure payload must be idempotent (200)');
+    assert.equal(
+      exactReplayRes.status,
+      200,
+      'Replaying the exact same failure payload must be idempotent (200)',
+    );
     assert.equal(exactReplayRes.body?.payment?.status, 'failed');
 
     // Defect #2a: replaying a CONFLICTING failure (code '51', transactionNo '14000051') must return 409 CONFLICT
@@ -548,7 +580,7 @@ describe('P11 Security & Concurrency Hardening Regression Tests (R1, R4, R8, S2,
     assert.equal(
       conflictingReplayRes.status,
       409,
-      'Replaying a conflicting failure response code/transactionNo must return 409 CONFLICT'
+      'Replaying a conflicting failure response code/transactionNo must return 409 CONFLICT',
     );
     assertErrorShape(conflictingReplayRes.body, {
       expectedCode: 'CONFLICT',
@@ -563,7 +595,11 @@ describe('P11 Security & Concurrency Hardening Regression Tests (R1, R4, R8, S2,
       .set('Content-Type', 'application/json')
       .send({ bookingId: 'GS-1024', type: 'deposit' });
 
-    assert.equal(createRes2.status, 201, 'Creating 2nd deposit session after 1st failed must succeed');
+    assert.equal(
+      createRes2.status,
+      201,
+      'Creating 2nd deposit session after 1st failed must succeed',
+    );
     const payment2 = createRes2.body?.payment;
     const { txnRef: txnRef2 } = assertCheckoutUrlMatchesPayment(payment2.checkoutUrl, 540000);
 
@@ -575,7 +611,7 @@ describe('P11 Security & Concurrency Hardening Regression Tests (R1, R4, R8, S2,
            gateway_transaction_no = NULL,
            received_after_expiry = FALSE
        WHERE id = $1`,
-      [payment2.id]
+      [payment2.id],
     );
 
     const expiredFailReplayRes = await request(app)
@@ -595,7 +631,7 @@ describe('P11 Security & Concurrency Hardening Regression Tests (R1, R4, R8, S2,
     assert.equal(
       expiredFailReplayRes.status,
       409,
-      'Replaying a signed failure against an auto-expired failed payment must return 409 CONFLICT'
+      'Replaying a signed failure against an auto-expired failed payment must return 409 CONFLICT',
     );
     assertErrorShape(expiredFailReplayRes.body, {
       expectedCode: 'CONFLICT',
@@ -639,7 +675,7 @@ describe('P11 Security & Concurrency Hardening Regression Tests (R1, R4, R8, S2,
     assert.deepEqual(
       missingVars,
       [],
-      `Every env var read by server/src/config/env.js must be documented in server/.env.example (missing: ${missingVars.join(', ')})`
+      `Every env var read by server/src/config/env.js must be documented in server/.env.example (missing: ${missingVars.join(', ')})`,
     );
   });
 
@@ -671,7 +707,11 @@ describe('P11 Security & Concurrency Hardening Regression Tests (R1, R4, R8, S2,
         reminderHoursBefore: 24,
       });
 
-    assert.equal(forbiddenRes.status, 403, 'Admin thao calling PUT /api/admin/settings must receive 403');
+    assert.equal(
+      forbiddenRes.status,
+      403,
+      'Admin thao calling PUT /api/admin/settings must receive 403',
+    );
     assertErrorShape(forbiddenRes.body, {
       expectedCode: 'FORBIDDEN',
       expectEmptyFields: true,
@@ -691,7 +731,7 @@ describe('P11 Security & Concurrency Hardening Regression Tests (R1, R4, R8, S2,
     assert.equal(
       extraTopRes.status,
       400,
-      'Unknown top-level field extraFlag on PUT /api/admin/settings must return 400 VALIDATION_ERROR'
+      'Unknown top-level field extraFlag on PUT /api/admin/settings must return 400 VALIDATION_ERROR',
     );
     assertErrorShape(extraTopRes.body, {
       expectedCode: 'VALIDATION_ERROR',
@@ -712,7 +752,7 @@ describe('P11 Security & Concurrency Hardening Regression Tests (R1, R4, R8, S2,
     assert.equal(
       extraNestedRes.status,
       400,
-      'Unknown nested field openingHours.extraNested on PUT /api/admin/settings must return 400 VALIDATION_ERROR'
+      'Unknown nested field openingHours.extraNested on PUT /api/admin/settings must return 400 VALIDATION_ERROR',
     );
     assertErrorShape(extraNestedRes.body, {
       expectedCode: 'VALIDATION_ERROR',
@@ -720,12 +760,13 @@ describe('P11 Security & Concurrency Hardening Regression Tests (R1, R4, R8, S2,
     });
     const nestedFields = extraNestedRes.body.error.fields;
     const hasNestedError =
-      (typeof nestedFields.extraNested === 'string' && nestedFields.extraNested.trim().length > 0) ||
+      (typeof nestedFields.extraNested === 'string' &&
+        nestedFields.extraNested.trim().length > 0) ||
       (typeof nestedFields['openingHours.extraNested'] === 'string' &&
         nestedFields['openingHours.extraNested'].trim().length > 0);
     assert.ok(
       hasNestedError,
-      `Expected field error for extraNested or openingHours.extraNested, got keys: ${Object.keys(nestedFields).join(', ')}`
+      `Expected field error for extraNested or openingHours.extraNested, got keys: ${Object.keys(nestedFields).join(', ')}`,
     );
   });
 });

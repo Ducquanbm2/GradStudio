@@ -163,7 +163,8 @@ const EXTRAS = [
     name: 'Thuê trang phục',
     price: 0,
     unit: '/lần',
-    description: 'Ghi nhận nhu cầu mượn áo/mũ tốt nghiệp theo gói, không tính thêm phí và không kiểm trùng trang phục.',
+    description:
+      'Ghi nhận nhu cầu mượn áo/mũ tốt nghiệp theo gói, không tính thêm phí và không kiểm trùng trang phục.',
     sortOrder: 2,
   },
 ];
@@ -379,7 +380,7 @@ export async function seedDatabase() {
     DEMO_USERS.map(async (user) => ({
       ...user,
       passwordHash: await bcrypt.hash(user.password, BCRYPT_ROUNDS),
-    }))
+    })),
   );
 
   // Ensure schema exists before cleaning and seeding.
@@ -423,7 +424,15 @@ export async function seedDatabase() {
       await client.query(
         `INSERT INTO users (id, name, email, password_hash, role, specialty, created_at)
          VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-        [user.id, user.name, user.email, user.passwordHash, user.role, user.specialty, SEED_TIMESTAMP]
+        [
+          user.id,
+          user.name,
+          user.email,
+          user.passwordHash,
+          user.role,
+          user.specialty,
+          SEED_TIMESTAMP,
+        ],
       );
     }
 
@@ -438,13 +447,13 @@ export async function seedDatabase() {
         'Phòng B · 128 Nguyễn Văn Cừ, Q.5, TP.HCM',
         '08:00–20:00',
         HOLD_POLICY,
-      ]
+      ],
     );
 
     await client.query(
       `INSERT INTO system_settings (id, opening_start, opening_end, reminder_hours_before, updated_at)
        VALUES ($1, $2, $3, $4, $5)`,
-      [1, '08:00', '20:00', 24, SEED_TIMESTAMP]
+      [1, '08:00', '20:00', 24, SEED_TIMESTAMP],
     );
 
     // 3. Catalogue (services, packages, extras, sample photos, reviews)
@@ -452,7 +461,7 @@ export async function seedDatabase() {
       await client.query(
         `INSERT INTO services (id, name, starting_price, unit, description, sort_order)
          VALUES ($1, $2, $3, $4, $5, $6)`,
-        [svc.id, svc.name, svc.startingPrice, svc.unit, svc.description, svc.sortOrder]
+        [svc.id, svc.name, svc.startingPrice, svc.unit, svc.description, svc.sortOrder],
       );
     }
 
@@ -477,7 +486,7 @@ export async function seedDatabase() {
           pkg.description,
           JSON.stringify(pkg.includes),
           pkg.sortOrder,
-        ]
+        ],
       );
     }
 
@@ -485,7 +494,7 @@ export async function seedDatabase() {
       await client.query(
         `INSERT INTO extras (id, name, price, unit, description, sort_order)
          VALUES ($1, $2, $3, $4, $5, $6)`,
-        [extra.id, extra.name, extra.price, extra.unit, extra.description, extra.sortOrder]
+        [extra.id, extra.name, extra.price, extra.unit, extra.description, extra.sortOrder],
       );
     }
 
@@ -493,7 +502,7 @@ export async function seedDatabase() {
       await client.query(
         `INSERT INTO sample_photos (id, service_id, title, image_url, alt, sort_order)
          VALUES ($1, $2, $3, $4, $5, $6)`,
-        [photo.id, photo.serviceId, photo.title, photo.imageUrl, photo.alt, photo.sortOrder]
+        [photo.id, photo.serviceId, photo.title, photo.imageUrl, photo.alt, photo.sortOrder],
       );
     }
 
@@ -501,16 +510,24 @@ export async function seedDatabase() {
       await client.query(
         `INSERT INTO reviews (id, author, package_name, rating, comment, review_date)
          VALUES ($1, $2, $3, $4, $5, $6)`,
-        [review.id, review.author, review.packageName, review.rating, review.comment, review.reviewDate]
+        [
+          review.id,
+          review.author,
+          review.packageName,
+          review.rating,
+          review.comment,
+          review.reviewDate,
+        ],
       );
     }
 
     // 4. Studio rooms
     for (const room of ROOMS) {
-      await client.query(
-        `INSERT INTO rooms (id, name, is_active) VALUES ($1, $2, $3)`,
-        [room.id, room.name, room.isActive]
-      );
+      await client.query(`INSERT INTO rooms (id, name, is_active) VALUES ($1, $2, $3)`, [
+        room.id,
+        room.name,
+        room.isActive,
+      ]);
     }
 
     // 5. Conversations & seed messages
@@ -532,13 +549,13 @@ export async function seedDatabase() {
           conv.status,
           conv.lastMessage,
           SEED_TIMESTAMP,
-        ]
+        ],
       );
 
       await client.query(
         `INSERT INTO messages (id, conversation_id, sender_id, sender_role, content, created_at)
          VALUES ($1, $2, $3, $4, $5, $6)`,
-        [`MSG-SEED-${i}`, conv.id, conv.customerId, 'customer', conv.lastMessage, SEED_TIMESTAMP]
+        [`MSG-SEED-${i}`, conv.id, conv.customerId, 'customer', conv.lastMessage, SEED_TIMESTAMP],
       );
     }
 
@@ -548,7 +565,7 @@ export async function seedDatabase() {
          block_date, start_time, end_time, resource_type, staff_id, room_id, booking_id, reason
        )
        VALUES ($1, $2, $3, 'staff', $4, NULL, NULL, $5)`,
-      ['2026-10-24', '08:00', '12:00', 'u-mai', 'Lịch make-up nhóm sáng']
+      ['2026-10-24', '08:00', '12:00', 'u-mai', 'Lịch make-up nhóm sáng'],
     );
 
     // 7. Seed bookings, schedule holds, staff jobs, and reminders
@@ -592,7 +609,7 @@ export async function seedDatabase() {
           b.finalLink,
           b.cancelReason,
           SEED_TIMESTAMP,
-        ]
+        ],
       );
 
       const bookingNumber = b.id.slice(3);
@@ -604,7 +621,7 @@ export async function seedDatabase() {
              block_date, start_time, end_time, resource_type, staff_id, room_id, booking_id, reason
            )
            VALUES ($1, $2, $3, 'staff', $4, NULL, $5, $6)`,
-          [b.date, b.makeupStart, b.makeupEnd, b.makeupStaffId, b.id, `Booking ${b.id}`]
+          [b.date, b.makeupStart, b.makeupEnd, b.makeupStaffId, b.id, `Booking ${b.id}`],
         );
 
         await client.query(
@@ -624,7 +641,7 @@ export async function seedDatabase() {
             b.roomName,
             b.jobStatus,
             SEED_TIMESTAMP,
-          ]
+          ],
         );
       }
 
@@ -633,7 +650,7 @@ export async function seedDatabase() {
            block_date, start_time, end_time, resource_type, staff_id, room_id, booking_id, reason
          )
          VALUES ($1, $2, $3, 'staff', $4, NULL, $5, $6)`,
-        [b.date, b.shootStart, b.shootEnd, b.photographerId, b.id, `Booking ${b.id}`]
+        [b.date, b.shootStart, b.shootEnd, b.photographerId, b.id, `Booking ${b.id}`],
       );
 
       await client.query(
@@ -641,7 +658,7 @@ export async function seedDatabase() {
            block_date, start_time, end_time, resource_type, staff_id, room_id, booking_id, reason
          )
          VALUES ($1, $2, $3, 'room', NULL, $4, $5, $6)`,
-        [b.date, b.shootStart, b.shootEnd, b.roomId, b.id, `Booking ${b.id}`]
+        [b.date, b.shootStart, b.shootEnd, b.roomId, b.id, `Booking ${b.id}`],
       );
 
       await client.query(
@@ -661,7 +678,7 @@ export async function seedDatabase() {
           b.roomName,
           b.jobStatus,
           SEED_TIMESTAMP,
-        ]
+        ],
       );
 
       if (b.editJobStatus) {
@@ -682,7 +699,7 @@ export async function seedDatabase() {
             b.roomName,
             b.editJobStatus,
             SEED_TIMESTAMP,
-          ]
+          ],
         );
       }
 
@@ -702,7 +719,7 @@ export async function seedDatabase() {
           reminder.milestoneAt,
           reminder.remindAt,
           SEED_TIMESTAMP,
-        ]
+        ],
       );
     }
 
@@ -755,7 +772,7 @@ export async function seedDatabase() {
           pay.txnRef,
           pay.createdAt,
           pay.paidAt,
-        ]
+        ],
       );
     }
 
@@ -824,14 +841,14 @@ export async function seedDatabase() {
           prev.imageUrl,
           prev.uploadedBy,
           SEED_TIMESTAMP,
-        ]
+        ],
       );
     }
 
     await client.query(
       `INSERT INTO booking_photo_selections (booking_id, preview_id, selected_at)
        VALUES ($1, $2, $3)`,
-      ['GS-1022', 'PREV-1022-01', SEED_TIMESTAMP]
+      ['GS-1022', 'PREV-1022-01', SEED_TIMESTAMP],
     );
   });
 }
@@ -842,7 +859,9 @@ const isMain =
 if (isMain) {
   seedDatabase()
     .then(async () => {
-      console.log('Seed completed successfully (7 demo accounts and GradStudio October 2026 fixtures).');
+      console.log(
+        'Seed completed successfully (7 demo accounts and GradStudio October 2026 fixtures).',
+      );
       await pool.end();
     })
     .catch(async (err) => {

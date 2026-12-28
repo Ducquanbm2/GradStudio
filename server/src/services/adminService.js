@@ -46,7 +46,7 @@ export async function listAdminAccounts() {
     `SELECT id, name, email, role, created_at
      FROM users
      WHERE role = 'admin'
-     ORDER BY created_at ASC, id ASC`
+     ORDER BY created_at ASC, id ASC`,
   );
   return rows.map(serializeAdminAccount);
 }
@@ -60,7 +60,7 @@ export async function createAdminAccount({ name, email, password }) {
 
   const { rows: existingRows } = await pool.query(
     'SELECT id FROM users WHERE LOWER(email) = $1 LIMIT 1',
-    [normalizedEmail]
+    [normalizedEmail],
   );
   if (existingRows.length > 0) {
     throw conflict(`Email ${normalizedEmail} đã tồn tại trong hệ thống.`);
@@ -75,7 +75,7 @@ export async function createAdminAccount({ name, email, password }) {
       `INSERT INTO users (id, name, email, password_hash, role, specialty, created_at)
        VALUES ($1, $2, $3, $4, 'admin', NULL, NOW())
        RETURNING id, name, email, role, created_at`,
-      [id, name.trim(), normalizedEmail, passwordHash]
+      [id, name.trim(), normalizedEmail, passwordHash],
     );
     return serializeAdminAccount(rows[0]);
   } catch (err) {
@@ -93,7 +93,7 @@ export async function getSystemSettings() {
   const { rows } = await pool.query(
     `SELECT opening_start, opening_end, reminder_hours_before, updated_at
      FROM system_settings
-     WHERE id = 1`
+     WHERE id = 1`,
   );
   if (rows.length === 0) {
     return {
@@ -120,7 +120,7 @@ export async function updateSystemSettings({ openingHours, reminderHoursBefore }
          reminder_hours_before = EXCLUDED.reminder_hours_before,
          updated_at = NOW()
      RETURNING opening_start, opening_end, reminder_hours_before, updated_at`,
-    [openingHours.start, openingHours.end, reminderHoursBefore]
+    [openingHours.start, openingHours.end, reminderHoursBefore],
   );
   return serializeSettings(rows[0]);
 }

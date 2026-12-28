@@ -1,11 +1,7 @@
 import { query, withTransaction } from '../db/pool.js';
 import { conflict, forbidden, notFound } from '../utils/appError.js';
 
-export const JOB_STATUSES = Object.freeze([
-  'Chưa thực hiện',
-  'Đang thực hiện',
-  'Hoàn thành',
-]);
+export const JOB_STATUSES = Object.freeze(['Chưa thực hiện', 'Đang thực hiện', 'Hoàn thành']);
 
 const VN_OFFSET_MS = 7 * 60 * 60 * 1000;
 
@@ -87,7 +83,7 @@ export async function listStaffJobs({ user, date } = {}) {
      JOIN users cust ON cust.id = b.customer_id
      ${whereClause}
      ORDER BY sj.job_date ASC, sj.start_time ASC, sj.id ASC`,
-    params
+    params,
   );
 
   return rows.map(mapJobRow);
@@ -115,7 +111,7 @@ export async function updateStaffJobStatus({ user, jobId, status }) {
     // with concurrent 70% payments or Admin final-link updates.
     const { rows: lookupRows } = await client.query(
       'SELECT booking_id FROM staff_jobs WHERE id = $1',
-      [jobId]
+      [jobId],
     );
 
     if (lookupRows.length === 0) {
@@ -149,7 +145,7 @@ export async function updateStaffJobStatus({ user, jobId, status }) {
        JOIN users cust ON cust.id = b.customer_id
        WHERE sj.id = $1
        FOR UPDATE OF sj`,
-      [jobId]
+      [jobId],
     );
 
     if (rows.length === 0) {
@@ -176,7 +172,7 @@ export async function updateStaffJobStatus({ user, jobId, status }) {
       if (jobRow.booking_payment_status === 'Đã thanh toán đủ') {
         const taskLabel = jobRow.task_type === 'makeup' ? 'trang điểm' : 'chụp ảnh';
         throw conflict(
-          `Booking ${jobRow.booking_id} đã thanh toán đủ 70%, không thể thay đổi trạng thái công việc ${taskLabel}.`
+          `Booking ${jobRow.booking_id} đã thanh toán đủ 70%, không thể thay đổi trạng thái công việc ${taskLabel}.`,
         );
       }
 
@@ -189,7 +185,7 @@ export async function updateStaffJobStatus({ user, jobId, status }) {
            AND (expires_at IS NULL OR expires_at > $2)
          ORDER BY created_at DESC
          LIMIT 1`,
-        [jobRow.booking_id, now.toISOString()]
+        [jobRow.booking_id, now.toISOString()],
       );
 
       if (pendingRemRows.length > 0) {
@@ -197,29 +193,29 @@ export async function updateStaffJobStatus({ user, jobId, status }) {
           ? formatVnHHMM(pendingRemRows[0].expires_at)
           : formatVnHHMM(new Date(now.getTime() + 15 * 60 * 1000));
         throw conflict(
-          `Khách hàng đang có phiên thanh toán 70% chờ hoàn tất đến ${expiryLabel}. Không thể thay đổi trạng thái công việc cho đến sau ${expiryLabel}.`
+          `Khách hàng đang có phiên thanh toán 70% chờ hoàn tất đến ${expiryLabel}. Không thể thay đổi trạng thái công việc cho đến sau ${expiryLabel}.`,
         );
       }
     } else if (jobRow.task_type === 'edit') {
       if (jobRow.booking_final_link) {
         throw conflict(
-          `Booking ${jobRow.booking_id} đã được gắn link ảnh cuối, công việc chỉnh ảnh đã bị khóa.`
+          `Booking ${jobRow.booking_id} đã được gắn link ảnh cuối, công việc chỉnh ảnh đã bị khóa.`,
         );
       }
 
       if (jobRow.booking_payment_status !== 'Đã thanh toán đủ') {
         throw conflict(
-          'Chỉ được bắt đầu công việc chỉnh ảnh sau khi khách hàng đã chọn ảnh và thanh toán đủ 70%.'
+          'Chỉ được bắt đầu công việc chỉnh ảnh sau khi khách hàng đã chọn ảnh và thanh toán đủ 70%.',
         );
       }
 
       const { rows: selectionRows } = await client.query(
         'SELECT COUNT(*)::int AS total FROM booking_photo_selections WHERE booking_id = $1',
-        [jobRow.booking_id]
+        [jobRow.booking_id],
       );
       if (selectionRows[0].total < 1) {
         throw conflict(
-          'Chỉ được bắt đầu công việc chỉnh ảnh sau khi khách hàng đã chọn ảnh và thanh toán đủ 70%.'
+          'Chỉ được bắt đầu công việc chỉnh ảnh sau khi khách hàng đã chọn ảnh và thanh toán đủ 70%.',
         );
       }
     }
@@ -228,7 +224,7 @@ export async function updateStaffJobStatus({ user, jobId, status }) {
       `UPDATE staff_jobs
        SET status = $1, updated_at = NOW()
        WHERE id = $2`,
-      [status, jobId]
+      [status, jobId],
     );
 
     return mapJobRow({ ...jobRow, status });

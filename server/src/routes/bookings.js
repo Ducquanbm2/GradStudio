@@ -121,16 +121,25 @@ function validatePatchBooking(req, _res, next) {
     });
     refineScheduleTimes(
       {
-        makeupStart: data.makeupStart ?? (typeof req.body?.makeupStart === 'string' ? req.body.makeupStart.trim() : null),
-        makeupEnd: data.makeupEnd ?? (typeof req.body?.makeupEnd === 'string' ? req.body.makeupEnd.trim() : null),
+        makeupStart:
+          data.makeupStart ??
+          (typeof req.body?.makeupStart === 'string' ? req.body.makeupStart.trim() : null),
+        makeupEnd:
+          data.makeupEnd ??
+          (typeof req.body?.makeupEnd === 'string' ? req.body.makeupEnd.trim() : null),
         makeupStaffId:
-          data.makeupStaffId ?? (typeof req.body?.makeupStaffId === 'string' ? req.body.makeupStaffId.trim() : null),
-        shootStart: data.shootStart ?? (typeof req.body?.shootStart === 'string' ? req.body.shootStart.trim() : null),
-        shootEnd: data.shootEnd ?? (typeof req.body?.shootEnd === 'string' ? req.body.shootEnd.trim() : null),
+          data.makeupStaffId ??
+          (typeof req.body?.makeupStaffId === 'string' ? req.body.makeupStaffId.trim() : null),
+        shootStart:
+          data.shootStart ??
+          (typeof req.body?.shootStart === 'string' ? req.body.shootStart.trim() : null),
+        shootEnd:
+          data.shootEnd ??
+          (typeof req.body?.shootEnd === 'string' ? req.body.shootEnd.trim() : null),
       },
       (field, msg) => {
         if (!errors[field]) errors[field] = msg;
-      }
+      },
     );
     if (Object.keys(errors).length > 0) {
       return next(badRequest('Thông tin cập nhật booking chưa hợp lệ.', errors));
@@ -142,7 +151,7 @@ function validatePatchBooking(req, _res, next) {
   return next(
     badRequest('Thông tin cập nhật booking chưa hợp lệ.', {
       action: 'Giá trị action phải là reschedule hoặc cancel.',
-    })
+    }),
   );
 }
 
@@ -161,7 +170,7 @@ bookingsRouter.get(
     } catch (err) {
       return next(err);
     }
-  }
+  },
 );
 
 bookingsRouter.post(
@@ -182,7 +191,7 @@ bookingsRouter.post(
     } catch (err) {
       return next(err);
     }
-  }
+  },
 );
 
 bookingsRouter.get(
@@ -200,7 +209,7 @@ bookingsRouter.get(
     } catch (err) {
       return next(err);
     }
-  }
+  },
 );
 
 bookingsRouter.patch(
@@ -219,7 +228,7 @@ bookingsRouter.patch(
     } catch (err) {
       return next(err);
     }
-  }
+  },
 );
 
 const selectionSchema = {
@@ -284,7 +293,7 @@ bookingsRouter.get(
     } catch (err) {
       return next(err);
     }
-  }
+  },
 );
 
 bookingsRouter.put(
@@ -306,7 +315,7 @@ bookingsRouter.put(
     } catch (err) {
       return next(err);
     }
-  }
+  },
 );
 
 bookingsRouter.patch(
@@ -327,7 +336,7 @@ bookingsRouter.patch(
     } catch (err) {
       return next(err);
     }
-  }
+  },
 );
 
 bookingsRouter.post(
@@ -345,7 +354,7 @@ bookingsRouter.post(
     } catch (err) {
       return next(err);
     }
-  }
+  },
 );
 
 export default bookingsRouter;

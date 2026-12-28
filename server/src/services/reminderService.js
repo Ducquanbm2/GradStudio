@@ -228,7 +228,7 @@ export async function sendDueReminders({ now, transport } = {}) {
        AND n.remind_at <= $1
        AND n.milestone_at > $1
      ORDER BY n.remind_at ASC, n.id ASC`,
-    [effectiveNowIso]
+    [effectiveNowIso],
   );
 
   if (candidates.length === 0) {
@@ -271,7 +271,7 @@ export async function sendDueReminders({ now, transport } = {}) {
              AND n.remind_at <= $2
              AND n.milestone_at > $2
            FOR UPDATE OF n SKIP LOCKED`,
-          [candidate.id, effectiveNowIso]
+          [candidate.id, effectiveNowIso],
         );
 
         if (rows.length === 0) {
@@ -303,7 +303,7 @@ export async function sendDueReminders({ now, transport } = {}) {
                  updated_at = $1
              WHERE id = $2
                AND email_status = 'pending'`,
-            [processedAt, row.id]
+            [processedAt, row.id],
           );
           return result.rowCount === 1 ? 'sent' : 'skipped';
         }
@@ -317,7 +317,7 @@ export async function sendDueReminders({ now, transport } = {}) {
                updated_at = $2
            WHERE id = $3
              AND email_status = 'pending'`,
-          [safeError, processedAt, row.id]
+          [safeError, processedAt, row.id],
         );
         return result.rowCount === 1 ? 'failed' : 'skipped';
       });
