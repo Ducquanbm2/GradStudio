@@ -525,3 +525,9 @@ tiến hành triển khai theo cái đó đi
 ## Prompt — Review và merge PR #41 (H03) & PR #42 (H05) của Trường
 
 Hãy review thật kỹ pr 41 và pr 42 rồi merge cho tôi
+
+## Prompt — Review H03/H05 và sửa PR #40 (H04) của Việt
+
+tiến hành review phần của tôi mới làm luôn xem có vấn đề gì không
+tiến hành triển khia theo khuyện nghị của b đi
+tiến hành sửa cho việt luôn đi
