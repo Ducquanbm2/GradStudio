@@ -5,9 +5,11 @@ import { getNotificationsApi } from '../api/notifications.js';
 import { getPaymentsApi } from '../api/payments.js';
 import { clearDepositClashReason, getAvailablePaymentType } from '../utils/bookingRules.js';
 
-const BOOKINGS_NETWORK_ERROR = 'Không thể kết nối máy chủ để tải danh sách lịch chụp. Vui lòng thử lại.';
+const BOOKINGS_NETWORK_ERROR =
+  'Không thể kết nối máy chủ để tải danh sách lịch chụp. Vui lòng thử lại.';
 const NOTIFICATIONS_NETWORK_ERROR = 'Không thể kết nối máy chủ để tải nhắc lịch. Vui lòng thử lại.';
-const PAYMENTS_NETWORK_ERROR = 'Không thể kết nối máy chủ để tải phiên thanh toán. Vui lòng thử lại.';
+const PAYMENTS_NETWORK_ERROR =
+  'Không thể kết nối máy chủ để tải phiên thanh toán. Vui lòng thử lại.';
 
 function normalizeError(err, fallbackMessage) {
   if (err instanceof ApiError) {
@@ -269,6 +271,11 @@ export function useMyBookings() {
   }, []);
 
   useEffect(() => {
+    const bookingsCtrl = bookingsControl.current;
+    const notificationsCtrl = notificationsControl.current;
+    const paymentsCtrl = paymentsControl.current;
+    const galleriesCtrl = galleriesControl.current;
+
     isMountedRef.current = true;
     Promise.allSettled([
       loadBookings({ isRetry: false }),
@@ -278,13 +285,13 @@ export function useMyBookings() {
 
     return () => {
       isMountedRef.current = false;
-      bookingsControl.current.controller?.abort();
-      bookingsControl.current.inFlight = false;
-      notificationsControl.current.controller?.abort();
-      notificationsControl.current.inFlight = false;
-      paymentsControl.current.controller?.abort();
-      paymentsControl.current.inFlight = false;
-      galleriesControl.current.controller?.abort();
+      bookingsCtrl.controller?.abort();
+      bookingsCtrl.inFlight = false;
+      notificationsCtrl.controller?.abort();
+      notificationsCtrl.inFlight = false;
+      paymentsCtrl.controller?.abort();
+      paymentsCtrl.inFlight = false;
+      galleriesCtrl.controller?.abort();
     };
   }, [loadBookings, loadNotifications, loadPayments]);
 

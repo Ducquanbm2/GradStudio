@@ -15,16 +15,19 @@ function readClientFile(relPath) {
 
 test('F1: CustomerChat passes bookingStatus to ChatThread', () => {
   const customerChat = readClientFile('src/screens/CustomerChat.jsx');
-  assert.match(customerChat, /<ChatThread[\s\S]*?bookingStatus=\{activeConversation\?\.bookingStatus\}/);
+  assert.match(
+    customerChat,
+    /<ChatThread[\s\S]*?bookingStatus=\{activeConversation\?\.bookingStatus\}/,
+  );
 });
 
 test('F1: ChatThread passes hideDepositPolicy to ProposalCard and hides Chính sách giữ lịch when true', () => {
   const chatThread = readClientFile('src/components/ChatThread.jsx');
-  assert.match(chatThread, /function ProposalCard\(\{[\s\S]*?hideDepositPolicy\s*=\s*false[\s\S]*?\}\)/);
   assert.match(
     chatThread,
-    /<ProposalCard[\s\S]*?hideDepositPolicy=\{hideDepositPolicy\}/,
+    /function ProposalCard\(\{[\s\S]*?hideDepositPolicy\s*=\s*false[\s\S]*?\}\)/,
   );
+  assert.match(chatThread, /<ProposalCard[\s\S]*?hideDepositPolicy=\{hideDepositPolicy\}/);
   assert.match(
     chatThread,
     /\{!hideDepositPolicy && \(\s*<div className="fact">\s*<dt>Chính sách giữ lịch<\/dt>/,
@@ -68,7 +71,10 @@ test('F3: AdminBookings displays editStaffId and extraIds safely', () => {
   assert.match(adminBookings, /'ext-outfit':\s*'Thuê trang phục'/);
   assert.match(adminBookings, /activeBooking\.editStaffId/);
   assert.match(adminBookings, /<dt>Nhân sự chỉnh ảnh<\/dt>/);
-  assert.match(adminBookings, /Array\.isArray\(activeBooking\.extraIds\) && activeBooking\.extraIds\.length > 0/);
+  assert.match(
+    adminBookings,
+    /Array\.isArray\(activeBooking\.extraIds\) && activeBooking\.extraIds\.length > 0/,
+  );
   assert.match(adminBookings, /<dt>Dịch vụ bổ sung<\/dt>/);
 });
 

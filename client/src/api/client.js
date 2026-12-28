@@ -61,7 +61,10 @@ export function getFieldErrorEntries(fields) {
 export function formatApiErrorMessage(error, fallbackMessage = 'Đã xảy ra lỗi. Vui lòng thử lại.') {
   const isServerError =
     error instanceof ApiError ||
-    (error && typeof error === 'object' && Number.isInteger(error.status) && typeof error.message === 'string');
+    (error &&
+      typeof error === 'object' &&
+      Number.isInteger(error.status) &&
+      typeof error.message === 'string');
 
   if (!isServerError) {
     return fallbackMessage;
@@ -92,7 +95,10 @@ export function applyApiErrorToForm(
 ) {
   const isServerError =
     error instanceof ApiError ||
-    (error && typeof error === 'object' && Number.isInteger(error.status) && typeof error.message === 'string');
+    (error &&
+      typeof error === 'object' &&
+      Number.isInteger(error.status) &&
+      typeof error.message === 'string');
 
   if (!isServerError) {
     setError?.('root.server', { type: 'network', message: fallbackMessage });
@@ -102,7 +108,8 @@ export function applyApiErrorToForm(
     return { firstFocusedField: null, message: fallbackMessage };
   }
 
-  const supported = supportedFields instanceof Set ? supportedFields : new Set(supportedFields || []);
+  const supported =
+    supportedFields instanceof Set ? supportedFields : new Set(supportedFields || []);
   const extraMessages = [];
   let firstFocusedField = null;
 
@@ -122,7 +129,8 @@ export function applyApiErrorToForm(
 
   const baseMessage = typeof error.message === 'string' ? error.message.trim() : '';
   const unrepeatedExtra = extraMessages.filter((msg) => !baseMessage.includes(msg));
-  const combinedMessage = [baseMessage, ...unrepeatedExtra].filter(Boolean).join(' ') || fallbackMessage;
+  const combinedMessage =
+    [baseMessage, ...unrepeatedExtra].filter(Boolean).join(' ') || fallbackMessage;
 
   setError?.('root.server', { type: 'server', message: combinedMessage });
 
@@ -152,7 +160,9 @@ export function formatSessionExpiredMessage(error) {
 }
 
 export function isProtectedPreviewUrl(url) {
-  return typeof url === 'string' && /^\/api\/bookings\/[^/]+\/previews\/[^/]+\/file(?:\?|$)/.test(url);
+  return (
+    typeof url === 'string' && /^\/api\/bookings\/[^/]+\/previews\/[^/]+\/file(?:\?|$)/.test(url)
+  );
 }
 
 function parseResponseBody(rawBody) {
@@ -238,14 +248,20 @@ export async function apiClient(
   const response = await fetch(path, {
     ...options,
     headers: requestHeaders,
-    body: body === undefined || isFormData || typeof body === 'string' ? body : JSON.stringify(body),
+    body:
+      body === undefined || isFormData || typeof body === 'string' ? body : JSON.stringify(body),
   });
   const data = parseResponseBody(await response.text());
 
   if (!response.ok) {
     const apiError = buildApiError(response.status, data);
 
-    if (response.status === 401 && path !== '/api/auth/login' && !skipAuth && !skipUnauthorizedHandler) {
+    if (
+      response.status === 401 &&
+      path !== '/api/auth/login' &&
+      !skipAuth &&
+      !skipUnauthorizedHandler
+    ) {
       unauthorizedHandler?.(apiError, { requestToken });
     }
 

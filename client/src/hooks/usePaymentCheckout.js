@@ -71,10 +71,13 @@ export function usePaymentCheckout({
       setNowTick(Date.now());
       return undefined;
     }
-    const timer = window.setTimeout(() => {
-      setNowTick(Date.now());
-      onRevalidate?.();
-    }, Math.min(delayMs, 2147483647));
+    const timer = window.setTimeout(
+      () => {
+        setNowTick(Date.now());
+        onRevalidate?.();
+      },
+      Math.min(delayMs, 2147483647),
+    );
     return () => window.clearTimeout(timer);
   }, [activePendingPayment?.id, activePendingPayment?.expiresAt, onRevalidate]);
 

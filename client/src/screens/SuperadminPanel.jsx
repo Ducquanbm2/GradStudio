@@ -310,11 +310,7 @@ export default function SuperadminPanel() {
 
           <div className="stack chat-composer-form">
             <h3>Tạo tài khoản Admin mới</h3>
-            <form
-              className="stack"
-              onSubmit={handleSubmitAccount(onCreateAdminAccount)}
-              noValidate
-            >
+            <form className="stack" onSubmit={handleSubmitAccount(onCreateAdminAccount)} noValidate>
               {accountErrors.root?.server?.message && (
                 <div ref={accountAlertRef} className="form-alert" role="alert" tabIndex={-1}>
                   <p>{accountErrors.root.server.message}</p>
@@ -371,9 +367,7 @@ export default function SuperadminPanel() {
                   className="form-input"
                   placeholder="Tối thiểu 6 ký tự"
                   aria-invalid={Boolean(accountErrors.password)}
-                  aria-describedby={
-                    accountErrors.password ? 'admin-acc-password-error' : undefined
-                  }
+                  aria-describedby={accountErrors.password ? 'admin-acc-password-error' : undefined}
                   {...registerAccount('password', { validate: validateAdminPassword })}
                 />
                 {accountErrors.password?.message && (
@@ -454,7 +448,9 @@ export default function SuperadminPanel() {
               </dl>
 
               <p className="muted">
-                Thay đổi số giờ nhắc lịch trước buổi chụp sẽ áp dụng cho các đề xuất, booking, lần dời lịch và nhắc lịch tạo mới về sau; các booking và nhắc lịch đã tạo trước đó vẫn giữ nguyên thời điểm hiện tại.
+                Thay đổi số giờ nhắc lịch trước buổi chụp sẽ áp dụng cho các đề xuất, booking, lần
+                dời lịch và nhắc lịch tạo mới về sau; các booking và nhắc lịch đã tạo trước đó vẫn
+                giữ nguyên thời điểm hiện tại.
               </p>
 
               <form
@@ -492,11 +488,7 @@ export default function SuperadminPanel() {
                         }
                       />
                       {settingsFormErrors.openingStart?.message && (
-                        <p
-                          id="settings-opening-start-error"
-                          className="field-error"
-                          role="alert"
-                        >
+                        <p id="settings-opening-start-error" className="field-error" role="alert">
                           {settingsFormErrors.openingStart.message}
                         </p>
                       )}

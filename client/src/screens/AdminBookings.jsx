@@ -12,7 +12,12 @@ import {
 import { getScheduleResourcesApi } from '../api/schedule.js';
 import ClashChecker from '../components/ClashChecker.jsx';
 import { EmptyState, ErrorState, Loading } from '../components/StateViews.jsx';
-import { formatCurrencyVnd, formatDateTimeVi, formatDateVi, formatTimeVi } from '../utils/formatters.js';
+import {
+  formatCurrencyVnd,
+  formatDateTimeVi,
+  formatDateVi,
+  formatTimeVi,
+} from '../utils/formatters.js';
 import { validateCancelReason, validateFinalLinkUrl } from '../utils/adminValidation.js';
 import { isSafeHttpUrl } from '../utils/bookingRules.js';
 
@@ -94,7 +99,10 @@ function FinalLinkFormCard({ booking, onUpdated }) {
         finalLink: values.finalLink.trim(),
       });
       if (data?.booking) {
-        onUpdated({ ...booking, ...data.booking }, `Đã lưu link bộ ảnh hoàn chỉnh cho booking ${booking.id}.`);
+        onUpdated(
+          { ...booking, ...data.booking },
+          `Đã lưu link bộ ảnh hoàn chỉnh cho booking ${booking.id}.`,
+        );
       }
     } catch (err) {
       applyApiErrorToForm(err, {
@@ -110,10 +118,7 @@ function FinalLinkFormCard({ booking, onUpdated }) {
   };
 
   return (
-    <section
-      className="surface stack"
-      aria-labelledby={`final-link-heading-${booking.id}`}
-    >
+    <section className="surface stack" aria-labelledby={`final-link-heading-${booking.id}`}>
       <div className="panel-heading">
         <div className="stack" style={{ gap: '0.25rem' }}>
           <p className="eyebrow">BÀN GIAO ẢNH HOÀN CHỈNH (G10)</p>
@@ -126,9 +131,9 @@ function FinalLinkFormCard({ booking, onUpdated }) {
 
       <p className="muted">
         Admin chỉ có thể gắn đường dẫn tải bộ ảnh hoàn chỉnh khi booking đã{' '}
-        <strong>Đã thanh toán đủ</strong> và công việc <strong>Chỉnh ảnh</strong> (<code>edit</code>) đã{' '}
-        <strong>Hoàn thành</strong>. Khách hàng chỉ bấm được <strong>Nhận ảnh</strong> khi booking đã{' '}
-        <strong>Đã thanh toán đủ</strong> và đã có đường dẫn này.
+        <strong>Đã thanh toán đủ</strong> và công việc <strong>Chỉnh ảnh</strong> (<code>edit</code>
+        ) đã <strong>Hoàn thành</strong>. Khách hàng chỉ bấm được <strong>Nhận ảnh</strong> khi
+        booking đã <strong>Đã thanh toán đủ</strong> và đã có đường dẫn này.
       </p>
 
       {booking.finalLink && (
@@ -182,11 +187,7 @@ function FinalLinkFormCard({ booking, onUpdated }) {
         </div>
 
         <div className="chat-form-actions">
-          <button
-            className="button"
-            type="submit"
-            disabled={isSubmitting || isCancelled}
-          >
+          <button className="button" type="submit" disabled={isSubmitting || isCancelled}>
             {isSubmitting ? 'Đang lưu đường dẫn…' : 'Lưu link file cuối'}
           </button>
         </div>
@@ -570,9 +571,7 @@ export default function AdminBookings() {
               <Loading
                 headingLevel={3}
                 message={
-                  isListRetrying
-                    ? 'Đang thử lại danh sách booking…'
-                    : 'Đang tải danh sách booking…'
+                  isListRetrying ? 'Đang thử lại danh sách booking…' : 'Đang tải danh sách booking…'
                 }
               />
             )}
@@ -706,6 +705,8 @@ export default function AdminBookings() {
                 latePaymentsTotal,
               );
               const hasLateReceived = lateReceivedAmount > 0 || latePayments.length > 0;
+              const hasExtras =
+                Array.isArray(activeBooking.extraIds) && activeBooking.extraIds.length > 0;
 
               return (
                 <>
@@ -823,7 +824,7 @@ export default function AdminBookings() {
                           </dd>
                         </div>
                       )}
-                      {Array.isArray(activeBooking.extraIds) && activeBooking.extraIds.length > 0 && (
+                      {hasExtras && (
                         <div className="fact">
                           <dt>Dịch vụ bổ sung</dt>
                           <dd>{activeBooking.extraIds.map(formatExtraLabel).join(', ')}</dd>
@@ -873,7 +874,9 @@ export default function AdminBookings() {
                               key={pay.id}
                               className="clash-resource-item"
                               data-payment-id={pay.id}
-                              data-received-after-expiry={pay.receivedAfterExpiry ? 'true' : 'false'}
+                              data-received-after-expiry={
+                                pay.receivedAfterExpiry ? 'true' : 'false'
+                              }
                             >
                               <div className="clash-resource-header">
                                 <strong>
@@ -886,7 +889,9 @@ export default function AdminBookings() {
                                     </span>
                                   )}
                                   <span
-                                    className={pay.status === 'succeeded' ? 'status agreed' : 'status'}
+                                    className={
+                                      pay.status === 'succeeded' ? 'status agreed' : 'status'
+                                    }
                                   >
                                     {PAYMENT_TX_STATUS_LABELS[pay.status] || pay.status}
                                   </span>

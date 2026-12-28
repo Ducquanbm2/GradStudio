@@ -62,9 +62,7 @@ function computeInitialScheduleForConversation(conversation) {
 
   const wantsMakeup =
     Array.isArray(conversation.extraIds) && conversation.extraIds.includes('ext-makeup');
-  const rawTime = isValidTime24h(conversation.preferredTime)
-    ? conversation.preferredTime
-    : '09:00';
+  const rawTime = isValidTime24h(conversation.preferredTime) ? conversation.preferredTime : '09:00';
 
   let makeupStart = '08:00';
   let makeupEnd = '09:00';
@@ -245,17 +243,15 @@ function AdminBookingActionCard({
       )}
 
       <div className="chat-form-actions">
-        <button
-          type="button"
-          className="button"
-          disabled={!canCreate}
-          onClick={onCreateBooking}
-        >
+        <button type="button" className="button" disabled={!canCreate} onClick={onCreateBooking}>
           {isCreating ? 'Đang tạo booking…' : 'Tạo booking'}
         </button>
 
         {conversation.bookingId && (
-          <Link className="button button-secondary" to={`/admin/${encodeURIComponent(conversation.bookingId)}`}>
+          <Link
+            className="button button-secondary"
+            to={`/admin/${encodeURIComponent(conversation.bookingId)}`}
+          >
             Mở danh sách Booking
           </Link>
         )}
@@ -444,7 +440,9 @@ export default function AdminInbox() {
       setConversations((prev) =>
         prev.map((item) => (item.id === summary.id ? { ...item, ...summary } : item)),
       );
-      setStatusAnnouncement(`Đã gửi phản hồi cho ${activeConversation.customerName} (${summary.status}).`);
+      setStatusAnnouncement(
+        `Đã gửi phản hồi cho ${activeConversation.customerName} (${summary.status}).`,
+      );
     }
   };
 
@@ -605,9 +603,7 @@ export default function AdminInbox() {
               <Loading
                 headingLevel={3}
                 message={
-                  isListRetrying
-                    ? 'Đang thử lại danh sách hộp thư…'
-                    : 'Đang tải danh sách hộp thư…'
+                  isListRetrying ? 'Đang thử lại danh sách hộp thư…' : 'Đang tải danh sách hộp thư…'
                 }
               />
             )}

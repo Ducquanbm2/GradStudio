@@ -1,8 +1,7 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { useController, useForm } from 'react-hook-form';
 import { applyApiErrorToForm } from '../api/client.js';
-import Icon from '../components/Icon.jsx';
 import PaymentAction from '../components/PaymentAction.jsx';
 import ProtectedImage from '../components/ProtectedImage.jsx';
 import { EmptyState, ErrorState, Loading } from '../components/StateViews.jsx';
@@ -108,8 +107,14 @@ export default function BookingGallery() {
     control,
   });
 
-  const serverSelection = galleryState.data?.selectedPhotoIds;
-  const serverSelectionKey = Array.isArray(serverSelection) ? serverSelection.join('|') : '';
+  const rawServerSelection = galleryState.data?.selectedPhotoIds;
+  const serverSelectionJson = Array.isArray(rawServerSelection)
+    ? JSON.stringify(rawServerSelection)
+    : null;
+  const serverSelection = useMemo(
+    () => (serverSelectionJson ? JSON.parse(serverSelectionJson) : null),
+    [serverSelectionJson],
+  );
 
   useEffect(() => {
     setLimitNotice(null);
@@ -118,10 +123,10 @@ export default function BookingGallery() {
   }, [bookingId, clearErrors, reset]);
 
   useEffect(() => {
-    if (!Array.isArray(serverSelection)) return;
+    if (!serverSelection) return;
     if (isDirty) return;
     reset({ selectedPhotoIds: serverSelection });
-  }, [serverSelectionKey, isDirty, reset]);
+  }, [serverSelection, isDirty, reset]);
 
   const gallery = galleryState.data;
   const booking = bookingState.data;
@@ -178,11 +183,7 @@ export default function BookingGallery() {
     clearErrors(['selectedPhotoIds', 'root.server']);
     setLimitNotice(null);
 
-    const validation = validatePhotoSelection(
-      values.selectedPhotoIds,
-      previews,
-      editedPhotosLimit,
-    );
+    const validation = validatePhotoSelection(values.selectedPhotoIds, previews, editedPhotosLimit);
 
     if (!validation.valid) {
       setError('selectedPhotoIds', { type: 'manual', message: validation.message });
@@ -219,7 +220,8 @@ export default function BookingGallery() {
           <p className="eyebrow">THƯ VIỆN ẢNH &amp; BÀN GIAO</p>
           <h1>Thư viện ảnh booking {bookingId || ''}</h1>
           <p className="muted">
-            Xem ảnh preview, chọn tối đa ảnh chỉnh sửa theo gói, hoàn tất thanh toán 70% còn lại và xác nhận nhận bộ ảnh hoàn chỉnh.
+            Xem ảnh preview, chọn tối đa ảnh chỉnh sửa theo gói, hoàn tất thanh toán 70% còn lại và
+            xác nhận nhận bộ ảnh hoàn chỉnh.
           </p>
         </div>
         <Link className="button button-secondary" to="/my-bookings">
@@ -234,10 +236,15 @@ export default function BookingGallery() {
       )}
 
       {!validId && (
-        <section className="surface stack gap-4" role="alert" aria-labelledby="invalid-booking-title">
+        <section
+          className="surface stack gap-4"
+          role="alert"
+          aria-labelledby="invalid-booking-title"
+        >
           <h2 id="invalid-booking-title">Mã booking không hợp lệ</h2>
           <p>
-            Mã booking trên đường dẫn không đúng định dạng cho phép (1–40 ký tự chữ, số hoặc dấu gạch ngang).
+            Mã booking trên đường dẫn không đúng định dạng cho phép (1–40 ký tự chữ, số hoặc dấu
+            gạch ngang).
           </p>
           <div>
             <Link className="button" to="/my-bookings">
@@ -333,7 +340,8 @@ export default function BookingGallery() {
                 {effectiveBooking.status === 'Chờ cọc 30%' && !effectiveBooking.depositReserved ? (
                   <div className="rounded-lg bg-[var(--blue-light)] p-3 stack gap-2 text-[var(--blue-ink)]">
                     <p>
-                      Booking đang chờ thanh toán cọc 30%. Màn thư viện ảnh chỉ hỗ trợ thanh toán 70% còn lại sau khi đã đặt cọc.
+                      Booking đang chờ thanh toán cọc 30%. Màn thư viện ảnh chỉ hỗ trợ thanh toán
+                      70% còn lại sau khi đã đặt cọc.
                     </p>
                     <div>
                       <Link
@@ -443,7 +451,9 @@ export default function BookingGallery() {
                       type="button"
                       onClick={receivePhotos}
                       disabled={!canReceive || isMutating}
-                      aria-describedby={!canReceive && receiveBlockedReason ? receiveReasonId : undefined}
+                      aria-describedby={
+                        !canReceive && receiveBlockedReason ? receiveReasonId : undefined
+                      }
                     >
                       {isReceiving ? 'Đang xác nhận nhận ảnh…' : 'Nhận ảnh'}
                     </button>
@@ -534,9 +544,7 @@ export default function BookingGallery() {
                       <button className="button" type="submit" disabled={isMutating}>
                         {isSavingSelection ? 'Đang lưu danh sách ảnh…' : 'Lưu danh sách ảnh chọn'}
                       </button>
-                      {isDirty && (
-                        <span className="muted">Bạn có thay đổi chưa lưu.</span>
-                      )}
+                      {isDirty && <span className="muted">Bạn có thay đổi chưa lưu.</span>}
                     </div>
                   </fieldset>
                 </form>

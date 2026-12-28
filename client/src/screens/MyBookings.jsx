@@ -87,9 +87,7 @@ function BookingCard({
         <div className="stack gap-1">
           <div className="flex flex-wrap items-center gap-2">
             <span className="record-code">{booking.id}</span>
-            {isHighlighted && (
-              <span className="status agreed">Đang xem từ liên kết</span>
-            )}
+            {isHighlighted && <span className="status agreed">Đang xem từ liên kết</span>}
           </div>
           <h3>{booking.packageName}</h3>
           <p className="muted">{booking.shootType}</p>
@@ -245,7 +243,8 @@ export default function MyBookings() {
           <p className="eyebrow">KHÁCH HÀNG</p>
           <h1>Lịch chụp của tôi</h1>
           <p className="muted">
-            Theo dõi trạng thái booking, thanh toán cọc 30% hoặc 70% còn lại, nhắc lịch email và mở thư viện ảnh.
+            Theo dõi trạng thái booking, thanh toán cọc 30% hoặc 70% còn lại, nhắc lịch email và mở
+            thư viện ảnh.
           </p>
         </div>
         <div className="review-mark" aria-hidden="true">
@@ -261,20 +260,27 @@ export default function MyBookings() {
 
       {hasMultipleBookingQuery && (
         <div className="form-alert" role="status">
-          <p>Tham số mã lịch chụp bị lặp trong đường dẫn. Đang hiển thị toàn bộ danh sách lịch của bạn.</p>
+          <p>
+            Tham số mã lịch chụp bị lặp trong đường dẫn. Đang hiển thị toàn bộ danh sách lịch của
+            bạn.
+          </p>
         </div>
       )}
 
       {requestedBookingId && !hasValidRequestedId && (
         <div className="form-alert" role="status">
-          <p>Mã lịch chụp trong đường dẫn không đúng định dạng. Đang hiển thị toàn bộ danh sách lịch của bạn.</p>
+          <p>
+            Mã lịch chụp trong đường dẫn không đúng định dạng. Đang hiển thị toàn bộ danh sách lịch
+            của bạn.
+          </p>
         </div>
       )}
 
       {hasValidRequestedId && bookingsState.phase === 'ready' && !highlightedBookingExists && (
         <div className="surface stack gap-2" role="status">
           <p>
-            Không tìm thấy booking <strong>{requestedBookingId}</strong> trong tài khoản của bạn. Toàn bộ lịch chụp hiện có được hiển thị bên dưới.
+            Không tìm thấy booking <strong>{requestedBookingId}</strong> trong tài khoản của bạn.
+            Toàn bộ lịch chụp hiện có được hiển thị bên dưới.
           </p>
         </div>
       )}
@@ -327,7 +333,9 @@ export default function MyBookings() {
                 galleryEntry={galleriesByBookingId[booking.id] || null}
                 depositClashReason={
                   booking?.depositClashReason ||
-                  (locationClashReason?.bookingId === booking.id ? locationClashReason.message : null)
+                  (locationClashReason?.bookingId === booking.id
+                    ? locationClashReason.message
+                    : null)
                 }
                 reminders={notificationsByBookingId.get(booking.id) || []}
                 notificationsPhase={notificationsState.phase}

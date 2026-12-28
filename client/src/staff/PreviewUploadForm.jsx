@@ -11,7 +11,14 @@ const UPLOAD_NETWORK_ERROR =
 
 export default function PreviewUploadForm({ job, disabled = false }) {
   const [preview, setPreview] = useState(null);
-  const { register, handleSubmit, reset, setError, clearErrors, formState: { errors, isSubmitting } } = useForm({ mode: 'onChange' });
+  const {
+    register,
+    handleSubmit,
+    reset,
+    setError,
+    clearErrors,
+    formState: { errors, isSubmitting },
+  } = useForm({ mode: 'onChange' });
   const fieldId = `preview-${job.id}`;
   const submit = async ({ file }) => {
     if (disabled) return;
@@ -33,24 +40,51 @@ export default function PreviewUploadForm({ job, disabled = false }) {
         <fieldset disabled={disabled || isSubmitting} className="m-0 min-w-0 border-0 p-0">
           <legend className="mb-3 font-bold">Thêm ảnh preview</legend>
           {disabled && (
-            <p className="mb-3 rounded-lg bg-[var(--red-bg)] p-3 text-sm text-[var(--red-ink)]" role="status">
+            <p
+              className="mb-3 rounded-lg bg-[var(--red-bg)] p-3 text-sm text-[var(--red-ink)]"
+              role="status"
+            >
               Booking gốc đã hủy nên không thể tải thêm ảnh preview.
             </p>
           )}
-          <label htmlFor={fieldId} className="mb-2 block">Ảnh cho booking {job.bookingId}</label>
-          <p id={`${fieldId}-hint`} className="mb-3 text-[var(--muted)]">Một ảnh JPEG hoặc PNG, tối đa 5 MiB. Booking phải đã cọc và hoàn thành công việc chụp.</p>
-          <input id={fieldId} type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png"
-            {...register('file', { validate: validatePreviewFiles, onChange: () => clearErrors('root.server') })}
-            aria-invalid={Boolean(errors.file)} aria-describedby={`${fieldId}-hint${errors.file ? ` ${fieldId}-error` : ''}`}
-            className="block min-h-11 w-full min-w-0 rounded-lg border border-solid border-[var(--field-line)] bg-white p-2 text-base file:mr-3 file:min-h-11 file:rounded-md file:border-0 file:bg-[var(--blue-light)] file:px-3 file:text-[var(--blue-ink)]" />
-          {errors.file && <p id={`${fieldId}-error`} role="alert" className="mt-2 text-[var(--red-ink)]">{errors.file.message}</p>}
-          {errors.root?.server && <p role="alert" className="mt-2 text-[var(--red-ink)]">{errors.root.server.message}</p>}
-          <button className="button mt-3" type="submit">{isSubmitting ? 'Đang gửi ảnh…' : 'Gửi ảnh preview'}</button>
+          <label htmlFor={fieldId} className="mb-2 block">
+            Ảnh cho booking {job.bookingId}
+          </label>
+          <p id={`${fieldId}-hint`} className="mb-3 text-[var(--muted)]">
+            Một ảnh JPEG hoặc PNG, tối đa 5 MiB. Booking phải đã cọc và hoàn thành công việc chụp.
+          </p>
+          <input
+            id={fieldId}
+            type="file"
+            accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+            {...register('file', {
+              validate: validatePreviewFiles,
+              onChange: () => clearErrors('root.server'),
+            })}
+            aria-invalid={Boolean(errors.file)}
+            aria-describedby={`${fieldId}-hint${errors.file ? ` ${fieldId}-error` : ''}`}
+            className="block min-h-11 w-full min-w-0 rounded-lg border border-solid border-[var(--field-line)] bg-white p-2 text-base file:mr-3 file:min-h-11 file:rounded-md file:border-0 file:bg-[var(--blue-light)] file:px-3 file:text-[var(--blue-ink)]"
+          />
+          {errors.file && (
+            <p id={`${fieldId}-error`} role="alert" className="mt-2 text-[var(--red-ink)]">
+              {errors.file.message}
+            </p>
+          )}
+          {errors.root?.server && (
+            <p role="alert" className="mt-2 text-[var(--red-ink)]">
+              {errors.root.server.message}
+            </p>
+          )}
+          <button className="button mt-3" type="submit">
+            {isSubmitting ? 'Đang gửi ảnh…' : 'Gửi ảnh preview'}
+          </button>
         </fieldset>
       </form>
       {preview && (
         <figure className="mt-4 rounded-lg bg-[var(--blue-light)] p-3">
-          <p role="status" className="mb-3 font-bold text-[var(--blue-ink)]">Đã thêm ảnh vào booking {preview.bookingId}.</p>
+          <p role="status" className="mb-3 font-bold text-[var(--blue-ink)]">
+            Đã thêm ảnh vào booking {preview.bookingId}.
+          </p>
           <ProtectedImage
             src={preview.imageUrl}
             alt={`Ảnh preview ${preview.fileName} của booking ${preview.bookingId}`}
@@ -59,7 +93,9 @@ export default function PreviewUploadForm({ job, disabled = false }) {
             className="block h-auto w-full max-w-sm rounded-lg"
             fallbackMessage={`Không thể tải ảnh preview ${preview.fileName}.`}
           />
-          <figcaption className="mt-2 [overflow-wrap:anywhere]">{preview.fileName} · {new Intl.NumberFormat('vi-VN').format(preview.size)} byte</figcaption>
+          <figcaption className="mt-2 [overflow-wrap:anywhere]">
+            {preview.fileName} · {new Intl.NumberFormat('vi-VN').format(preview.size)} byte
+          </figcaption>
         </figure>
       )}
     </div>

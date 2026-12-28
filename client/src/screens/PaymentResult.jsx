@@ -28,7 +28,9 @@ function confirmWithDeduplication(requestKey, paymentId, gatewayParams) {
       const response = await confirmPaymentApi(paymentId, { gatewayParams });
       const payment = response?.payment || null;
       const booking = response?.booking || null;
-      const redirectUrl = sanitizePostPaymentRedirectUrl(response?.redirectUrl || payment?.redirectUrl);
+      const redirectUrl = sanitizePostPaymentRedirectUrl(
+        response?.redirectUrl || payment?.redirectUrl,
+      );
 
       if (payment?.status === 'succeeded') {
         clearDepositClashReason(booking?.id || payment?.bookingId);
@@ -349,11 +351,7 @@ export default function PaymentResult() {
       )}
 
       {state.phase === 'done' && result?.outcome === 'failed' && (
-        <section
-          className="surface stack gap-4"
-          role="alert"
-          data-payment-outcome="failed"
-        >
+        <section className="surface stack gap-4" role="alert" data-payment-outcome="failed">
           <div className="panel-heading">
             <div className="stack gap-1">
               <p className="eyebrow">THANH TOÁN CHƯA THÀNH CÔNG</p>
@@ -458,9 +456,8 @@ export default function PaymentResult() {
           <div className="form-alert stack gap-2">
             <p>{result.message}</p>
             <p>
-              Khoản tiền nhận sau hạn{' '}
-              <strong>({formatCurrencyVnd(result.payment?.amount)})</strong> không được tính vào
-              trạng thái thanh toán của booking và sẽ được studio đối soát{' '}
+              Khoản tiền nhận sau hạn <strong>({formatCurrencyVnd(result.payment?.amount)})</strong>{' '}
+              không được tính vào trạng thái thanh toán của booking và sẽ được studio đối soát{' '}
               <strong>hoàn tiền ngoài hệ thống</strong>.
             </p>
           </div>

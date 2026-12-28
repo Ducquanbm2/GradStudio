@@ -67,7 +67,10 @@ test('R1: JOB_STATUSES, nextJobStatus, and getTaskTypeLabel work as expected', (
 
 test('M6: extractBearerToken and shouldHandleUnauthorized prevent stale-token 401 races', () => {
   assert.equal(extractBearerToken(new Headers({ Authorization: 'Bearer abc-123' })), 'abc-123');
-  assert.equal(extractBearerToken(new Headers({ Authorization: 'bearer   spaced-token  ' })), 'spaced-token');
+  assert.equal(
+    extractBearerToken(new Headers({ Authorization: 'bearer   spaced-token  ' })),
+    'spaced-token',
+  );
   assert.equal(extractBearerToken(new Headers({ Authorization: 'Bearer    ' })), null);
   assert.equal(extractBearerToken(new Headers({ Authorization: 'Basic abc' })), null);
   assert.equal(extractBearerToken(new Headers()), null);
@@ -153,7 +156,10 @@ test('M6: apiClient and apiBlobClient pass { requestToken } as second argument t
 
 test('M7: isValidImageBlob accepts non-empty image blobs and rejects empty/non-image blobs', () => {
   assert.equal(isValidImageBlob(new Blob(['png-bytes'], { type: 'image/png' })), true);
-  assert.equal(isValidImageBlob(new Blob(['png-bytes'], { type: 'image/png; charset=binary' })), true);
+  assert.equal(
+    isValidImageBlob(new Blob(['png-bytes'], { type: 'image/png; charset=binary' })),
+    true,
+  );
   assert.equal(isValidImageBlob(new Blob(['jpg-bytes'], { type: 'image/jpeg' })), true);
   assert.equal(isValidImageBlob(new Blob(['webp-bytes'], { type: 'IMAGE/WEBP' })), true);
 

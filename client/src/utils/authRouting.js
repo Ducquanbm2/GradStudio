@@ -12,8 +12,15 @@ export const ROLE_HOME_CTA = {
   superadmin: { to: '/superadmin', label: 'Quản trị hệ thống' },
 };
 
-const CONTROL_CHAR_PATTERN = /[\u0000-\u001F\u007F]/;
 const DUMMY_ORIGIN = 'https://gradstudio.local';
+
+function hasControlChar(value) {
+  for (let i = 0; i < value.length; i += 1) {
+    const code = value.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f) return true;
+  }
+  return false;
+}
 
 export function getDefaultRouteForRole(role) {
   return DEFAULT_ROUTE_BY_ROLE[role] || '/';
@@ -26,7 +33,7 @@ export function getRoleHomeCta(role) {
 function isSafePathSegment(value, prefix) {
   if (value === undefined || value === null || value === '') return true;
   if (typeof value !== 'string') return false;
-  if (CONTROL_CHAR_PATTERN.test(value) || value.includes('\\')) return false;
+  if (hasControlChar(value) || value.includes('\\')) return false;
   return value.startsWith(prefix);
 }
 
@@ -45,7 +52,7 @@ export function sanitizeReturnFrom(from) {
       !from.startsWith('/') ||
       from.startsWith('//') ||
       from.includes('\\') ||
-      CONTROL_CHAR_PATTERN.test(from)
+      hasControlChar(from)
     ) {
       return null;
     }
@@ -57,7 +64,7 @@ export function sanitizeReturnFrom(from) {
       !pathname.startsWith('/') ||
       pathname.startsWith('//') ||
       pathname.includes('\\') ||
-      CONTROL_CHAR_PATTERN.test(pathname)
+      hasControlChar(pathname)
     ) {
       return null;
     }
