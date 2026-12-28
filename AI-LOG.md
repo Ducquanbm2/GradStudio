@@ -1153,3 +1153,10 @@ Request: Kiểm tra phụ thuộc và chia công việc của Việt thành các
 Kept: Dùng npm test của H02 để chạy cả authRouting một lần. Giữ nguyên test, seed, hợp đồng và mã ứng dụng.
 Changed: Tách job client (c5c462f), PostgreSQL 17 và server (0fa9e98), kiểm tra S2 (887393f). actionlint đạt. Bản tạm Node 22 cài được cả hai bằng npm ci --ignore-scripts. npm test server đạt 57/57 trên DB trống, seed hai lần thành công, JWT_SECRET rỗng trả mã 1 đúng thông báo. Client ee7d71a đạt format:check, lint, 59/59 test và build. git diff -- server/test và git diff -- docs/api rỗng.
 Rejected: Không bỏ qua lỗi khi thiếu script. PA05 chưa có H02/H03, server báo thiếu format:check và lint. Chưa push nên chưa có kết quả GitHub Actions cho workflow này.
+
+### 2026-12-28 — H06 và bản nháp H07 · Đối chiếu lịch sử và kiểm tra hợp đồng
+Tool: OpenAI Codex
+Request: Làm các phần có đủ dữ liệu trước, tách commit theo nội dung kiểm chứng.
+Kept: Đối chiếu nguyên văn phần đầu nhật ký với bản PA#2 giải nén và các mốc Git a8d7717, 8daeb16, fcc1bc3. Chưa có zip PA#3 và PA#4 để so sánh độc lập.
+Changed: Dùng git log --follow -p -- AGENTS.md, git show và log kiểm thử để ghi 7 thay đổi quy tắc, 5 sự cố. Chạy lại ESLint ở 084dcbf thấy 16 lỗi, ee7d71a đạt. Chạy contract-check dùng chung DB đạt 126/147 và thiếu ví dụ GET /api/assets/:filename trong kiểm tra tổng. Seed riêng từng file rồi chạy --only đạt 147/147 trên 9 file. Lần đầu bộ lọc hash nhận nhầm MSSV, đã loại đúng 3 MSSV và kiểm tra lại bằng git cat-file -e đủ 30 hash trong HARNESS.md. git diff --check origin/PA05, git diff -- server/test và git diff -- docs/api đều sạch.
+Rejected: Không tự ghi Tool: none hoặc điểm H10 trước khi nhóm viết mục 7 và có bằng chứng H09/H11. Bản nháp còn chờ tích hợp H02/H03/H05, cập nhật H08 và kết quả CI thật.
