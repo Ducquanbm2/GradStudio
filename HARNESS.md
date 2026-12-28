@@ -26,3 +26,55 @@ Commands run at the repository root. The client format and lint checks require Q
 | Staged changes | Git | `git commit` | Local after H05 activation | Pending H05 | Pending H05 |
 | Push and pull request checks | GitHub Actions | Push a branch or open a PR | GitHub | `c5c462f`, `0fa9e98`, `887393f` | Awaiting first hosted run |
 | API examples | contract-check | `node tool/contract-check.mjs --only 05-bookings.md` | Local, fresh seed per file | `b621fcb` | `1f8467f` introduced the prerequisite missing from the fixture |
+
+## 3. How to run them
+
+Use Bash, Node 22, npm, OpenSSL and a disposable PostgreSQL 17 database. Run from the repository root. Tests and seed commands replace fixture data. Set DATABASE_URL to the connection URL of the empty test database first. The following environment matches the [workflow](.github/workflows/ci.yml). The tests use local SMTP fixtures and signed test responses.
+
+```bash
+export DATABASE_URL="${DATABASE_URL:?Set an isolated PostgreSQL test URL}"
+export TZ=UTC APP_NOW=2026-10-23T14:00
+export JWT_SECRET="$(openssl rand -hex 32)"
+export VNP_HASH_SECRET="$(openssl rand -hex 32)"
+export VNP_TMN_CODE=DEMO_TMN_CODE
+export VNP_URL=https://sandbox.vnpayment.vn/paymentv2/vpcpay.html
+export VNP_RETURN_URL=http://localhost:4173/thanh-toan/ket-qua
+npm --prefix server ci --ignore-scripts
+npm --prefix client ci --ignore-scripts
+npm --prefix server run format:check
+npm --prefix server run lint
+npm --prefix server test
+npm --prefix client run format:check
+npm --prefix client run lint
+npm --prefix client test
+npm --prefix client run build
+```
+
+H02 includes the six routing cases in the client test command. Before H02, run `(cd client && node --test src/utils/authRouting.test.js)` separately. The S2 step starts the server with an empty secret and checks both exit status and diagnostic.
+
+```bash
+(
+  set -e
+  cd server
+  status=0
+  output=$(JWT_SECRET='' timeout 10s node src/index.js 2>&1) || status=$?
+  test "$status" -eq 1
+  grep -Fq 'JWT_SECRET is required' <<< "$output"
+)
+```
+
+For contracts, run `npm --prefix server run seed` twice and start `npm --prefix server start`. In a second shell with the same test environment, run the following from the root.
+
+```bash
+(
+  set -e
+  for file in docs/api/0*.md; do
+    npm --prefix server run seed
+    node tool/contract-check.mjs --base http://127.0.0.1:3001 --only "${file##*/}"
+  done
+)
+```
+
+All 147 examples passed across nine independent runs on the PA#4 server. A single shared-state run passed 126/147. Earlier files change the booking and staff fixtures that later files expect. The global coverage check also flagged the missing example for `GET /api/assets/:filename` (34/35). The per-file results cover only the examples.
+
+Once H05 lands, activate the hook in each clone with `git config core.hooksPath .githooks`. Review push and pull request results in [GitHub Actions](https://github.com/Ducquanbm2/GradStudio/actions).
