@@ -503,3 +503,8 @@ Yêu cầu bắt buộc:
 ## Prompt — Review và merge H02 của Quân
 
 Oke, bạn review và merger code của Quân giúp mình đi
+
+## Prompt 42 — Kiểm tra tiến độ git/CI PA#5 và triển khai H03 (server Prettier/ESLint) + H05 (pre-commit hook)
+
+tiến hành check task git này kia xem tiến độ thế nào rồi
+tiến hành triển khai theo cái đó đi
