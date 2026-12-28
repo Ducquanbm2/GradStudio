@@ -4,25 +4,44 @@ set -euo pipefail
 # GradStudio PA#5 pre-commit hook (pure bash — no husky / no install scripts)
 # Enable locally with: git config core.hooksPath .githooks
 
-STAGED_FILES="$(git diff --cached --name-only --diff-filter=ACMR)"
-if [[ -z "${STAGED_FILES}" ]]; then
-  exit 0
-fi
-
-# 1. Block secrets, local env files, keys, and uploaded user files (S2 / S5)
+# Use -c core.quotepath=false and -z (NUL-delimited) so non-ASCII/Vietnamese paths,
+# spaces, and special characters are never quote-wrapped or split, and avoid
+# echo | grep -q SIGPIPE failures under set -o pipefail on large commits.
 BLOCKED=0
-while IFS= read -r file; do
+HAS_STAGED=0
+TOUCH_CLIENT=0
+TOUCH_SERVER=0
+
+while IFS= read -r -d '' file; do
+  HAS_STAGED=1
   base="$(basename "${file}")"
-  if [[ "${base}" == ".env.example" ]]; then
-    continue
-  fi
-  if [[ "${base}" == ".env" || "${base}" == .env.* || "${base}" == "marking.env" \
-    || "${base}" == *.pem || "${base}" == *.key || "${base}" == credentials.json \
-    || "${file}" == uploads/* || "${file}" == server/uploads/* ]]; then
+
+  # 1. Block uploaded user files (S5) first — nothing inside uploads/ is ever allowlisted
+  if [[ "${file}" == uploads/* || "${file}" == server/uploads/* ]]; then
     echo "[pre-commit] BLOCKED sensitive/upload file: ${file}" >&2
     BLOCKED=1
+    continue
   fi
-done <<< "${STAGED_FILES}"
+
+  # 2. Block secrets, local env files, and private keys (S2), allowing .env.example
+  if [[ "${base}" != ".env.example" ]] && [[ "${base}" == ".env" || "${base}" == .env.* \
+    || "${base}" == "marking.env" || "${base}" == *.pem || "${base}" == *.key \
+    || "${base}" == "credentials.json" ]]; then
+    echo "[pre-commit] BLOCKED sensitive/upload file: ${file}" >&2
+    BLOCKED=1
+    continue
+  fi
+
+  if [[ "${file}" == client/* ]]; then
+    TOUCH_CLIENT=1
+  elif [[ "${file}" == server/* ]]; then
+    TOUCH_SERVER=1
+  fi
+done < <(git -c core.quotepath=false diff --cached --name-only --diff-filter=ACMR -z)
+
+if [[ "${HAS_STAGED}" -eq 0 ]]; then
+  exit 0
+fi
 
 if [[ "${BLOCKED}" -ne 0 ]]; then
   echo "[pre-commit] Commit rejected. Remove staged secrets/env/upload files before committing." >&2
@@ -32,11 +51,16 @@ fi
 has_script() {
   local dir="$1"
   local script="$2"
-  node -e "
-    const fs = require('node:fs');
-    const pkg = JSON.parse(fs.readFileSync('${dir}/package.json', 'utf8'));
-    process.exit(pkg.scripts && pkg.scripts['${script}'] ? 0 : 1);
-  "
+  node -e '
+    const fs = require("node:fs");
+    const [dir, script] = process.argv.slice(1);
+    const pkgPath = `${dir}/package.json`;
+    if (!fs.existsSync(pkgPath)) {
+      process.exit(1);
+    }
+    const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
+    process.exit(pkg.scripts && pkg.scripts[script] ? 0 : 1);
+  ' "${dir}" "${script}"
 }
 
 run_workspace_gates() {
@@ -56,12 +80,12 @@ run_workspace_gates() {
   fi
 }
 
-# 2. Run formatter & linter gates for workspaces touched by staged files
-if echo "${STAGED_FILES}" | grep -q '^client/'; then
+# 3. Run formatter & linter gates for workspaces touched by staged files
+if [[ "${TOUCH_CLIENT}" -ne 0 ]]; then
   run_workspace_gates "client"
 fi
 
-if echo "${STAGED_FILES}" | grep -q '^server/'; then
+if [[ "${TOUCH_SERVER}" -ne 0 ]]; then
   run_workspace_gates "server"
 fi
 
