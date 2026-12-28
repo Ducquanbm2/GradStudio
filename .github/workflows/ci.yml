@@ -1,6 +1,14 @@
 name: GradStudio CI
 
-on: [push, pull_request]
+on:
+  push:
+    branches: [main, PA05]
+  pull_request:
+    branches: [main, PA05]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -58,10 +66,16 @@ jobs:
       - run: npm ci --ignore-scripts
       - name: Generate disposable test keys
         run: |
-          echo "JWT_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
-          echo "VNP_HASH_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+          JWT_SECRET="$(openssl rand -hex 32)"
+          VNP_HASH_SECRET="$(openssl rand -hex 32)"
+          echo "::add-mask::${JWT_SECRET}"
+          echo "::add-mask::${VNP_HASH_SECRET}"
+          echo "JWT_SECRET=${JWT_SECRET}" >> "$GITHUB_ENV"
+          echo "VNP_HASH_SECRET=${VNP_HASH_SECRET}" >> "$GITHUB_ENV"
       - run: npm run format:check
       - run: npm run lint
+      - name: Verify idempotent database seed
+        run: npm run seed && npm run seed
       - run: npm test
       - name: Verify startup fails specifically for a missing JWT secret (S2)
         run: |
