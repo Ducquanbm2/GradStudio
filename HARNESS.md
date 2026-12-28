@@ -78,3 +78,19 @@ For contracts, run `npm --prefix server run seed` twice and start `npm --prefix 
 All 147 examples passed across nine independent runs on the PA#4 server. A single shared-state run passed 126/147. Earlier files change the booking and staff fixtures that later files expect. The global coverage check also flagged the missing example for `GET /api/assets/:filename` (34/35). The per-file results cover only the examples.
 
 Once H05 lands, activate the hook in each clone with `git config core.hooksPath .githooks`. Review push and pull request results in [GitHub Actions](https://github.com/Ducquanbm2/GradStudio/actions).
+
+## 4. Rules file timeline
+
+Reproduce the history with `git log --follow -p -- AGENTS.md`. Dates use the author’s calendar day. Two branches recorded the same review rule independently.
+
+| Date | Commit | Change in AGENTS.md |
+| --- | --- | --- |
+| 2026-11-11 | `2d26c17` | Set PA#2 hash routes, shared fixtures, breakpoints and accessible navigation. |
+| 2026-11-27 | `b621fcb` | Required API contracts before callers, Vite proxying, form validation and responsive route checks. |
+| 2026-12-01 | `b4c8182` | Documented client modules, session handling, API errors and data ownership. |
+| 2026-12-01 | `18cb146` | Added exact prompt capture and chronological conflict resolution for brief.md. |
+| 2026-12-01 | `cf02dc7` | Required a teammate to review and merge Trường’s PRs. |
+| 2026-12-01 | `05376b3` | Retained that review rule on the branch withdrawing the premature G8 integration. |
+| 2026-12-13 | `d70e44d` | Added the server contract, R1–R9, S1–S5, RED test commits, test protection and clean-room verification. |
+
+The PA#5 log starts with the full text of each earlier snapshot checked separately at `a8d7717`, `8daeb16` and `fcc1bc3`. The extracted PA#2 submission also matched. PA#3 and PA#4 submission archives were unavailable for comparison.
