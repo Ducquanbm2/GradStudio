@@ -1146,3 +1146,10 @@ Request: Pull nhánh PA05, đọc các mốc PA trước và trả lời của P
 Kept: Giữ các mục nhật ký cũ và commit riêng trên nhánh tài liệu PA#4 của Việt.
 Changed: Ghi nguyên văn yêu cầu vào brief.md. Đã chạy git fetch, git pull --ff-only, đối chiếu lịch sử AGENTS.md, kế hoạch PA05, script của Quân và báo cáo PA#4. git diff -- server/test và git diff -- docs/api đều rỗng.
 Rejected: Chưa triển khai H04/H06/H07/H10 hoặc chạy npm test vì yêu cầu lần này chỉ là đồng bộ và phân tích. Không dùng số liệu trong kế hoạch như kết quả kiểm chứng của lần này.
+
+### 2026-12-28 — H04 · Kiểm tra client và server trên GitHub Actions
+Tool: OpenAI Codex
+Request: Kiểm tra phụ thuộc và chia công việc của Việt thành các commit nhỏ.
+Kept: Dùng npm test của H02 để chạy cả authRouting một lần. Giữ nguyên test, seed, hợp đồng và mã ứng dụng.
+Changed: Tách job client (c5c462f), PostgreSQL 17 và server (0fa9e98), kiểm tra S2 (887393f). actionlint đạt. Bản tạm Node 22 cài được cả hai bằng npm ci --ignore-scripts. npm test server đạt 57/57 trên DB trống, seed hai lần thành công, JWT_SECRET rỗng trả mã 1 đúng thông báo. Client ee7d71a đạt format:check, lint, 59/59 test và build. git diff -- server/test và git diff -- docs/api rỗng.
+Rejected: Không bỏ qua lỗi khi thiếu script. PA05 chưa có H02/H03, server báo thiếu format:check và lint. Chưa push nên chưa có kết quả GitHub Actions cho workflow này.
