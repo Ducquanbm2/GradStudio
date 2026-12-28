@@ -29,12 +29,16 @@ function assertNoStackLeak(body) {
     assert.equal(Object.prototype.hasOwnProperty.call(body.error, 'stack'), false);
   }
   assert.equal(/\n\s+at\s+/.test(serialized), false, 'Response must not expose stack traces');
-  assert.equal(serialized.includes('node_modules'), false, 'Response must not expose internal paths');
+  assert.equal(
+    serialized.includes('node_modules'),
+    false,
+    'Response must not expose internal paths',
+  );
 }
 
 function assertErrorShape(
   body,
-  { expectedCode, requireFields = false, expectedFieldKeys = [], expectEmptyFields = false } = {}
+  { expectedCode, requireFields = false, expectedFieldKeys = [], expectEmptyFields = false } = {},
 ) {
   assert.ok(isPlainObject(body), 'Error response body must be a JSON object');
   assert.ok(isPlainObject(body.error), 'Error response must contain an "error" object');
@@ -47,7 +51,7 @@ function assertErrorShape(
     if (Array.isArray(expectedCode)) {
       assert.ok(
         expectedCode.includes(code),
-        `Expected error.code to be one of ${expectedCode.join(', ')}, got ${code}`
+        `Expected error.code to be one of ${expectedCode.join(', ')}, got ${code}`,
       );
     } else {
       assert.equal(code, expectedCode);
@@ -59,7 +63,10 @@ function assertErrorShape(
   assert.ok(isPlainObject(fields), 'error.fields must be a plain object');
 
   if (requireFields) {
-    assert.ok(Object.keys(fields).length > 0, 'error.fields must include field-level error messages');
+    assert.ok(
+      Object.keys(fields).length > 0,
+      'error.fields must include field-level error messages',
+    );
     for (const [key, val] of Object.entries(fields)) {
       assert.equal(typeof val, 'string', `error.fields.${key} must be a string`);
       assert.ok(val.trim().length > 0, `error.fields.${key} must not be empty`);
@@ -67,7 +74,11 @@ function assertErrorShape(
   }
 
   for (const key of expectedFieldKeys) {
-    assert.equal(typeof fields[key], 'string', `Expected validation message for error.fields.${key}`);
+    assert.equal(
+      typeof fields[key],
+      'string',
+      `Expected validation message for error.fields.${key}`,
+    );
     assert.ok(fields[key].trim().length > 0, `error.fields.${key} must not be empty`);
   }
 
@@ -110,12 +121,15 @@ function decodeMimeWords(value) {
   // RFC 2047: whitespace between adjacent encoded-words is ignored.
   const compacted = value.replace(/(\?=)[ \t]+(=\?[^?]+\?[BbQq]\?)/g, '$1$2');
 
-  return compacted.replace(/=\?([^?]+)\?([BbQq])\?([^?]*)\?=/g, (_match, _charset, encoding, text) => {
-    if (encoding.toUpperCase() === 'B') {
-      return Buffer.from(text, 'base64').toString('utf8');
-    }
-    return decodeQuotedPrintable(text.replace(/_/g, ' '));
-  });
+  return compacted.replace(
+    /=\?([^?]+)\?([BbQq])\?([^?]*)\?=/g,
+    (_match, _charset, encoding, text) => {
+      if (encoding.toUpperCase() === 'B') {
+        return Buffer.from(text, 'base64').toString('utf8');
+      }
+      return decodeQuotedPrintable(text.replace(/_/g, ' '));
+    },
+  );
 }
 
 function parseMimeHeaders(headerBlock) {
@@ -386,7 +400,9 @@ function runRemindersWorker(smtpPort, appNow = '2026-10-23T14:00') {
 
     const timeout = setTimeout(() => {
       child.kill('SIGKILL');
-      reject(new Error(`reminders worker timed out after 15s.\nstdout: ${stdout}\nstderr: ${stderr}`));
+      reject(
+        new Error(`reminders worker timed out after 15s.\nstdout: ${stdout}\nstderr: ${stderr}`),
+      );
     }, 15000);
 
     child.once('error', (err) => {
@@ -463,7 +479,7 @@ async function insertBookingWithReminder({
       paymentStatus,
       HOLD_POLICY,
       cancelReason,
-    ]
+    ],
   );
 
   await pool.query(
@@ -472,7 +488,7 @@ async function insertBookingWithReminder({
        email_status, email_sent_at, email_error
      )
      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NULL, NULL)`,
-    [notificationId, id, customerId, title, message, milestoneAt, remindAt, emailStatus]
+    [notificationId, id, customerId, title, message, milestoneAt, remindAt, emailStatus],
   );
 }
 
@@ -541,23 +557,31 @@ describe('Notifications & Reminders API + SMTP Worker (R9, S4)', () => {
 
     // First worker run at APP_NOW=2026-10-23T14:00
     const firstRun = await runRemindersWorker(smtpServer.port, '2026-10-23T14:00');
-    assert.equal(firstRun.signal, null, `Worker must exit cleanly without signal: ${firstRun.stderr}`);
+    assert.equal(
+      firstRun.signal,
+      null,
+      `Worker must exit cleanly without signal: ${firstRun.stderr}`,
+    );
     assert.equal(firstRun.status, 0, `Worker must exit with code 0. stderr: ${firstRun.stderr}`);
 
     const sentEmails = smtpServer.getMessages();
-    assert.equal(sentEmails.length, 1, `Expected exactly 1 reminder email sent, got ${sentEmails.length}`);
+    assert.equal(
+      sentEmails.length,
+      1,
+      `Expected exactly 1 reminder email sent, got ${sentEmails.length}`,
+    );
 
     const email = sentEmails[0];
     assert.ok(
       email.rcptTo.some((addr) => addr.toLowerCase() === 'linh@gradstudio.test'),
-      `Expected recipient linh@gradstudio.test, got ${JSON.stringify(email.rcptTo)}`
+      `Expected recipient linh@gradstudio.test, got ${JSON.stringify(email.rcptTo)}`,
     );
 
     const content = email.decodedText;
     assert.ok(content.includes('GS-1024'), `Email must name booking GS-1024. Got:\n${content}`);
     assert.ok(
       content.includes('13:00') || content.includes('14:00') || content.includes('2026-10-24'),
-      `Email must include booking time/date. Got:\n${content}`
+      `Email must include booking time/date. Got:\n${content}`,
     );
     assert.ok(content.includes('Phòng B'), `Email must name location Phòng B. Got:\n${content}`);
 
@@ -565,7 +589,7 @@ describe('Notifications & Reminders API + SMTP Worker (R9, S4)', () => {
       assert.equal(
         content.includes(forbiddenBookingId),
         false,
-        `Email must not belong to ${forbiddenBookingId}`
+        `Email must not belong to ${forbiddenBookingId}`,
       );
     }
 
@@ -586,7 +610,10 @@ describe('Notifications & Reminders API + SMTP Worker (R9, S4)', () => {
     assert.equal(notif.emailStatus, 'sent');
     assert.equal(typeof notif.emailSentAt, 'string');
     assert.match(notif.emailSentAt, ISO_WITH_TZ_PATTERN);
-    assert.ok(!Number.isNaN(Date.parse(notif.emailSentAt)), 'emailSentAt must be a valid ISO timestamp');
+    assert.ok(
+      !Number.isNaN(Date.parse(notif.emailSentAt)),
+      'emailSentAt must be a valid ISO timestamp',
+    );
     assert.equal(notif.emailError, null);
 
     // Second worker run must be idempotent (0 duplicate emails)
@@ -596,13 +623,13 @@ describe('Notifications & Reminders API + SMTP Worker (R9, S4)', () => {
     assert.equal(
       smtpServer.getMessages().length,
       1,
-      'Re-running reminders worker must not send duplicate emails'
+      'Re-running reminders worker must not send duplicate emails',
     );
 
     // Verify cancelled GS-1025 did not transition to sent
     const { rows: cancelledRows } = await pool.query(
       'SELECT email_status, email_sent_at FROM notifications WHERE id = $1',
-      ['N-GS-1025-REMINDER']
+      ['N-GS-1025-REMINDER'],
     );
     if (cancelledRows.length > 0) {
       assert.notEqual(cancelledRows[0].email_status, 'sent');
@@ -612,7 +639,7 @@ describe('Notifications & Reminders API + SMTP Worker (R9, S4)', () => {
     // Verify past seeded GS-1023 remained pending (milestone 2026-10-18 < APP_NOW 2026-10-23)
     const { rows: pastRows } = await pool.query(
       'SELECT email_status, email_sent_at, email_error FROM notifications WHERE id = $1',
-      ['N-GS-1023-REMINDER']
+      ['N-GS-1023-REMINDER'],
     );
     assert.equal(pastRows.length, 1);
     assert.equal(pastRows[0].email_status, 'pending');
@@ -649,7 +676,7 @@ describe('Notifications & Reminders API + SMTP Worker (R9, S4)', () => {
     assert.equal(
       workerRun.status,
       0,
-      `Worker must handle per-message SMTP error gracefully and exit 0. stderr: ${workerRun.stderr}`
+      `Worker must handle per-message SMTP error gracefully and exit 0. stderr: ${workerRun.stderr}`,
     );
     assert.equal(smtpServer.getMessages().length, 0, 'Failed SMTP delivery must not queue email');
 
@@ -674,12 +701,12 @@ describe('Notifications & Reminders API + SMTP Worker (R9, S4)', () => {
     assert.equal(
       failedNotif.emailError.includes('node_modules'),
       false,
-      'emailError must not contain node_modules paths'
+      'emailError must not contain node_modules paths',
     );
     assert.equal(
       /\n\s*at\s+/.test(failedNotif.emailError) || /\bat\s+\S+\s*\(/.test(failedNotif.emailError),
       false,
-      'emailError must not leak stack traces'
+      'emailError must not leak stack traces',
     );
 
     // Verify GET /api/notifications is strictly read-only (triggers 0 SMTP connections/emails)
@@ -708,7 +735,7 @@ describe('Notifications & Reminders API + SMTP Worker (R9, S4)', () => {
         'remindAt',
         'title',
       ],
-      'Notification response must contain the exact 10 contract fields'
+      'Notification response must contain the exact 10 contract fields',
     );
     assert.equal(gs1023.id, 'N-GS-1023-REMINDER');
     assert.equal(gs1023.bookingId, 'GS-1023');
@@ -716,7 +743,7 @@ describe('Notifications & Reminders API + SMTP Worker (R9, S4)', () => {
     assert.equal(gs1023.title, 'Nhắc lịch chụp GS-1023');
     assert.equal(
       gs1023.message,
-      'Nhắc lịch GS-1023 ngày 18/10/2026: make-up 13:00–14:00 với Mai, chụp 14:00–16:00 với Tuấn tại Phòng B.'
+      'Nhắc lịch GS-1023 ngày 18/10/2026: make-up 13:00–14:00 với Mai, chụp 14:00–16:00 với Tuấn tại Phòng B.',
     );
     assert.match(gs1023.milestoneAt, ISO_WITH_TZ_PATTERN);
     assert.equal(Date.parse(gs1023.milestoneAt), Date.parse('2026-10-18T13:00:00+07:00'));
@@ -730,7 +757,7 @@ describe('Notifications & Reminders API + SMTP Worker (R9, S4)', () => {
     assert.equal(
       smtpServer.getConnectionCount(),
       0,
-      'GET /api/notifications must not open SMTP connections'
+      'GET /api/notifications must not open SMTP connections',
     );
 
     // Confirm DB state remained untouched by GET calls
@@ -739,7 +766,7 @@ describe('Notifications & Reminders API + SMTP Worker (R9, S4)', () => {
        FROM notifications
        WHERE id = ANY($1::text[])
        ORDER BY id ASC`,
-      [['N-GS-1023-REMINDER', 'N-GS-1024-REMINDER']]
+      [['N-GS-1023-REMINDER', 'N-GS-1024-REMINDER']],
     );
     assert.equal(rows.length, 2);
     assert.equal(rows[0].id, 'N-GS-1023-REMINDER');
@@ -768,13 +795,13 @@ describe('Notifications & Reminders API + SMTP Worker (R9, S4)', () => {
     assert.ok(Array.isArray(linhAllRes.body?.notifications));
     assert.deepEqual(
       linhAllRes.body.notifications.map((n) => n.id),
-      ['N-GS-1023-REMINDER', 'N-GS-1022-REMINDER', 'N-GS-1021-REMINDER']
+      ['N-GS-1023-REMINDER', 'N-GS-1022-REMINDER', 'N-GS-1021-REMINDER'],
     );
     assert.ok(linhAllRes.body.notifications.every((n) => n.customerId === 'u-linh'));
     assert.equal(
       linhAllRes.body.notifications.some((n) => n.id === 'N-GS-2001-REMINDER'),
       false,
-      'Linh must never receive customer2 notifications'
+      'Linh must never receive customer2 notifications',
     );
 
     // Positive filter: Linh filters by bookingId=GS-1023
@@ -785,7 +812,7 @@ describe('Notifications & Reminders API + SMTP Worker (R9, S4)', () => {
     assert.equal(linhFilteredRes.status, 200);
     assert.deepEqual(
       linhFilteredRes.body.notifications.map((n) => n.id),
-      ['N-GS-1023-REMINDER']
+      ['N-GS-1023-REMINDER'],
     );
 
     // Positive empty: Linh filters by nonexistent bookingId=GS-9999
@@ -812,7 +839,7 @@ describe('Notifications & Reminders API + SMTP Worker (R9, S4)', () => {
     assert.equal(customer2AllRes.status, 200);
     assert.deepEqual(
       customer2AllRes.body.notifications.map((n) => n.id),
-      ['N-GS-2001-REMINDER']
+      ['N-GS-2001-REMINDER'],
     );
     assert.ok(customer2AllRes.body.notifications.every((n) => n.customerId === 'u-customer2'));
 

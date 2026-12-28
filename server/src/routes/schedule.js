@@ -147,7 +147,7 @@ scheduleRouter.get(
     } catch (err) {
       return next(err);
     }
-  }
+  },
 );
 
 export function validateScheduleBody(message = 'Thông tin kiểm tra trùng lịch chưa hợp lệ.') {
@@ -162,18 +162,24 @@ export function validateScheduleBody(message = 'Thông tin kiểm tra trùng l�
     };
     refineScheduleTimes(
       {
-        makeupStart: typeof candidateTimes.makeupStart === 'string' ? candidateTimes.makeupStart.trim() : null,
-        makeupEnd: typeof candidateTimes.makeupEnd === 'string' ? candidateTimes.makeupEnd.trim() : null,
+        makeupStart:
+          typeof candidateTimes.makeupStart === 'string' ? candidateTimes.makeupStart.trim() : null,
+        makeupEnd:
+          typeof candidateTimes.makeupEnd === 'string' ? candidateTimes.makeupEnd.trim() : null,
         makeupStaffId:
-          typeof candidateTimes.makeupStaffId === 'string' ? candidateTimes.makeupStaffId.trim() : null,
-        shootStart: typeof candidateTimes.shootStart === 'string' ? candidateTimes.shootStart.trim() : null,
-        shootEnd: typeof candidateTimes.shootEnd === 'string' ? candidateTimes.shootEnd.trim() : null,
+          typeof candidateTimes.makeupStaffId === 'string'
+            ? candidateTimes.makeupStaffId.trim()
+            : null,
+        shootStart:
+          typeof candidateTimes.shootStart === 'string' ? candidateTimes.shootStart.trim() : null,
+        shootEnd:
+          typeof candidateTimes.shootEnd === 'string' ? candidateTimes.shootEnd.trim() : null,
       },
       (field, msg) => {
         if (!errors[field]) {
           errors[field] = msg;
         }
-      }
+      },
     );
     if (Object.keys(errors).length > 0) {
       return next(badRequest(message, errors));
@@ -200,7 +206,7 @@ scheduleRouter.post(
     } catch (err) {
       return next(err);
     }
-  }
+  },
 );
 
 export default scheduleRouter;

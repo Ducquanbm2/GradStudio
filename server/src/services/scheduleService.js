@@ -12,7 +12,10 @@ export function intervalsOverlap(startA, endA, startB, endB) {
 }
 
 function toMinutes(hhmm) {
-  const [hh, mm] = String(hhmm).trim().split(':').map((v) => Number.parseInt(v, 10));
+  const [hh, mm] = String(hhmm)
+    .trim()
+    .split(':')
+    .map((v) => Number.parseInt(v, 10));
   return hh * 60 + mm;
 }
 
@@ -33,7 +36,7 @@ function fromMinutes(total) {
 
 export async function getOpeningHours(db = pool) {
   const { rows } = await db.query(
-    'SELECT opening_start, opening_end FROM system_settings WHERE id = 1'
+    'SELECT opening_start, opening_end FROM system_settings WHERE id = 1',
   );
   if (rows.length === 0) {
     return { start: '08:00', end: '20:00' };
@@ -60,7 +63,7 @@ async function loadBusySlotsForDate(date, { excludeBookingId = null } = {}, db =
      WHERE sb.block_date = $1
        AND (sb.booking_id IS NULL OR (b.status = 'Đã đặt lịch' ${excludeClause}))
      ORDER BY sb.start_time ASC, sb.end_time ASC, sb.id ASC`,
-    blockParams
+    blockParams,
   );
 
   // Cross-check confirmed bookings directly so missing schedule_blocks never hide a real clash.
@@ -77,7 +80,7 @@ async function loadBusySlotsForDate(date, { excludeBookingId = null } = {}, db =
        AND status = 'Đã đặt lịch'
        ${bookingExcludeClause}
      ORDER BY shoot_start ASC, id ASC`,
-    bookingParams
+    bookingParams,
   );
 
   const staffBusyMap = new Map();
@@ -93,7 +96,7 @@ async function loadBusySlotsForDate(date, { excludeBookingId = null } = {}, db =
       (item) =>
         item.start === slot.start &&
         item.end === slot.end &&
-        (item.bookingId ?? null) === (slot.bookingId ?? null)
+        (item.bookingId ?? null) === (slot.bookingId ?? null),
     );
     if (!exists) {
       list.push(slot);
@@ -139,7 +142,9 @@ async function loadBusySlotsForDate(date, { excludeBookingId = null } = {}, db =
 
   const sortSlots = (map) => {
     for (const list of map.values()) {
-      list.sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : a.end < b.end ? -1 : 1));
+      list.sort((a, b) =>
+        a.start < b.start ? -1 : a.start > b.start ? 1 : a.end < b.end ? -1 : 1,
+      );
     }
   };
   sortSlots(staffBusyMap);
@@ -154,10 +159,10 @@ async function loadBusySlotsForDate(date, { excludeBookingId = null } = {}, db =
 export async function getScheduleResources({ date }, db = pool) {
   const openingHours = await getOpeningHours(db);
   const staffRes = await db.query(
-    `SELECT id, name, specialty FROM users WHERE role = 'staff' ORDER BY id ASC`
+    `SELECT id, name, specialty FROM users WHERE role = 'staff' ORDER BY id ASC`,
   );
   const roomRes = await db.query(
-    `SELECT id, name FROM rooms WHERE is_active = TRUE ORDER BY id ASC`
+    `SELECT id, name FROM rooms WHERE is_active = TRUE ORDER BY id ASC`,
   );
   const { staffBusyMap, roomBusyMap } = await loadBusySlotsForDate(date, {}, db);
 
@@ -231,12 +236,13 @@ function buildSuggestedSlots({
     const shEnd = fromMinutes(shStartMin + shootDuration);
 
     const muClashes =
-      hasMakeup && makeupBusy.some((slot) => intervalsOverlap(muStart, muEnd, slot.start, slot.end));
+      hasMakeup &&
+      makeupBusy.some((slot) => intervalsOverlap(muStart, muEnd, slot.start, slot.end));
     const phClashes = photoBusy.some((slot) =>
-      intervalsOverlap(shStart, shEnd, slot.start, slot.end)
+      intervalsOverlap(shStart, shEnd, slot.start, slot.end),
     );
     const rmClashes = roomBusy.some((slot) =>
-      intervalsOverlap(shStart, shEnd, slot.start, slot.end)
+      intervalsOverlap(shStart, shEnd, slot.start, slot.end),
     );
 
     if (!muClashes && !phClashes && !rmClashes) {
@@ -280,7 +286,7 @@ export async function checkScheduleClash(input, db = pool) {
   const openingHours = await getOpeningHours(db);
   const staffRes = await db.query(
     "SELECT id, name, specialty FROM users WHERE id = ANY($1::varchar[]) AND role = 'staff'",
-    [staffIds]
+    [staffIds],
   );
   const roomRes = await db.query('SELECT id, name FROM rooms WHERE id = $1 AND is_active = TRUE', [
     roomId,
@@ -381,9 +387,10 @@ export async function checkScheduleClash(input, db = pool) {
     summary = `Không trùng lịch: ${detail} đều trống. Lịch chỉ được giữ sau khi thanh toán cọc 30% thành công.`;
   } else {
     const reasonsText = conflicts.map((c) => c.reason.replace(/\.$/, '')).join('; ');
-    summary = outsideOpeningHours && conflicts.length === 1
-      ? `Khung giờ nằm ngoài giờ mở cửa (${openingHoursLabel}) ngày ${date}.`
-      : `Trùng lịch ngày ${date}: ${reasonsText}.`;
+    summary =
+      outsideOpeningHours && conflicts.length === 1
+        ? `Khung giờ nằm ngoài giờ mở cửa (${openingHoursLabel}) ngày ${date}.`
+        : `Trùng lịch ngày ${date}: ${reasonsText}.`;
 
     suggestedSlots = buildSuggestedSlots({
       date,

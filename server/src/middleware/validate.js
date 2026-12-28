@@ -19,11 +19,7 @@ function isValidCalendarDate(dateStr) {
   }
   const [year, month, day] = dateStr.split('-').map((part) => Number.parseInt(part, 10));
   const dt = new Date(Date.UTC(year, month - 1, day));
-  return (
-    dt.getUTCFullYear() === year &&
-    dt.getUTCMonth() === month - 1 &&
-    dt.getUTCDate() === day
-  );
+  return dt.getUTCFullYear() === year && dt.getUTCMonth() === month - 1 && dt.getUTCDate() === day;
 }
 
 function isValidHttpUrl(urlStr) {
@@ -63,7 +59,7 @@ function validateStringLike(rawValue, rule, fieldPath, errors) {
       errors[fieldPath] = pickMessage(
         rule,
         'minLength',
-        `Độ dài tối thiểu là ${rule.minLength} ký tự.`
+        `Độ dài tối thiểu là ${rule.minLength} ký tự.`,
       );
       return undefined;
     }
@@ -77,17 +73,13 @@ function validateStringLike(rawValue, rule, fieldPath, errors) {
     errors[fieldPath] = pickMessage(
       rule,
       'minLength',
-      `Độ dài tối thiểu là ${rule.minLength} ký tự.`
+      `Độ dài tối thiểu là ${rule.minLength} ký tự.`,
     );
     return undefined;
   }
 
   if (rule.maxLength !== undefined && value.length > rule.maxLength) {
-    errors[fieldPath] = pickMessage(
-      rule,
-      'maxLength',
-      `Độ dài tối đa là ${rule.maxLength} ký tự.`
-    );
+    errors[fieldPath] = pickMessage(rule, 'maxLength', `Độ dài tối đa là ${rule.maxLength} ký tự.`);
     return undefined;
   }
 
@@ -134,7 +126,9 @@ function validateNumberLike(rawValue, rule, fieldPath, errors) {
       errors[fieldPath] = pickMessage(
         rule,
         'type',
-        rule.type === 'integer' ? 'Giá trị phải là số nguyên hợp lệ.' : 'Giá trị phải là số hợp lệ.'
+        rule.type === 'integer'
+          ? 'Giá trị phải là số nguyên hợp lệ.'
+          : 'Giá trị phải là số hợp lệ.',
       );
       return undefined;
     }
@@ -145,7 +139,7 @@ function validateNumberLike(rawValue, rule, fieldPath, errors) {
     errors[fieldPath] = pickMessage(
       rule,
       'type',
-      rule.type === 'integer' ? 'Giá trị phải là số nguyên hợp lệ.' : 'Giá trị phải là số hợp lệ.'
+      rule.type === 'integer' ? 'Giá trị phải là số nguyên hợp lệ.' : 'Giá trị phải là số hợp lệ.',
     );
     return undefined;
   }
@@ -203,7 +197,7 @@ function validateArray(rawValue, rule, fieldPath, errors, unknownFields) {
     errors[fieldPath] = pickMessage(
       rule,
       'minItems',
-      `Danh sách phải có ít nhất ${rule.minItems} phần tử.`
+      `Danh sách phải có ít nhất ${rule.minItems} phần tử.`,
     );
     return undefined;
   }
@@ -212,7 +206,7 @@ function validateArray(rawValue, rule, fieldPath, errors, unknownFields) {
     errors[fieldPath] = pickMessage(
       rule,
       'maxItems',
-      `Danh sách không được vượt quá ${rule.maxItems} phần tử.`
+      `Danh sách không được vượt quá ${rule.maxItems} phần tử.`,
     );
     return undefined;
   }
@@ -224,7 +218,13 @@ function validateArray(rawValue, rule, fieldPath, errors, unknownFields) {
   const sanitizedItems = [];
   for (let i = 0; i < rawValue.length; i += 1) {
     const itemErrors = {};
-    const sanitizedItem = validateField(rawValue[i], rule.items, fieldPath, itemErrors, unknownFields);
+    const sanitizedItem = validateField(
+      rawValue[i],
+      rule.items,
+      fieldPath,
+      itemErrors,
+      unknownFields,
+    );
     if (Object.keys(itemErrors).length > 0) {
       errors[fieldPath] = Object.values(itemErrors)[0];
       return undefined;
@@ -346,11 +346,7 @@ export function validateSchemaObject(input, schema, { unknownFields = 'strip', p
  * - Passes a 400 VALIDATION_ERROR with field-level messages to the centralized error handler.
  */
 export function validate(schemas = {}, options = {}) {
-  const {
-    message = 'Dữ liệu gửi lên không hợp lệ.',
-    unknownFields = 'strip',
-    refine,
-  } = options;
+  const { message = 'Dữ liệu gửi lên không hợp lệ.', unknownFields = 'strip', refine } = options;
 
   return function validateRequest(req, _res, next) {
     const allErrors = {};

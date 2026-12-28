@@ -11,7 +11,7 @@ function isPlainObject(value) {
 
 function assertErrorShape(
   body,
-  { expectedCode, requireFields = false, expectedFieldKeys = [], expectEmptyFields = false } = {}
+  { expectedCode, requireFields = false, expectedFieldKeys = [], expectEmptyFields = false } = {},
 ) {
   assert.ok(isPlainObject(body), 'Error body must be a JSON object');
   assert.ok(isPlainObject(body.error), 'Error body must contain an "error" object');
@@ -108,7 +108,7 @@ describe('Chat & Schedule API (R1, R2, S1, S4 & PO rules)', () => {
     assert.deepEqual(resourcesRes.body.openingHours, { start: '08:00', end: '20:00' });
     assert.deepEqual(
       resourcesRes.body.staff.map((s) => s.id),
-      ['u-mai', 'u-tuan', 'u-staff3']
+      ['u-mai', 'u-tuan', 'u-staff3'],
     );
     const mai = resourcesRes.body.staff.find((s) => s.id === 'u-mai');
     assert.equal(mai.busySlots.length, 1);
@@ -137,7 +137,9 @@ describe('Chat & Schedule API (R1, R2, S1, S4 & PO rules)', () => {
     assert.match(clashRes.body.summary, /Mai/);
     assert.match(clashRes.body.summary, /08:00–12:00/);
     assert.ok(Array.isArray(clashRes.body.conflicts) && clashRes.body.conflicts.length >= 1);
-    assert.ok(Array.isArray(clashRes.body.suggestedSlots) && clashRes.body.suggestedSlots.length >= 1);
+    assert.ok(
+      Array.isArray(clashRes.body.suggestedSlots) && clashRes.body.suggestedSlots.length >= 1,
+    );
 
     // Free slot 13:00-14:00 (Mai) + 14:00-16:00 (Tuấn, Phòng B)
     const freeRes = await request(app)
@@ -200,7 +202,7 @@ describe('Chat & Schedule API (R1, R2, S1, S4 & PO rules)', () => {
          'GS-TEST-PEND', NULL, 'u-linh', 'pkg-grad-premium', 'Tốt nghiệp cá nhân', 30,
          1800000, 540000, 1260000, '2026-10-24',
          '14:00', '16:00', 'u-tuan', 'room-b', 'Chờ cọc 30%', 'Chờ cọc 30%', 'Hold after deposit'
-       )`
+       )`,
     );
     const afterPendingRes = await request(app)
       .post('/api/schedule/clash-check')
@@ -225,7 +227,7 @@ describe('Chat & Schedule API (R1, R2, S1, S4 & PO rules)', () => {
          'GS-TEST-CONF', NULL, 'u-linh', 'pkg-grad-premium', 'Tốt nghiệp cá nhân', 30,
          1800000, 540000, 1260000, '2026-10-26',
          '14:00', '16:00', 'u-tuan', 'room-b', 'Đã đặt lịch', 'Đã cọc 30%', 'Hold after deposit'
-       )`
+       )`,
     );
     const bookedClashRes = await request(app)
       .post('/api/schedule/clash-check')
@@ -273,7 +275,10 @@ describe('Chat & Schedule API (R1, R2, S1, S4 & PO rules)', () => {
       .get('/api/schedule/resources?date=2026-02-30')
       .set('Authorization', `Bearer ${tokens.thao}`);
     assert.equal(badDateRes.status, 400);
-    assertErrorShape(badDateRes.body, { expectedCode: 'VALIDATION_ERROR', expectedFieldKeys: ['date'] });
+    assertErrorShape(badDateRes.body, {
+      expectedCode: 'VALIDATION_ERROR',
+      expectedFieldKeys: ['date'],
+    });
 
     const badTimeRes = await request(app)
       .post('/api/schedule/clash-check')
@@ -354,7 +359,10 @@ describe('Chat & Schedule API (R1, R2, S1, S4 & PO rules)', () => {
         note: 'Thử đề xuất bị trùng Mai.',
       });
     assert.equal(clashPropRes.status, 409);
-    assertErrorShape(clashPropRes.body, { expectedCode: 'SCHEDULE_CLASH', expectEmptyFields: true });
+    assertErrorShape(clashPropRes.body, {
+      expectedCode: 'SCHEDULE_CLASH',
+      expectEmptyFields: true,
+    });
     assert.match(clashPropRes.body.error.message, /Mai/);
     assert.match(clashPropRes.body.error.message, /08:00–12:00/);
 
@@ -442,7 +450,13 @@ describe('Chat & Schedule API (R1, R2, S1, S4 & PO rules)', () => {
     const supersedeRes = await request(app)
       .post('/api/conversations/CONV-1024/proposal')
       .set('Authorization', `Bearer ${tokens.thao}`)
-      .send({ ...validPropPayload, shootStart: '15:00', shootEnd: '17:00', makeupEnd: '15:00', makeupStart: '14:00' });
+      .send({
+        ...validPropPayload,
+        shootStart: '15:00',
+        shootEnd: '17:00',
+        makeupEnd: '15:00',
+        makeupStart: '14:00',
+      });
     assert.equal(supersedeRes.status, 200);
     assert.equal(supersedeRes.body.conversation.status, 'Đang tư vấn');
     assert.equal(supersedeRes.body.conversation.proposal.status, 'pending');
@@ -474,14 +488,20 @@ describe('Chat & Schedule API (R1, R2, S1, S4 & PO rules)', () => {
       .set('Authorization', `Bearer ${tokens.linh}`)
       .send({ content: '   ' });
     assert.equal(badMsgRes.status, 400);
-    assertErrorShape(badMsgRes.body, { expectedCode: 'VALIDATION_ERROR', expectedFieldKeys: ['content'] });
+    assertErrorShape(badMsgRes.body, {
+      expectedCode: 'VALIDATION_ERROR',
+      expectedFieldKeys: ['content'],
+    });
 
     const badDecisionRes = await request(app)
       .post('/api/conversations/CONV-1024/proposal/respond')
       .set('Authorization', `Bearer ${tokens.linh}`)
       .send({ decision: 'maybe' });
     assert.equal(badDecisionRes.status, 400);
-    assertErrorShape(badDecisionRes.body, { expectedCode: 'VALIDATION_ERROR', expectedFieldKeys: ['decision'] });
+    assertErrorShape(badDecisionRes.body, {
+      expectedCode: 'VALIDATION_ERROR',
+      expectedFieldKeys: ['decision'],
+    });
   });
 
   test('S1 chat and schedule query filters reject SQL injection and enforce strict allow-list', async () => {
@@ -491,19 +511,28 @@ describe('Chat & Schedule API (R1, R2, S1, S4 & PO rules)', () => {
       .get(`/api/conversations?status=${encodeURIComponent("Chưa trả lời' OR '1'='1")}`)
       .set('Authorization', `Bearer ${tokens.thao}`);
     assert.equal(sqliStatusRes.status, 400);
-    assertErrorShape(sqliStatusRes.body, { expectedCode: 'VALIDATION_ERROR', expectedFieldKeys: ['status'] });
+    assertErrorShape(sqliStatusRes.body, {
+      expectedCode: 'VALIDATION_ERROR',
+      expectedFieldKeys: ['status'],
+    });
 
     const unknownQueryRes = await request(app)
       .get('/api/conversations?unknown=1')
       .set('Authorization', `Bearer ${tokens.thao}`);
     assert.equal(unknownQueryRes.status, 400);
-    assertErrorShape(unknownQueryRes.body, { expectedCode: 'VALIDATION_ERROR', expectedFieldKeys: ['unknown'] });
+    assertErrorShape(unknownQueryRes.body, {
+      expectedCode: 'VALIDATION_ERROR',
+      expectedFieldKeys: ['unknown'],
+    });
 
     const sqliDateRes = await request(app)
       .get(`/api/schedule/resources?date=${encodeURIComponent("2026-10-24' OR '1'='1")}`)
       .set('Authorization', `Bearer ${tokens.thao}`);
     assert.equal(sqliDateRes.status, 400);
-    assertErrorShape(sqliDateRes.body, { expectedCode: 'VALIDATION_ERROR', expectedFieldKeys: ['date'] });
+    assertErrorShape(sqliDateRes.body, {
+      expectedCode: 'VALIDATION_ERROR',
+      expectedFieldKeys: ['date'],
+    });
 
     const literalPayload = "'; DROP TABLE conversations; --";
     const sendRes = await request(app)
@@ -529,14 +558,20 @@ describe('Chat & Schedule API (R1, R2, S1, S4 & PO rules)', () => {
       .set('Authorization', `Bearer ${tokens.linh}`);
     assert.equal(linhList.status, 200);
     assert.ok(linhList.body.conversations.every((c) => c.customerId === 'u-linh'));
-    assert.equal(linhList.body.conversations.some((c) => c.id === 'CONV-2001'), false);
+    assert.equal(
+      linhList.body.conversations.some((c) => c.id === 'CONV-2001'),
+      false,
+    );
 
     const cust2List = await request(app)
       .get('/api/conversations')
       .set('Authorization', `Bearer ${tokens.customer2}`);
     assert.equal(cust2List.status, 200);
     assert.ok(cust2List.body.conversations.every((c) => c.customerId === 'u-customer2'));
-    assert.equal(cust2List.body.conversations.some((c) => c.id === 'CONV-1024'), false);
+    assert.equal(
+      cust2List.body.conversations.some((c) => c.id === 'CONV-1024'),
+      false,
+    );
 
     const adminList = await request(app)
       .get('/api/conversations')

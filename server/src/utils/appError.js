@@ -8,7 +8,11 @@ export class AppError extends Error {
   }
 }
 
-export function badRequest(message = 'Dữ liệu gửi lên không hợp lệ.', fields = {}, code = 'VALIDATION_ERROR') {
+export function badRequest(
+  message = 'Dữ liệu gửi lên không hợp lệ.',
+  fields = {},
+  code = 'VALIDATION_ERROR',
+) {
   return new AppError(400, code, message, fields);
 }
 
@@ -16,7 +20,10 @@ export function unauthorized(message = 'Vui lòng đăng nhập để tiếp t�
   return new AppError(401, code, message, {});
 }
 
-export function forbidden(message = 'Bạn không có quyền thực hiện thao tác này.', code = 'FORBIDDEN') {
+export function forbidden(
+  message = 'Bạn không có quyền thực hiện thao tác này.',
+  code = 'FORBIDDEN',
+) {
   return new AppError(403, code, message, {});
 }
 
@@ -30,7 +37,7 @@ export function conflict(message = 'Yêu cầu xung đột với trạng thái h
 
 export function payloadTooLarge(
   message = 'Dữ liệu hoặc tệp tải lên vượt quá dung lượng cho phép.',
-  code = 'PAYLOAD_TOO_LARGE'
+  code = 'PAYLOAD_TOO_LARGE',
 ) {
   return new AppError(413, code, message, {});
 }

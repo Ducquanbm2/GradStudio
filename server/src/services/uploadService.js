@@ -12,20 +12,17 @@ const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
 const FORBIDDEN_FIELD_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
-const ALLOWED_PAYMENT_STATUSES_FOR_PREVIEW = new Set([
-  'Đã cọc 30%',
-  'Đã thanh toán đủ',
-]);
+const ALLOWED_PAYMENT_STATUSES_FOR_PREVIEW = new Set(['Đã cọc 30%', 'Đã thanh toán đủ']);
 
 // Local minimal valid 1x1 PNG & JPEG buffers for seeded previews that have stored_file_name = NULL.
 const SEEDED_FALLBACK_PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
-  'base64'
+  'base64',
 );
 
 const SEEDED_FALLBACK_JPEG = Buffer.from(
   '/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AVN//2Q==',
-  'base64'
+  'base64',
 );
 
 const previewMulter = multer({
@@ -61,13 +58,21 @@ function detectImageFromMagicBytes(buf) {
   return null;
 }
 
+function stripControlChars(value) {
+  let out = '';
+  for (let i = 0; i < value.length; i += 1) {
+    const code = value.charCodeAt(i);
+    if (code > 0x1f && code !== 0x7f) {
+      out += value[i];
+    }
+  }
+  return out;
+}
+
 function sanitizeDisplayFileName(originalName, fallbackExt) {
   const normalizedSlashes = String(originalName || '').replace(/\\/g, '/');
   const base = path.posix.basename(normalizedSlashes);
-  const cleaned = base
-    .replace(/[\x00-\x1f\x7f]/g, '')
-    .replace(/[\\/]/g, '')
-    .trim();
+  const cleaned = stripControlChars(base).replace(/[\\/]/g, '').trim();
 
   if (!cleaned || cleaned === '.' || cleaned === '..') {
     return `preview.${fallbackExt}`;
@@ -116,7 +121,7 @@ export async function assertCanUploadPreview({ user, bookingId }) {
     `SELECT id, status, payment_status
      FROM bookings
      WHERE id = $1`,
-    [bookingId]
+    [bookingId],
   );
 
   if (bookingRows.length === 0) {
@@ -131,7 +136,7 @@ export async function assertCanUploadPreview({ user, bookingId }) {
        FROM staff_jobs
        WHERE booking_id = $1 AND staff_id = $2
        LIMIT 1`,
-      [bookingId, user.id]
+      [bookingId, user.id],
     );
 
     if (assignRows.length === 0) {
@@ -151,7 +156,7 @@ export async function assertCanUploadPreview({ user, bookingId }) {
      FROM staff_jobs
      WHERE booking_id = $1 AND task_type = 'shoot' AND status = 'Hoàn thành'
      LIMIT 1`,
-    [bookingId]
+    [bookingId],
   );
 
   if (shootRows.length === 0) {
@@ -171,7 +176,7 @@ export function handleSinglePreviewUpload(req, res, next) {
     return next(
       badRequest('Ảnh preview không hợp lệ.', {
         file: 'Vui lòng gửi đúng một file ảnh.',
-      })
+      }),
     );
   }
 
@@ -182,14 +187,14 @@ export function handleSinglePreviewUpload(req, res, next) {
           return next(
             badRequest('Ảnh preview không hợp lệ.', {
               file: 'Dung lượng ảnh không được vượt quá 5 MiB (5242880 byte).',
-            })
+            }),
           );
         }
         if (err.code === 'LIMIT_FILE_COUNT' || err.code === 'LIMIT_PART_COUNT') {
           return next(
             badRequest('Ảnh preview không hợp lệ.', {
               file: 'Vui lòng gửi đúng một file ảnh.',
-            })
+            }),
           );
         }
         if (
@@ -208,7 +213,7 @@ export function handleSinglePreviewUpload(req, res, next) {
                 safeField === 'file'
                   ? 'Vui lòng gửi đúng một file ảnh.'
                   : 'Trường này không được hỗ trợ.',
-            })
+            }),
           );
         }
         if (err.code === 'LIMIT_UNEXPECTED_FILE') {
@@ -223,7 +228,7 @@ export function handleSinglePreviewUpload(req, res, next) {
                 field === 'file'
                   ? 'Vui lòng gửi đúng một file ảnh.'
                   : 'Trường này không được hỗ trợ.',
-            })
+            }),
           );
         }
       }
@@ -231,7 +236,7 @@ export function handleSinglePreviewUpload(req, res, next) {
       return next(
         badRequest('Ảnh preview không hợp lệ.', {
           file: 'Vui lòng gửi đúng một file ảnh.',
-        })
+        }),
       );
     }
 
@@ -351,7 +356,7 @@ export async function saveUploadedPreview({ user, bookingId, file }) {
         size,
         imageUrl,
         user.id,
-      ]
+      ],
     );
 
     const row = rows[0];
@@ -384,7 +389,7 @@ export async function getPreviewFile({ user, bookingId, previewId }) {
     `SELECT id, customer_id
      FROM bookings
      WHERE id = $1`,
-    [bookingId]
+    [bookingId],
   );
 
   if (bookingRows.length === 0) {
@@ -403,7 +408,7 @@ export async function getPreviewFile({ user, bookingId, previewId }) {
        FROM staff_jobs
        WHERE booking_id = $1 AND staff_id = $2
        LIMIT 1`,
-      [bookingId, user.id]
+      [bookingId, user.id],
     );
 
     if (assignRows.length === 0) {
@@ -415,7 +420,7 @@ export async function getPreviewFile({ user, bookingId, previewId }) {
     `SELECT id, booking_id, stored_file_name, mime_type
      FROM booking_previews
      WHERE id = $1 AND booking_id = $2`,
-    [previewId, bookingId]
+    [previewId, bookingId],
   );
 
   if (previewRows.length === 0) {

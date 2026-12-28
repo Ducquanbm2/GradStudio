@@ -5,7 +5,7 @@ async function main() {
   try {
     const summary = await sendDueReminders();
     console.log(
-      `[reminders] Checked ${summary.checked} due reminder(s): sent=${summary.sent}, failed=${summary.failed}`
+      `[reminders] Checked ${summary.checked} due reminder(s): sent=${summary.sent}, failed=${summary.failed}`,
     );
   } catch (err) {
     console.error('[reminders] Fatal error while processing reminders:', err?.message || err);

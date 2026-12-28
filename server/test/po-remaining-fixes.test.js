@@ -42,12 +42,16 @@ function assertNoStackLeak(body) {
     assert.equal(Object.prototype.hasOwnProperty.call(body.error, 'stack'), false);
   }
   assert.equal(/\n\s+at\s+/.test(serialized), false, 'Response must not expose stack traces');
-  assert.equal(serialized.includes('node_modules'), false, 'Response must not expose internal paths');
+  assert.equal(
+    serialized.includes('node_modules'),
+    false,
+    'Response must not expose internal paths',
+  );
 }
 
 function assertErrorShape(
   body,
-  { expectedCode, requireFields = false, expectedFieldKeys = [], expectEmptyFields = false } = {}
+  { expectedCode, requireFields = false, expectedFieldKeys = [], expectEmptyFields = false } = {},
 ) {
   assert.ok(isPlainObject(body), 'Error response body must be a JSON object');
   assert.ok(isPlainObject(body.error), 'Error response must contain an "error" object');
@@ -60,7 +64,7 @@ function assertErrorShape(
     if (Array.isArray(expectedCode)) {
       assert.ok(
         expectedCode.includes(code),
-        `Expected error.code to be one of ${expectedCode.join(', ')}, got ${code}`
+        `Expected error.code to be one of ${expectedCode.join(', ')}, got ${code}`,
       );
     } else {
       assert.equal(code, expectedCode);
@@ -72,7 +76,10 @@ function assertErrorShape(
   assert.ok(isPlainObject(fields), 'error.fields must be a plain object');
 
   if (requireFields) {
-    assert.ok(Object.keys(fields).length > 0, 'error.fields must include field-level error messages');
+    assert.ok(
+      Object.keys(fields).length > 0,
+      'error.fields must include field-level error messages',
+    );
     for (const [key, val] of Object.entries(fields)) {
       assert.equal(typeof val, 'string', `error.fields.${key} must be a string`);
       assert.ok(val.trim().length > 0, `error.fields.${key} must not be empty`);
@@ -80,7 +87,11 @@ function assertErrorShape(
   }
 
   for (const key of expectedFieldKeys) {
-    assert.equal(typeof fields[key], 'string', `Expected validation message for error.fields.${key}`);
+    assert.equal(
+      typeof fields[key],
+      'string',
+      `Expected validation message for error.fields.${key}`,
+    );
     assert.ok(fields[key].trim().length > 0, `error.fields.${key} must not be empty`);
   }
 
@@ -104,7 +115,7 @@ function computeVnpSecureHash(params, secret = VNP_TEST_SECRET) {
         k !== 'vnp_SecureHashType' &&
         params[k] !== undefined &&
         params[k] !== null &&
-        String(params[k]) !== ''
+        String(params[k]) !== '',
     )
     .sort();
 
@@ -123,7 +134,7 @@ function buildSignedVnpReturnParams(
     payDate = '20261023140500',
     orderInfo = 'ThanhToanGradStudio',
   },
-  secret = VNP_TEST_SECRET
+  secret = VNP_TEST_SECRET,
 ) {
   const params = {
     vnp_Amount: String(amountVnd * 100),
@@ -351,7 +362,9 @@ function runRemindersWorker(smtpPort, appNow) {
 
     const timeout = setTimeout(() => {
       child.kill('SIGKILL');
-      reject(new Error(`reminders worker timed out after 15s.\nstdout: ${stdout}\nstderr: ${stderr}`));
+      reject(
+        new Error(`reminders worker timed out after 15s.\nstdout: ${stdout}\nstderr: ${stderr}`),
+      );
     }, 15000);
 
     child.once('error', (err) => {
@@ -421,7 +434,11 @@ async function confirmPaymentViaApi({
     .set('Authorization', `Bearer ${token}`)
     .set('Content-Type', 'application/json')
     .send({ bookingId, type });
-  assert.equal(createPayRes.status, 201, `Payment (${type}) creation for ${bookingId} must return 201`);
+  assert.equal(
+    createPayRes.status,
+    201,
+    `Payment (${type}) creation for ${bookingId} must return 201`,
+  );
 
   const payment = createPayRes.body?.payment;
   assert.ok(isPlainObject(payment));
@@ -485,7 +502,7 @@ async function insertPendingBooking({
       photographerId,
       roomId,
       HOLD_POLICY,
-    ]
+    ],
   );
 }
 
@@ -513,7 +530,7 @@ describe('PO Remaining Business-Rule Fixes (R1, R2, R4, R6, R7)', () => {
       const matching = packages.filter((p) => p.serviceId === id);
       assert.ok(
         matching.length >= 1,
-        `Expected at least 1 package for service '${id}', found ${matching.length}`
+        `Expected at least 1 package for service '${id}', found ${matching.length}`,
       );
     }
 
@@ -523,21 +540,24 @@ describe('PO Remaining Business-Rule Fixes (R1, R2, R4, R6, R7)', () => {
     }
 
     for (const pkg of packages) {
-      assert.ok(Number.isInteger(pkg.durationHours) && pkg.durationHours > 0, `${pkg.id} durationHours > 0`);
+      assert.ok(
+        Number.isInteger(pkg.durationHours) && pkg.durationHours > 0,
+        `${pkg.id} durationHours > 0`,
+      );
       assert.ok(
         Number.isInteger(pkg.editedPhotosLimit) && pkg.editedPhotosLimit > 0,
-        `${pkg.id} editedPhotosLimit > 0`
+        `${pkg.id} editedPhotosLimit > 0`,
       );
       assert.ok(Number.isInteger(pkg.price) && pkg.price > 0, `${pkg.id} price > 0`);
       assert.equal(
         pkg.depositAmount,
         Math.round(pkg.price * 0.3),
-        `${pkg.id} depositAmount must equal 30% of price`
+        `${pkg.id} depositAmount must equal 30% of price`,
       );
       assert.equal(
         pkg.remainingAmount,
         pkg.price - pkg.depositAmount,
-        `${pkg.id} remainingAmount must equal price - depositAmount`
+        `${pkg.id} remainingAmount must equal price - depositAmount`,
       );
     }
   });
@@ -566,11 +586,11 @@ describe('PO Remaining Business-Rule Fixes (R1, R2, R4, R6, R7)', () => {
     assert.ok(Array.isArray(conv?.extraIds), 'conversation.extraIds must be an array');
     assert.ok(
       conv.extraIds.includes('ext-makeup'),
-      `Adding ext-outfit must preserve existing ext-makeup, got: ${JSON.stringify(conv.extraIds)}`
+      `Adding ext-outfit must preserve existing ext-makeup, got: ${JSON.stringify(conv.extraIds)}`,
     );
     assert.ok(
       conv.extraIds.includes('ext-outfit'),
-      `conversation.extraIds must include ext-outfit, got: ${JSON.stringify(conv.extraIds)}`
+      `conversation.extraIds must include ext-outfit, got: ${JSON.stringify(conv.extraIds)}`,
     );
   });
 
@@ -580,7 +600,7 @@ describe('PO Remaining Business-Rule Fixes (R1, R2, R4, R6, R7)', () => {
     await pool.query(
       `UPDATE conversations
        SET extra_ids = '[]'::jsonb
-       WHERE id = 'CONV-1024'`
+       WHERE id = 'CONV-1024'`,
     );
 
     const missingMakeupRes = await request(app)
@@ -601,7 +621,7 @@ describe('PO Remaining Business-Rule Fixes (R1, R2, R4, R6, R7)', () => {
     assert.equal(
       missingMakeupRes.status,
       400,
-      `Expected 400 VALIDATION_ERROR when pkg-grad-premium proposal omits makeup fields, got ${missingMakeupRes.status}`
+      `Expected 400 VALIDATION_ERROR when pkg-grad-premium proposal omits makeup fields, got ${missingMakeupRes.status}`,
     );
     assertErrorShape(missingMakeupRes.body, {
       expectedCode: 'VALIDATION_ERROR',
@@ -610,7 +630,7 @@ describe('PO Remaining Business-Rule Fixes (R1, R2, R4, R6, R7)', () => {
     const fieldKeys = Object.keys(missingMakeupRes.body.error.fields);
     assert.ok(
       fieldKeys.includes('makeupStaffId') || fieldKeys.includes('makeupStart'),
-      `Expected field error on makeupStaffId or makeupStart, got: ${JSON.stringify(missingMakeupRes.body.error.fields)}`
+      `Expected field error on makeupStaffId or makeupStart, got: ${JSON.stringify(missingMakeupRes.body.error.fields)}`,
     );
 
     const validMakeupRes = await request(app)
@@ -665,11 +685,17 @@ describe('PO Remaining Business-Rule Fixes (R1, R2, R4, R6, R7)', () => {
     assert.equal(
       created?.editStaffId,
       'u-staff3',
-      `Created booking must expose editStaffId === 'u-staff3', got: ${created?.editStaffId}`
+      `Created booking must expose editStaffId === 'u-staff3', got: ${created?.editStaffId}`,
     );
     assert.ok(Array.isArray(created?.extraIds), 'Created booking must include extraIds array');
-    assert.ok(created.extraIds.includes('ext-makeup'), 'Created booking extraIds must include ext-makeup');
-    assert.ok(created.extraIds.includes('ext-outfit'), 'Created booking extraIds must include ext-outfit');
+    assert.ok(
+      created.extraIds.includes('ext-makeup'),
+      'Created booking extraIds must include ext-makeup',
+    );
+    assert.ok(
+      created.extraIds.includes('ext-outfit'),
+      'Created booking extraIds must include ext-outfit',
+    );
 
     const detailRes = await request(app)
       .get(`/api/bookings/${created.id}`)
@@ -735,12 +761,12 @@ describe('PO Remaining Business-Rule Fixes (R1, R2, R4, R6, R7)', () => {
     assert.equal(typeof booking?.depositClashReason, 'string');
     assert.ok(
       booking.depositClashReason.includes('540.000'),
-      `depositClashReason must contain formatted VND amount '540.000', got: ${booking.depositClashReason}`
+      `depositClashReason must contain formatted VND amount '540.000', got: ${booking.depositClashReason}`,
     );
     assert.match(
       booking.depositClashReason,
       /(Tuấn|Phòng B)/i,
-      `depositClashReason must mention conflicting resource Tuấn or Phòng B, got: ${booking.depositClashReason}`
+      `depositClashReason must mention conflicting resource Tuấn or Phòng B, got: ${booking.depositClashReason}`,
     );
   });
 
@@ -782,7 +808,11 @@ describe('PO Remaining Business-Rule Fixes (R1, R2, R4, R6, R7)', () => {
     let decodedEmails = [];
     try {
       const workerResult = await runRemindersWorker(smtp.port, '2026-10-23T14:00');
-      assert.equal(workerResult.status, 0, `reminders worker must exit 0. stderr: ${workerResult.stderr}`);
+      assert.equal(
+        workerResult.status,
+        0,
+        `reminders worker must exit 0. stderr: ${workerResult.stderr}`,
+      );
       decodedEmails = smtp.getMessages().map((m) => decodeRawEmailBody(m.raw));
     } finally {
       await smtp.close();
@@ -808,7 +838,7 @@ describe('PO Remaining Business-Rule Fixes (R1, R2, R4, R6, R7)', () => {
     assert.equal(
       convAfterCancelRes.body?.conversation?.bookingStatus,
       'Đã hủy',
-      `Cancelled booking conversation must expose bookingStatus === 'Đã hủy', got: ${convAfterCancelRes.body?.conversation?.bookingStatus}`
+      `Cancelled booking conversation must expose bookingStatus === 'Đã hủy', got: ${convAfterCancelRes.body?.conversation?.bookingStatus}`,
     );
 
     // Notifications for seeded GS-1023 must include booking ID and DD/MM/YYYY date
@@ -820,20 +850,23 @@ describe('PO Remaining Business-Rule Fixes (R1, R2, R4, R6, R7)', () => {
     const notifMessage = notifRes.body.notifications[0].message;
     assert.ok(
       notifMessage.includes('GS-1023') && notifMessage.includes('18/10/2026'),
-      `GS-1023 notification message must include 'GS-1023' and '18/10/2026', got: ${notifMessage}`
+      `GS-1023 notification message must include 'GS-1023' and '18/10/2026', got: ${notifMessage}`,
     );
 
     // Delivered email for GS-1024 must use DD/MM/YYYY ('24/10/2026') and not raw 'Ngày chụp: 2026-10-24'
     const gs1024Email = decodedEmails.find((text) => text.includes('GS-1024'));
-    assert.ok(gs1024Email, `Expected delivered email for GS-1024, got ${decodedEmails.length} email(s)`);
+    assert.ok(
+      gs1024Email,
+      `Expected delivered email for GS-1024, got ${decodedEmails.length} email(s)`,
+    );
     assert.ok(
       gs1024Email.includes('24/10/2026'),
-      `Delivered email for GS-1024 must include '24/10/2026', got:\n${gs1024Email}`
+      `Delivered email for GS-1024 must include '24/10/2026', got:\n${gs1024Email}`,
     );
     assert.equal(
       gs1024Email.includes('Ngày chụp: 2026-10-24'),
       false,
-      `Delivered email must not print raw 'Ngày chụp: 2026-10-24', got:\n${gs1024Email}`
+      `Delivered email must not print raw 'Ngày chụp: 2026-10-24', got:\n${gs1024Email}`,
     );
   });
 
@@ -883,7 +916,7 @@ describe('PO Remaining Business-Rule Fixes (R1, R2, R4, R6, R7)', () => {
     const combinedText = `${summaryText} | ${conflictReasons}`;
     assert.ok(
       combinedText.includes('Thứ Bảy'),
-      `Opening hours error for Saturday 2026-10-24 must contain 'Thứ Bảy', got summary='${summaryText}' conflicts='${conflictReasons}'`
+      `Opening hours error for Saturday 2026-10-24 must contain 'Thứ Bảy', got summary='${summaryText}' conflicts='${conflictReasons}'`,
     );
   });
 
@@ -947,7 +980,10 @@ describe('PO Remaining Business-Rule Fixes (R1, R2, R4, R6, R7)', () => {
       .set('Content-Type', 'application/json')
       .send({ finalLink: 'https://drive.gradstudio.test/final/GS-1023' });
     assert.equal(finalLinkRes.status, 200);
-    assert.equal(finalLinkRes.body?.booking?.finalLink, 'https://drive.gradstudio.test/final/GS-1023');
+    assert.equal(
+      finalLinkRes.body?.booking?.finalLink,
+      'https://drive.gradstudio.test/final/GS-1023',
+    );
 
     // Linh receives photos -> Hoàn thành
     const receiveRes = await request(app)
