@@ -116,3 +116,17 @@ Two confirmations could each observe availability before either transaction comm
 ### PA#5 · The room list changed identity on re-render
 
 At `084dcbf`, ESLint reported 16 client errors locally. In ClashChecker, a newly allocated fallback array could retrigger the room-selection effect. The react-hooks/exhaustive-deps diagnostic identified the dependency. Commit `cffc6a9` memoized room options and corrected the other violations. Replaying lint at the failing revision and at `ee7d71a` reproduced the failure and clean result. The client CI job enforces the same lint command on pushes and pull requests.
+
+## 6. Human gates
+
+| Operation | Responsible person | Evidence or control |
+| --- | --- | --- |
+| Reset or migrate a database | Developer operating the isolated test database | Confirm DATABASE_URL before the seed commands in section 3. Review schema changes in the PR. |
+| Push and integrate changes | Branch author pushes with approval, a teammate reviews, Quân coordinates the final merge | PR review and merge history. See the G8 rollback at `05376b3`. |
+| Send email outside Mailpit or charge outside the sandbox | Studio operator with explicit authority | Course verification uses local SMTP fixtures and sandbox settings. No live delivery or charge is required. |
+| Review submission contents and sensitive files | Trường | H09 manual review and its human-authored log entry are pending. |
+| Tag and submit the archive | Quân | H12 requires the final tag, archive inspection and submission record. |
+
+## 7. What we would change
+
+The three team members will write this reflection together after reviewing the gate results.
