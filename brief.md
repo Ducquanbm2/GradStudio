@@ -508,3 +508,7 @@ Oke, bạn review và merger code của Quân giúp mình đi
 
 tiến hành check task git này kia xem tiến độ thế nào rồi
 tiến hành triển khai theo cái đó đi
+
+## Prompt — Review và merge PR #41 (H03) & PR #42 (H05) của Trường
+
+Hãy review thật kỹ pr 41 và pr 42 rồi merge cho tôi
