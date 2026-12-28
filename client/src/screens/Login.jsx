@@ -112,7 +112,7 @@ export default function Login() {
             role="alert"
             tabIndex={-1}
             data-session-notice={
-              Boolean(!errors.root?.server?.message && authNotice) ? 'expired' : undefined
+              !errors.root?.server?.message && authNotice ? 'expired' : undefined
             }
           >
             <p>{alertMessage}</p>

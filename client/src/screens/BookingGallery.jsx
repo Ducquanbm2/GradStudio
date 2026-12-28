@@ -1,8 +1,7 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { useController, useForm } from 'react-hook-form';
 import { applyApiErrorToForm } from '../api/client.js';
-import Icon from '../components/Icon.jsx';
 import PaymentAction from '../components/PaymentAction.jsx';
 import ProtectedImage from '../components/ProtectedImage.jsx';
 import { EmptyState, ErrorState, Loading } from '../components/StateViews.jsx';
@@ -108,8 +107,14 @@ export default function BookingGallery() {
     control,
   });
 
-  const serverSelection = galleryState.data?.selectedPhotoIds;
-  const serverSelectionKey = Array.isArray(serverSelection) ? serverSelection.join('|') : '';
+  const rawServerSelection = galleryState.data?.selectedPhotoIds;
+  const serverSelectionJson = Array.isArray(rawServerSelection)
+    ? JSON.stringify(rawServerSelection)
+    : null;
+  const serverSelection = useMemo(
+    () => (serverSelectionJson ? JSON.parse(serverSelectionJson) : null),
+    [serverSelectionJson],
+  );
 
   useEffect(() => {
     setLimitNotice(null);
@@ -118,10 +123,10 @@ export default function BookingGallery() {
   }, [bookingId, clearErrors, reset]);
 
   useEffect(() => {
-    if (!Array.isArray(serverSelection)) return;
+    if (!serverSelection) return;
     if (isDirty) return;
     reset({ selectedPhotoIds: serverSelection });
-  }, [serverSelectionKey, isDirty, reset]);
+  }, [serverSelection, isDirty, reset]);
 
   const gallery = galleryState.data;
   const booking = bookingState.data;

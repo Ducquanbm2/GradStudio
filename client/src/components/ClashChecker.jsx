@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { applyApiErrorToForm, formatApiErrorMessage } from '../api/client.js';
 import { checkScheduleClashApi, getScheduleResourcesApi } from '../api/schedule.js';
@@ -84,31 +84,47 @@ export default function ClashChecker({
     },
   });
 
+  const initialValuesRef = useRef(initialValues);
+  initialValuesRef.current = initialValues;
+
   useEffect(() => {
+    const nextValues = initialValuesRef.current;
     reset({
-      date: initialValues?.date || '2026-10-24',
-      includeMakeup: Boolean(initialValues?.includeMakeup),
-      makeupStaffId: initialValues?.makeupStaffId || '',
-      makeupStart: initialValues?.makeupStart || '08:00',
-      makeupEnd: initialValues?.makeupEnd || '09:00',
-      photographerId: initialValues?.photographerId || '',
-      roomId: initialValues?.roomId || '',
-      shootStart: initialValues?.shootStart || '09:00',
-      shootEnd: initialValues?.shootEnd || '11:00',
-      note: initialValues?.note || '',
+      date: nextValues?.date || '2026-10-24',
+      includeMakeup: Boolean(nextValues?.includeMakeup),
+      makeupStaffId: nextValues?.makeupStaffId || '',
+      makeupStart: nextValues?.makeupStart || '08:00',
+      makeupEnd: nextValues?.makeupEnd || '09:00',
+      photographerId: nextValues?.photographerId || '',
+      roomId: nextValues?.roomId || '',
+      shootStart: nextValues?.shootStart || '09:00',
+      shootEnd: nextValues?.shootEnd || '11:00',
+      note: nextValues?.note || '',
     });
     setClashResult(null);
     setSlotAppliedNotice('');
     clearErrors();
-  }, [resetKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [resetKey, reset, clearErrors]);
 
   const watchedDate = watch('date');
   const includeMakeup = watch('includeMakeup');
 
-  const staffList = Array.isArray(resourcesData?.staff) ? resourcesData.staff : [];
-  const makeupStaffOptions = staffList.filter((s) => s.specialty === 'Make-up');
-  const photographerOptions = staffList.filter((s) => s.specialty === 'Chụp ảnh');
-  const roomOptions = Array.isArray(resourcesData?.rooms) ? resourcesData.rooms : [];
+  const staffList = useMemo(
+    () => (Array.isArray(resourcesData?.staff) ? resourcesData.staff : []),
+    [resourcesData?.staff],
+  );
+  const makeupStaffOptions = useMemo(
+    () => staffList.filter((s) => s.specialty === 'Make-up'),
+    [staffList],
+  );
+  const photographerOptions = useMemo(
+    () => staffList.filter((s) => s.specialty === 'Chụp ảnh'),
+    [staffList],
+  );
+  const roomOptions = useMemo(
+    () => (Array.isArray(resourcesData?.rooms) ? resourcesData.rooms : []),
+    [resourcesData?.rooms],
+  );
   const openingHours = resourcesData?.openingHours || null;
 
   useEffect(() => {

@@ -66,7 +66,12 @@ function BookingDraft() {
     ['Khách hàng', customer],
     ['Loại buổi chụp', shootType],
     ['Gói', `${packageName} · ${durationHours} giờ · ${editedPhotos} ảnh chỉnh`],
-    ['Ngày', <time dateTime={date}>{dateLabel}</time>],
+    [
+      'Ngày',
+      <time key="booking-date" dateTime={date}>
+        {dateLabel}
+      </time>,
+    ],
     ['Giờ chụp', formatInterval(shoot)],
     ['Make-up', `${formatInterval(makeup)} · ${makeup.staff}`],
     ['Thợ chụp và phòng', `${shoot.staff} · ${shoot.room}`],

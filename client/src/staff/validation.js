@@ -32,11 +32,19 @@ export function validateJobDate(value, hasNativeError = false) {
     : 'Ngày được chọn không tồn tại trong lịch.';
 }
 
+function hasControlChar(value) {
+  for (let i = 0; i < value.length; i += 1) {
+    const code = value.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f) return true;
+  }
+  return false;
+}
+
 export function validatePreviewFiles(files) {
   if (!files || files.length === 0) return 'Vui lòng chọn một ảnh preview.';
   if (files.length !== 1) return 'Mỗi lần chỉ được gửi một ảnh.';
   const file = files[0];
-  if (!file.name || file.name.length > 100 || /[/\\\u0000-\u001f\u007f]/.test(file.name))
+  if (!file.name || file.name.length > 100 || /[/\\]/.test(file.name) || hasControlChar(file.name))
     return 'Tên ảnh phải có 1–100 ký tự, không chứa đường dẫn hoặc ký tự điều khiển.';
   const extension = file.name.split('.').at(-1)?.toLowerCase();
   const expectedType =

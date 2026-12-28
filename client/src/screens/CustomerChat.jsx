@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { ApiError, applyApiErrorToForm, formatApiErrorMessage } from '../api/client.js';
@@ -46,7 +46,10 @@ export default function CustomerChat() {
     error: catalogueError,
     retry: retryCatalogue,
   } = useCatalogue();
-  const packages = Array.isArray(catalogue?.packages) ? catalogue.packages : [];
+  const packages = useMemo(
+    () => (Array.isArray(catalogue?.packages) ? catalogue.packages : []),
+    [catalogue?.packages],
+  );
   const extras = Array.isArray(catalogue?.extras) ? catalogue.extras : [];
 
   const [conversations, setConversations] = useState([]);
