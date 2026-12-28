@@ -5,9 +5,11 @@ import { getNotificationsApi } from '../api/notifications.js';
 import { getPaymentsApi } from '../api/payments.js';
 import { clearDepositClashReason, getAvailablePaymentType } from '../utils/bookingRules.js';
 
-const BOOKINGS_NETWORK_ERROR = 'Không thể kết nối máy chủ để tải danh sách lịch chụp. Vui lòng thử lại.';
+const BOOKINGS_NETWORK_ERROR =
+  'Không thể kết nối máy chủ để tải danh sách lịch chụp. Vui lòng thử lại.';
 const NOTIFICATIONS_NETWORK_ERROR = 'Không thể kết nối máy chủ để tải nhắc lịch. Vui lòng thử lại.';
-const PAYMENTS_NETWORK_ERROR = 'Không thể kết nối máy chủ để tải phiên thanh toán. Vui lòng thử lại.';
+const PAYMENTS_NETWORK_ERROR =
+  'Không thể kết nối máy chủ để tải phiên thanh toán. Vui lòng thử lại.';
 
 function normalizeError(err, fallbackMessage) {
   if (err instanceof ApiError) {

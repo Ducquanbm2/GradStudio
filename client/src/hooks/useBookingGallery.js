@@ -11,8 +11,7 @@ import { clearDepositClashReason, isValidBookingId } from '../utils/bookingRules
 
 const DETAIL_NETWORK_ERROR =
   'Không thể kết nối máy chủ để tải thông tin booking. Vui lòng thử lại.';
-const GALLERY_NETWORK_ERROR =
-  'Không thể kết nối máy chủ để tải thư viện ảnh. Vui lòng thử lại.';
+const GALLERY_NETWORK_ERROR = 'Không thể kết nối máy chủ để tải thư viện ảnh. Vui lòng thử lại.';
 const MUTATION_NETWORK_ERROR =
   'Mất kết nối khi lưu thao tác. Hệ thống đang đối soát lại dữ liệu từ máy chủ.';
 
@@ -335,8 +334,7 @@ export function useBookingGallery(bookingId) {
           data: prev.data
             ? {
                 ...prev.data,
-                editedPhotosLimit:
-                  response.editedPhotosLimit ?? prev.data.editedPhotosLimit,
+                editedPhotosLimit: response.editedPhotosLimit ?? prev.data.editedPhotosLimit,
                 selectedPhotoIds: response.selectedPhotoIds,
               }
             : prev.data,

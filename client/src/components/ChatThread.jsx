@@ -58,12 +58,7 @@ function getStatusBadgeClass(status) {
   return 'status';
 }
 
-function ProposalCard({
-  conversation,
-  viewerRole,
-  onRespondProposal,
-  hideDepositPolicy = false,
-}) {
+function ProposalCard({ conversation, viewerRole, onRespondProposal, hideDepositPolicy = false }) {
   const proposal = conversation?.proposal;
   const inFlightRef = useRef(false);
   const alertRef = useRef(null);
@@ -132,9 +127,7 @@ function ProposalCard({
       <div className="panel-heading">
         <div className="stack" style={{ gap: '0.25rem' }}>
           <p className="eyebrow">ĐỀ XUẤT KHUNG GIỜ TỪ STUDIO</p>
-          <h3 id={`proposal-heading-${proposal.id}`}>
-            Ngày chụp {formatDateVi(proposal.date)}
-          </h3>
+          <h3 id={`proposal-heading-${proposal.id}`}>Ngày chụp {formatDateVi(proposal.date)}</h3>
         </div>
         <span className={proposal.status === 'accepted' ? 'status agreed' : 'status'}>
           {proposalStatusLabel}
@@ -219,11 +212,7 @@ function ProposalCard({
               </label>
             </div>
             {errors.decision?.message && (
-              <p
-                id={`proposal-decision-error-${proposal.id}`}
-                className="field-error"
-                role="alert"
-              >
+              <p id={`proposal-decision-error-${proposal.id}`} className="field-error" role="alert">
                 {errors.decision.message}
               </p>
             )}
@@ -303,12 +292,7 @@ export default function ChatThread({
   if (error) {
     return (
       <div className="stack">
-        <ErrorState
-          headingLevel={2}
-          message={error}
-          onRetry={onRetry}
-          isRetrying={isRetrying}
-        />
+        <ErrorState headingLevel={2} message={error} onRetry={onRetry} isRetrying={isRetrying} />
       </div>
     );
   }
@@ -433,10 +417,12 @@ export default function ChatThread({
       </div>
 
       {isCompletedConversation ? (
-        <div className="chat-info-box stack" role="status" data-conversation-completed-notice="true">
-          <p>
-            Hội thoại này đã hoàn thành. Vui lòng gửi yêu cầu đặt lịch mới để mở hội thoại mới.
-          </p>
+        <div
+          className="chat-info-box stack"
+          role="status"
+          data-conversation-completed-notice="true"
+        >
+          <p>Hội thoại này đã hoàn thành. Vui lòng gửi yêu cầu đặt lịch mới để mở hội thoại mới.</p>
           {viewerRole === 'customer' ? (
             <div>
               <Link className="button button-secondary" to="/chat">
@@ -450,7 +436,11 @@ export default function ChatThread({
           )}
         </div>
       ) : (
-        <form className="stack chat-composer-form" onSubmit={handleSubmit(handleSendMessage)} noValidate>
+        <form
+          className="stack chat-composer-form"
+          onSubmit={handleSubmit(handleSendMessage)}
+          noValidate
+        >
           {errors.root?.server?.message && (
             <div ref={messageAlertRef} className="form-alert" role="alert" tabIndex={-1}>
               <p>{errors.root.server.message}</p>

@@ -102,7 +102,9 @@ export function isSafeHttpUrl(url) {
   if (CONTROL_CHAR_PATTERN.test(url)) return false;
   try {
     const parsed = new URL(url);
-    return (parsed.protocol === 'http:' || parsed.protocol === 'https:') && Boolean(parsed.hostname);
+    return (
+      (parsed.protocol === 'http:' || parsed.protocol === 'https:') && Boolean(parsed.hostname)
+    );
   } catch {
     return false;
   }
@@ -155,7 +157,8 @@ export function extractGatewayReturnParams(search) {
     hasParams = true;
   }
 
-  const rawTxnRef = typeof gatewayParams.vnp_TxnRef === 'string' ? gatewayParams.vnp_TxnRef.trim() : '';
+  const rawTxnRef =
+    typeof gatewayParams.vnp_TxnRef === 'string' ? gatewayParams.vnp_TxnRef.trim() : '';
   const paymentId = isValidPaymentId(rawTxnRef) ? rawTxnRef : null;
 
   return {
@@ -254,12 +257,15 @@ export function validatePhotoSelection(selectedPhotoIds, previews, editedPhotosL
     return { valid: false, message: 'Vui lòng chọn ít nhất 1 ảnh preview.' };
   }
 
-  const limit = Number.isInteger(editedPhotosLimit) && editedPhotosLimit > 0 ? editedPhotosLimit : 30;
+  const limit =
+    Number.isInteger(editedPhotosLimit) && editedPhotosLimit > 0 ? editedPhotosLimit : 30;
   if (selectedPhotoIds.length > limit) {
     return { valid: false, message: `Chỉ được chọn tối đa ${limit} ảnh.` };
   }
 
-  const previewSet = new Set(Array.isArray(previews) ? previews.map((p) => p?.id).filter(Boolean) : []);
+  const previewSet = new Set(
+    Array.isArray(previews) ? previews.map((p) => p?.id).filter(Boolean) : [],
+  );
   const seen = new Set();
   for (const photoId of selectedPhotoIds) {
     if (typeof photoId !== 'string' || seen.has(photoId) || !previewSet.has(photoId)) {

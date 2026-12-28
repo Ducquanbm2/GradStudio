@@ -4,7 +4,7 @@ export class DevTools {
     this.sequence = 0;
     this.pending = new Map();
     this.handlers = new Map();
-    socket.addEventListener('message', event => {
+    socket.addEventListener('message', (event) => {
       const message = JSON.parse(event.data);
       if (message.id) {
         const pending = this.pending.get(message.id);
@@ -15,7 +15,9 @@ export class DevTools {
         else pending.resolve(message.result);
       } else {
         for (const handler of this.handlers.get(message.method) || []) {
-          Promise.resolve(handler(message.params)).catch(error => this.eventErrors.push(error.message));
+          Promise.resolve(handler(message.params)).catch((error) =>
+            this.eventErrors.push(error.message),
+          );
         }
       }
     });
@@ -58,7 +60,7 @@ export class DevTools {
     const deadline = Date.now() + timeout;
     while (Date.now() < deadline) {
       if (await this.read(expression)) return;
-      await new Promise(resolve => setTimeout(resolve, 50));
+      await new Promise((resolve) => setTimeout(resolve, 50));
     }
     throw new Error(`Timed out waiting for: ${expression}`);
   }
@@ -73,7 +75,12 @@ export class DevTools {
       return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
     })()`);
     for (const type of ['mousePressed', 'mouseReleased']) {
-      await this.send('Input.dispatchMouseEvent', { type, ...point, button: 'left', clickCount: 1 });
+      await this.send('Input.dispatchMouseEvent', {
+        type,
+        ...point,
+        button: 'left',
+        clickCount: 1,
+      });
     }
   }
 

@@ -9,8 +9,15 @@ export async function allowOnlyOrigin(browser, origin) {
     ],
   });
   // Chrome's native URL blocking covers subresources, while documents need a guard.
-  await browser.send('Fetch.enable', { patterns: [{ urlPattern: '*', resourceType: 'Document', requestStage: 'Request' }] });
-  browser.on('Fetch.requestPaused', event => event.request.url.startsWith(`${origin}/`) || event.request.url === 'about:blank'
-    ? browser.send('Fetch.continueRequest', { requestId: event.requestId })
-    : browser.send('Fetch.failRequest', { requestId: event.requestId, errorReason: 'BlockedByClient' }));
+  await browser.send('Fetch.enable', {
+    patterns: [{ urlPattern: '*', resourceType: 'Document', requestStage: 'Request' }],
+  });
+  browser.on('Fetch.requestPaused', (event) =>
+    event.request.url.startsWith(`${origin}/`) || event.request.url === 'about:blank'
+      ? browser.send('Fetch.continueRequest', { requestId: event.requestId })
+      : browser.send('Fetch.failRequest', {
+          requestId: event.requestId,
+          errorReason: 'BlockedByClient',
+        }),
+  );
 }

@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { getCatalogueApi } from '../api/catalogue.js';
 import { formatApiErrorMessage } from '../api/client.js';
 
-const CATALOGUE_NETWORK_ERROR = 'Không thể kết nối máy chủ để tải danh mục dịch vụ. Vui lòng thử lại.';
+const CATALOGUE_NETWORK_ERROR =
+  'Không thể kết nối máy chủ để tải danh mục dịch vụ. Vui lòng thử lại.';
 
 export function useCatalogue() {
   const [catalogue, setCatalogue] = useState(null);
