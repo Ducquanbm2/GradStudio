@@ -1,0 +1,28 @@
+name: GradStudio CI
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+env:
+  TZ: UTC
+
+jobs:
+  client:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - run: npm run format:check
+      - run: npm run lint
+      # H02 includes src/utils/authRouting.test.js in the test script.
+      - run: npm test
+      - run: npm run build
