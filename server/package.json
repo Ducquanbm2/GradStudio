@@ -11,7 +11,9 @@
     "start": "node src/index.js",
     "seed": "node src/db/seed.js",
     "test": "node --test --test-concurrency=1 test/**/*.test.js",
-    "reminders": "node src/jobs/reminders.js"
+    "reminders": "node src/jobs/reminders.js",
+    "format:check": "prettier --check .",
+    "format": "prettier --write ."
   },
   "dependencies": {
     "bcryptjs": "^3.0.2",
@@ -23,6 +25,7 @@
     "pg": "^8.14.1"
   },
   "devDependencies": {
+    "prettier": "^3.10.3",
     "supertest": "^7.1.0"
   }
 }
