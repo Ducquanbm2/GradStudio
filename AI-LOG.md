@@ -1167,3 +1167,10 @@ Request: Review và merge H02 vào PA05.
 Kept: Giữ năm commit của Quân, toàn bộ client tại ee7d71a, lịch sử prompt của PA05 và bốn prompt H02.
 Changed: Khi review phát hiện ee7d71a thay toàn bộ brief.md. Đã nối phần H02 sau 444 dòng gốc trong bản merge. Kiểm tra trên Node 22 bằng npm ci --ignore-scripts, format:check, lint, npm test (59/59, không bỏ qua) và build đều đạt. Đối chiếu 23 tệp test và hỗ trợ sau khi định dạng bản gốc bằng Prettier cho kết quả trùng khớp. git diff -- server/test và git diff --cached -- server/test docs/api rỗng.
 Rejected: Loại phương án merge tự động làm mất lịch sử prompt. Không squash các mốc RED và GREEN.
+
+### 2026-12-28 — PA#5 H05: Tạo pre-commit hook thuần bash (`.githooks/pre-commit`)
+Tool: Antigravity.
+Request: Triển khai Task H05 — pre-commit hook thuần bash (không dùng `husky`) chặn file bí mật/upload và chạy `format:check` + `lint` cho thư mục có thay đổi staged.
+Kept: Toàn bộ `client/`, `server/`, `docs/`, `AGENTS.md`, và các mục lịch sử PA#2–PA#5 trước đó trong `AI-LOG.md`.
+Changed: Trên nhánh `chore/truong-precommit-hook` (tách từ `PA05` `14976be`), thêm `.githooks/pre-commit` (`chmod +x`, kích hoạt cục bộ qua `git config core.hooksPath .githooks`) tách thành 2 commit độc lập (hook riêng, `AI-LOG.md` riêng). Hook thực hiện 2 lớp kiểm tra: (1) chặn file staged nhạy cảm (`.env`, `.env.*` trừ `.env.example`, `marking.env`, `*.pem`, `*.key`, `credentials.json`, `uploads/*`, `server/uploads/*`); (2) tự động chạy `format:check` và `lint` cho `client/` hoặc `server/` khi có file staged tương ứng (chỉ gọi khi script đã tồn tại trong `package.json`). Đã kiểm chứng trực tiếp 5 probe RED → GREEN mà không để lại file rác: (a) staged `server/marking.env` giả → **BLOCKED (`exit 1`)**; (b) staged `client/src/hook-probe.js` sai format → Prettier **BLOCKED (`exit 1`)**; (c) staged `client/src/hook-probe.js` có `unusedVar` → ESLint **BLOCKED (`exit 1`)**; (d) & (e) file sạch → **PASS (`exit 0`)**.
+Rejected: Không dùng `husky` để tránh rủi ro script cài đặt và giữ tương thích tuyệt đối với `npm ci --ignore-scripts`; không thêm `--no-verify` hay bỏ qua kiểm tra secret; không tự merge PR.
