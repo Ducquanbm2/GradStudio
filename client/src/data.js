@@ -54,10 +54,11 @@ export const appointment = {
 
 export const formatPrice = (amount) => `${new Intl.NumberFormat('vi-VN').format(amount)}đ`;
 export const formatInterval = ({ start, end }) => `${start}–${end}`;
-export const deposit = appointment.price * appointment.depositRate / 100;
+export const deposit = (appointment.price * appointment.depositRate) / 100;
 export const remaining = appointment.price - deposit;
 export const agreedStatus = `Đã thống nhất lịch · ${bookingStatuses.awaitingDeposit}`;
-export const holdPolicy = 'Lịch được giữ sau khi thanh toán cọc thành công và hệ thống kiểm tra lại tài nguyên.';
+export const holdPolicy =
+  'Lịch được giữ sau khi thanh toán cọc thành công và hệ thống kiểm tra lại tài nguyên.';
 
 const { customer, admin, shortDate, requested, conflict, makeup, shoot } = appointment;
 
@@ -93,10 +94,16 @@ export const agreedMessages = [
 ];
 
 export const inbox = [
-  { name: customer, preview: initialMessages[0].text, status: conversationStatuses.agreed, current: true },
+  {
+    name: customer,
+    preview: initialMessages[0].text,
+    status: conversationStatuses.agreed,
+    current: true,
+  },
   {
     name: 'Nguyễn Hoàng Minh Châu Anh',
-    preview: 'Lớp mình cần tư vấn gói chụp kỷ yếu kết hợp ảnh tập thể ngoài trời và thuê trang phục.',
+    preview:
+      'Lớp mình cần tư vấn gói chụp kỷ yếu kết hợp ảnh tập thể ngoài trời và thuê trang phục.',
     status: conversationStatuses.unanswered,
   },
   {
@@ -111,7 +118,7 @@ export const alternateShoot = '15:00';
 const weekdays = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 const fullDate = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'full', timeZone: 'UTC' });
 const weekStart = new Date(`${appointment.date}T00:00:00Z`);
-weekStart.setUTCDate(weekStart.getUTCDate() - (weekStart.getUTCDay() + 6) % 7);
+weekStart.setUTCDate(weekStart.getUTCDate() - ((weekStart.getUTCDay() + 6) % 7));
 
 export const appointmentWeek = weekdays.map((weekday, index) => {
   const day = new Date(weekStart);

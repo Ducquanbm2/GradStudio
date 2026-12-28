@@ -135,10 +135,7 @@ describe('payment state machine, pending continuation, R4 depositReserved, and R
       getAvailablePaymentType({ status: 'Hoàn thành', paymentStatus: 'Đã thanh toán đủ' }),
       null,
     );
-    assert.equal(
-      getAvailablePaymentType({ status: 'Đã hủy', paymentStatus: 'Chờ cọc 30%' }),
-      null,
-    );
+    assert.equal(getAvailablePaymentType({ status: 'Đã hủy', paymentStatus: 'Chờ cọc 30%' }), null);
   });
 
   it('finds newest unexpired pending payment session for the same booking and installment', () => {
@@ -186,7 +183,12 @@ describe('payment state machine, pending continuation, R4 depositReserved, and R
     );
     assert.equal(findActivePendingPayment(payments, 'GS-1024', 'remaining', nowMs), null);
     assert.equal(
-      findActivePendingPayment(payments, 'GS-1024', 'deposit', Date.parse('2026-10-23T14:26:00+07:00')),
+      findActivePendingPayment(
+        payments,
+        'GS-1024',
+        'deposit',
+        Date.parse('2026-10-23T14:26:00+07:00'),
+      ),
       null,
     );
   });
@@ -342,10 +344,7 @@ describe('gallery selection and receive rules', () => {
       validatePhotoSelection(['PREV-1023-01', 'PREV-1023-01'], previews, 30).valid,
       false,
     );
-    assert.equal(
-      validatePhotoSelection(['PREV-OTHER-01'], previews, 30).valid,
-      false,
-    );
+    assert.equal(validatePhotoSelection(['PREV-OTHER-01'], previews, 30).valid, false);
   });
 
   it('allows receive only when booked, paid in full, and finalLink is present', () => {
@@ -354,14 +353,25 @@ describe('gallery selection and receive rules', () => {
       paymentStatus: 'Đã thanh toán đủ',
       finalLink: 'https://drive.gradstudio.test/final/GS-1022',
     };
-    assert.equal(canReceiveBookingGallery(validBooking, { ...validBooking, canReceive: true }), true);
     assert.equal(
-      canReceiveBookingGallery(validBooking, { ...validBooking, status: 'Hoàn thành', canReceive: false }),
+      canReceiveBookingGallery(validBooking, { ...validBooking, canReceive: true }),
+      true,
+    );
+    assert.equal(
+      canReceiveBookingGallery(validBooking, {
+        ...validBooking,
+        status: 'Hoàn thành',
+        canReceive: false,
+      }),
       false,
     );
     assert.equal(
       canReceiveBookingGallery(
-        { status: 'Đã đặt lịch', paymentStatus: 'Đã cọc 30%', finalLink: 'https://drive.gradstudio.test/x' },
+        {
+          status: 'Đã đặt lịch',
+          paymentStatus: 'Đã cọc 30%',
+          finalLink: 'https://drive.gradstudio.test/x',
+        },
         null,
       ),
       false,
@@ -378,9 +388,19 @@ describe('gallery selection and receive rules', () => {
 
 describe('notifications and Asia/Ho_Chi_Minh timestamps', () => {
   it('maps pending, sent, and failed email statuses clearly', () => {
-    assert.equal(getEmailStatusInfo({ emailStatus: 'pending', remindAt: '2026-10-23T13:00:00+07:00' }).label, 'Email chưa gửi');
-    assert.equal(getEmailStatusInfo({ emailStatus: 'sent', emailSentAt: '2026-10-23T13:01:00+07:00' }).label, 'Email đã gửi');
-    const failed = getEmailStatusInfo({ emailStatus: 'failed', remindAt: '2026-10-23T13:00:00+07:00', emailError: 'Hộp thư từ chối' });
+    assert.equal(
+      getEmailStatusInfo({ emailStatus: 'pending', remindAt: '2026-10-23T13:00:00+07:00' }).label,
+      'Email chưa gửi',
+    );
+    assert.equal(
+      getEmailStatusInfo({ emailStatus: 'sent', emailSentAt: '2026-10-23T13:01:00+07:00' }).label,
+      'Email đã gửi',
+    );
+    const failed = getEmailStatusInfo({
+      emailStatus: 'failed',
+      remindAt: '2026-10-23T13:00:00+07:00',
+      emailError: 'Hộp thư từ chối',
+    });
     assert.equal(failed.label, 'Gửi email thất bại');
     assert.equal(failed.errorText, 'Hộp thư từ chối');
   });

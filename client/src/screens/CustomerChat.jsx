@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { ApiError, applyApiErrorToForm, formatApiErrorMessage } from '../api/client.js';
@@ -46,7 +46,10 @@ export default function CustomerChat() {
     error: catalogueError,
     retry: retryCatalogue,
   } = useCatalogue();
-  const packages = Array.isArray(catalogue?.packages) ? catalogue.packages : [];
+  const packages = useMemo(
+    () => (Array.isArray(catalogue?.packages) ? catalogue.packages : []),
+    [catalogue?.packages],
+  );
   const extras = Array.isArray(catalogue?.extras) ? catalogue.extras : [];
 
   const [conversations, setConversations] = useState([]);
@@ -144,66 +147,63 @@ export default function CustomerChat() {
 
   const targetConversationId = routeConversationId || conversations[0]?.id || '';
 
-  const loadConversationDetail = useCallback(
-    async (convId, { isRetry = false, signal } = {}) => {
-      if (!convId) {
-        setActiveConversation(null);
-        setActiveMessages([]);
-        setDetailError(null);
-        setDetailNotFound(false);
-        setIsDetailLoading(false);
-        setIsDetailRetrying(false);
-        return;
-      }
-
-      if (seededDetailCacheRef.current?.conversation?.id === convId) {
-        const cached = seededDetailCacheRef.current;
-        seededDetailCacheRef.current = null;
-        setActiveConversation(cached.conversation);
-        setActiveMessages(cached.messages);
-        setDetailError(null);
-        setDetailNotFound(false);
-        setIsDetailLoading(false);
-        setIsDetailRetrying(false);
-        return;
-      }
-
-      if (detailInFlightIdRef.current === convId) return;
-      detailInFlightIdRef.current = convId;
-      const reqId = ++detailRequestIdRef.current;
-
+  const loadConversationDetail = useCallback(async (convId, { isRetry = false, signal } = {}) => {
+    if (!convId) {
+      setActiveConversation(null);
+      setActiveMessages([]);
       setDetailError(null);
       setDetailNotFound(false);
-      setIsDetailLoading(true);
-      setIsDetailRetrying(isRetry);
+      setIsDetailLoading(false);
+      setIsDetailRetrying(false);
+      return;
+    }
 
-      try {
-        const data = await getConversationDetailApi(convId, { signal });
-        if (reqId !== detailRequestIdRef.current) return;
-        setActiveConversation(data?.conversation || null);
-        setActiveMessages(Array.isArray(data?.messages) ? data.messages : []);
-      } catch (err) {
-        if (err?.name === 'AbortError' || reqId !== detailRequestIdRef.current) return;
-        if (err instanceof ApiError && err.status === 404) {
-          setActiveConversation(null);
-          setActiveMessages([]);
-          setDetailNotFound(true);
-          setDetailError(formatApiErrorMessage(err, NETWORK_ERROR_MESSAGE));
-        } else {
-          setDetailError(formatApiErrorMessage(err, NETWORK_ERROR_MESSAGE));
-        }
-      } finally {
-        if (reqId === detailRequestIdRef.current) {
-          setIsDetailLoading(false);
-          setIsDetailRetrying(false);
-        }
-        if (detailInFlightIdRef.current === convId) {
-          detailInFlightIdRef.current = null;
-        }
+    if (seededDetailCacheRef.current?.conversation?.id === convId) {
+      const cached = seededDetailCacheRef.current;
+      seededDetailCacheRef.current = null;
+      setActiveConversation(cached.conversation);
+      setActiveMessages(cached.messages);
+      setDetailError(null);
+      setDetailNotFound(false);
+      setIsDetailLoading(false);
+      setIsDetailRetrying(false);
+      return;
+    }
+
+    if (detailInFlightIdRef.current === convId) return;
+    detailInFlightIdRef.current = convId;
+    const reqId = ++detailRequestIdRef.current;
+
+    setDetailError(null);
+    setDetailNotFound(false);
+    setIsDetailLoading(true);
+    setIsDetailRetrying(isRetry);
+
+    try {
+      const data = await getConversationDetailApi(convId, { signal });
+      if (reqId !== detailRequestIdRef.current) return;
+      setActiveConversation(data?.conversation || null);
+      setActiveMessages(Array.isArray(data?.messages) ? data.messages : []);
+    } catch (err) {
+      if (err?.name === 'AbortError' || reqId !== detailRequestIdRef.current) return;
+      if (err instanceof ApiError && err.status === 404) {
+        setActiveConversation(null);
+        setActiveMessages([]);
+        setDetailNotFound(true);
+        setDetailError(formatApiErrorMessage(err, NETWORK_ERROR_MESSAGE));
+      } else {
+        setDetailError(formatApiErrorMessage(err, NETWORK_ERROR_MESSAGE));
       }
-    },
-    [],
-  );
+    } finally {
+      if (reqId === detailRequestIdRef.current) {
+        setIsDetailLoading(false);
+        setIsDetailRetrying(false);
+      }
+      if (detailInFlightIdRef.current === convId) {
+        detailInFlightIdRef.current = null;
+      }
+    }
+  }, []);
 
   useEffect(() => {
     if (!routeConversationId && isListLoading) return undefined;

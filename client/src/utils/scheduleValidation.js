@@ -39,7 +39,11 @@ export function validateSchedulePayload(values, openingHours = null) {
 
   if (values.shootStartBadInput || !isValidTime24h(values.shootStart)) {
     errors.shootStart = 'Giờ không hợp lệ (HH:mm).';
-  } else if (openStart && openEnd && (values.shootStart < openStart || values.shootStart > openEnd)) {
+  } else if (
+    openStart &&
+    openEnd &&
+    (values.shootStart < openStart || values.shootStart > openEnd)
+  ) {
     errors.shootStart = `Khung giờ phải nằm trong giờ mở cửa studio (${openStart}–${openEnd}).`;
   }
 
@@ -91,7 +95,10 @@ export function validateSchedulePayload(values, openingHours = null) {
   return errors;
 }
 
-export function buildSchedulePayload(values, { excludeBookingId = null, includeNote = false } = {}) {
+export function buildSchedulePayload(
+  values,
+  { excludeBookingId = null, includeNote = false } = {},
+) {
   const includeMakeup = Boolean(values.includeMakeup);
   const payload = {
     date: values.date.trim(),

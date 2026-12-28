@@ -116,12 +116,7 @@ export default function Home() {
       )}
 
       {!isLoading && error && (
-        <ErrorState
-          headingLevel={2}
-          message={error}
-          onRetry={retry}
-          isRetrying={isRetrying}
-        />
+        <ErrorState headingLevel={2} message={error} onRetry={retry} isRetrying={isRetrying} />
       )}
 
       {!isLoading && !error && catalogue && (
@@ -149,7 +144,11 @@ export default function Home() {
                     <h3>{name}</h3>
                     <p className="muted">{description}</p>
                     <p className="price">
-                      Từ <strong>{formatCurrencyVnd(startingPrice)}{unit || ''}</strong>
+                      Từ{' '}
+                      <strong>
+                        {formatCurrencyVnd(startingPrice)}
+                        {unit || ''}
+                      </strong>
                     </p>
                   </li>
                 ))}

@@ -11,8 +11,7 @@ import { clearDepositClashReason, isValidBookingId } from '../utils/bookingRules
 
 const DETAIL_NETWORK_ERROR =
   'Không thể kết nối máy chủ để tải thông tin booking. Vui lòng thử lại.';
-const GALLERY_NETWORK_ERROR =
-  'Không thể kết nối máy chủ để tải thư viện ảnh. Vui lòng thử lại.';
+const GALLERY_NETWORK_ERROR = 'Không thể kết nối máy chủ để tải thư viện ảnh. Vui lòng thử lại.';
 const MUTATION_NETWORK_ERROR =
   'Mất kết nối khi lưu thao tác. Hệ thống đang đối soát lại dữ liệu từ máy chủ.';
 
@@ -243,13 +242,17 @@ export function useBookingGallery(bookingId) {
   );
 
   useEffect(() => {
+    const bookingCtrl = bookingCtrlRef.current;
+    const galleryCtrl = galleryCtrlRef.current;
+    const paymentsCtrl = paymentsCtrlRef.current;
+
     isMountedRef.current = true;
-    bookingCtrlRef.current.controller?.abort();
-    bookingCtrlRef.current.inFlight = false;
-    galleryCtrlRef.current.controller?.abort();
-    galleryCtrlRef.current.inFlight = false;
-    paymentsCtrlRef.current.controller?.abort();
-    paymentsCtrlRef.current.inFlight = false;
+    bookingCtrl.controller?.abort();
+    bookingCtrl.inFlight = false;
+    galleryCtrl.controller?.abort();
+    galleryCtrl.inFlight = false;
+    paymentsCtrl.controller?.abort();
+    paymentsCtrl.inFlight = false;
     mutationInFlightRef.current = false;
 
     setBookingState({
@@ -286,12 +289,12 @@ export function useBookingGallery(bookingId) {
 
     return () => {
       isMountedRef.current = false;
-      bookingCtrlRef.current.controller?.abort();
-      bookingCtrlRef.current.inFlight = false;
-      galleryCtrlRef.current.controller?.abort();
-      galleryCtrlRef.current.inFlight = false;
-      paymentsCtrlRef.current.controller?.abort();
-      paymentsCtrlRef.current.inFlight = false;
+      bookingCtrl.controller?.abort();
+      bookingCtrl.inFlight = false;
+      galleryCtrl.controller?.abort();
+      galleryCtrl.inFlight = false;
+      paymentsCtrl.controller?.abort();
+      paymentsCtrl.inFlight = false;
     };
   }, [bookingId, loadBooking, loadGallery, loadPayments, validId]);
 
@@ -335,8 +338,7 @@ export function useBookingGallery(bookingId) {
           data: prev.data
             ? {
                 ...prev.data,
-                editedPhotosLimit:
-                  response.editedPhotosLimit ?? prev.data.editedPhotosLimit,
+                editedPhotosLimit: response.editedPhotosLimit ?? prev.data.editedPhotosLimit,
                 selectedPhotoIds: response.selectedPhotoIds,
               }
             : prev.data,

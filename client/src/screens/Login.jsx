@@ -55,8 +55,16 @@ export default function Login() {
 
   const handleFillDemoAccount = (account) => {
     if (inFlightSubmitRef.current || isSubmitting) return;
-    setValue('email', account.email, { shouldDirty: true, shouldTouch: true, shouldValidate: false });
-    setValue('password', account.password, { shouldDirty: true, shouldTouch: true, shouldValidate: false });
+    setValue('email', account.email, {
+      shouldDirty: true,
+      shouldTouch: true,
+      shouldValidate: false,
+    });
+    setValue('password', account.password, {
+      shouldDirty: true,
+      shouldTouch: true,
+      shouldValidate: false,
+    });
     clearErrors();
     setSelectedDemoId(account.id);
     setDemoAnnouncement(`Đã điền sẵn thông tin cho ${account.label}. Bấm Đăng nhập để tiếp tục.`);
@@ -103,7 +111,9 @@ export default function Login() {
             className="form-alert"
             role="alert"
             tabIndex={-1}
-            data-session-notice={Boolean(!errors.root?.server?.message && authNotice) ? 'expired' : undefined}
+            data-session-notice={
+              !errors.root?.server?.message && authNotice ? 'expired' : undefined
+            }
           >
             <p>{alertMessage}</p>
           </div>

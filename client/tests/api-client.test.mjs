@@ -99,10 +99,7 @@ test('apiClient and apiBlobClient invoke onUnauthorized on 401 except login and 
     assert.equal(unauthorizedCalls.length, 2);
 
     // Logout 401 (e.g. server restarted with new JWT_SECRET) must NOT trigger session-expired handler
-    await assert.rejects(
-      logoutApi(),
-      (err) => err instanceof ApiError && err.status === 401,
-    );
+    await assert.rejects(logoutApi(), (err) => err instanceof ApiError && err.status === 401);
     assert.equal(unauthorizedCalls.length, 2);
   } finally {
     globalThis.fetch = originalFetch;
@@ -159,7 +156,8 @@ test('standard error helpers preserve exact server 400 field errors, 403, and 40
       field: 'root.server',
       payload: {
         type: 'server',
-        message: 'Thông tin cập nhật booking chưa hợp lệ. Giá trị action phải là reschedule hoặc cancel.',
+        message:
+          'Thông tin cập nhật booking chưa hợp lệ. Giá trị action phải là reschedule hoặc cancel.',
       },
     },
   ]);
@@ -204,10 +202,7 @@ test('formatSessionExpiredMessage appends clear Vietnamese re-login guidance', (
 });
 
 test('isProtectedPreviewUrl matches protected preview file endpoints only', () => {
-  assert.equal(
-    isProtectedPreviewUrl('/api/bookings/GS-1023/previews/PREV-1023-01/file'),
-    true,
-  );
+  assert.equal(isProtectedPreviewUrl('/api/bookings/GS-1023/previews/PREV-1023-01/file'), true);
   assert.equal(isProtectedPreviewUrl('/api/assets/studio.webp'), false);
   assert.equal(isProtectedPreviewUrl('/api/mock-assets/sample.jpg'), false);
   assert.equal(isProtectedPreviewUrl('https://example.com/a.jpg'), false);
