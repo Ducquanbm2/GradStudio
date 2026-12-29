@@ -1311,3 +1311,10 @@ Request: Tự kiểm toán thủ công (không dùng AI) secret/file nhạy cả
 Kept: `git ls-files` chỉ ghi nhận `server/.env.example` (toàn bộ giá trị là placeholder: `JWT_SECRET=change-me-to-a-long-random-secret`, `VNP_HASH_SECRET=replace-with-vnpay-sandbox-hash-secret`); `VNP_URL` trỏ VNPay Sandbox (`https://sandbox.vnpayment.vn/paymentv2/vpcpay.html`), SMTP trỏ Mailpit (`localhost:1025`, user/pass rỗng). Không sửa code ứng dụng, test hay các mục `AI-LOG.md` cũ.
 Changed: Thêm `checks/ci-runs.png` ghi lại chuỗi 13 run `GradStudio CI` từ `#1`–`#4` đỏ (`31eb78b`, `3d91dee`, PR #40) đến `#5`–`#13` xanh (gồm run `52255142748` trên PR #40 và `87acee0` trên `PA05`). Kết quả thực tế 4 lệnh kiểm toán: (1) `git ls-files` chỉ ra `server/.env.example`; (2) `git log --all --stat` cho `.env`/`marking.env`/`uploads/`/`*.pem`/`*.key`/`credentials.json` trả về trống; (3) `git log --all -S 'JWT_SECRET='` chỉ khớp 10 commit (`3a091fd`, `969361c`, `887393f`, `0fa9e98`, `ee7d71a`, `fcc1bc3`, `9055a15`, `2b08476`, `2aed5de`, `d70e44d`), tất cả đều là `openssl rand -hex 32`, `JWT_SECRET=''` hoặc văn bản placeholder/tài liệu; (4) `cat server/.env.example` xác nhận không có khóa hay mật khẩu thật.
 Rejected: Không phát hiện secret thật, file `.env`, `marking.env` hoặc file `uploads/` trong repo và toàn bộ lịch sử Git; không sửa hồi tố lịch sử commit.
+
+### 2026-12-30 — H10 · Cập nhật bằng chứng H09 và đính chính phạm vi đếm
+Tool: OpenAI Codex
+Request: Tiếp tục H10 sau khi Việt merge PR #45.
+Kept: Giữ nguyên nội dung mục kiểm toán thủ công của Trường, ảnh CI và hai phần nhật ký khi đồng bộ 37fb2d8.
+Changed: Tại 48c01f3, git log 48c01f3 -S 'JWT_SECRET=' cho 15 commit. Khi thêm -- . ':(exclude)AI-LOG.md' thu được đúng 10 commit đã liệt kê. Đây là phép đối chiếu bổ sung, không xác nhận lệnh Trường đã dùng. Đã liên kết bằng chứng trong b9d781d, kiểm tra 54 hash HARNESS.md và 17 hash báo cáo, liên kết nội bộ, tổng 87/100 và tên ZIP. git diff --check origin/PA05 và git diff --exit-code origin/PA05 -- client server docs/api đều sạch.
+Rejected: Chưa chấm mức 9–10 cho Human Gates vì thiếu lý do nhóm tự thực hiện kiểm toán. Chưa tính bằng chứng H11.

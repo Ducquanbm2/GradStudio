@@ -608,3 +608,7 @@ merge pr43 luôn đi
 ## Prompt — Kiểm tra tiến độ sau khi tích hợp H08
 
 kiểm tra lại tiến độ xem tới đâu rồi, tôi tiếp tục công việc của tôi
+
+## Prompt — Đồng bộ H10 sau khi merge H09
+
+oke tôi đã merge của trường rồi, giờ thì sao nữa
