@@ -535,3 +535,52 @@ tiến hành sửa cho việt luôn đi
 ## Prompt — Review kỹ và merge PR #40 (H04) còn lại
 
 okee, tiếp tuc hãy review kỹ và merge pr còn lại
+
+## Prompt — H08: Rút gọn và đồng bộ AGENTS.md cho PA#5
+
+Hãy đọc trực tiếp các file thực tế hiện có trong repo trước khi sửa `AGENTS.md` (linh động theo đúng codebase hiện tại, KHÔNG đoán cứng):
+- `AGENTS.md` (bản hiện tại)
+- `client/package.json`, `server/package.json`
+- `.github/workflows/ci.yml`, `.githooks/pre-commit`, `HARNESS.md` (nếu đã có trên nhánh)
+- Xác minh bằng `git show --stat` các commit sự cố thật: `18cb146`, `cf02dc7`, `f70fde4`, `59b7ab8`, `95f947d` (chỉ trích dẫn hash thật sự tồn tại trong git).
+
+Nhiệm vụ duy nhất ở bước này: rút gọn và cập nhật `AGENTS.md` cho PA#5 (viết bằng tiếng Anh theo quy ước của repo) sao cho một người mới hoặc AI đọc trọn trong <= 2 phút (~100–140 dòng).
+
+Yêu cầu cắt gọn & cập nhật cụ thể từ bản PA#4 hiện tại:
+1. **Đổi tiêu đề & rút gọn phần cũ:**
+   - Đổi tiêu đề thành `# GradStudio — Agent Rules & Development Guidelines` (bỏ chữ `PA#4`).
+   - Rút gọn mạnh mục 1–5 cũ: giữ đúng bản chất stack (`client/` React+Vite+Tailwind, `server/` Express+Node 22+PostgreSQL 17+JWT+VNPay Sandbox+SMTP/Mailpit, pure-JS `npm ci --ignore-scripts`), cấu trúc thư mục ngắn gọn, tóm tắt cốt lõi Contract-first (`docs/api/`), R1–R9 (1–2 dòng nguyên tắc cốt lõi: server-side pricing VND nguyên, clash check nửa mở, slot chỉ giữ sau cọc, không nhảy trạng thái), và S1–S5 (1–2 dòng: parameterized SQL, không secret/fallback, không open CORS, ownership trong SQL, upload magic bytes + UUID).
+   - XÓA danh sách chi tiết 7 demo accounts (đã có trong `BACKEND.md`/`seed.js`) và XÓA mục `8. Protocol for Updating brief.md` (không còn dùng ở PA#5).
+2. **Đồng bộ 100% lệnh Gate (phải khớp chính xác `package.json`, CI và `HARNESS.md`):**
+   - Liệt kê đúng 1 lệnh chuẩn cho mỗi gate trong `client/` (`format:check`, `lint`, `test`, `build`) và `server/` (`format:check`, `lint`, `test`, `seed`, `contract-check` nếu có).
+   - Ghi lệnh bật pre-commit hook (`git config core.hooksPath .githooks`) nếu `.githooks/pre-commit` đã có trong repo.
+3. **Never List (cụ thể cho GradStudio):**
+   - Giữ các mục cấm cốt lõi cũ (`.env`/`marking.env`/secret/`uploads/`, `cors()`, nối chuỗi SQL, sửa/skip test, thêm gói có install script, sửa `docs/api/` hay `seed.js` im lặng, rewrite git history).
+   - Bổ sung: không thêm `eslint-disable` hoặc tắt rule lint/format để ép gate xanh; không đổi schema ngoài `server/src/db/schema.sql`; không gọi thanh toán ngoài VNPay Sandbox và không gửi email thật ngoài Mailpit; không push/merge thẳng vào `main` nếu chưa qua PR + peer review.
+4. **Rules Added From Real Incidents (tối thiểu 3–4 dòng, gắn rõ commit hash thật đã kiểm tra):**
+   - Peer review bắt buộc trước khi merge & kiểm tra luồng auth/logout (`18cb146`, `cf02dc7`).
+   - Sau khi sửa ràng buộc nghiệp vụ hoặc seed, bắt buộc chạy `contract-check` trên DB vừa `npm run seed` (`f70fde4`).
+   - Validate `X-Forwarded-For` bằng `net.isIP`, khóa giao dịch giữ slot bằng `pg_advisory_xact_lock`, và lọc `role = 'staff'` trong SQL (`59b7ab8`).
+   - Bảo vệ reminder đã gửi khỏi ghi đè khi đổi lịch bằng partial unique index + `FOR UPDATE` (`95f947d`).
+5. **Cập nhật mục `AI-LOG.md` Protocol:**
+   - Đổi `## PA#4` thành `## PA#5` (giữ nguyên toàn bộ entry PA#2, PA#3, PA#4; hỗ trợ `Tool: none` cho việc làm thủ công).
+
+Ràng buộc bắt buộc:
+- CHỈ sửa duy nhất file `AGENTS.md` ở bước này. KHÔNG đụng vào `AI-LOG.md`, `client/`, `server/` hay file nào khác.
+- Sau khi sửa xong, báo lại tổng số dòng của `AGENTS.md` và danh sách các lệnh gate đã đối chiếu với `package.json`.
+
+## Prompt — H08: Ghi nhật ký AI-LOG.md và cập nhật brief.md
+
+Hãy đọc phần cuối file `AI-LOG.md` và CHỈ append thêm 1 entry mới dưới `## PA#5` cho task H08 (rút gọn & đồng bộ `AGENTS.md`). Sau đó cập nhật toàn bộ các prompt vào brief nhe
+
+Yêu cầu bắt buộc:
+- TUYỆT ĐỐI KHÔNG sửa, xóa hay định dạng lại bất kỳ entry cũ nào của PA#2, PA#3, PA#4 hoặc entry PA#5 trước đó.
+- Ghi đúng định dạng hiện có (tiếng Việt, giữ nguyên prefix tiếng Anh `Tool:`, `Request:`, `Kept:`, `Changed:`, `Rejected:`): ghi rõ đã rút gọn những phần PA#4 nào (7 demo accounts, `brief.md`, mô tả dài R1–R9), đồng bộ bộ lệnh gate PA#5 nào, thêm 4 dòng rule gắn commit hash thật nào, và đã đối chiếu lệnh khớp với `client/package.json`, `server/package.json`.
+
+## Prompt — Kiểm tra tiến độ, review PR #43/#44, đối chiếu nghiệp vụ và sửa merge PR #44 (H08)
+
+check tiến độ các người khác đi
+tiến hành review kĩ lên đi
+tiến hành đọc nghiệp vụ trong https://docs.google.com/document/d/1m4ucHwBi0a_MkLaSLlHSypWXAc5EyMdbpxiWOiUO52g/edit?tab=t.0 rồi đánh giá toàn bộ xem oke ch
+bây h tôi nên làm gì
+tiến hành sửa cho quân rồi merge luôn
