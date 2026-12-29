@@ -576,3 +576,11 @@ Hãy đọc phần cuối file `AI-LOG.md` và CHỈ append thêm 1 entry mới 
 Yêu cầu bắt buộc:
 - TUYỆT ĐỐI KHÔNG sửa, xóa hay định dạng lại bất kỳ entry cũ nào của PA#2, PA#3, PA#4 hoặc entry PA#5 trước đó.
 - Ghi đúng định dạng hiện có (tiếng Việt, giữ nguyên prefix tiếng Anh `Tool:`, `Request:`, `Kept:`, `Changed:`, `Rejected:`): ghi rõ đã rút gọn những phần PA#4 nào (7 demo accounts, `brief.md`, mô tả dài R1–R9), đồng bộ bộ lệnh gate PA#5 nào, thêm 4 dòng rule gắn commit hash thật nào, và đã đối chiếu lệnh khớp với `client/package.json`, `server/package.json`.
+
+## Prompt — Kiểm tra tiến độ, review PR #43/#44, đối chiếu nghiệp vụ và sửa merge PR #44 (H08)
+
+check tiến độ các người khác đi
+tiến hành review kĩ lên đi
+tiến hành đọc nghiệp vụ trong https://docs.google.com/document/d/1m4ucHwBi0a_MkLaSLlHSypWXAc5EyMdbpxiWOiUO52g/edit?tab=t.0 rồi đánh giá toàn bộ xem oke ch
+bây h tôi nên làm gì
+tiến hành sửa cho quân rồi merge luôn
