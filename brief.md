@@ -517,6 +517,10 @@ Oke, bạn review và merger code của Quân giúp mình đi
 
 push rồi
 
+## Prompt — Cập nhật bằng chứng H06 và H07
+
+oke tôi đã nhắn rồi, giờ tiếp tục h06 07, cập nhật bằng chứng đi
+
 ## Prompt 42 — Kiểm tra tiến độ git/CI PA#5 và triển khai H03 (server Prettier/ESLint) + H05 (pre-commit hook)
 
 tiến hành check task git này kia xem tiến độ thế nào rồi
@@ -535,6 +539,14 @@ tiến hành sửa cho việt luôn đi
 ## Prompt — Review kỹ và merge PR #40 (H04) còn lại
 
 okee, tiếp tuc hãy review kỹ và merge pr còn lại
+
+## Prompt — Kiểm tra hai bản nộp và tiến độ của Trường
+
+Tôi đã có 2 file zip nộp bài là [PA3.zip](PA3.zip) và [PA4.zip](PA4.zip), kiểm tra thử nhé. Check xem tiến độ tới đâu rồi, Trường đã làm chưa để tiếp tục
+
+## Prompt — Đối chiếu rubric chính thức PA#5
+
+à mình mới vừa có được file rubric giảng viên cung cấp nằm ở [PA5-rubric-harness-and-ai-dossier.pdf](PA5-rubric-harness-and-ai-dossier.pdf) kiểm tra và hoàn thiện lại giúp mình
 
 ## Prompt — H08: Rút gọn và đồng bộ AGENTS.md cho PA#5
 
@@ -584,3 +596,7 @@ tiến hành review kĩ lên đi
 tiến hành đọc nghiệp vụ trong https://docs.google.com/document/d/1m4ucHwBi0a_MkLaSLlHSypWXAc5EyMdbpxiWOiUO52g/edit?tab=t.0 rồi đánh giá toàn bộ xem oke ch
 bây h tôi nên làm gì
 tiến hành sửa cho quân rồi merge luôn
+
+## Prompt — Merge PR #43 (H06, H07)
+
+merge pr43 luôn đi

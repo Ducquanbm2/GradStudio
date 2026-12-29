@@ -1175,6 +1175,13 @@ Kept: Dùng npm test của H02 để chạy cả authRouting một lần. Giữ 
 Changed: Tách job client (c5c462f), PostgreSQL 17 và server (0fa9e98), kiểm tra S2 (887393f). actionlint đạt. Bản tạm Node 22 cài được cả hai bằng npm ci --ignore-scripts. npm test server đạt 57/57 trên DB trống, seed hai lần thành công, JWT_SECRET rỗng trả mã 1 đúng thông báo. Client ee7d71a đạt format:check, lint, 59/59 test và build. git diff -- server/test và git diff -- docs/api rỗng.
 Rejected: Không bỏ qua lỗi khi thiếu script. PA05 chưa có H02/H03, server báo thiếu format:check và lint. Chưa push nên chưa có kết quả GitHub Actions cho workflow này.
 
+### 2026-12-28 — H06 và bản nháp H07 · Đối chiếu lịch sử và kiểm tra hợp đồng
+Tool: OpenAI Codex
+Request: Làm các phần có đủ dữ liệu trước, tách commit theo nội dung kiểm chứng.
+Kept: Đối chiếu nguyên văn phần đầu nhật ký với bản PA#2 giải nén và các mốc Git a8d7717, 8daeb16, fcc1bc3. Chưa có zip PA#3 và PA#4 để so sánh độc lập.
+Changed: Dùng git log --follow -p -- AGENTS.md, git show và log kiểm thử để ghi 7 thay đổi quy tắc, 5 sự cố. Chạy lại ESLint ở 084dcbf thấy 16 lỗi, ee7d71a đạt. Chạy contract-check dùng chung DB đạt 126/147 và thiếu ví dụ GET /api/assets/:filename trong kiểm tra tổng. Seed riêng từng file rồi chạy --only đạt 147/147 trên 9 file. Lần đầu bộ lọc hash nhận nhầm MSSV, đã loại đúng 3 MSSV và kiểm tra lại bằng git cat-file -e đủ 30 hash trong HARNESS.md. git diff --check origin/PA05, git diff -- server/test và git diff -- docs/api đều sạch.
+Rejected: Không tự ghi Tool: none hoặc điểm H10 trước khi nhóm viết mục 7 và có bằng chứng H09/H11. Bản nháp còn chờ tích hợp H02/H03/H05, cập nhật H08 và kết quả CI thật.
+
 ### 2026-12-28 — Review và tích hợp PR #39 của Quân
 Tool: OpenAI Codex
 Request: Review và merge H02 vào PA05.
@@ -1188,6 +1195,13 @@ Request: Kiểm tra kết quả push PR #39 và cập nhật H04.
 Kept: Giữ toàn bộ prompt và nhật ký hai nhánh theo thứ tự commit, giữ client đã kiểm chứng tại ee7d71a.
 Changed: Xác nhận PR #39 đã merge và git ls-remote trả về 14976be cho PA05. Xử lý xung đột brief.md và AI-LOG.md khi nhập PA05 vào H04. Đã chạy git diff -- server/test và git diff -- docs/api, cả hai đều rỗng.
 Rejected: Không tạo PR từ PA05 vào main vì nhóm đang tích hợp H04 qua PR #40.
+
+### 2026-12-28 — H06/H07 · Kiểm chứng CI trước và sau H02
+Tool: OpenAI Codex
+Request: Tiếp tục H06, H07 và cập nhật bằng chứng sau khi đã liên hệ Trường.
+Kept: Khi đồng bộ 3d91dee, giữ các mục nhật ký của cả hai nhánh theo thời gian. Đối chiếu lại nhật ký với bản PA#2 giải nén và ba mốc Git PA#2–PA#4, tất cả khớp phần đầu theo từng byte.
+Changed: Trong ae25359 và 583533f, thêm liên kết 8 job từ 4 lần chạy, đối chiếu SHA, sự kiện và kết quả qua GitHub API. Chạy lại format:check trên Node 22, cc8c28a báo 60 file và df389fc đạt. Ghi nhận review PR #39 bảo toàn brief.md. Bộ lọc hash ban đầu nhận nhầm mã lần chạy GitHub, đã tách ID khỏi 34 hash ngắn và xác minh bằng git cat-file -e. git diff -- server/test, git diff -- docs/api và git diff --check đều sạch.
+Rejected: Không ghi nhận toàn workflow xanh khi chỉ client đạt. Server dừng vì thiếu script của H03. Mục 7 dành cho nhóm tự viết và H09 dành cho kiểm tra thủ công.
 
 ### 2026-12-28 — PA#5 H03: Thiết lập Prettier + ESLint cho `server/` theo chu trình RED → GREEN
 Tool: Antigravity.
@@ -1224,6 +1238,31 @@ Kept: Giữ nguyên toàn bộ 10 commit của PR #40 (7 commit gốc của Vi�
 Changed: (1) Kiểm tra toàn bộ diff PR #40 so với `origin/PA05` (`c866b91`): chỉ chạm đúng 3 file (`.github/workflows/ci.yml`, `AI-LOG.md`, `brief.md`), `0` conflict marker, `0` dòng bị xóa trong `brief.md`, `AI-LOG.md` khớp từng byte lịch sử PA#2–PA#4 với `origin/pa4`, và `origin/PA05` đã là ancestor của `7c2f3ba`. (2) Đối chiếu trực tiếp log GitHub Actions run `52255142748` trên `7c2f3ba`: job `client` **SUCCESS** (`format:check`, `lint`, `npm test` **59/59 PASS**, `0` fail, `0` skipped, `vite build` `1.79s`); job `server` **SUCCESS** (`format:check`, `lint`, `npm run seed` × 2 idempotent PASS, `npm test` **57/57 PASS**, `0` fail, `0` skipped, kiểm tra S2 thiếu `JWT_SECRET` thoát mã `1` đúng thông báo `JWT_SECRET is required`), không có `continue-on-error: true`, có `permissions: contents: read`, `concurrency`, `::add-mask::`. (3) Gửi review `APPROVED` trên GitHub cho PR #40, merge `--no-ff` vào `PA05` (`064e873`), chạy kiểm tra `.githooks/pre-commit`, đối chiếu `git diff -- server/ client/ docs/api/ AGENTS.md` rỗng và ghi nhận nguyên văn prompt vào `brief.md`.
 Rejected: Không squash hay fast-forward làm mất dấu merge PR; không sửa code ứng dụng hay test; không bỏ qua kiểm tra log thực tế của run GitHub Actions `52255142748`.
 
+### 2026-12-29 — H06/H07 · Đối chiếu ZIP và xác minh CI sau khi tích hợp
+Tool: OpenAI Codex
+Request: Kiểm tra PA3.zip, PA4.zip, tiến độ của Trường và tiếp tục hồ sơ.
+Kept: Giữ nguyên nhật ký PA#2–PA#4. Hai ZIP đều qua kiểm tra CRC. Bản PA#4 khớp toàn bộ 246.735 byte đầu nhật ký. PA#3 khớp 891 dòng đầu. Riêng dòng 892–897 của bản nộp trên nhánh codex/pa3-submission là mục “Rà soát tiến độ sau T15 và chuẩn bị ZIP tối giản PA#3” ngày 02/12/2026, đã vắng từ bản nộp PA#4.
+Changed: Đồng bộ e786680, bổ sung kết quả đối chiếu và 4 job xanh trong HARNESS.md. Xác nhận GitHub Actions đạt trên PR #40 và PA05, bao gồm seed hai lần và S2. Thử hook với server/uploads/ảnh.jpg trong kho tạm, ec69769 trả 0 và 8dda322 trả 1. Kiểm tra git cat-file -e đủ 47 hash, git diff --check origin/PA05, git diff -- server/test và git diff -- docs/api đều đạt.
+Rejected: Không chèn hồi tố mục của nhánh đóng gói vào PA#3. Không tự ghi bằng chứng thủ công H09 hoặc nội dung nhóm tự viết ở mục 7.
+
+### 2026-12-29 — Đính chính nhật ký PA#3 theo rubric và kiểm chứng H07
+Tool: OpenAI Codex
+Request: Đối chiếu hồ sơ với rubric PA#5 chính thức và hoàn thiện bằng chứng.
+Kept: Giữ nguyên các mục PA#2–PA#4. Chép nguyên văn bên dưới mục chỉ có ở dòng 892–897 của gradstudio-team/AI-LOG.md trong PA3.zip, nhánh codex/pa3-submission. Ngày và mã commit trong trích đoạn thuộc bản nộp cũ.
+Changed: Trong fc9ef2d, bổ sung lý do thay đổi quy tắc, đối chiếu sự cố và ghi thử nghiệm Vite. Ở bản sao 449d434 với Node 22.24.0, npm ci --ignore-scripts đạt, npm run build trả 1 khi tạm di chuyển main.jsx, trả 0 sau khi khôi phục. git diff -- server/test và git diff --check sạch.
+Rejected: Không sửa hồi tố nhật ký và không coi lần thử build chủ động là lỗi lịch sử CI.
+
+**Trích nguyên văn từ PA3.zip**
+
+```text
+### 2026-12-02 — Rà soát tiến độ sau T15 và chuẩn bị ZIP tối giản PA#3
+Tool: Codex.
+Request: Kiểm tra lại tiến độ nhóm; nếu đã xong thì kiểm tra/viết lại báo cáo, đóng gói ZIP và tránh thêm tài liệu đề không yêu cầu.
+Kept: Giữ toàn bộ client/src, contract docs/api, mock, lockfile và lịch sử Git; không sửa bất biến/fixture. Giữ nguyên các mục PA#2, prompt và nhật ký PA#3 cũ. Giữ mức tự đánh giá 98/100, đủ 9 tiêu chí và phần chưa làm được.
+Changed: Đối chiếu PDF rubric PA#3 và lịch sử main 25d872e; xác nhận PR20 đã merge ở 8daeb16 và T15 ở eb611dc. Cập nhật FRONTEND.md về trạng thái tích hợp, môi trường, thứ tự chạy checker/browser và thành phần ZIP; thay liên kết đến tài liệu phụ bằng đường dẫn source hoặc lệnh tra lịch sử. Viết lại SELF_ASSESSMENT_REPORT.md bằng tiếng Việt, sửa mô tả metadata tác giả theo git shortlog, phân biệt bằng chứng cũ/mới. Chạy build production (dist không đổi nội dung), unit 26/26, auth routing 6/6, mock 24/24, contract trên mock mới 121/121 ví dụ và 33/33 endpoint, browser 86/86 TAP nodes (0 fail/skip/cancel), 48 lượt direct/F5, 111 phép đo ở 360/768/1280px, 21 ca mode và 8 mục tiêu bàn phím; không lỗi runtime/console. Nu 26.11.28 chạy cục bộ trên 126 HTML mới: 0 errors, 11 warnings và 3 info về void elements. Kiểm tra trực quan ảnh admin 360px và gallery hoàn thành 1280px. Lỗi thao tác kiểm tra: sandbox không mở localhost/Chrome nên chuyển sang quyền chạy ngoài sandbox; lượt browser đầu ngoài sandbox bị EADDRINUSE do mock checker riêng chiếm 3001, được browser.log bắt; dừng mock sau khi checker xong, chạy lại toàn bộ browser đạt 86/86, không sửa ứng dụng hay hạ assertion. Công cụ apply_patch từ chối thao tác xóa/thêm cùng một đường dẫn báo cáo; ghi lại tệp rồi kiểm tra diff. Chỉ dùng các tệp báo cáo sẵn có, nối nguyên văn prompt mới vào brief.md. Tạo bản sao độc lập, lọc tài liệu phụ và commit cục bộ trên codex/pa3-submission; không xóa tài liệu khỏi workspace nhóm. Đóng gói 24120218-24120245-24120486_98.zip; kiểm tra CRC, đủ tệp bắt buộc, không node_modules/tài liệu phụ, đối chiếu byte sau giải nén, Git sạch và git fsck --full đạt. Chạy trực tiếp mock từ bản giải nén không cài npm: catalogue, đăng nhập, bookings có token và assets dist đều PASS. Kiểm tra git diff -- docs/api mock trống và git diff --check sạch.
+Rejected: Không thêm báo cáo QA/manifest/ảnh/log vào repo hay ZIP; bằng chứng mới để trong thư mục tạm. Loại khỏi bản sao nộp các kế hoạch/tasks, design/prototype cũ, screenshots, PDF đề, bảng phân công và bộ evidence QA cũ. Giữ docs/api vì rubric bắt buộc; giữ .git đầy đủ, client/dist và công cụ chạy kiểm thử. Không cài dependency dự án, không sửa contract/mock, không sửa/push/merge nhánh main, không chạy lại npm audit rồi suy diễn từ dữ liệu cũ.
+```
+
 ### 2026-12-29 — H08: Rút gọn & đồng bộ `AGENTS.md` cho PA#5
 Tool: Antigravity.
 Request: Đọc trực tiếp các file thực tế hiện có (`AGENTS.md`, `client/package.json`, `server/package.json`, `.github/workflows/ci.yml`, `.githooks/pre-commit`, kiểm tra `HARNESS.md` và xác minh 5 commit hash sự cố thật bằng `git show --stat`) để rút gọn và cập nhật `AGENTS.md` cho PA#5 (~100–140 dòng, đọc trọn trong <= 2 phút); sau đó chỉ append thêm 1 entry mới dưới `## PA#5` của `AI-LOG.md` và cập nhật nguyên văn toàn bộ prompt vào `brief.md`.
@@ -1237,3 +1276,10 @@ Request: Review kỹ PR #43 (Việt — H06/H07) và PR #44 (Quân — H08), sau
 Kept: Giữ nguyên toàn bộ 2 commit gốc của Quân (`a58c4d3`, `f7cdd42`) không squash; giữ nguyên cấu trúc 106 dòng của `AGENTS.md`, 5 commit hash sự cố đã xác minh (`18cb146`, `cf02dc7`, `f70fde4`, `59b7ab8`, `95f947d`), toàn bộ `client/`, `server/`, `docs/api/`, `.github/`, `.githooks/`, và toàn bộ lịch sử `## PA#2`–`## PA#5` trong `AI-LOG.md` và `brief.md`.
 Changed: Trên nhánh `docs/quan-agents-pa5`, tách commit riêng `de3298f` sửa các điểm lệch với `HARNESS.md` / CI: (1) chuẩn hóa đường dẫn gốc `tool/contract-check.mjs` (kèm chú thích wrapper `tools/contract-check.mjs`); (2) đồng bộ bảng lệnh gate dùng `npm --prefix` chạy từ thư mục gốc repo (khớp `HARNESS.md`); (3) bổ sung `timeout 10s` vào lệnh S2 `JWT_SECRET='' timeout 10s node server/src/index.js`; (4) làm rõ lệnh `contract-check` phải `npm --prefix server run seed` trước **từng** file kèm `--only` để đạt `147/147` (vì chạy chung 1 state chỉ đạt `126/147`); (5) giữ lại 1 dòng ngắn quy ước chỉ append nguyên văn prompt vào `brief.md` dưới mục 7 (`Protocol for Updating AI-LOG.md & brief.md`). Kiểm chứng: `wc -l AGENTS.md` = `106` dòng, 0 dòng bị xóa trong `AI-LOG.md` và `brief.md`, `git diff -- client/ server/ docs/ .github/ .githooks/` rỗng. Sẽ chờ GitHub Actions xanh trên PR #44 rồi approve và merge `--no-ff` vào `PA05`.
 Rejected: Không squash hay force-push; không đụng vào code ứng dụng, test hoặc PR #43 của Việt.
+
+### 2026-12-29 — PA#5 Đồng bộ & merge PR #43 (H06, H07) `HARNESS.md`
+Tool: Antigravity.
+Request: Merge PR #43 (`docs/viet-harness-md`, H06 & H07 của Việt) vào `PA05` sau khi đã review kỹ và đã merge PR #44 (`e8d7891`).
+Kept: Giữ nguyên toàn bộ 16 commit gốc của Việt (`d1e9bd6`..`34f5f42`) không squash; giữ nguyên toàn bộ `HARNESS.md` (170 dòng), `AGENTS.md` (106 dòng), toàn bộ `server/`, `client/`, `docs/`, `.github/`, `.githooks/`, và toàn bộ lịch sử `## PA#2`–`## PA#5` trong `AI-LOG.md` và `brief.md` (0 dòng bị xóa).
+Changed: Merge `origin/PA05` (`e8d7891`) vào `docs/viet-harness-md` (`1e99f4a`), giải quyết xung đột tại `AI-LOG.md` và `brief.md` bằng cách giữ đủ toàn bộ nội dung cả hai nhánh theo thứ tự thời gian (xác nhận `0` conflict marker, `0` dòng bị xóa so với `origin/PA05`, và `git diff --name-only origin/PA05 -- server/ client/ docs/ AGENTS.md .github/ .githooks/` rỗng). Các kiểm chứng review trước đó: 47/47 commit hash trong `HARNESS.md` tồn tại thật, 5/5 đường dẫn dẫn chiếu tồn tại, `34f5f42` chỉ append mục đính chính PA#3 (không sửa hồi tố PA#2–PA#4), tác giả merge `14976be`/`064e873` chính xác. Lưu ý còn mở trước H12: cả 3 thành viên cần tự viết tay mục 7 (`What we would change`) của `HARNESS.md`. Chờ CI xanh sau khi push rồi approve và merge `--no-ff` vào `PA05`.
+Rejected: Không squash hay force-push; không sửa nội dung `HARNESS.md` của Việt hoặc tự viết thay mục 7 (`What we would change`).
