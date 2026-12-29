@@ -1297,3 +1297,10 @@ Request: Merge PR #43 (`docs/viet-harness-md`, H06 & H07 của Việt) vào `PA0
 Kept: Giữ nguyên toàn bộ 16 commit gốc của Việt (`d1e9bd6`..`34f5f42`) không squash; giữ nguyên toàn bộ `HARNESS.md` (170 dòng), `AGENTS.md` (106 dòng), toàn bộ `server/`, `client/`, `docs/`, `.github/`, `.githooks/`, và toàn bộ lịch sử `## PA#2`–`## PA#5` trong `AI-LOG.md` và `brief.md` (0 dòng bị xóa).
 Changed: Merge `origin/PA05` (`e8d7891`) vào `docs/viet-harness-md` (`1e99f4a`), giải quyết xung đột tại `AI-LOG.md` và `brief.md` bằng cách giữ đủ toàn bộ nội dung cả hai nhánh theo thứ tự thời gian (xác nhận `0` conflict marker, `0` dòng bị xóa so với `origin/PA05`, và `git diff --name-only origin/PA05 -- server/ client/ docs/ AGENTS.md .github/ .githooks/` rỗng). Các kiểm chứng review trước đó: 47/47 commit hash trong `HARNESS.md` tồn tại thật, 5/5 đường dẫn dẫn chiếu tồn tại, `34f5f42` chỉ append mục đính chính PA#3 (không sửa hồi tố PA#2–PA#4), tác giả merge `14976be`/`064e873` chính xác. Lưu ý còn mở trước H12: cả 3 thành viên cần tự viết tay mục 7 (`What we would change`) của `HARNESS.md`. Chờ CI xanh sau khi push rồi approve và merge `--no-ff` vào `PA05`.
 Rejected: Không squash hay force-push; không sửa nội dung `HARNESS.md` của Việt hoặc tự viết thay mục 7 (`What we would change`).
+
+### 2026-12-30 — Đồng bộ H08 và cập nhật H10 sau PR #43, #44
+Tool: OpenAI Codex
+Request: Kiểm tra tiến độ nhóm và tiếp tục phần việc của Việt.
+Kept: Đồng bộ PA05 tại 87acee0, giữ đủ nội dung nhật ký và prompt hai nhánh. Mục 7 chờ nhóm tự viết.
+Changed: Bổ sung hai thay đổi quy tắc của H08 trong bd24334, đối chiếu đủ 9 mốc git log --follow và 8 lệnh. Cập nhật tiêu chí 1 từ 11 lên 13 trong a9f91c7. Xác minh CI 52498795128 thành công, 50 hash trong HARNESS.md và 17 hash trong báo cáo bằng git cat-file -e, liên kết nội bộ, tổng 85/100 và tên ZIP dự kiến. git diff --check origin/PA05 và git diff --exit-code origin/PA05 -- client server docs/api đều sạch.
+Rejected: Không tính trước bằng chứng kiểm toán H09 và lần chạy từ bản sạch H11. Chỉ sửa tài liệu nên chưa chạy lại npm test.

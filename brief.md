@@ -604,3 +604,7 @@ tiến hành sửa cho quân rồi merge luôn
 ## Prompt — Merge PR #43 (H06, H07)
 
 merge pr43 luôn đi
+
+## Prompt — Kiểm tra tiến độ sau khi tích hợp H08
+
+kiểm tra lại tiến độ xem tới đâu rồi, tôi tiếp tục công việc của tôi
