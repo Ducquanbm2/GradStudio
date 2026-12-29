@@ -1283,3 +1283,10 @@ Request: Merge PR #43 (`docs/viet-harness-md`, H06 & H07 của Việt) vào `PA0
 Kept: Giữ nguyên toàn bộ 16 commit gốc của Việt (`d1e9bd6`..`34f5f42`) không squash; giữ nguyên toàn bộ `HARNESS.md` (170 dòng), `AGENTS.md` (106 dòng), toàn bộ `server/`, `client/`, `docs/`, `.github/`, `.githooks/`, và toàn bộ lịch sử `## PA#2`–`## PA#5` trong `AI-LOG.md` và `brief.md` (0 dòng bị xóa).
 Changed: Merge `origin/PA05` (`e8d7891`) vào `docs/viet-harness-md` (`1e99f4a`), giải quyết xung đột tại `AI-LOG.md` và `brief.md` bằng cách giữ đủ toàn bộ nội dung cả hai nhánh theo thứ tự thời gian (xác nhận `0` conflict marker, `0` dòng bị xóa so với `origin/PA05`, và `git diff --name-only origin/PA05 -- server/ client/ docs/ AGENTS.md .github/ .githooks/` rỗng). Các kiểm chứng review trước đó: 47/47 commit hash trong `HARNESS.md` tồn tại thật, 5/5 đường dẫn dẫn chiếu tồn tại, `34f5f42` chỉ append mục đính chính PA#3 (không sửa hồi tố PA#2–PA#4), tác giả merge `14976be`/`064e873` chính xác. Lưu ý còn mở trước H12: cả 3 thành viên cần tự viết tay mục 7 (`What we would change`) của `HARNESS.md`. Chờ CI xanh sau khi push rồi approve và merge `--no-ff` vào `PA05`.
 Rejected: Không squash hay force-push; không sửa nội dung `HARNESS.md` của Việt hoặc tự viết thay mục 7 (`What we would change`).
+
+### 2026-12-30 — PA#5 H09: Kiểm toán thủ công secret, Human Gates và bằng chứng CI
+Tool: none
+Request: Tự kiểm toán thủ công (không dùng AI) secret/file nhạy cảm trong repo và lịch sử git, kiểm tra `server/.env.example`, và lưu bằng chứng RED → GREEN trên GitHub Actions.
+Kept: <ví dụ: git ls-files chỉ thấy server/.env.example; server/.env.example chỉ có placeholder, VNP_URL trỏ Sandbox, SMTP trỏ Mailpit; không sửa code hay mục AI-LOG.md cũ.>
+Changed: Thêm `checks/ci-runs.png` ghi lại chuỗi run `#1`–`#4` đỏ → `#5`–`#13` xanh (kể cả run `52255142748` trên PR #40 đã xanh). Đã tự chạy 4 lệnh kiểm toán: <dán ngắn gọn output thật bạn thấy>.
+Rejected: <nếu sạch ghi: Không phát hiện secret thật hoặc file upload trong repo/lịch sử git; không dùng AI cho bước kiểm toán này.>
