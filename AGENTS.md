@@ -1,200 +1,106 @@
-# PA#4 Development Guidelines — GradStudio (Express Back-end & Full-Stack Integration)
+# GradStudio — Agent Rules & Development Guidelines
 
-## 1. Technology Stack, Architecture & Conventions
+Concise operational rules for contributors and AI agents on GradStudio. See `docs/api/` for API contracts and `BACKEND.md` / `server/src/db/seed.js` for seeded demo accounts and full flows.
 
-* **Backend (`server/`):** Express.js on Node.js 22 (`server/package.json` with committed `server/package-lock.json`). Listens on `PORT` (default `3001`) on all interfaces (`app.listen(PORT)`) and serves all API routes under `/api`.
+## 1. Stack, Layout & Conventions
 
-* **Database:** PostgreSQL (`postgres:17`), accessed strictly via `DATABASE_URL`. Schema/migrations must live in the repository (`server/src/db/`). No cloud databases and no committed database files.
+### Stack & Runtime
+- **Frontend (`client/`):** React 19 + Vite 7 + Tailwind CSS 4 + `react-hook-form` SPA calling relative `/api/...` paths. Clear auth state and redirect to sign-in on `401`; display server error reasons directly.
+- **Backend (`server/`):** Express.js on Node.js 22 + PostgreSQL 17 (`DATABASE_URL`) + JWT (`HS256`, `exp <= 24h`) + VNPay Sandbox (HMAC-SHA512) + SMTP/Mailpit (`nodemailer`), serving `/api` on `PORT` (default `3001`).
+- **Pure-JS Only:** Every dependency in `client/` and `server/` must install and run with `npm ci --ignore-scripts` (no native build scripts or binary downloads; use `bcryptjs` or Node built-ins).
 
-* **Pure-JS Dependencies Only (`npm ci --ignore-scripts`):** Every package in `server/package.json` MUST install and run without post-install build scripts. Use `bcryptjs` or Node's built-in `node:crypto` (`scrypt`) for password hashing—NEVER native `bcrypt`, `sharp`, `better-sqlite3`, or ORMs that download binaries during install.
+### Repository Layout
+- `client/src/` — `api/`, `components/`, `context/`, `hooks/`, `screens/`, `staff/`, `utils/`; tests in `client/tests/` and `client/src/utils/authRouting.test.js`.
+- `server/src/` — `config/env.js`, `db/{pool.js,schema.sql,seed.js}`, `jobs/reminders.js`, `middleware/{auth,cors,errorHandler,validate}.js`, `routes/`, `services/`, `utils/appError.js`; tests in `server/test/`.
+- Root harness & contract — `docs/api/`, `tool/contract-check.mjs` (wrapper: `tools/contract-check.mjs`), `.githooks/pre-commit`, `.github/workflows/ci.yml`.
 
-* **Backend Folder Structure (`server/`):**
+### Environment, Database & Language
+- Declare all server env vars in `server/.env.example` and read them only through `server/src/config/env.js` (ESLint blocks direct `process.env` outside `env.js` and `test/`).
+- Missing `JWT_SECRET` must exit `1` on startup; `APP_NOW` anchors date/reminder checks; `UPLOAD_DIR` stays outside `server/src/`.
+- Keep all DDL in `server/src/db/schema.sql`; `npm run seed` must be idempotent on empty and already-seeded databases.
+- **Language:** English for code, comments, technical docs (`AGENTS.md`, `BACKEND.md`, `docs/api/`), and Git commits; Vietnamese for UI labels, business statuses, and `AI-LOG.md` body text (keeping English prefixes).
 
-  * `server/src/config/` — single environment loader module (`env.js`); validates required env vars on startup.
+## 2. Contract, Business Rules & Security Core
 
-  * `server/src/db/` — PostgreSQL pool, schema/migrations, and idempotent seed script (`seed.js`).
+### Contract-First & Validation
+- Update `docs/api/*.md` with a dated entry under `## Changes` and commit *before* changing server code; every contract file must pass standalone on a fresh seed.
+- Validate all `req.body`, `req.params`, and `req.query` (`400` with field messages on invalid input or malformed JSON, `404` on missing IDs, unknown fields ignored/rejected).
+- Route all errors (`>= 400`) through `server/src/middleware/errorHandler.js` using `{ code, message, fields? }`; never leak stack traces or raw DB errors.
 
-  * `server/src/middleware/` — JWT authentication, role/ownership authorization, request validation, upload handling, and the single centralized error handler.
+### Business Rules (R1–R9, Server-Enforced)
+- **Pricing, Clashes & Slot Hold (R1–R4, R7–R8):** Compute integer VND prices and 30%/70% splits strictly server-side; run half-open `[start, end)` clash checks by staff/room where only `Đã đặt lịch` blocks; create bookings only after proposal agreement (`Chờ cọc 30%`) and hold slots only after an idempotent, HMAC-SHA512-verified VNPay Sandbox deposit passes clash re-check.
+- **Lifecycle & Reminders (R5–R6, R9):** Restrict photo choice to the owning customer within package limits; enforce ordered status transitions (`409` on any skipped step; `Nhận ảnh` requires full payment and final link); send idempotent SMTP/Mailpit reminders and skip cancelled bookings.
 
-  * `server/src/routes/` — Express routers split by resource (`auth.js`, `chat.js`, `schedule.js`, `bookings.js`, `payments.js`, `staff.js`, `admin.js`, etc.).
+### Security Controls (S1–S5)
+- **SQL, Secrets, Auth & CORS (S1–S3):** Use parameterized SQL (`$1, $2, ...`) with whitelisted sort/filter columns; no secrets or fallbacks in code/Git; verify HS256 JWTs (`exp <= 24h`) via `jwt.verify`, return identical `401` on bad email/password, read `role` only from the verified JWT; no open CORS (explicit `CORS_ORIGIN` only).
+- **Ownership & Uploads (S4–S5):** Enforce role and ownership inside SQL/services (including list endpoints and preview files); enforce upload size limits and JPEG/PNG magic-byte checks, store under UUID names in `UPLOAD_DIR`, and serve with an image `Content-Type`.
 
-  * `server/src/services/` — business logic and external integrations (`paymentGateway.js`, `scheduleService.js`, `bookingService.js`, `uploadService.js`, `reminderService.js`).
+## 3. Quality Gates & Pre-Commit Hook
 
-  * `server/test/` — automated HTTP integration tests (`npm test`).
+Run one canonical command per gate from the repository root (synced with `client/package.json`, `server/package.json`, `.github/workflows/ci.yml`, and `HARNESS.md` on Node 22 + PostgreSQL 17 with `TZ=UTC`):
 
-* **Frontend (`client/`):** Existing PA#3 React + Vite + Tailwind CSS + `react-hook-form` SPA. Continues calling relative `/api/...` paths. Must be rebuilt (`client/dist/`) against the real Express server. On `401 Unauthorized`, clear auth state, redirect to sign-in with an informative message, and render server-provided error reasons (clash explanations, refused status transitions) directly on screen.
+| Workspace | Gate | Canonical Command |
+| :--- | :--- | :--- |
+| `client/` | Format check | `npm --prefix client run format:check` |
+| `client/` | Lint | `npm --prefix client run lint` |
+| `client/` | Test | `npm --prefix client test` |
+| `client/` | Build | `npm --prefix client run build` |
+| `server/` | Format check | `npm --prefix server run format:check` |
+| `server/` | Lint | `npm --prefix server run lint` |
+| `server/` | Seed | `npm --prefix server run seed` |
+| `server/` | Test | `npm --prefix server test` |
 
-* **Contract (`docs/api/`):** `docs/api/README.md` and `docs/api/*.md` remain the single source of truth.
+### Additional Verification & Pre-Commit Hook
+- **CI Parity Checks:** Install with `npm --prefix server ci --ignore-scripts` and `npm --prefix client ci --ignore-scripts`; verify idempotent seeding via `npm --prefix server run seed && npm --prefix server run seed`; verify S2 fail-fast via `JWT_SECRET='' timeout 10s node server/src/index.js` (exits `1` with `JWT_SECRET is required`).
+- **Contract Check:** `server/package.json` has no `contract-check` script. Earlier contract files mutate shared fixtures (a single shared pass gives `126/147`), so re-seed before each file (`147/147` against a server running on `127.0.0.1:3001`): `for f in docs/api/0*.md; do npm --prefix server run seed && node tool/contract-check.mjs --base http://127.0.0.1:3001 --only "${f##*/}"; done`.
+- **Pre-Commit Hook (`.githooks/pre-commit`):** Enable once per clone with:
 
-* **Language Conventions:**
+  ```bash
+  git config core.hooksPath .githooks
+  ```
 
-  * Use **English** for code, comments, technical documentation (`AGENTS.md`, `BACKEND.md`, `docs/api/`), and Git commit messages.
+  Blocks staged secrets, env files (except `.env.example`), and `uploads/` files, and runs `format:check` + `lint` for staged `client/` or `server/` changes.
 
-  * Use **Vietnamese** for user-facing UI labels, business status names, and `AI-LOG.md` entries (keeping English field prefixes).
+## 4. TDD & PR Workflow
 
-## 2. Environment, Database & Idempotent Seed
+- **TDD (RED -> GREEN):** Write failing tests named with the rule/flaw ID first (including a positive assertion), verify RED and commit *before* implementation, then implement GREEN and verify `git diff -- server/test client/tests` shows no altered or weakened tests.
+- **PR Discipline:** Commit before major AI edits to keep diffs isolated; open a PR targeting `main` / `PA05` and require peer review plus green CI gates before merging.
 
-* **Environment Variables (`server/.env.example`):** List every variable read by the server with safe placeholders:
+## 5. Never List
 
-  * `PORT=3001`
+- **NEVER** commit `.env`, `marking.env`, credentials/keys, `node_modules/`, or uploaded files (`uploads/`, `server/uploads/`).
+- **NEVER** use `cors()` without options or echo arbitrary `Origin` headers.
+- **NEVER** build SQL queries via string concatenation or template interpolation.
+- **NEVER** edit, weaken, `.skip`, `.only`, or `.todo` a test to make gates pass (if a contract changes, update `docs/api/` `## Changes` and log in `AI-LOG.md` first).
+- **NEVER** add `eslint-disable` comments or disable/weaken ESLint or Prettier rules to force a green gate.
+- **NEVER** add dependencies requiring install scripts (`npm ci --ignore-scripts` must always succeed).
+- **NEVER** modify `docs/api/` or `server/src/db/seed.js` silently to work around a failing test — stop and ask the user first.
+- **NEVER** change database schema outside `server/src/db/schema.sql`.
+- **NEVER** call live payment gateways outside VNPay Sandbox or send real emails outside SMTP/Mailpit.
+- **NEVER** push or merge directly into `main` without a PR and peer review.
+- **NEVER** rewrite Git history, squash milestone commits, or report unverified gate/test results.
 
-  * `DATABASE_URL=postgres://...`
+## 6. Rules Added From Real Incidents
 
-  * `JWT_SECRET=<replace-with-long-random-secret>` (no fallback in code; server MUST exit with a clear error if missing)
+- **Peer review & auth/logout verification (`18cb146`, `cf02dc7`):** Require peer review and teammate merge before merging PRs (never self-merge); verify auth session bootstrap, logout state reset, and redirects after auth changes.
+- **Fresh-seed contract check (`f70fde4`):** After changing business constraints or `server/src/db/seed.js`, re-run `npm --prefix server run seed` before each file and `node tool/contract-check.mjs --base http://127.0.0.1:3001 --only "<file>.md"` so every `docs/api/*.md` file passes standalone on a fresh seed.
+- **IP validation, transactional locks & staff role filter (`59b7ab8`):** Validate client IPs with `net.isIP` instead of trusting raw `X-Forwarded-For`; serialize deposit and reschedule slot holds with `pg_advisory_xact_lock`; filter staff lookups in SQL with `AND role = 'staff'`.
+- **Protect sent reminders on reschedule (`95f947d`):** Never overwrite already-sent reminders when rescheduling; enforce one pending reminder per booking via partial unique index (`idx_notifications_one_pending_per_booking`) and lock reminder rows with `FOR UPDATE`.
 
-  * `APP_NOW=2026-10-23T14:00` (used whenever the server compares dates against "today" for reminders or past-slot checks)
+## 7. Protocol for Updating `AI-LOG.md` & `brief.md`
 
-  * `UPLOAD_DIR=./uploads` (stored outside `server/src/`)
+After completing every code, test, harness, or documentation task, update `AI-LOG.md`:
 
-  * `CORS_ORIGIN=` (empty by default; only allow explicit origins if configured)
+- Keep all existing `## PA#2`, `## PA#3`, and `## PA#4` entries untouched.
+- Strictly **append** new entries at the bottom under `## PA#5` (on merge conflicts across branches, preserve all entries from both branches chronologically).
+- Strictly **append** exact, verbatim user prompts chronologically at the bottom of `brief.md` (never rewrite or delete prior prompts; preserve both branches on merge conflicts).
+- Write entry content in **Vietnamese** keeping the English prefixes below (use `Tool: none` for manual work):
 
-  * `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` (pointing to Mailpit in marking)
-
-  * Payment gateway sandbox vars (e.g., VNPay Sandbox HMAC-SHA512 vars and `VNP_RETURN_URL=http://localhost:4173/thanh-toan/ket-qua`)
-
-* **Idempotent Seed (`npm run seed`):** Must create tables (if not present) and load the exact starting state on both an empty database and an already-seeded database without errors.
-
-* **Demo Accounts (7 Required Accounts):**
-  The seed must create at least these 7 accounts with hashed passwords (never plaintext):
-
-  * `linh` (Customer) — Linh, from the brief's example
-
-  * `customer2` (Customer) — Another customer with their own booking/conversation (used for S4 ownership tests)
-
-  * `thao` (Admin) — Admin Thảo
-
-  * `mai` (Staff) — Make-up artist, busy `08:00–12:00` on `2026-10-24`
-
-  * `tuan` (Staff) — Photographer assigned to `GS-1024`
-
-  * `staff3` (Staff) — Staff member NOT assigned to `GS-1024` (used for S4 ownership tests)
-
-  * `superadmin` (Superadmin) — System administrator
-
-## 3. Contract, Validation & Error Handling
-
-* **Contract-First Rule:** If the backend requires any endpoint, field, or status change from PA#3, update `docs/api/` and record a dated line under `## Changes` **and commit it before writing the server code**. Every contract file must work standalone on a fresh seed (creating any prerequisite state via API requests at the top of the file if needed).
-
-* **Strict Input Validation:** Validate every `req.body`, `req.params`, and `req.query` value before use.
-
-  * Missing required fields, wrong types, or out-of-range values return `400 Bad Request` with field-level messages.
-
-  * Unknown fields are refused or ignored—never persisted.
-
-  * Missing resource IDs return `404 Not Found`; malformed JSON returns `400`, never `500`.
-
-* **One Error Shape & Centralized Handler:** All errors (`>= 400`) pass through one Express error-handling middleware and match the exact JSON shape in `docs/api/README.md` (`code`, `message`, and `fields` for `400`). Never leak stack traces or raw database errors in any response.
-
-## 4. Server-Enforced Business Rules (R1–R9)
-
-Every rule below MUST be enforced on the server for direct API calls (never rely on hiding UI buttons):
-
-* **R1 (Clash Check by Person & Room):** On `2026-10-24`, make-up with Mai at `09:00` clashes—response must name Mai, `08:00–12:00`, and suggest a free slot. Make-up `13:00–14:00` (Mai) and shoot `14:00–16:00` (Tuấn, Phòng B) are free. Bookings in `Đã đặt lịch` block people and rooms; `Chờ cọc 30%` does NOT block.
-
-* **R2 (Booking Only After Agreement):** Creating a booking from a conversation without customer agreement on the proposed time returns `409 Conflict`. After agreement, create the booking linked to the conversation in status `Chờ cọc 30%`.
-
-* **R3 (Server Decides Money):** Package price, 30% deposit (`540.000₫`), and 70% remainder (`1.260.000₫`) are calculated strictly on the server from the package record. Client-supplied prices/amounts are refused or ignored.
-
-* **R4 (Deposit Holds Slot):** A confirmed deposit re-checks R1 availability. If free: transition to `Đã đặt lịch`, assign staff, and schedule a reminder ahead of the earliest milestone using Superadmin's configured lead time (default 24h). If taken in the meantime: stay in `Chờ cọc 30%` and return the reason. Failed payments change nothing.
-
-* **R5 (Photo Choice):** Only the booking's owning customer may select photos, only from that booking's previews, and never exceeding the package limit (`30`).
-
-* **R6 (Steps in Order):** Remaining 70% can be paid only after the shoot and photo selection. `Nhận ảnh` works only when fully paid and the final file link exists, transitioning the booking to `Hoàn thành`. Any invalid status jump returns `409 Conflict`.
-
-* **R7 (Changes & Cancellations):** Admin rescheduling runs R1 clash checks and refuses conflicts with reasons. Cancelling a booking frees its staff, room, and pending reminders.
-
-* **R8 (Real Payment Gateway Sandbox):** Deposit and remainder payments go through a real sandbox gateway (e.g., VNPay Sandbox with HMAC-SHA512 signature verification on return URL or server-side status query—do NOT rely on IPN/webhook-only callbacks). Reject forged/tampered amounts or signatures. Payment confirmation MUST be idempotent (duplicate confirmation returns success or `409`, never `500`, and makes no duplicate state/job/reminder changes). Never trust unsigned query params like `status=success`.
-
-* **R9 (Reminder E-mails):** Send reminders via SMTP (`nodemailer`) naming the booking, time, and location, and expose them in the customer's account. Re-running reminders (`npm run reminders` or scheduler) must not send duplicates; cancelled bookings receive no reminders.
-
-## 5. Mandatory Security Controls (Auth & S1–S5)
-
-* **JWT & Role Enforcement:**
-
-  * Sign JWTs with `JWT_SECRET` using `HS256` and `exp <= 24h`.
-
-  * Wrong password and unknown email MUST return the exact same `401` error message.
-
-  * Protected routes MUST verify tokens with `jwt.verify` (reject missing token, wrong secret, `alg: none`, expired token, or tampered payload with `401`).
-
-  * Always read `role` from the verified JWT—never from `req.body`.
-
-* **S1 (No SQL/NoSQL Injection):** Every database query MUST use parameterized placeholders (`$1, $2, ...`). Never interpolate or concatenate request data into SQL strings. Whitelist all dynamic `sort` and `filter` field names.
-
-* **S2 (No Secrets in Code or Git):** Never commit `.env`, `marking.env`, credentials, or hardcoded secrets. Never use secret fallbacks like `process.env.JWT_SECRET || 'secret'`.
-
-* **S3 (No Open CORS):** NEVER use `cors()` with no options or `Access-Control-Allow-Origin: *`. With Vite proxy, CORS is unnecessary; if enabled, allow only the explicit `CORS_ORIGIN` env var.
-
-* **S4 (Strict Ownership & Role Checks):** Enforce ownership inside data queries/services. `customer2` accessing `GS-1024` or Linh's chat, `staff3` modifying `GS-1024`'s job/previews, `linh` calling admin booking actions, `thao` calling superadmin routes, or unauthenticated/`customer2` requests to `GS-1024` preview files MUST return `403` or `404` (`401` if unauthenticated) and change nothing. List endpoints return only records the caller is permitted to view.
-
-* **S5 (Safe File Uploads):** Enforce strict file size limits and validate actual file **magic bytes** (JPEG/PNG), ignoring filename extensions and declared `Content-Type`. Reject oversized or spoofed files (e.g., HTML renamed to `.jpg`) with `413` or `400` in the standard error shape and ensure nothing remains stored on disk. Save accepted files under server-generated UUID filenames inside `UPLOAD_DIR` (preventing path traversal like `../../index.js`) and serve them with an image `Content-Type`, never as HTML.
-
-## 6. Test-Driven Development (TDD) & Strict Prohibitions (Never List)
-
-### TDD Workflow (Mandatory for Criterion 7)
-
-1. **Write RED tests first:** For every rule (`R1`–`R9`) and security flaw (`S1`–`S5`), write HTTP integration tests in `server/test/` named with the rule/flaw ID first (e.g., `R3 deposit amount comes from the package`). Include a positive/succeeding assertion in the same test so it cannot pass trivially on a missing endpoint.
-
-2. **Verify failure & commit:** Run `npm test`, confirm the new test fails for the right reason, and **commit the test file BEFORE writing implementation code**.
-
-3. **Implement & protect tests:** Write the server code to make the test pass. After every assistant edit, run `git diff -- server/test` to verify the assistant did NOT alter, skip, or weaken any test.
-
-### The Never List
-
-* **NEVER** commit `.env`, `marking.env`, real credentials, `node_modules/`, or uploaded files.
-
-* **NEVER** use `cors()` without options or echo arbitrary `Origin` headers.
-
-* **NEVER** build SQL queries via string concatenation or template literals.
-
-* **NEVER** edit, weaken, `.skip`, `.only`, or `.todo` a test to make it pass (if a contract rule genuinely changes, update `docs/api/` `## Changes` and log the reason in `AI-LOG.md` first).
-
-* **NEVER** add packages that require install scripts (`npm ci --ignore-scripts` must always succeed).
-
-* **NEVER** modify `docs/api/` or `server/src/db/seed.js` silently to work around a failing test—stop and ask the user first.
-
-* **NEVER** rewrite Git history, squash major milestones into one commit, push without instruction, or report unverified test results.
-
-## 7. Protocol for Automatic Updates to `AI-LOG.md`
-
-After completing every code, test, or documentation task, the AI assistant **must automatically update `AI-LOG.md`**:
-
-* Retain all existing `## PA#2` and `## PA#3` entries untouched.
-
-* Strictly **append** new entries at the bottom under `## PA#4` (when resolving Git merge conflicts on `AI-LOG.md` across team branches, always preserve all entries from both branches in chronological order).
-
-* **Language:** Write the entry content in **Vietnamese**, keeping the standard English field prefixes below:
-
-```
+```text
 ### YYYY-MM-DD — <Tên ngắn gọn của task>
-Tool: <Tên công cụ AI>
-Request: <Tóm tắt yêu cầu/prompt>
+Tool: <Tên công cụ AI | none>
+Request: <Tóm tắt yêu cầu/prompt hoặc mục tiêu task>
 Kept: <Các phần đạt yêu cầu được giữ lại>
-Changed: <Các thay đổi đã thực hiện; nếu có lỗi do AI viết sai, ghi rõ lỗi gì, test/request nào bắt được và cách sửa; luôn ghi rõ các bước kiểm chứng đã chạy như `npm test`, `git diff -- server/test`, `git diff -- docs/api`>
-Rejected: <Các phương án/code bị loại bỏ (đặc biệt nếu từ chối sửa/làm yếu test) và lý do, hoặc ghi rõ không loại bỏ gì kèm kiểm chứng đã thực hiện>
+Changed: <Thay đổi đã thực hiện; nêu lỗi nếu có, cách sửa, và lệnh gate/kiểm chứng đã chạy>
+Rejected: <Phương án/code bị loại bỏ và lý do, hoặc ghi rõ không loại bỏ gì kèm kiểm chứng>
 ```
-
-## 8. Protocol for Updating `brief.md`
-- Whenever the user gives a task prompt, append the user's **exact, verbatim prompt** (100% word-for-word; NEVER summarize, paraphrase, or omit any part) to the bottom of `brief.md` in chronological order under a heading (e.g., `## Prompt #N — <Short Task Name>`).
-- When resolving Git merge conflicts on `brief.md`, keep all prompts from both branches in chronological order.
-
-
-## 9. Commit & Verification Workflow (Definition of Done)
-
-* Commit before each major assistant request so every AI change produces a clean, isolated diff. Keep at least one commit per resource or rule, with clear commit messages and proper `git config user.name` / `user.email`.
-
-* Run the exact clean-room verification sequence before handing in:
-
-  1. `cd server && rm -rf node_modules && npm ci --ignore-scripts`
-
-  2. `cp .env.example .env` (set `DATABASE_URL` and a long random `JWT_SECRET`)
-
-  3. `npm test` (must pass offline against an empty database within 5 minutes, with 0 skipped tests)
-
-  4. `npm run seed && npm run seed` (verify idempotency) and `npm start` (responds within 30s)
-
-  5. Verify starting the server without `JWT_SECRET` exits immediately with an error (S2).
-
-  6. Run all `docs/api/` contract examples and all `BACKEND.md` R1–R9 / S1–S5 checks.
-
-  7. Rebuild `client/dist/` (`cd client && npm run build`) and walk through G1–G11 via `npx vite preview` against the real Express server, then restart the server without re-seeding to confirm persistence.
