@@ -596,3 +596,7 @@ tiến hành review kĩ lên đi
 tiến hành đọc nghiệp vụ trong https://docs.google.com/document/d/1m4ucHwBi0a_MkLaSLlHSypWXAc5EyMdbpxiWOiUO52g/edit?tab=t.0 rồi đánh giá toàn bộ xem oke ch
 bây h tôi nên làm gì
 tiến hành sửa cho quân rồi merge luôn
+
+## Prompt — Merge PR #43 (H06, H07)
+
+merge pr43 luôn đi
