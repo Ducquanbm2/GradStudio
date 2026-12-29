@@ -18,14 +18,16 @@ Commands run at the repository root. [PR #39](https://github.com/Ducquanbm2/Grad
 | --- | --- | --- | --- | --- | --- |
 | Client formatting | Prettier | `npm --prefix client run format:check` | H02 locally, client CI | `cc8c28a` | 60 files at `cc8c28a`, clean at `df389fc` |
 | Client lint | ESLint | `npm --prefix client run lint` | H02 locally, client CI | `084dcbf` | 16 errors at `084dcbf` |
-| Server formatting | Prettier | `npm --prefix server run format:check` | Server CI requires H03 | Pending H03 | Pending H03 |
-| Server lint | ESLint | `npm --prefix server run lint` | Server CI requires H03 | Pending H03 | Pending H03 |
+| Server formatting | Prettier | `npm --prefix server run format:check` | Local and server CI | `fcf390b` | 39 files at `fcf390b`, clean at `51535c6` |
+| Server lint | ESLint | `npm --prefix server run lint` | Local and server CI | `484571f` | no-control-regex in uploadService.js, fixed in `5140fcd` |
 | Server HTTP tests | Node test runner | `npm --prefix server test` | Local and server CI | `2aed5de`, serialized in `b5b30de` | `bac98a5` |
 | Client unit and routing tests | Node test runner | `npm --prefix client test` | Local and client CI | `34ae0fd`, routing included in `cffc6a9` | Staff date validation at `d345d4c` |
 | Production build | Vite | `npm --prefix client run build` | Local and client CI | `2d26c17`, moved in `d267479` | No recorded failed build verified |
-| Staged changes | Git | `git commit` | Local after H05 activation | Pending H05 | Pending H05 |
-| Push and pull request checks | GitHub Actions | Push a branch or open a PR | GitHub | `c5c462f`, `0fa9e98`, `887393f` | [Push at `31eb78b`](https://github.com/Ducquanbm2/GradStudio/actions/runs/52224366183) |
+| Staged changes | Git | `git commit` | Local after activation | `ec69769` | Vietnamese upload path passed at `ec69769`, blocked at `8dda322` |
+| Push and pull request checks | GitHub Actions | Push to main or PA05, or open a PR targeting either | GitHub | `c5c462f`, `0fa9e98`, `887393f` | [Push at `31eb78b`](https://github.com/Ducquanbm2/GradStudio/actions/runs/52224366183) |
 | API examples | contract-check | `node tool/contract-check.mjs --only 05-bookings.md` | Local, fresh seed per file | `b621fcb` | `1f8467f` introduced the prerequisite missing from the fixture |
+
+[PR #41](https://github.com/Ducquanbm2/GradStudio/pull/41) integrated the server checks at `e7fb153`. [PR #42](https://github.com/Ducquanbm2/GradStudio/pull/42) integrated the hook at `01ab817`. The original hook missed quoted paths. In an isolated Git repository, staging an empty `server/uploads/ảnh.jpg` returned exit 0 from the original hook and exit 1 after `8dda322` switched to NUL-delimited paths.
 
 ### GitHub Actions evidence · 28 December 2026
 
@@ -37,8 +39,12 @@ Commands run at the repository root. [PR #39](https://github.com/Ducquanbm2/Grad
 | `31eb78b` | Pull request | [Failed](https://github.com/Ducquanbm2/GradStudio/actions/runs/52224639123/job/161498312151) | [Failed](https://github.com/Ducquanbm2/GradStudio/actions/runs/52224639123/job/161498312010) |
 | `3d91dee` | Push | [Passed](https://github.com/Ducquanbm2/GradStudio/actions/runs/52225539307/job/161501173895) | [Failed](https://github.com/Ducquanbm2/GradStudio/actions/runs/52225539307/job/161501173562) |
 | `3d91dee` | Pull request | [Passed](https://github.com/Ducquanbm2/GradStudio/actions/runs/52225545002/job/161501191532) | [Failed](https://github.com/Ducquanbm2/GradStudio/actions/runs/52225545002/job/161501191704) |
+| `7c2f3ba` | Pull request | [Passed](https://github.com/Ducquanbm2/GradStudio/actions/runs/52255142748/job/161595354845) | [Passed](https://github.com/Ducquanbm2/GradStudio/actions/runs/52255142748/job/161595355406) |
+| `e786680` | PA05 push | [Passed](https://github.com/Ducquanbm2/GradStudio/actions/runs/52266752104/job/161633531031) | [Passed](https://github.com/Ducquanbm2/GradStudio/actions/runs/52266752104/job/161633531490) |
 
-At `31eb78b`, both installs succeeded. Both packages lacked the format:check script, so the jobs stopped before Prettier could inspect any files. Merging PA05 into H04 at `3d91dee` supplied H02. Both client jobs then passed installation, formatting, lint, tests and build with the same workflow. The server still lacked format:check, so GitHub skipped lint, HTTP tests and the S2 startup check. All four workflow runs therefore ended in failure.
+At `31eb78b`, both installs succeeded. Both packages lacked the format:check script, so the jobs stopped before Prettier could inspect any files. Merging PA05 into H04 at `3d91dee` supplied H02. Both client jobs then passed installation, formatting, lint, tests and build with the same workflow. The server still lacked format:check, so GitHub skipped lint, HTTP tests and the S2 startup check. The first four runs failed overall.
+
+Commit `d55141d` brought the server scripts into H04. Commit `3a091fd` added a second seed run, masked temporary keys and restricted triggers to pushes to main or PA05 and PRs targeting those branches. This is narrower than the original all-branch plan. Both jobs passed on the PR and again on PA05 after merge `064e873`, including both seed runs and the S2 check.
 
 ## 3. How to run them
 
@@ -56,6 +62,7 @@ npm --prefix server ci --ignore-scripts
 npm --prefix client ci --ignore-scripts
 npm --prefix server run format:check
 npm --prefix server run lint
+npm --prefix server run seed && npm --prefix server run seed
 npm --prefix server test
 npm --prefix client run format:check
 npm --prefix client run lint
@@ -63,7 +70,7 @@ npm --prefix client test
 npm --prefix client run build
 ```
 
-The client test command includes six routing cases. The two server format and lint commands require H03. The S2 step starts the server with an empty secret and checks both exit status and diagnostic.
+The client test command includes six routing cases. The S2 step starts the server with an empty secret and checks both exit status and diagnostic.
 
 ```bash
 (
@@ -90,7 +97,7 @@ For contracts, run `npm --prefix server run seed` twice and start `npm --prefix 
 
 All 147 examples passed across nine independent runs on the PA#4 server. A single shared-state run passed 126/147. Earlier files change the booking and staff fixtures that later files expect. The global coverage check also flagged the missing example for `GET /api/assets/:filename` (34/35). The per-file results cover only the examples.
 
-Once H05 lands, activate the hook in each clone with `git config core.hooksPath .githooks`. Review push and pull request results in [GitHub Actions](https://github.com/Ducquanbm2/GradStudio/actions).
+Activate the hook in each clone with `git config core.hooksPath .githooks`. It checks staged paths for sensitive filenames and uploads, then runs formatting and lint on each affected workspace. Review push and pull request results in [GitHub Actions](https://github.com/Ducquanbm2/GradStudio/actions).
 
 ## 4. Rules file timeline
 
@@ -140,7 +147,7 @@ Two confirmations could each observe availability before either transaction comm
 
 The H02 checks caught two separate issues locally. Replaying `npm run format:check` on Node 22 after installing from the lockfile flagged 60 files at `cc8c28a`. The same command passed after the formatting commit `df389fc`. To reproduce each result, use a separate checkout of the corresponding commit and run `npm --prefix client ci --ignore-scripts` followed by `npm --prefix client run format:check` from the root.
 
-At `084dcbf`, ESLint reported 16 client errors locally. In ClashChecker, a newly allocated fallback array could retrigger the room-selection effect. The react-hooks/exhaustive-deps diagnostic identified the dependency. Commit `cffc6a9` memoized room options and corrected the other violations. Replaying lint at the failing revision and at `ee7d71a` reproduced the failure and clean result. The client CI job enforces the same lint command on pushes and pull requests.
+At `084dcbf`, ESLint reported 16 client errors locally. In ClashChecker, a newly allocated fallback array could retrigger the room-selection effect. The react-hooks/exhaustive-deps diagnostic identified the dependency. Commit `cffc6a9` memoized room options and corrected the other violations. Replaying lint at the failing revision and at `ee7d71a` reproduced the failure and clean result. The client CI job runs the same lint command on the events listed in section 2.
 
 ## 6. Human gates
 
