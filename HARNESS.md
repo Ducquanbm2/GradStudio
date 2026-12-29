@@ -31,7 +31,9 @@ Commands run at the repository root. [PR #39](https://github.com/Ducquanbm2/Grad
 
 [PR #41](https://github.com/Ducquanbm2/GradStudio/pull/41) integrated the server checks at `e7fb153`. [PR #42](https://github.com/Ducquanbm2/GradStudio/pull/42) integrated the hook at `01ab817`. The original hook missed quoted paths. In an isolated Git repository, staging an empty `server/uploads/ảnh.jpg` returned exit 0 from the original hook and exit 1 after `8dda322` switched to NUL-delimited paths.
 
-### GitHub Actions evidence · 28 December 2026
+### GitHub Actions evidence
+
+The [Actions screenshot](checks/ci-runs.png) captured by Trường in `20d2976` shows runs 1–4 failing and 5–13 passing during PA#5. The table links the first six runs to the commits that changed the outcome.
 
 [PR #40](https://github.com/Ducquanbm2/GradStudio/pull/40) ran both jobs on each event. Each result links to the individual job.
 
@@ -160,12 +162,16 @@ At `084dcbf`, ESLint reported 16 client errors locally. In the assistant-generat
 | Reset or migrate a database | GitHub Actions ran the automated seed on an isolated PostgreSQL service. A database owner must authorize any persistent reset. | [Seed step](.github/workflows/ci.yml) and [successful run](https://github.com/Ducquanbm2/GradStudio/actions/runs/52266752104/job/161633531490). |
 | Push and integrate changes | Việt pushed the reviewed H02 merge to PA05. Quân merged H04 and coordinates the final main merge. | Merge authors at `14976be` and `064e873`. The G8 rollback at `05376b3` records why peer review matters. |
 | Send email outside Mailpit or charge outside the sandbox | Studio operator with explicit authority | Course verification uses local SMTP fixtures and sandbox settings. No live delivery or charge is required. |
-| Review submission contents and sensitive files | Trường | H09 manual review and its human-authored log entry are pending. |
+| Review submission contents and sensitive files | Trường | Trường recorded a manual review of tracked paths, history and server/.env.example in the [H09 log](AI-LOG.md) at `1c74bd0`. The team still needs to explain why it reserved this work for a person. |
 | Tag and submit the archive | Quân | H12 requires the final tag, archive inspection and submission record. |
 
 ### Review evidence from PR #39
 
-The H02 client checks passed locally, but review of `git diff --numstat 38d11c5 ee7d71a -- brief.md` revealed 429 deletions. The proposed file replaced earlier prompts with four H02 requests. The reviewer preserved the 444 original lines and appended the new material in merge `14976be`. Verify with `git diff --numstat 38d11c5 14976be -- brief.md` (61 additions, zero deletions). The review used AI assistance, recorded in [AI-LOG.md](AI-LOG.md). The separate manual audit belongs to H09.
+The H02 client checks passed locally, but review of `git diff --numstat 38d11c5 ee7d71a -- brief.md` revealed 429 deletions. The proposed file replaced earlier prompts with four H02 requests. The reviewer preserved the 444 original lines and appended the new material in merge `14976be`. Verify with `git diff --numstat 38d11c5 14976be -- brief.md` (61 additions, zero deletions). The review used AI assistance, recorded in [AI-LOG.md](AI-LOG.md). Việt merged the separate [H09 audit](https://github.com/Ducquanbm2/GradStudio/pull/45) at `37fb2d8`.
+
+### Reproducing the H09 count
+
+The ten commits listed in the manual record can be reproduced with `git log 48c01f3 -S 'JWT_SECRET=' --format='%h' -- . ':(exclude)AI-LOG.md'`. Including the log at that revision yields 15 commits. The five additional matches come from log entries. The search counts changes to a string, so the audit also required reviewing the matched content.
 
 ## 7. What we would change
 
