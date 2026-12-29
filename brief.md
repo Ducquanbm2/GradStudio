@@ -547,3 +547,7 @@ Tôi đã có 2 file zip nộp bài là [PA3.zip](PA3.zip) và [PA4.zip](PA4.zip
 ## Prompt — Chuẩn bị khung H10
 
 Oke, bạn hãy nghiên cứu kĩ rubric, phân tích và chuẩn bị khung `SELF_ASSESSMENT_REPORT.md` đi
+
+## Prompt — Đối chiếu rubric chính thức PA#5
+
+à mình mới vừa có được file rubric giảng viên cung cấp nằm ở [PA5-rubric-harness-and-ai-dossier.pdf](PA5-rubric-harness-and-ai-dossier.pdf) kiểm tra và hoàn thiện lại giúp mình

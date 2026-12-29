@@ -22,10 +22,12 @@ Commands run at the repository root. [PR #39](https://github.com/Ducquanbm2/Grad
 | Server lint | ESLint | `npm --prefix server run lint` | Local and server CI | `484571f` | no-control-regex in uploadService.js, fixed in `5140fcd` |
 | Server HTTP tests | Node test runner | `npm --prefix server test` | Local and server CI | `2aed5de`, serialized in `b5b30de` | `bac98a5` |
 | Client unit and routing tests | Node test runner | `npm --prefix client test` | Local and client CI | `34ae0fd`, routing included in `cffc6a9` | Staff date validation at `d345d4c` |
-| Production build | Vite | `npm --prefix client run build` | Local and client CI | `2d26c17`, moved in `d267479` | No recorded failed build verified |
+| Production build | Vite | `npm --prefix client run build` | Local and client CI | `2d26c17`, moved in `d267479` | Controlled local run on 29 December, described below |
 | Staged changes | Git | `git commit` | Local after activation | `ec69769` | Vietnamese upload path passed at `ec69769`, blocked at `8dda322` |
 | Push and pull request checks | GitHub Actions | Push to main or PA05, or open a PR targeting either | GitHub | `c5c462f`, `0fa9e98`, `887393f` | [Push at `31eb78b`](https://github.com/Ducquanbm2/GradStudio/actions/runs/52224366183) |
 | API examples | contract-check | `node tool/contract-check.mjs --only 05-bookings.md` | Local, fresh seed per file | `b621fcb` | `1f8467f` introduced the prerequisite missing from the fixture |
+
+**Build failure probe.** On 29 December, we installed dependencies in a disposable copy of `449d434` with Node 22.24.0. Moving `client/src/main.jsx` outside the client directory made the build exit 1 with “Failed to resolve /src/main.jsx”. Restoring the file and repeating the command produced the bundle with exit 0. This was an intentional local check of the build gate.
 
 [PR #41](https://github.com/Ducquanbm2/GradStudio/pull/41) integrated the server checks at `e7fb153`. [PR #42](https://github.com/Ducquanbm2/GradStudio/pull/42) integrated the hook at `01ab817`. The original hook missed quoted paths. In an isolated Git repository, staging an empty `server/uploads/ảnh.jpg` returned exit 0 from the original hook and exit 1 after `8dda322` switched to NUL-delimited paths.
 
@@ -48,7 +50,7 @@ Commit `d55141d` brought the server scripts into H04. Commit `3a091fd` added a s
 
 ## 3. How to run them
 
-Use Bash, Node 22, npm, OpenSSL and a disposable PostgreSQL 17 database. Run from the repository root. Tests and seed commands replace fixture data. Set DATABASE_URL to the connection URL of the empty test database first. The following environment matches the [workflow](.github/workflows/ci.yml). The tests use local SMTP fixtures and signed test responses.
+Use Bash, Node 22, npm, OpenSSL and a disposable PostgreSQL 17 database. Run from the repository root. Tests and seed commands replace fixture data. Use the variable names in [server/.env.example](server/.env.example). For a local PostgreSQL 17 installation with a role allowed to create databases, run `createdb gradstudio_pa5` once and set `export DATABASE_URL=postgresql://localhost/gradstudio_pa5` using local authentication. Alternatively, provide the URL of an empty test database. The contract example below assumes the default PORT of 3001. The following environment matches the [workflow](.github/workflows/ci.yml). The tests use local SMTP fixtures and signed test responses.
 
 ```bash
 export DATABASE_URL="${DATABASE_URL:?Set an isolated PostgreSQL test URL}"
@@ -103,15 +105,15 @@ Activate the hook in each clone with `git config core.hooksPath .githooks`. It c
 
 Reproduce the history with `git log --follow -p -- AGENTS.md`. Dates use the author’s calendar day. Two branches recorded the same review rule independently.
 
-| Date | Commit | Change in AGENTS.md |
-| --- | --- | --- |
-| 2026-11-11 | `2d26c17` | Set PA#2 hash routes, shared fixtures, breakpoints and accessible navigation. |
-| 2026-11-27 | `b621fcb` | Required API contracts before callers, Vite proxying, form validation and responsive route checks. |
-| 2026-12-01 | `b4c8182` | Documented client modules, session handling, API errors and data ownership. |
-| 2026-12-01 | `18cb146` | Added exact prompt capture and chronological conflict resolution for brief.md. |
-| 2026-12-01 | `cf02dc7` | Required a teammate to review and merge Trường’s PRs. |
-| 2026-12-01 | `05376b3` | Retained that review rule on the branch withdrawing the premature G8 integration. |
-| 2026-12-13 | `d70e44d` | Added the server contract, R1–R9, S1–S5, RED test commits, test protection and clean-room verification. |
+| Date | Commit | Rule added or changed (excerpt) | Reason and record |
+| --- | --- | --- | --- |
+| 2026-11-11 | `2d26c17` | “Mỗi route phải mở trực tiếp ở đúng trạng thái.” | PA#2 used three independently accessible prototype screens. See [prototype routes](PROTOTYPE.md). |
+| 2026-11-27 | `b621fcb` | “Every endpoint must be documented and committed” before a front-end caller. | The team split the SPA and mock server across contributors. T02 in [AI-LOG.md](AI-LOG.md) records the router and proxy setup. |
+| 2026-12-01 | `b4c8182` | “The frontend must clear authentication state” on 401. | T07 introduced protected routes. A rejected session had to return the user to sign-in. See the T07 core auth log. |
+| 2026-12-01 | `18cb146` | “append the exact user prompt(s)” to brief.md. | T07 review exposed gaps in the development record. See the T07 review fix entry about restoring AI-LOG. |
+| 2026-12-01 | `cf02dc7` | “another teammate must review and merge it” for Trường’s PRs. | The team required an independent handoff after the G8 integration. See the G8 rollback preparation entry. |
+| 2026-12-01 | `05376b3` | “Do not merge these PRs yourself or enable auto-merge.” | The rollback branch retained the same restriction when withdrawing G8 for review. See the G8 rollback verification entry. |
+| 2026-12-13 | `d70e44d` | “A confirmed deposit re-checks R1 availability.” The PA#4 rewrite replaced the client-only rules and added server test protection. | Payment confirmation moved to Express. The later P11 test in §5 checks this existing R4 rule under concurrency. |
 
 ### Submitted log comparison · 29 December 2026
 
@@ -129,32 +131,32 @@ The PA#5 log records the discrepancy separately to preserve the submitted PA#4 h
 
 ### PA#3 · An invalid staff date looked like a cleared filter
 
-The date input could return an empty value while the browser still reported bad input. The staff screen treated an impossible date as a request for all jobs. Unit and browser cases in `d345d4c` caught the distinction ([browser log](checks/t13-improve-native-date-red.log)). Commit `3ff8019` passed the native validity flag to validation and kept the current list visible. The regression case captures browser behavior more precisely than another date-format rule would.
+The assistant-generated staff filter missed a browser edge case. The date input could return an empty value while the browser still reported bad input. The staff screen treated an impossible date as a request for all jobs. Unit and browser cases in `d345d4c` caught the distinction ([browser log](checks/t13-improve-native-date-red.log)). Commit `3ff8019` passed the native validity flag to validation and kept the current list visible. The regression case captures browser behavior more precisely than another date-format rule would.
 
 ### PA#3 · A late cancellation changed the current booking view
 
-The admin screen kept cancelled bookings in a filtered list and could apply a late response after navigation. The [G10 browser run](checks/g10-filter-red.log) in `3619525` reproduced the stale state. Commit `044f037` checked the current selection and filter when applying the response. The browser test now exercises both navigation and mutation timing.
+The assistant’s admin update kept cancelled bookings in a filtered list and could apply a late response after navigation. The [G10 browser run](checks/g10-filter-red.log) in `3619525` reproduced the stale state. Commit `044f037` checked the current selection and filter when applying the response. The browser test now checks both navigation and mutation timing, so the team could retain the existing rules and enforce this case directly.
 
 ### PA#4 · The fixture omitted the completed edit job
 
-The final-link check in `1f8467f` required completed editing. The GS-1022 fixture lacked that job. Two of 30 bookings examples returned 409, blocking both final-link delivery and receipt. The PR #33 review in [AI-LOG.md](AI-LOG.md) records the failure. Commit `f70fde4` seeded JOB-1022-EDIT as complete. All 30 examples passed in the isolated rerun. Section 3 makes the fresh-seed requirement explicit.
+The final-link check in `1f8467f` required completed editing. The assistant added the guard without updating the GS-1022 fixture. Two of 30 bookings examples returned 409, blocking both final-link delivery and receipt. The PR #33 review in [AI-LOG.md](AI-LOG.md) records the failure. Commit `f70fde4` seeded JOB-1022-EDIT as complete. All 30 examples passed in the isolated rerun. The existing clean-room requirement covers this failure. Section 3 spells out the fresh seed per file.
 
 ### PA#4 · Concurrent deposits could reserve the same slot
 
-Two confirmations could each observe availability before either transaction committed. The R4 case in `bac98a5` sends three confirmations for the same slot and requires one success and two conflicts. Commit `59b7ab8` serialized slot checks by schedule date across payment confirmation and rescheduling. The test protects the existing R4 requirement in `d70e44d`. A losing customer’s verified deposit remains available when the admin finds a free replacement slot.
+The assistant’s original check left a gap between reading availability and reserving a slot. Two confirmations could each observe availability before either transaction committed. The R4 case in `bac98a5` sends three confirmations for the same slot and requires one success and two conflicts. Commit `59b7ab8` serialized slot checks by schedule date across payment confirmation and rescheduling. The test protects the existing R4 requirement in `d70e44d`. A losing customer’s verified deposit remains available when the admin finds a free replacement slot.
 
 ### PA#5 · The room list changed identity on re-render
 
 The H02 checks caught two separate issues locally. Replaying `npm run format:check` on Node 22 after installing from the lockfile flagged 60 files at `cc8c28a`. The same command passed after the formatting commit `df389fc`. To reproduce each result, use a separate checkout of the corresponding commit and run `npm --prefix client ci --ignore-scripts` followed by `npm --prefix client run format:check` from the root.
 
-At `084dcbf`, ESLint reported 16 client errors locally. In ClashChecker, a newly allocated fallback array could retrigger the room-selection effect. The react-hooks/exhaustive-deps diagnostic identified the dependency. Commit `cffc6a9` memoized room options and corrected the other violations. Replaying lint at the failing revision and at `ee7d71a` reproduced the failure and clean result. The client CI job runs the same lint command on the events listed in section 2.
+At `084dcbf`, ESLint reported 16 client errors locally. In the assistant-generated ClashChecker, a newly allocated fallback array could retrigger the room-selection effect. The react-hooks/exhaustive-deps diagnostic identified the dependency. Commit `cffc6a9` memoized room options and corrected the other violations. Replaying lint at the failing revision and at `ee7d71a` reproduced the failure and clean result. The existing exhaustive-deps rule now catches recurrences in CI, so a second written rule would duplicate the check.
 
 ## 6. Human gates
 
 | Operation | Responsible person | Evidence or control |
 | --- | --- | --- |
-| Reset or migrate a database | Developer operating the isolated test database | Confirm DATABASE_URL before the seed commands in section 3. Review schema changes in the PR. |
-| Push and integrate changes | Branch author pushes with approval, a teammate reviews, Quân coordinates the final merge | PR review and merge history. See the G8 rollback at `05376b3`. |
+| Reset or migrate a database | GitHub Actions ran the automated seed on an isolated PostgreSQL service. A database owner must authorize any persistent reset. | [Seed step](.github/workflows/ci.yml) and [successful run](https://github.com/Ducquanbm2/GradStudio/actions/runs/52266752104/job/161633531490). |
+| Push and integrate changes | Việt pushed the reviewed H02 merge to PA05. Quân merged H04 and coordinates the final main merge. | Merge authors at `14976be` and `064e873`. The G8 rollback at `05376b3` records why peer review matters. |
 | Send email outside Mailpit or charge outside the sandbox | Studio operator with explicit authority | Course verification uses local SMTP fixtures and sandbox settings. No live delivery or charge is required. |
 | Review submission contents and sensitive files | Trường | H09 manual review and its human-authored log entry are pending. |
 | Tag and submit the archive | Quân | H12 requires the final tag, archive inspection and submission record. |
