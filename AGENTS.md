@@ -12,7 +12,7 @@ Concise operational rules for contributors and AI agents on GradStudio. See `doc
 ### Repository Layout
 - `client/src/` — `api/`, `components/`, `context/`, `hooks/`, `screens/`, `staff/`, `utils/`; tests in `client/tests/` and `client/src/utils/authRouting.test.js`.
 - `server/src/` — `config/env.js`, `db/{pool.js,schema.sql,seed.js}`, `jobs/reminders.js`, `middleware/{auth,cors,errorHandler,validate}.js`, `routes/`, `services/`, `utils/appError.js`; tests in `server/test/`.
-- Root harness & contract — `docs/api/`, `tools/contract-check.mjs`, `.githooks/pre-commit`, `.github/workflows/ci.yml`.
+- Root harness & contract — `docs/api/`, `tool/contract-check.mjs` (wrapper: `tools/contract-check.mjs`), `.githooks/pre-commit`, `.github/workflows/ci.yml`.
 
 ### Environment, Database & Language
 - Declare all server env vars in `server/.env.example` and read them only through `server/src/config/env.js` (ESLint blocks direct `process.env` outside `env.js` and `test/`).
@@ -37,22 +37,22 @@ Concise operational rules for contributors and AI agents on GradStudio. See `doc
 
 ## 3. Quality Gates & Pre-Commit Hook
 
-Run one canonical command per gate (synced with `client/package.json`, `server/package.json`, and `.github/workflows/ci.yml` on Node 22 + PostgreSQL 17 with `TZ=UTC`):
+Run one canonical command per gate from the repository root (synced with `client/package.json`, `server/package.json`, `.github/workflows/ci.yml`, and `HARNESS.md` on Node 22 + PostgreSQL 17 with `TZ=UTC`):
 
 | Workspace | Gate | Canonical Command |
 | :--- | :--- | :--- |
-| `client/` | Format check | `cd client && npm run format:check` |
-| `client/` | Lint | `cd client && npm run lint` |
-| `client/` | Test | `cd client && npm test` |
-| `client/` | Build | `cd client && npm run build` |
-| `server/` | Format check | `cd server && npm run format:check` |
-| `server/` | Lint | `cd server && npm run lint` |
-| `server/` | Seed | `cd server && npm run seed` |
-| `server/` | Test | `cd server && npm test` |
+| `client/` | Format check | `npm --prefix client run format:check` |
+| `client/` | Lint | `npm --prefix client run lint` |
+| `client/` | Test | `npm --prefix client test` |
+| `client/` | Build | `npm --prefix client run build` |
+| `server/` | Format check | `npm --prefix server run format:check` |
+| `server/` | Lint | `npm --prefix server run lint` |
+| `server/` | Seed | `npm --prefix server run seed` |
+| `server/` | Test | `npm --prefix server test` |
 
 ### Additional Verification & Pre-Commit Hook
-- **CI Parity Checks:** Install with `npm ci --ignore-scripts`; verify idempotent seeding via `cd server && npm run seed && npm run seed`; verify S2 fail-fast via `cd server && JWT_SECRET='' node src/index.js` (exits `1` with `JWT_SECRET is required`).
-- **Contract Check:** `server/package.json` has no `contract-check` script; run `node tools/contract-check.mjs --base http://localhost:3001` from repo root against a freshly seeded server.
+- **CI Parity Checks:** Install with `npm --prefix server ci --ignore-scripts` and `npm --prefix client ci --ignore-scripts`; verify idempotent seeding via `npm --prefix server run seed && npm --prefix server run seed`; verify S2 fail-fast via `JWT_SECRET='' timeout 10s node server/src/index.js` (exits `1` with `JWT_SECRET is required`).
+- **Contract Check:** `server/package.json` has no `contract-check` script. Earlier contract files mutate shared fixtures (a single shared pass gives `126/147`), so re-seed before each file (`147/147` against a server running on `127.0.0.1:3001`): `for f in docs/api/0*.md; do npm --prefix server run seed && node tool/contract-check.mjs --base http://127.0.0.1:3001 --only "${f##*/}"; done`.
 - **Pre-Commit Hook (`.githooks/pre-commit`):** Enable once per clone with:
 
   ```bash
@@ -83,16 +83,17 @@ Run one canonical command per gate (synced with `client/package.json`, `server/p
 ## 6. Rules Added From Real Incidents
 
 - **Peer review & auth/logout verification (`18cb146`, `cf02dc7`):** Require peer review and teammate merge before merging PRs (never self-merge); verify auth session bootstrap, logout state reset, and redirects after auth changes.
-- **Fresh-seed contract check (`f70fde4`):** After changing business constraints or `server/src/db/seed.js`, re-run `cd server && npm run seed` and `node tools/contract-check.mjs --base http://localhost:3001` so every `docs/api/*.md` file passes standalone on a fresh seed.
+- **Fresh-seed contract check (`f70fde4`):** After changing business constraints or `server/src/db/seed.js`, re-run `npm --prefix server run seed` before each file and `node tool/contract-check.mjs --base http://127.0.0.1:3001 --only "<file>.md"` so every `docs/api/*.md` file passes standalone on a fresh seed.
 - **IP validation, transactional locks & staff role filter (`59b7ab8`):** Validate client IPs with `net.isIP` instead of trusting raw `X-Forwarded-For`; serialize deposit and reschedule slot holds with `pg_advisory_xact_lock`; filter staff lookups in SQL with `AND role = 'staff'`.
 - **Protect sent reminders on reschedule (`95f947d`):** Never overwrite already-sent reminders when rescheduling; enforce one pending reminder per booking via partial unique index (`idx_notifications_one_pending_per_booking`) and lock reminder rows with `FOR UPDATE`.
 
-## 7. Protocol for Updating `AI-LOG.md`
+## 7. Protocol for Updating `AI-LOG.md` & `brief.md`
 
 After completing every code, test, harness, or documentation task, update `AI-LOG.md`:
 
 - Keep all existing `## PA#2`, `## PA#3`, and `## PA#4` entries untouched.
 - Strictly **append** new entries at the bottom under `## PA#5` (on merge conflicts across branches, preserve all entries from both branches chronologically).
+- Strictly **append** exact, verbatim user prompts chronologically at the bottom of `brief.md` (never rewrite or delete prior prompts; preserve both branches on merge conflicts).
 - Write entry content in **Vietnamese** keeping the English prefixes below (use `Tool: none` for manual work):
 
 ```text
