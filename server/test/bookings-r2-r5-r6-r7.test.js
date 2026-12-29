@@ -11,7 +11,7 @@ function isPlainObject(value) {
 
 function assertErrorShape(
   body,
-  { expectedCode, requireFields = false, expectedFieldKeys = [], expectEmptyFields = false } = {}
+  { expectedCode, requireFields = false, expectedFieldKeys = [], expectEmptyFields = false } = {},
 ) {
   assert.ok(isPlainObject(body), 'Error body must be a JSON object');
   assert.ok(isPlainObject(body.error), 'Error body must contain an "error" object');
@@ -141,9 +141,17 @@ describe('Bookings & Gallery API (R2, R5, R6, R7 & S4)', () => {
     assert.equal(b.depositReserved, false);
     assert.equal(b.lateReceivedAmount, 0);
 
-    const { rows: blocks } = await pool.query('SELECT id FROM schedule_blocks WHERE booking_id = $1', ['GS-1024']);
-    const { rows: jobs } = await pool.query('SELECT id FROM staff_jobs WHERE booking_id = $1', ['GS-1024']);
-    const { rows: notifs } = await pool.query('SELECT id FROM notifications WHERE booking_id = $1', ['GS-1024']);
+    const { rows: blocks } = await pool.query(
+      'SELECT id FROM schedule_blocks WHERE booking_id = $1',
+      ['GS-1024'],
+    );
+    const { rows: jobs } = await pool.query('SELECT id FROM staff_jobs WHERE booking_id = $1', [
+      'GS-1024',
+    ]);
+    const { rows: notifs } = await pool.query(
+      'SELECT id FROM notifications WHERE booking_id = $1',
+      ['GS-1024'],
+    );
     assert.equal(blocks.length, 0);
     assert.equal(jobs.length, 0);
     assert.equal(notifs.length, 0);
@@ -239,7 +247,7 @@ describe('Bookings & Gallery API (R2, R5, R6, R7 & S4)', () => {
       await pool.query(
         `INSERT INTO booking_previews (id, booking_id, file_name, mime_type, file_size, image_url, uploaded_by)
          VALUES ($1, 'GS-1023', $2, 'image/jpeg', 1024, $3, 'u-tuan')`,
-        [pid, `p${i}.jpg`, `/api/bookings/GS-1023/previews/${pid}/file`]
+        [pid, `p${i}.jpg`, `/api/bookings/GS-1023/previews/${pid}/file`],
       );
     }
     const overLimitRes = await request(app)
@@ -284,7 +292,7 @@ describe('Bookings & Gallery API (R2, R5, R6, R7 & S4)', () => {
          'JOB-1022-EDIT', 'GS-1022', 'u-tuan', 'edit', 'Chỉnh ảnh tốt nghiệp',
          '2026-10-10', '14:00', '16:00', 'Phòng B', 'Chưa thực hiện'
        )
-       ON CONFLICT (id) DO UPDATE SET status = EXCLUDED.status`
+       ON CONFLICT (id) DO UPDATE SET status = EXCLUDED.status`,
     );
 
     const editPendingLinkRes = await request(app)
@@ -292,21 +300,33 @@ describe('Bookings & Gallery API (R2, R5, R6, R7 & S4)', () => {
       .set('Authorization', `Bearer ${tokens.thao}`)
       .send({ finalLink: 'https://drive.gradstudio.test/final/GS-1022' });
     assert.equal(editPendingLinkRes.status, 409);
-    assertErrorShape(editPendingLinkRes.body, { expectedCode: 'CONFLICT', expectEmptyFields: true });
+    assertErrorShape(editPendingLinkRes.body, {
+      expectedCode: 'CONFLICT',
+      expectEmptyFields: true,
+    });
 
-    await pool.query(`UPDATE staff_jobs SET status = 'Đang thực hiện' WHERE booking_id = 'GS-1022' AND task_type = 'edit'`);
+    await pool.query(
+      `UPDATE staff_jobs SET status = 'Đang thực hiện' WHERE booking_id = 'GS-1022' AND task_type = 'edit'`,
+    );
     const editInProgressLinkRes = await request(app)
       .patch('/api/bookings/GS-1022/final-link')
       .set('Authorization', `Bearer ${tokens.thao}`)
       .send({ finalLink: 'https://drive.gradstudio.test/final/GS-1022' });
     assert.equal(editInProgressLinkRes.status, 409);
-    assertErrorShape(editInProgressLinkRes.body, { expectedCode: 'CONFLICT', expectEmptyFields: true });
+    assertErrorShape(editInProgressLinkRes.body, {
+      expectedCode: 'CONFLICT',
+      expectEmptyFields: true,
+    });
 
-    const { rows: gs1022BeforeLink } = await pool.query(`SELECT final_link FROM bookings WHERE id = 'GS-1022'`);
+    const { rows: gs1022BeforeLink } = await pool.query(
+      `SELECT final_link FROM bookings WHERE id = 'GS-1022'`,
+    );
     assert.equal(gs1022BeforeLink[0].final_link, null, 'Rejected final-link must not mutate DB');
 
     // Complete edit job -> now fully paid AND edit Hoàn thành: invalid URL 400, valid URL 200
-    await pool.query(`UPDATE staff_jobs SET status = 'Hoàn thành' WHERE booking_id = 'GS-1022' AND task_type = 'edit'`);
+    await pool.query(
+      `UPDATE staff_jobs SET status = 'Hoàn thành' WHERE booking_id = 'GS-1022' AND task_type = 'edit'`,
+    );
 
     const badUrlRes = await request(app)
       .patch('/api/bookings/GS-1022/final-link')
@@ -342,7 +362,9 @@ describe('Bookings & Gallery API (R2, R5, R6, R7 & S4)', () => {
     assert.equal(receiveRes.status, 200);
     assert.equal(receiveRes.body.booking.status, 'Hoàn thành');
 
-    const { rows: convRows } = await pool.query(`SELECT status FROM conversations WHERE id = 'CONV-1024'`);
+    const { rows: convRows } = await pool.query(
+      `SELECT status FROM conversations WHERE id = 'CONV-1024'`,
+    );
     assert.equal(convRows[0].status, 'Hoàn thành');
 
     // Re-receive -> 409 CONFLICT
@@ -404,7 +426,7 @@ describe('Bookings & Gallery API (R2, R5, R6, R7 & S4)', () => {
          'PAY-LOCK-TEST', 'GS-1021', 'u-linh', 'remaining', 1260000, 'pending',
          '/pay', '/bookings/GS-1021/gallery', 'PAY-LOCK-TEST', $1
        )`,
-      [futureExpiry]
+      [futureExpiry],
     );
 
     const lockedResched = await request(app)
@@ -433,12 +455,12 @@ describe('Bookings & Gallery API (R2, R5, R6, R7 & S4)', () => {
 
     // Expire payment -> unlocked
     await pool.query(
-      `UPDATE payments SET expires_at = NOW() - INTERVAL '1 minute' WHERE id = 'PAY-LOCK-TEST'`
+      `UPDATE payments SET expires_at = NOW() - INTERVAL '1 minute' WHERE id = 'PAY-LOCK-TEST'`,
     );
 
     // Mark existing reminder sent to verify PO #7 Q12 reschedule preserves sent history and creates a new pending reminder
     await pool.query(
-      `UPDATE notifications SET email_status = 'sent', email_sent_at = NOW(), email_error = NULL WHERE booking_id = 'GS-1021'`
+      `UPDATE notifications SET email_status = 'sent', email_sent_at = NOW(), email_error = NULL WHERE booking_id = 'GS-1021'`,
     );
 
     // Valid reschedule -> 200 OK, updates blocks/jobs/reminder
@@ -459,12 +481,18 @@ describe('Bookings & Gallery API (R2, R5, R6, R7 & S4)', () => {
     assert.equal(okResched.status, 200);
     assert.equal(okResched.body.booking.date, '2026-10-29');
 
-    const { rows: reschedJobs } = await pool.query(`SELECT job_date FROM staff_jobs WHERE booking_id = 'GS-1021'`);
+    const { rows: reschedJobs } = await pool.query(
+      `SELECT job_date FROM staff_jobs WHERE booking_id = 'GS-1021'`,
+    );
     assert.equal(reschedJobs[0].job_date, '2026-10-29');
     const { rows: reschedNotifs } = await pool.query(
-      `SELECT email_status, email_sent_at FROM notifications WHERE booking_id = 'GS-1021' ORDER BY email_status ASC`
+      `SELECT email_status, email_sent_at FROM notifications WHERE booking_id = 'GS-1021' ORDER BY email_status ASC`,
     );
-    assert.equal(reschedNotifs.length, 2, 'Rescheduling after sent must preserve old sent reminder and create a new pending reminder');
+    assert.equal(
+      reschedNotifs.length,
+      2,
+      'Rescheduling after sent must preserve old sent reminder and create a new pending reminder',
+    );
     const pendingNotif = reschedNotifs.find((n) => n.email_status === 'pending');
     const sentNotif = reschedNotifs.find((n) => n.email_status === 'sent');
     assert.ok(pendingNotif, 'Must create a new pending reminder');
@@ -500,7 +528,7 @@ describe('Bookings & Gallery API (R2, R5, R6, R7 & S4)', () => {
          'GS-RESERVED', NULL, 'u-linh', 'pkg-grad-premium', 'Tốt nghiệp cá nhân', 30,
          1800000, 540000, 1260000, '2026-10-24',
          '14:00', '16:00', 'u-tuan', 'room-b', 'Chờ cọc 30%', 'Đã cọc 30%', TRUE, 'Hold policy'
-       )`
+       )`,
     );
     const recoverRes = await request(app)
       .patch('/api/bookings/GS-RESERVED')
@@ -519,16 +547,20 @@ describe('Bookings & Gallery API (R2, R5, R6, R7 & S4)', () => {
     assert.equal(recoverRes.status, 200);
     assert.equal(recoverRes.body.booking.status, 'Đã đặt lịch');
     assert.equal(recoverRes.body.booking.depositReserved, false);
-    const { rows: recBlocks } = await pool.query(`SELECT id FROM schedule_blocks WHERE booking_id = 'GS-RESERVED'`);
-    const { rows: recJobs } = await pool.query(
-      `SELECT id, task_type, status FROM staff_jobs WHERE booking_id = 'GS-RESERVED' ORDER BY task_type ASC`
+    const { rows: recBlocks } = await pool.query(
+      `SELECT id FROM schedule_blocks WHERE booking_id = 'GS-RESERVED'`,
     );
-    const { rows: recNotifs } = await pool.query(`SELECT id FROM notifications WHERE booking_id = 'GS-RESERVED'`);
+    const { rows: recJobs } = await pool.query(
+      `SELECT id, task_type, status FROM staff_jobs WHERE booking_id = 'GS-RESERVED' ORDER BY task_type ASC`,
+    );
+    const { rows: recNotifs } = await pool.query(
+      `SELECT id FROM notifications WHERE booking_id = 'GS-RESERVED'`,
+    );
     assert.ok(recBlocks.length >= 2);
     assert.deepEqual(
       recJobs.map((j) => j.task_type),
       ['edit', 'shoot'],
-      'Recovering depositReserved booking without makeup must create shoot and edit jobs (PO #5 Q1 & #7 Q11)'
+      'Recovering depositReserved booking without makeup must create shoot and edit jobs (PO #5 Q1 & #7 Q11)',
     );
     assert.ok(recJobs.every((j) => j.status === 'Chưa thực hiện'));
     assert.equal(recNotifs.length, 1);
@@ -552,16 +584,20 @@ describe('Bookings & Gallery API (R2, R5, R6, R7 & S4)', () => {
     assert.equal(okCancelRes.body.booking.status, 'Đã hủy');
 
     const { rows: afterCancelBlocks } = await pool.query(
-      `SELECT id FROM schedule_blocks WHERE booking_id = 'GS-1021'`
+      `SELECT id FROM schedule_blocks WHERE booking_id = 'GS-1021'`,
     );
     const { rows: afterCancelNotifs } = await pool.query(
-      `SELECT id, email_status FROM notifications WHERE booking_id = 'GS-1021'`
+      `SELECT id, email_status FROM notifications WHERE booking_id = 'GS-1021'`,
     );
     const { rows: afterCancelJobs } = await pool.query(
-      `SELECT id FROM staff_jobs WHERE booking_id = 'GS-1021'`
+      `SELECT id FROM staff_jobs WHERE booking_id = 'GS-1021'`,
     );
     assert.equal(afterCancelBlocks.length, 0);
-    assert.equal(afterCancelNotifs.length, 1, 'Cancel must remove unsent reminders and preserve previously sent history');
+    assert.equal(
+      afterCancelNotifs.length,
+      1,
+      'Cancel must remove unsent reminders and preserve previously sent history',
+    );
     assert.equal(afterCancelNotifs[0].email_status, 'sent');
     assert.ok(afterCancelJobs.length >= 1);
 
@@ -581,19 +617,27 @@ describe('Bookings & Gallery API (R2, R5, R6, R7 & S4)', () => {
       .set('Authorization', `Bearer ${tokens.linh}`);
     assert.equal(linhList.status, 200);
     assert.ok(linhList.body.bookings.every((b) => b.customerId === 'u-linh'));
-    assert.equal(linhList.body.bookings.some((b) => b.id === 'GS-2001'), false);
+    assert.equal(
+      linhList.body.bookings.some((b) => b.id === 'GS-2001'),
+      false,
+    );
 
     const cust2List = await request(app)
       .get('/api/bookings')
       .set('Authorization', `Bearer ${tokens.customer2}`);
     assert.equal(cust2List.status, 200);
     assert.ok(cust2List.body.bookings.every((b) => b.customerId === 'u-customer2'));
-    assert.equal(cust2List.body.bookings.some((b) => b.id === 'GS-1023'), false);
+    assert.equal(
+      cust2List.body.bookings.some((b) => b.id === 'GS-1023'),
+      false,
+    );
 
     // customer2 blocked from Linh's booking/gallery/selection/receive
     for (const reqCall of [
       request(app).get('/api/bookings/GS-1023').set('Authorization', `Bearer ${tokens.customer2}`),
-      request(app).get('/api/bookings/GS-1023/gallery').set('Authorization', `Bearer ${tokens.customer2}`),
+      request(app)
+        .get('/api/bookings/GS-1023/gallery')
+        .set('Authorization', `Bearer ${tokens.customer2}`),
       request(app)
         .put('/api/bookings/GS-1023/gallery/selection')
         .set('Authorization', `Bearer ${tokens.customer2}`)
@@ -610,7 +654,9 @@ describe('Bookings & Gallery API (R2, R5, R6, R7 & S4)', () => {
 
     // staff3 unassigned -> 403; tuan assigned -> 200
     for (const path of ['/api/bookings/GS-1023', '/api/bookings/GS-1023/gallery']) {
-      const staff3Res = await request(app).get(path).set('Authorization', `Bearer ${tokens.staff3}`);
+      const staff3Res = await request(app)
+        .get(path)
+        .set('Authorization', `Bearer ${tokens.staff3}`);
       assert.equal(staff3Res.status, 403);
       assertErrorShape(staff3Res.body, { expectedCode: 'FORBIDDEN', expectEmptyFields: true });
 

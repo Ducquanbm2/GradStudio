@@ -67,9 +67,8 @@ function serializeMessage(row) {
 function packageIncludesMakeup(pkg) {
   return Boolean(
     pkg &&
-      (pkg.id === 'pkg-grad-premium' ||
-        (Array.isArray(pkg.includes) &&
-          pkg.includes.some((item) => /make-?up/i.test(String(item)))))
+    (pkg.id === 'pkg-grad-premium' ||
+      (Array.isArray(pkg.includes) && pkg.includes.some((item) => /make-?up/i.test(String(item))))),
   );
 }
 
@@ -133,7 +132,7 @@ async function loadLatestProposal(db, conversationId) {
      WHERE p.conversation_id = $1
      ORDER BY p.proposed_at DESC, p.id DESC
      LIMIT 1`,
-    [conversationId]
+    [conversationId],
   );
   return rows.length > 0 ? serializeProposal(rows[0]) : null;
 }
@@ -152,7 +151,7 @@ async function loadConversationMessages(db, conversationId) {
      JOIN users u ON u.id = m.sender_id
      WHERE m.conversation_id = $1
      ORDER BY m.created_at ASC, m.id ASC`,
-    [conversationId]
+    [conversationId],
   );
   return rows.map(serializeMessage);
 }
@@ -181,7 +180,7 @@ async function loadConversationRow(db, conversationId, { forUpdate = false } = {
      LEFT JOIN bookings b ON b.conversation_id = c.id
      WHERE c.id = $1
      ${lockSql}`,
-    [conversationId]
+    [conversationId],
   );
   return rows.length > 0 ? rows[0] : null;
 }
@@ -226,14 +225,14 @@ export async function listConversations({ user, status }) {
      LEFT JOIN bookings b ON b.conversation_id = c.id
      ${whereClause}
      ORDER BY c.updated_at DESC, c.id DESC`,
-    params
+    params,
   );
 
   const conversations = await Promise.all(
     rows.map(async (row) => {
       const proposal = await loadLatestProposal(pool, row.id);
       return serializeConversation(row, proposal);
-    })
+    }),
   );
 
   return conversations;
@@ -255,10 +254,9 @@ export async function createOrAppendConversation({
 
   return withTransaction(async (client) => {
     // Verify package & extras exist
-    const { rows: pkgRows } = await client.query(
-      'SELECT id, name FROM packages WHERE id = $1',
-      [packageId]
-    );
+    const { rows: pkgRows } = await client.query('SELECT id, name FROM packages WHERE id = $1', [
+      packageId,
+    ]);
     if (pkgRows.length === 0) {
       throw badRequest('Thông tin yêu cầu đặt lịch chưa hợp lệ.', {
         packageId: 'Gói chụp không tồn tại.',
@@ -268,7 +266,7 @@ export async function createOrAppendConversation({
     if (uniqueExtraIds.length > 0) {
       const { rows: extraRows } = await client.query(
         'SELECT id FROM extras WHERE id = ANY($1::varchar[])',
-        [uniqueExtraIds]
+        [uniqueExtraIds],
       );
       if (extraRows.length !== uniqueExtraIds.length) {
         throw badRequest('Thông tin yêu cầu đặt lịch chưa hợp lệ.', {
@@ -288,7 +286,7 @@ export async function createOrAppendConversation({
        ORDER BY c.updated_at DESC, c.id DESC
        LIMIT 1
        FOR UPDATE OF c`,
-      [user.id]
+      [user.id],
     );
 
     const now = new Date().toISOString();
@@ -312,13 +310,13 @@ export async function createOrAppendConversation({
           preferredTime,
           message,
           now,
-        ]
+        ],
       );
 
       await client.query(
         `INSERT INTO messages (id, conversation_id, sender_id, sender_role, content, created_at)
          VALUES ($1, $2, $3, 'customer', $4, $5)`,
-        [messageId, conversationId, user.id, message, now]
+        [messageId, conversationId, user.id, message, now],
       );
 
       const convRow = await loadConversationRow(client, conversationId);
@@ -352,7 +350,7 @@ export async function createOrAppendConversation({
              responded_at = COALESCE(responded_at, $2)
          WHERE conversation_id = $1
            AND status IN ('pending', 'accepted')`,
-        [existingId, now]
+        [existingId, now],
       );
     }
 
@@ -381,13 +379,13 @@ export async function createOrAppendConversation({
         nextStatus,
         message,
         now,
-      ]
+      ],
     );
 
     await client.query(
       `INSERT INTO messages (id, conversation_id, sender_id, sender_role, content, created_at)
        VALUES ($1, $2, $3, 'customer', $4, $5)`,
-      [messageId, existingId, user.id, message, now]
+      [messageId, existingId, user.id, message, now],
     );
 
     const updatedRow = await loadConversationRow(client, existingId);
@@ -438,7 +436,7 @@ export async function sendConversationMessage({ user, conversationId, content })
     }
     if (row.status === 'Hoàn thành') {
       throw conflict(
-        'Hội thoại này đã hoàn thành. Vui lòng gửi yêu cầu đặt lịch mới để mở hội thoại mới.'
+        'Hội thoại này đã hoàn thành. Vui lòng gửi yêu cầu đặt lịch mới để mở hội thoại mới.',
       );
     }
 
@@ -451,17 +449,19 @@ export async function sendConversationMessage({ user, conversationId, content })
       `INSERT INTO messages (id, conversation_id, sender_id, sender_role, content, created_at)
        VALUES ($1, $2, $3, $4, $5, $6)
        RETURNING id, conversation_id, sender_id, sender_role, content, created_at`,
-      [messageId, conversationId, user.id, user.role, content, now]
+      [messageId, conversationId, user.id, user.role, content, now],
     );
 
-    const { rows: senderRows } = await client.query('SELECT name FROM users WHERE id = $1', [user.id]);
+    const { rows: senderRows } = await client.query('SELECT name FROM users WHERE id = $1', [
+      user.id,
+    ]);
     const senderName = senderRows[0]?.name || user.name || user.id;
 
     await client.query(
       `UPDATE conversations
        SET status = $2, last_message = $3, updated_at = $4
        WHERE id = $1`,
-      [conversationId, nextStatus, content, now]
+      [conversationId, nextStatus, content, now],
     );
 
     return {
@@ -500,7 +500,7 @@ export async function sendConversationProposal({
     }
     if (row.booking_id || row.status === 'Hoàn thành') {
       throw conflict(
-        'Hội thoại này đã gắn booking hoặc đã hoàn thành, vui lòng đổi lịch qua trang quản lý booking.'
+        'Hội thoại này đã gắn booking hoặc đã hoàn thành, vui lòng đổi lịch qua trang quản lý booking.',
       );
     }
 
@@ -515,7 +515,7 @@ export async function sendConversationProposal({
         photographerId,
         roomId,
       },
-      client
+      client,
     );
 
     if (clash.hasClash) {
@@ -546,7 +546,7 @@ export async function sendConversationProposal({
           hasPkgMakeup && !extraIds.includes('ext-makeup')
             ? 'Gói chụp đã bao gồm make-up, vui lòng chọn khung giờ và thợ make-up.'
             : 'Hội thoại có dịch vụ make-up bổ sung, vui lòng chọn khung giờ và thợ make-up.',
-          makeupErrors
+          makeupErrors,
         );
       }
     }
@@ -561,12 +561,12 @@ export async function sendConversationProposal({
            responded_at = COALESCE(responded_at, $2)
        WHERE conversation_id = $1
          AND status IN ('pending', 'accepted')`,
-      [conversationId, now]
+      [conversationId, now],
     );
 
     const { rows: countRows } = await client.query(
       'SELECT COUNT(*)::int AS total FROM proposals WHERE conversation_id = $1',
-      [conversationId]
+      [conversationId],
     );
     const numSuffix = conversationId.startsWith('CONV-') ? conversationId.slice(5) : conversationId;
     const proposalId = `PROP-${numSuffix}-${String(countRows[0].total + 1).padStart(2, '0')}`;
@@ -590,7 +590,7 @@ export async function sendConversationProposal({
         roomId,
         note,
         now,
-      ]
+      ],
     );
 
     const proposal = await loadLatestProposal(client, conversationId);
@@ -601,21 +601,23 @@ export async function sendConversationProposal({
         : `Đề xuất lịch ngày ${date}: chụp ${proposal.shootStart}–${proposal.shootEnd} với ${proposal.photographerName} tại ${proposal.roomName}.`);
 
     const messageId = await nextMessageId(client);
-    const { rows: senderRows } = await client.query('SELECT name FROM users WHERE id = $1', [user.id]);
+    const { rows: senderRows } = await client.query('SELECT name FROM users WHERE id = $1', [
+      user.id,
+    ]);
     const senderName = senderRows[0]?.name || user.name || user.id;
 
     const { rows: insertedMsgs } = await client.query(
       `INSERT INTO messages (id, conversation_id, sender_id, sender_role, content, created_at)
        VALUES ($1, $2, $3, 'admin', $4, $5)
        RETURNING id, conversation_id, sender_id, sender_role, content, created_at`,
-      [messageId, conversationId, user.id, messageContent, now]
+      [messageId, conversationId, user.id, messageContent, now],
     );
 
     await client.query(
       `UPDATE conversations
        SET status = 'Đang tư vấn', last_message = $2, updated_at = $3
        WHERE id = $1`,
-      [conversationId, messageContent, now]
+      [conversationId, messageContent, now],
     );
 
     return {
@@ -649,7 +651,7 @@ export async function respondToProposal({ user, conversationId, decision, note =
        ORDER BY proposed_at DESC, id DESC
        LIMIT 1
        FOR UPDATE`,
-      [conversationId]
+      [conversationId],
     );
 
     if (propRows.length === 0) {
@@ -667,7 +669,7 @@ export async function respondToProposal({ user, conversationId, decision, note =
       `UPDATE proposals
        SET status = $2, customer_note = $3, responded_at = $4
        WHERE id = $1`,
-      [propRows[0].id, decision, customerNote, now]
+      [propRows[0].id, decision, customerNote, now],
     );
 
     const messageContent =
@@ -677,21 +679,23 @@ export async function respondToProposal({ user, conversationId, decision, note =
         : 'Mình chưa phù hợp với khung giờ này, nhờ studio đề xuất thêm.');
 
     const messageId = await nextMessageId(client);
-    const { rows: senderRows } = await client.query('SELECT name FROM users WHERE id = $1', [user.id]);
+    const { rows: senderRows } = await client.query('SELECT name FROM users WHERE id = $1', [
+      user.id,
+    ]);
     const senderName = senderRows[0]?.name || user.name || user.id;
 
     const { rows: insertedMsgs } = await client.query(
       `INSERT INTO messages (id, conversation_id, sender_id, sender_role, content, created_at)
        VALUES ($1, $2, $3, 'customer', $4, $5)
        RETURNING id, conversation_id, sender_id, sender_role, content, created_at`,
-      [messageId, conversationId, user.id, messageContent, now]
+      [messageId, conversationId, user.id, messageContent, now],
     );
 
     await client.query(
       `UPDATE conversations
        SET status = $2, last_message = $3, updated_at = $4
        WHERE id = $1`,
-      [conversationId, nextConversationStatus, messageContent, now]
+      [conversationId, nextConversationStatus, messageContent, now],
     );
 
     const proposal = await loadLatestProposal(client, conversationId);

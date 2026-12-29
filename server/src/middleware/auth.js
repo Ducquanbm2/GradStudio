@@ -76,7 +76,7 @@ export function requireAuth(req, _res, next) {
  */
 export function requireRole(...allowedRoles) {
   const allowed = new Set(
-    allowedRoles.flat().filter((role) => typeof role === 'string' && VALID_ROLE_SET.has(role))
+    allowedRoles.flat().filter((role) => typeof role === 'string' && VALID_ROLE_SET.has(role)),
   );
 
   return function roleGuard(req, _res, next) {

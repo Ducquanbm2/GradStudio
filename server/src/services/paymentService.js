@@ -1,11 +1,7 @@
 import crypto from 'node:crypto';
 import { query, withTransaction } from '../db/pool.js';
 import { badRequest, conflict, forbidden, notFound } from '../utils/appError.js';
-import {
-  VNPAY_SESSION_TTL_MS,
-  buildVnpayPaymentUrl,
-  verifyVnpayReturn,
-} from './paymentGateway.js';
+import { VNPAY_SESSION_TTL_MS, buildVnpayPaymentUrl, verifyVnpayReturn } from './paymentGateway.js';
 
 const VN_OFFSET_MS = 7 * 60 * 60 * 1000;
 
@@ -174,7 +170,7 @@ async function detectDepositClashes(client, booking) {
      LEFT JOIN bookings ob ON ob.id = sb.booking_id
      WHERE sb.block_date = $1
        AND (sb.booking_id IS NULL OR (sb.booking_id <> $2 AND ob.status = 'Đã đặt lịch'))`,
-    [booking.booking_date, booking.id]
+    [booking.booking_date, booking.id],
   );
 
   const seenClashes = new Set();
@@ -195,7 +191,10 @@ async function detectDepositClashes(client, booking) {
       intervalsOverlap(booking.makeup_start, booking.makeup_end, busyStart, busyEnd)
     ) {
       const name = staffNameById.get(booking.makeup_staff_id) || booking.makeup_staff_id;
-      addClash(`staff:${resourceId}:${busyStart}-${busyEnd}`, `${name} bận ${busyStart}–${busyEnd}`);
+      addClash(
+        `staff:${resourceId}:${busyStart}-${busyEnd}`,
+        `${name} bận ${busyStart}–${busyEnd}`,
+      );
     }
 
     if (
@@ -204,7 +203,10 @@ async function detectDepositClashes(client, booking) {
       intervalsOverlap(booking.shoot_start, booking.shoot_end, busyStart, busyEnd)
     ) {
       const name = staffNameById.get(booking.photographer_id) || booking.photographer_id;
-      addClash(`staff:${resourceId}:${busyStart}-${busyEnd}`, `${name} bận ${busyStart}–${busyEnd}`);
+      addClash(
+        `staff:${resourceId}:${busyStart}-${busyEnd}`,
+        `${name} bận ${busyStart}–${busyEnd}`,
+      );
     }
 
     if (
@@ -212,7 +214,10 @@ async function detectDepositClashes(client, booking) {
       resourceId === booking.room_id &&
       intervalsOverlap(booking.shoot_start, booking.shoot_end, busyStart, busyEnd)
     ) {
-      addClash(`room:${resourceId}:${busyStart}-${busyEnd}`, `${roomName} bận ${busyStart}–${busyEnd}`);
+      addClash(
+        `room:${resourceId}:${busyStart}-${busyEnd}`,
+        `${roomName} bận ${busyStart}–${busyEnd}`,
+      );
     }
   };
 
@@ -228,7 +233,7 @@ async function detectDepositClashes(client, booking) {
      WHERE booking_date = $1
        AND id <> $2
        AND status = 'Đã đặt lịch'`,
-    [booking.booking_date, booking.id]
+    [booking.booking_date, booking.id],
   );
 
   for (const other of confirmedBookings) {
@@ -252,7 +257,7 @@ async function createBookingOperationalRecords(client, booking, { staffNameById,
   // 1. Schedule blocks (idempotent guard)
   const { rows: existingBlocks } = await client.query(
     'SELECT COUNT(*)::int AS total FROM schedule_blocks WHERE booking_id = $1',
-    [booking.id]
+    [booking.id],
   );
 
   if (existingBlocks[0].total === 0) {
@@ -269,7 +274,7 @@ async function createBookingOperationalRecords(client, booking, { staffNameById,
           booking.makeup_staff_id,
           booking.id,
           `Booking ${booking.id}`,
-        ]
+        ],
       );
     }
 
@@ -288,14 +293,14 @@ async function createBookingOperationalRecords(client, booking, { staffNameById,
         booking.room_id,
         booking.id,
         `Booking ${booking.id}`,
-      ]
+      ],
     );
   }
 
   // 2. Staff jobs (anti-duplicate check per booking_id + task_type)
   const { rows: existingJobRows } = await client.query(
     'SELECT task_type FROM staff_jobs WHERE booking_id = $1',
-    [booking.id]
+    [booking.id],
   );
   const existingTaskTypes = new Set(existingJobRows.map((r) => r.task_type));
 
@@ -321,7 +326,7 @@ async function createBookingOperationalRecords(client, booking, { staffNameById,
         booking.makeup_start,
         booking.makeup_end,
         roomName,
-      ]
+      ],
     );
   }
 
@@ -342,7 +347,7 @@ async function createBookingOperationalRecords(client, booking, { staffNameById,
         booking.shoot_start,
         booking.shoot_end,
         roomName,
-      ]
+      ],
     );
   }
 
@@ -364,13 +369,13 @@ async function createBookingOperationalRecords(client, booking, { staffNameById,
         booking.shoot_start,
         booking.shoot_end,
         roomName,
-      ]
+      ],
     );
   }
 
   // 3. Pending reminder notification using system_settings.reminder_hours_before (default 24h)
   const { rows: settingRows } = await client.query(
-    'SELECT reminder_hours_before FROM system_settings WHERE id = 1'
+    'SELECT reminder_hours_before FROM system_settings WHERE id = 1',
   );
   const leadHours = Number(settingRows[0]?.reminder_hours_before) || 24;
 
@@ -402,11 +407,11 @@ async function createBookingOperationalRecords(client, booking, { staffNameById,
 
   const { rows: existingNotifs } = await client.query(
     'SELECT id FROM notifications WHERE booking_id = $1 FOR UPDATE',
-    [booking.id]
+    [booking.id],
   );
   const reminderId = nextReminderId(
     booking.id,
-    existingNotifs.map((r) => r.id)
+    existingNotifs.map((r) => r.id),
   );
 
   await client.query(
@@ -424,7 +429,7 @@ async function createBookingOperationalRecords(client, booking, { staffNameById,
       reminderMessage,
       milestoneIso,
       remindDate.toISOString(),
-    ]
+    ],
   );
 }
 
@@ -473,7 +478,7 @@ export async function listPayments({ user, bookingId, status }) {
      JOIN packages pkg ON pkg.id = b.package_id
      ${whereClause}
      ORDER BY p.created_at ASC, p.id ASC`,
-    params
+    params,
   );
 
   return rows.map(serializePayment);
@@ -509,7 +514,7 @@ export async function getPaymentDetail({ user, paymentId }) {
      JOIN bookings b ON b.id = p.booking_id
      JOIN packages pkg ON pkg.id = b.package_id
      WHERE p.id = $1`,
-    [paymentId]
+    [paymentId],
   );
 
   if (rows.length === 0) {
@@ -548,7 +553,7 @@ export async function createPaymentSession({ user, bookingId, type, ipAddr }) {
        JOIN packages pkg ON pkg.id = b.package_id
        WHERE b.id = $1
        FOR UPDATE OF b`,
-      [bookingId]
+      [bookingId],
     );
 
     if (bookingRows.length === 0) {
@@ -570,7 +575,7 @@ export async function createPaymentSession({ user, bookingId, type, ipAddr }) {
          AND status = 'pending'
          AND expires_at IS NOT NULL
          AND expires_at <= $3`,
-      [bookingId, type, now.toISOString()]
+      [bookingId, type, now.toISOString()],
     );
 
     // Check if this installment has already succeeded.
@@ -578,26 +583,28 @@ export async function createPaymentSession({ user, bookingId, type, ipAddr }) {
       `SELECT id FROM payments
        WHERE booking_id = $1 AND payment_type = $2 AND status = 'succeeded'
        LIMIT 1`,
-      [bookingId, type]
+      [bookingId, type],
     );
 
     if (type === 'deposit') {
       if (booking.deposit_reserved) {
         return {
           error: conflict(
-            `Booking ${bookingId} đã ghi nhận khoản cọc 30% giữ chỗ và đang chờ Admin sắp xếp lại lịch, không thể tạo lại giao dịch cọc.`
+            `Booking ${bookingId} đã ghi nhận khoản cọc 30% giữ chỗ và đang chờ Admin sắp xếp lại lịch, không thể tạo lại giao dịch cọc.`,
           ),
         };
       }
       if (booking.payment_status !== 'Chờ cọc 30%' || succeededRows.length > 0) {
         return {
-          error: conflict(`Booking ${bookingId} đã thanh toán cọc 30%, không thể tạo lại giao dịch cọc.`),
+          error: conflict(
+            `Booking ${bookingId} đã thanh toán cọc 30%, không thể tạo lại giao dịch cọc.`,
+          ),
         };
       }
       if (booking.status !== 'Chờ cọc 30%') {
         return {
           error: conflict(
-            `Booking ${bookingId} đang ở trạng thái ${booking.status}, không thể thanh toán cọc 30%.`
+            `Booking ${bookingId} đang ở trạng thái ${booking.status}, không thể thanh toán cọc 30%.`,
           ),
         };
       }
@@ -605,13 +612,15 @@ export async function createPaymentSession({ user, bookingId, type, ipAddr }) {
       // type === 'remaining' (70% — Rule R6)
       if (booking.payment_status === 'Đã thanh toán đủ' || succeededRows.length > 0) {
         return {
-          error: conflict(`Booking ${bookingId} đã thanh toán đủ 100%, không thể tạo thêm giao dịch.`),
+          error: conflict(
+            `Booking ${bookingId} đã thanh toán đủ 100%, không thể tạo thêm giao dịch.`,
+          ),
         };
       }
       if (booking.status !== 'Đã đặt lịch' || booking.payment_status !== 'Đã cọc 30%') {
         return {
           error: conflict(
-            `Booking ${bookingId} phải ở trạng thái Đã đặt lịch và đã cọc 30% trước khi thanh toán 70% còn lại.`
+            `Booking ${bookingId} phải ở trạng thái Đã đặt lịch và đã cọc 30% trước khi thanh toán 70% còn lại.`,
           ),
         };
       }
@@ -619,33 +628,33 @@ export async function createPaymentSession({ user, bookingId, type, ipAddr }) {
       const { rows: shootJobs } = await client.query(
         `SELECT status FROM staff_jobs
          WHERE booking_id = $1 AND task_type = 'shoot'`,
-        [bookingId]
+        [bookingId],
       );
       if (shootJobs.length === 0 || shootJobs.some((job) => job.status !== 'Hoàn thành')) {
         return {
           error: conflict(
-            `Buổi chụp ảnh của booking ${bookingId} chưa hoàn thành, chưa thể thanh toán 70% còn lại.`
+            `Buổi chụp ảnh của booking ${bookingId} chưa hoàn thành, chưa thể thanh toán 70% còn lại.`,
           ),
         };
       }
 
       const { rows: selectionRows } = await client.query(
         `SELECT COUNT(*)::int AS total FROM booking_photo_selections WHERE booking_id = $1`,
-        [bookingId]
+        [bookingId],
       );
       const selectedCount = selectionRows[0].total;
       const limit = Number(booking.edited_photos_limit || booking.pkg_edited_photos_limit);
       if (selectedCount < 1) {
         return {
           error: conflict(
-            'Vui lòng chọn ít nhất 1 ảnh chỉnh sửa trong gallery trước khi thanh toán 70% còn lại.'
+            'Vui lòng chọn ít nhất 1 ảnh chỉnh sửa trong gallery trước khi thanh toán 70% còn lại.',
           ),
         };
       }
       if (selectedCount > limit) {
         return {
           error: conflict(
-            `Số ảnh đã chọn (${selectedCount}) vượt quá giới hạn tối đa ${limit} ảnh của gói.`
+            `Số ảnh đã chọn (${selectedCount}) vượt quá giới hạn tối đa ${limit} ảnh của gói.`,
           ),
         };
       }
@@ -661,7 +670,7 @@ export async function createPaymentSession({ user, bookingId, type, ipAddr }) {
          AND (expires_at IS NULL OR expires_at > $3)
        ORDER BY created_at DESC
        LIMIT 1`,
-      [bookingId, type, now.toISOString()]
+      [bookingId, type, now.toISOString()],
     );
 
     if (activePendingRows.length > 0) {
@@ -671,7 +680,7 @@ export async function createPaymentSession({ user, bookingId, type, ipAddr }) {
       const installmentLabel = type === 'deposit' ? 'cọc 30%' : '70% còn lại';
       return {
         error: conflict(
-          `Đang có phiên thanh toán ${installmentLabel} cho booking ${bookingId} chờ hoàn tất (hết hạn lúc ${expiryLabel}). Vui lòng hoàn tất phiên hiện tại hoặc thử lại sau ${expiryLabel}.`
+          `Đang có phiên thanh toán ${installmentLabel} cho booking ${bookingId} chờ hoàn tất (hết hạn lúc ${expiryLabel}). Vui lòng hoàn tất phiên hiện tại hoặc thử lại sau ${expiryLabel}.`,
         ),
       };
     }
@@ -718,7 +727,7 @@ export async function createPaymentSession({ user, bookingId, type, ipAddr }) {
         txnRef,
         expiresAt.toISOString(),
         now.toISOString(),
-      ]
+      ],
     );
 
     const createdPayment = serializePayment({
@@ -744,7 +753,7 @@ export async function confirmPayment({ user, paymentId, gatewayParams }) {
   // 1. Preliminary lookup & ownership check before signature verification (matches 06-payments.md order).
   const { rows: lookupRows } = await query(
     'SELECT id, booking_id, customer_id FROM payments WHERE id = $1',
-    [paymentId]
+    [paymentId],
   );
 
   if (lookupRows.length === 0) {
@@ -761,7 +770,7 @@ export async function confirmPayment({ user, paymentId, gatewayParams }) {
     throw badRequest(
       'Chữ ký xác thực cổng thanh toán không hợp lệ.',
       { gatewayParams: 'Chữ ký vnp_SecureHash không khớp.' },
-      'INVALID_SIGNATURE'
+      'INVALID_SIGNATURE',
     );
   }
 
@@ -775,7 +784,7 @@ export async function confirmPayment({ user, paymentId, gatewayParams }) {
     txResult = await withTransaction(async (client) => {
       const { rows: dateRows } = await client.query(
         'SELECT booking_date FROM bookings WHERE id = $1',
-        [bookingId]
+        [bookingId],
       );
       const lockedDate = dateRows[0]?.booking_date ?? null;
       if (lockedDate) {
@@ -790,7 +799,7 @@ export async function confirmPayment({ user, paymentId, gatewayParams }) {
          JOIN packages pkg ON pkg.id = b.package_id
          WHERE b.id = $1
          FOR UPDATE OF b`,
-        [bookingId]
+        [bookingId],
       );
 
       const booking = bookingRows[0];
@@ -800,7 +809,7 @@ export async function confirmPayment({ user, paymentId, gatewayParams }) {
 
       const { rows: paymentRows } = await client.query(
         'SELECT * FROM payments WHERE id = $1 FOR UPDATE',
-        [paymentId]
+        [paymentId],
       );
 
       const now = new Date();
@@ -825,7 +834,9 @@ export async function confirmPayment({ user, paymentId, gatewayParams }) {
 
       if (verified.amountVnd === null || verified.amountVnd !== Number(payment.amount)) {
         return {
-          error: conflict('Số tiền vnp_Amount từ cổng thanh toán không khớp với số tiền cần thanh toán.'),
+          error: conflict(
+            'Số tiền vnp_Amount từ cổng thanh toán không khớp với số tiền cần thanh toán.',
+          ),
         };
       }
 
@@ -853,14 +864,14 @@ export async function confirmPayment({ user, paymentId, gatewayParams }) {
           ) {
             return {
               error: conflict(
-                'Khung giờ đã bị booking khác đặt trước. Khoản cọc 30% đã được ghi nhận giữ chỗ; vui lòng liên hệ Admin để đổi lịch.'
+                'Khung giờ đã bị booking khác đặt trước. Khoản cọc 30% đã được ghi nhận giữ chỗ; vui lòng liên hệ Admin để đổi lịch.',
               ),
             };
           }
           if (booking.status === 'Đã hủy') {
             return {
               error: conflict(
-                `Booking ${booking.id} đã bị hủy trước đó. Khoản thanh toán đã thu được ghi nhận để hỗ trợ đối soát.`
+                `Booking ${booking.id} đã bị hủy trước đó. Khoản thanh toán đã thu được ghi nhận để hỗ trợ đối soát.`,
               ),
             };
           }
@@ -879,7 +890,7 @@ export async function confirmPayment({ user, paymentId, gatewayParams }) {
           return {
             error: conflict(
               payment.failure_reason ||
-                `Phiên thanh toán đã quá hạn${expiryLabel ? ` (hết hạn lúc ${expiryLabel})` : ''}. Giao dịch nhận sau hạn không được tính vào lịch hẹn; vui lòng liên hệ studio để đối soát.`
+                `Phiên thanh toán đã quá hạn${expiryLabel ? ` (hết hạn lúc ${expiryLabel})` : ''}. Giao dịch nhận sau hạn không được tính vào lịch hẹn; vui lòng liên hệ studio để đối soát.`,
             ),
           };
         }
@@ -899,12 +910,14 @@ export async function confirmPayment({ user, paymentId, gatewayParams }) {
                    gateway_transaction_no = $3,
                    failure_reason = $4
                WHERE id = $1`,
-              [payment.id, verified.responseCode, verified.transactionNo, lateReason]
+              [payment.id, verified.responseCode, verified.transactionNo, lateReason],
             );
             return { error: conflict(lateReason) };
           }
           return {
-            error: conflict('Giao dịch này đã thất bại hoặc hết hạn trước đó, vui lòng tạo phiên thanh toán mới.'),
+            error: conflict(
+              'Giao dịch này đã thất bại hoặc hết hạn trước đó, vui lòng tạo phiên thanh toán mới.',
+            ),
           };
         }
 
@@ -915,7 +928,7 @@ export async function confirmPayment({ user, paymentId, gatewayParams }) {
         ) {
           return {
             error: conflict(
-              'Kết quả giao dịch từ cổng thanh toán không khớp với trạng thái thất bại hoặc hết hạn đã ghi nhận trước đó.'
+              'Kết quả giao dịch từ cổng thanh toán không khớp với trạng thái thất bại hoặc hết hạn đã ghi nhận trước đó.',
             ),
           };
         }
@@ -942,7 +955,7 @@ export async function confirmPayment({ user, paymentId, gatewayParams }) {
                received_after_expiry = FALSE
            WHERE id = $1
            RETURNING *`,
-          [payment.id, verified.responseCode, verified.transactionNo, failureReason]
+          [payment.id, verified.responseCode, verified.transactionNo, failureReason],
         );
 
         return {
@@ -967,7 +980,7 @@ export async function confirmPayment({ user, paymentId, gatewayParams }) {
                gateway_transaction_no = $3,
                failure_reason = $4
            WHERE id = $1`,
-          [payment.id, verified.responseCode, verified.transactionNo, lateReason]
+          [payment.id, verified.responseCode, verified.transactionNo, lateReason],
         );
 
         // Commit the failed + received_after_expiry=TRUE record, then return 409 CONFLICT.
@@ -984,12 +997,12 @@ export async function confirmPayment({ user, paymentId, gatewayParams }) {
                gateway_transaction_no = $4,
                failure_reason = NULL
            WHERE id = $1`,
-          [payment.id, now.toISOString(), verified.responseCode, verified.transactionNo]
+          [payment.id, now.toISOString(), verified.responseCode, verified.transactionNo],
         );
 
         return {
           error: conflict(
-            `Booking ${booking.id} đã bị hủy trước khi xác nhận thanh toán. Khoản tiền đã thu được ghi nhận để studio hỗ trợ đối soát.`
+            `Booking ${booking.id} đã bị hủy trước khi xác nhận thanh toán. Khoản tiền đã thu được ghi nhận để studio hỗ trợ đối soát.`,
           ),
         };
       }
@@ -1003,7 +1016,7 @@ export async function confirmPayment({ user, paymentId, gatewayParams }) {
         ) {
           return {
             error: conflict(
-              `Booking ${booking.id} không đủ điều kiện xác nhận thanh toán cọc 30% (trạng thái hiện tại: ${booking.status} / ${booking.payment_status}).`
+              `Booking ${booking.id} không đủ điều kiện xác nhận thanh toán cọc 30% (trạng thái hiện tại: ${booking.status} / ${booking.payment_status}).`,
             ),
           };
         }
@@ -1023,7 +1036,7 @@ export async function confirmPayment({ user, paymentId, gatewayParams }) {
                  gateway_transaction_no = $4,
                  failure_reason = NULL
              WHERE id = $1`,
-            [payment.id, now.toISOString(), verified.responseCode, verified.transactionNo]
+            [payment.id, now.toISOString(), verified.responseCode, verified.transactionNo],
           );
 
           await client.query(
@@ -1033,7 +1046,7 @@ export async function confirmPayment({ user, paymentId, gatewayParams }) {
                  deposit_clash_reason = $2,
                  updated_at = $3
              WHERE id = $1`,
-            [booking.id, clashReasonText, now.toISOString()]
+            [booking.id, clashReasonText, now.toISOString()],
           );
 
           return {
@@ -1051,7 +1064,7 @@ export async function confirmPayment({ user, paymentId, gatewayParams }) {
                failure_reason = NULL
            WHERE id = $1
            RETURNING *`,
-          [payment.id, now.toISOString(), verified.responseCode, verified.transactionNo]
+          [payment.id, now.toISOString(), verified.responseCode, verified.transactionNo],
         );
 
         const { rows: updatedBookingRows } = await client.query(
@@ -1063,7 +1076,7 @@ export async function confirmPayment({ user, paymentId, gatewayParams }) {
                updated_at = $2
            WHERE id = $1
            RETURNING *`,
-          [booking.id, now.toISOString()]
+          [booking.id, now.toISOString()],
         );
 
         await createBookingOperationalRecords(client, updatedBookingRows[0], {
@@ -1084,7 +1097,7 @@ export async function confirmPayment({ user, paymentId, gatewayParams }) {
       if (booking.status !== 'Đã đặt lịch' || booking.payment_status !== 'Đã cọc 30%') {
         return {
           error: conflict(
-            `Booking ${booking.id} không đủ điều kiện xác nhận thanh toán 70% còn lại (trạng thái hiện tại: ${booking.status} / ${booking.payment_status}).`
+            `Booking ${booking.id} không đủ điều kiện xác nhận thanh toán 70% còn lại (trạng thái hiện tại: ${booking.status} / ${booking.payment_status}).`,
           ),
         };
       }
@@ -1098,7 +1111,7 @@ export async function confirmPayment({ user, paymentId, gatewayParams }) {
              failure_reason = NULL
          WHERE id = $1
          RETURNING *`,
-        [payment.id, now.toISOString(), verified.responseCode, verified.transactionNo]
+        [payment.id, now.toISOString(), verified.responseCode, verified.transactionNo],
       );
 
       const { rows: updatedBookingRows } = await client.query(
@@ -1107,7 +1120,7 @@ export async function confirmPayment({ user, paymentId, gatewayParams }) {
              updated_at = $2
          WHERE id = $1
          RETURNING *`,
-        [booking.id, now.toISOString()]
+        [booking.id, now.toISOString()],
       );
 
       return {

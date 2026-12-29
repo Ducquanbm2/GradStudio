@@ -52,7 +52,7 @@ authRouter.post(
     } catch (err) {
       return next(err);
     }
-  }
+  },
 );
 
 authRouter.get('/me', requireAuth, async (req, res, next) => {

@@ -42,9 +42,8 @@ function formatDateDdMmYyyy(dateStr) {
 function packageIncludesMakeup(pkg) {
   return Boolean(
     pkg &&
-      (pkg.id === 'pkg-grad-premium' ||
-        (Array.isArray(pkg.includes) &&
-          pkg.includes.some((item) => /make-?up/i.test(String(item)))))
+    (pkg.id === 'pkg-grad-premium' ||
+      (Array.isArray(pkg.includes) && pkg.includes.some((item) => /make-?up/i.test(String(item))))),
   );
 }
 
@@ -147,12 +146,12 @@ async function loadBookingRow(db, bookingId) {
 async function isStaffAssignedToBooking(db, bookingId, staffId) {
   const { rows } = await db.query(
     'SELECT 1 FROM staff_jobs WHERE booking_id = $1 AND staff_id = $2 LIMIT 1',
-    [bookingId, staffId]
+    [bookingId, staffId],
   );
   if (rows.length > 0) return true;
   const { rows: bRows } = await db.query(
     'SELECT 1 FROM bookings WHERE id = $1 AND (photographer_id = $2 OR makeup_staff_id = $2) LIMIT 1',
-    [bookingId, staffId]
+    [bookingId, staffId],
   );
   return bRows.length > 0;
 }
@@ -211,7 +210,7 @@ function nextReminderId(bookingId, existingIds) {
 
 async function computeReminderFields(client, bookingRow) {
   const { rows: settingRows } = await client.query(
-    'SELECT reminder_hours_before FROM system_settings WHERE id = 1'
+    'SELECT reminder_hours_before FROM system_settings WHERE id = 1',
   );
   const leadHours = Number(settingRows[0]?.reminder_hours_before) || 24;
 
@@ -228,7 +227,7 @@ async function computeReminderFields(client, bookingRow) {
     : [bookingRow.photographer_id];
   const { rows: staffRows } = await client.query(
     'SELECT id, name FROM users WHERE id = ANY($1::varchar[])',
-    [staffIds]
+    [staffIds],
   );
   const staffMap = new Map(staffRows.map((s) => [s.id, s.name]));
   const { rows: roomRows } = await client.query('SELECT name FROM rooms WHERE id = $1', [
@@ -286,7 +285,7 @@ async function syncScheduleBlocksAndJobsForConfirmedBooking(client, bookingRow, 
         bookingRow.makeup_staff_id,
         bookingRow.id,
         `Booking ${bookingRow.id}`,
-      ]
+      ],
     );
   }
 
@@ -305,13 +304,13 @@ async function syncScheduleBlocksAndJobsForConfirmedBooking(client, bookingRow, 
       bookingRow.room_id,
       bookingRow.id,
       `Booking ${bookingRow.id}`,
-    ]
+    ],
   );
 
   // Sync makeup job
   const { rows: existingMakeup } = await client.query(
     `SELECT id FROM staff_jobs WHERE booking_id = $1 AND task_type = 'makeup' LIMIT 1`,
-    [bookingRow.id]
+    [bookingRow.id],
   );
   if (bookingRow.makeup_staff_id && makeupStart && makeupEnd) {
     if (existingMakeup.length > 0) {
@@ -326,7 +325,7 @@ async function syncScheduleBlocksAndJobsForConfirmedBooking(client, bookingRow, 
           makeupEnd,
           roomName,
           existingMakeup[0].id,
-        ]
+        ],
       );
     } else {
       await client.query(
@@ -343,7 +342,7 @@ async function syncScheduleBlocksAndJobsForConfirmedBooking(client, bookingRow, 
           makeupStart,
           makeupEnd,
           roomName,
-        ]
+        ],
       );
     }
   } else if (existingMakeup.length > 0) {
@@ -353,7 +352,7 @@ async function syncScheduleBlocksAndJobsForConfirmedBooking(client, bookingRow, 
   // Sync shoot job
   const { rows: existingShoot } = await client.query(
     `SELECT id FROM staff_jobs WHERE booking_id = $1 AND task_type = 'shoot' LIMIT 1`,
-    [bookingRow.id]
+    [bookingRow.id],
   );
   if (existingShoot.length > 0) {
     await client.query(
@@ -367,7 +366,7 @@ async function syncScheduleBlocksAndJobsForConfirmedBooking(client, bookingRow, 
         shootEnd,
         roomName,
         existingShoot[0].id,
-      ]
+      ],
     );
   } else {
     await client.query(
@@ -384,28 +383,21 @@ async function syncScheduleBlocksAndJobsForConfirmedBooking(client, bookingRow, 
         shootStart,
         shootEnd,
         roomName,
-      ]
+      ],
     );
   }
 
   // Sync edit job (PO #5 Q1, PO #7 Q11 & Opt-A edit_staff_id)
   const { rows: existingEdit } = await client.query(
     `SELECT id FROM staff_jobs WHERE booking_id = $1 AND task_type = 'edit' LIMIT 1`,
-    [bookingRow.id]
+    [bookingRow.id],
   );
   if (existingEdit.length > 0) {
     await client.query(
       `UPDATE staff_jobs
        SET staff_id = $1, job_date = $2, start_time = $3, end_time = $4, location = $5, updated_at = NOW()
        WHERE id = $6`,
-      [
-        editStaffId,
-        bookingRow.booking_date,
-        shootStart,
-        shootEnd,
-        roomName,
-        existingEdit[0].id,
-      ]
+      [editStaffId, bookingRow.booking_date, shootStart, shootEnd, roomName, existingEdit[0].id],
     );
   } else {
     await client.query(
@@ -422,7 +414,7 @@ async function syncScheduleBlocksAndJobsForConfirmedBooking(client, bookingRow, 
         shootStart,
         shootEnd,
         roomName,
-      ]
+      ],
     );
   }
 }
@@ -431,7 +423,7 @@ async function upsertReminderForBooking(client, bookingRow) {
   const rem = await computeReminderFields(client, bookingRow);
   const { rows: existingRows } = await client.query(
     'SELECT id, email_status FROM notifications WHERE booking_id = $1 ORDER BY id ASC FOR UPDATE',
-    [bookingRow.id]
+    [bookingRow.id],
   );
 
   const existingTarget =
@@ -451,7 +443,7 @@ async function upsertReminderForBooking(client, bookingRow) {
            email_error = NULL,
            updated_at = NOW()
        WHERE id = $1 AND email_status IN ('pending', 'failed')`,
-      [existingTarget.id, rem.title, rem.message, rem.milestoneIso, rem.remindIso]
+      [existingTarget.id, rem.title, rem.message, rem.milestoneIso, rem.remindIso],
     );
     if (updateResult.rowCount === 1) {
       return rem.roomName;
@@ -461,11 +453,11 @@ async function upsertReminderForBooking(client, bookingRow) {
   // No unsent row exists (or concurrent worker committed 'sent'): preserve sent history and insert new pending row.
   const { rows: freshRows } = await client.query(
     'SELECT id FROM notifications WHERE booking_id = $1',
-    [bookingRow.id]
+    [bookingRow.id],
   );
   const newId = nextReminderId(
     bookingRow.id,
-    freshRows.map((r) => r.id)
+    freshRows.map((r) => r.id),
   );
   await client.query(
     `INSERT INTO notifications (
@@ -482,7 +474,7 @@ async function upsertReminderForBooking(client, bookingRow) {
       rem.message,
       rem.milestoneIso,
       rem.remindIso,
-    ]
+    ],
   );
   return rem.roomName;
 }
@@ -506,7 +498,7 @@ export async function listBookings({ user, status }) {
   const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
   const { rows } = await pool.query(
     `${BOOKING_SELECT_SQL} ${whereClause} ORDER BY b.created_at DESC, b.id DESC`,
-    params
+    params,
   );
 
   return rows.map(serializeBooking);
@@ -525,7 +517,7 @@ export async function createBookingFromConversation({ conversationId, editStaffI
        LEFT JOIN bookings b ON b.conversation_id = c.id
        WHERE c.id = $1
        FOR UPDATE OF c`,
-      [conversationId]
+      [conversationId],
     );
 
     if (convRows.length === 0) {
@@ -534,7 +526,9 @@ export async function createBookingFromConversation({ conversationId, editStaffI
 
     const conv = convRows[0];
     if (conv.booking_id) {
-      throw conflict(`Hội thoại ${conversationId} đã được tạo booking ${conv.booking_id} trước đó.`);
+      throw conflict(
+        `Hội thoại ${conversationId} đã được tạo booking ${conv.booking_id} trước đó.`,
+      );
     }
 
     const { rows: propRows } = await client.query(
@@ -543,17 +537,21 @@ export async function createBookingFromConversation({ conversationId, editStaffI
        WHERE conversation_id = $1
        ORDER BY proposed_at DESC, id DESC
        LIMIT 1`,
-      [conversationId]
+      [conversationId],
     );
 
-    if (propRows.length === 0 || propRows[0].status !== 'accepted' || conv.status !== 'Đã chốt lịch') {
+    if (
+      propRows.length === 0 ||
+      propRows[0].status !== 'accepted' ||
+      conv.status !== 'Đã chốt lịch'
+    ) {
       if (propRows.length > 0 && propRows[0].invalidation_reason === 'customer_changed_schedule') {
         throw conflict(
-          'Khách đã gửi yêu cầu đổi giờ. Vui lòng kiểm tra lịch và gửi đề xuất mới để khách đồng ý trước khi tạo booking.'
+          'Khách đã gửi yêu cầu đổi giờ. Vui lòng kiểm tra lịch và gửi đề xuất mới để khách đồng ý trước khi tạo booking.',
         );
       }
       throw conflict(
-        'Không thể tạo booking vì khách hàng chưa đồng ý khung giờ đề xuất trong hội thoại.'
+        'Không thể tạo booking vì khách hàng chưa đồng ý khung giờ đề xuất trong hội thoại.',
       );
     }
 
@@ -579,7 +577,7 @@ export async function createBookingFromConversation({ conversationId, editStaffI
           hasPkgMakeup && !convExtraIds.includes('ext-makeup')
             ? 'Gói chụp đã bao gồm make-up, vui lòng cập nhật đề xuất kèm khung giờ và thợ make-up trước khi tạo booking.'
             : 'Hội thoại có dịch vụ make-up bổ sung, vui lòng cập nhật đề xuất kèm khung giờ và thợ make-up trước khi tạo booking.',
-          makeupErrors
+          makeupErrors,
         );
       }
     }
@@ -589,7 +587,7 @@ export async function createBookingFromConversation({ conversationId, editStaffI
       const normalizedEditStaffId = String(editStaffId).trim();
       const { rows: editStaffRows } = await client.query(
         `SELECT id FROM users WHERE id = $1 AND role = 'staff' LIMIT 1`,
-        [normalizedEditStaffId]
+        [normalizedEditStaffId],
       );
       if (editStaffRows.length === 0) {
         throw badRequest('Thông tin đặt lịch không hợp lệ.', {
@@ -610,7 +608,7 @@ export async function createBookingFromConversation({ conversationId, editStaffI
         photographerId: prop.photographer_id,
         roomId: prop.room_id,
       },
-      client
+      client,
     );
 
     if (clash.hasClash) {
@@ -624,12 +622,12 @@ export async function createBookingFromConversation({ conversationId, editStaffI
     const { rows: pkgRows } = await client.query(
       `SELECT id, shoot_type, edited_photos_limit, price, deposit_amount, remaining_amount
        FROM packages WHERE id = $1`,
-      [conv.package_id]
+      [conv.package_id],
     );
     const pkg = pkgRows[0];
 
     const { rows: studioRows } = await client.query(
-      'SELECT hold_policy FROM studio_info WHERE id = 1'
+      'SELECT hold_policy FROM studio_info WHERE id = 1',
     );
     const holdPolicy =
       studioRows[0]?.hold_policy ||
@@ -675,7 +673,7 @@ export async function createBookingFromConversation({ conversationId, editStaffI
         prop.room_id,
         holdPolicy,
         now,
-      ]
+      ],
     );
 
     const createdRow = await loadBookingRow(client, bookingId);
@@ -728,7 +726,7 @@ export async function updateBooking({
       if (action === 'reschedule') {
         const { rows: dateRows } = await client.query(
           'SELECT booking_date FROM bookings WHERE id = $1',
-          [bookingId]
+          [bookingId],
         );
         datesToLock = [...new Set([dateRows[0]?.booking_date, date].filter(Boolean))].sort();
         for (const lockDate of datesToLock) {
@@ -740,7 +738,7 @@ export async function updateBooking({
 
       const { rows: lockRows } = await client.query(
         'SELECT * FROM bookings WHERE id = $1 FOR UPDATE',
-        [bookingId]
+        [bookingId],
       );
       if (lockRows.length === 0) {
         throw notFound(`Không tìm thấy booking ${bookingId}.`);
@@ -765,7 +763,7 @@ export async function updateBooking({
            AND (expires_at IS NULL OR expires_at > $2)
          ORDER BY created_at DESC
          LIMIT 1`,
-        [bookingId, now.toISOString()]
+        [bookingId, now.toISOString()],
       );
       if (activePayRows.length > 0) {
         const expiry = activePayRows[0].expires_at
@@ -773,7 +771,7 @@ export async function updateBooking({
           : formatVnHHMM(new Date(now.getTime() + 15 * 60 * 1000));
         const actionLabel = action === 'cancel' ? 'hủy' : 'đổi lịch';
         throw conflict(
-          `Khách hàng đang có phiên thanh toán chờ hoàn tất đến ${expiry}. Không thể ${actionLabel} booking cho đến sau ${expiry}.`
+          `Khách hàng đang có phiên thanh toán chờ hoàn tất đến ${expiry}. Không thể ${actionLabel} booking cho đến sau ${expiry}.`,
         );
       }
 
@@ -786,14 +784,14 @@ export async function updateBooking({
                cancel_reason = $2,
                updated_at = $3
            WHERE id = $1`,
-          [bookingId, cancelReason, now.toISOString()]
+          [bookingId, cancelReason, now.toISOString()],
         );
 
         // Release slots and remove unsent reminders; keep staff_jobs visible & locked.
         await client.query('DELETE FROM schedule_blocks WHERE booking_id = $1', [bookingId]);
         await client.query(
           `DELETE FROM notifications WHERE booking_id = $1 AND email_status <> 'sent'`,
-          [bookingId]
+          [bookingId],
         );
 
         const updatedRow = await loadBookingRow(client, bookingId);
@@ -804,12 +802,10 @@ export async function updateBooking({
       // PO #7 Q7: Disallow reschedule once shoot job is Đang thực hiện or Hoàn thành.
       const { rows: shootJobs } = await client.query(
         `SELECT status FROM staff_jobs WHERE booking_id = $1 AND task_type = 'shoot'`,
-        [bookingId]
+        [bookingId],
       );
       if (shootJobs.some((j) => j.status === 'Đang thực hiện' || j.status === 'Hoàn thành')) {
-        throw conflict(
-          'Không thể đổi lịch vì buổi chụp ảnh đã bắt đầu hoặc đã hoàn thành.'
-        );
+        throw conflict('Không thể đổi lịch vì buổi chụp ảnh đã bắt đầu hoặc đã hoàn thành.');
       }
 
       const clash = await checkScheduleClash(
@@ -824,14 +820,17 @@ export async function updateBooking({
           roomId,
           excludeBookingId: bookingId,
         },
-        client
+        client,
       );
 
       if (clash.hasClash) {
         if (clash.outsideOpeningHours && clash.conflicts.length === 1) {
           throw conflict(clash.summary);
         }
-        throw conflict(`Không thể đổi lịch vì trùng tài nguyên: ${clash.summary}`, 'SCHEDULE_CLASH');
+        throw conflict(
+          `Không thể đổi lịch vì trùng tài nguyên: ${clash.summary}`,
+          'SCHEDULE_CLASH',
+        );
       }
 
       // PO #7 Q1: Recover deposit_reserved booking straight to Đã đặt lịch on free slot.
@@ -870,7 +869,7 @@ export async function updateBooking({
           nextDepositReserved,
           nextDepositClashReason,
           now.toISOString(),
-        ]
+        ],
       );
 
       if (nextStatus === 'Đã đặt lịch') {
@@ -899,7 +898,7 @@ export async function getBookingGallery({ user, bookingId }) {
   const { rows: bookingRows } = await pool.query(
     `SELECT id, customer_id, status, payment_status, edited_photos_limit, final_link
      FROM bookings WHERE id = $1`,
-    [bookingId]
+    [bookingId],
   );
   if (bookingRows.length === 0) {
     throw notFound(`Không tìm thấy gallery cho booking ${bookingId}.`);
@@ -922,14 +921,14 @@ export async function getBookingGallery({ user, bookingId }) {
        FROM booking_previews
        WHERE booking_id = $1
        ORDER BY uploaded_at ASC, id ASC`,
-      [bookingId]
+      [bookingId],
     ),
     pool.query(
       `SELECT preview_id
        FROM booking_photo_selections
        WHERE booking_id = $1
        ORDER BY selected_at ASC, preview_id ASC`,
-      [bookingId]
+      [bookingId],
     ),
   ]);
 
@@ -969,7 +968,7 @@ export async function updateGallerySelection({ user, bookingId, selectedPhotoIds
        FROM bookings
        WHERE id = $1
        FOR UPDATE`,
-      [bookingId]
+      [bookingId],
     );
     if (bookingRows.length === 0) {
       throw notFound(`Không tìm thấy booking ${bookingId}.`);
@@ -986,20 +985,20 @@ export async function updateGallerySelection({ user, bookingId, selectedPhotoIds
       booking.payment_status === 'Đã thanh toán đủ'
     ) {
       throw conflict(
-        'Danh sách ảnh chỉnh sửa đã được khóa sau khi thanh toán đủ 70% hoặc kết thúc booking.'
+        'Danh sách ảnh chỉnh sửa đã được khóa sau khi thanh toán đủ 70% hoặc kết thúc booking.',
       );
     }
 
     const limit = Number(booking.edited_photos_limit);
     if (selectedPhotoIds.length > limit) {
       throw conflict(
-        `Số ảnh đã chọn (${selectedPhotoIds.length}) vượt quá giới hạn tối đa ${limit} ảnh của gói.`
+        `Số ảnh đã chọn (${selectedPhotoIds.length}) vượt quá giới hạn tối đa ${limit} ảnh của gói.`,
       );
     }
 
     const { rows: previewRows } = await client.query(
       `SELECT id FROM booking_previews WHERE booking_id = $1 AND id = ANY($2::varchar[])`,
-      [bookingId, selectedPhotoIds]
+      [bookingId, selectedPhotoIds],
     );
     if (previewRows.length !== selectedPhotoIds.length) {
       throw badRequest('Danh sách ảnh chọn chưa hợp lệ.', {
@@ -1012,7 +1011,7 @@ export async function updateGallerySelection({ user, bookingId, selectedPhotoIds
       await client.query(
         `INSERT INTO booking_photo_selections (booking_id, preview_id, selected_at)
          VALUES ($1, $2, NOW())`,
-        [bookingId, previewId]
+        [bookingId, previewId],
       );
     }
 
@@ -1032,7 +1031,7 @@ export async function setBookingFinalLink({ bookingId, finalLink }) {
   return withTransaction(async (client) => {
     const { rows: bookingRows } = await client.query(
       `SELECT id, status, payment_status FROM bookings WHERE id = $1 FOR UPDATE`,
-      [bookingId]
+      [bookingId],
     );
     if (bookingRows.length === 0) {
       throw notFound(`Không tìm thấy booking ${bookingId}.`);
@@ -1041,7 +1040,7 @@ export async function setBookingFinalLink({ bookingId, finalLink }) {
 
     if (booking.status !== 'Đã đặt lịch' || booking.payment_status !== 'Đã thanh toán đủ') {
       throw conflict(
-        `Booking ${bookingId} chỉ được gắn link ảnh cuối sau khi đã thanh toán đủ 70% và công việc chỉnh ảnh đã Hoàn thành.`
+        `Booking ${bookingId} chỉ được gắn link ảnh cuối sau khi đã thanh toán đủ 70% và công việc chỉnh ảnh đã Hoàn thành.`,
       );
     }
 
@@ -1050,11 +1049,11 @@ export async function setBookingFinalLink({ bookingId, finalLink }) {
        FROM staff_jobs
        WHERE booking_id = $1 AND task_type = 'edit'
        FOR UPDATE`,
-      [bookingId]
+      [bookingId],
     );
     if (editJobs.length === 0 || editJobs.some((job) => job.status !== 'Hoàn thành')) {
       throw conflict(
-        `Booking ${bookingId} chỉ được gắn link ảnh cuối sau khi công việc chỉnh ảnh đã Hoàn thành.`
+        `Booking ${bookingId} chỉ được gắn link ảnh cuối sau khi công việc chỉnh ảnh đã Hoàn thành.`,
       );
     }
 
@@ -1064,7 +1063,7 @@ export async function setBookingFinalLink({ bookingId, finalLink }) {
        SET final_link = $2, updated_at = $3
        WHERE id = $1
        RETURNING id, status, payment_status, final_link, updated_at`,
-      [bookingId, finalLink, now]
+      [bookingId, finalLink, now],
     );
 
     return {
@@ -1089,7 +1088,7 @@ export async function receiveBookingPhotos({ user, bookingId }) {
        FROM bookings
        WHERE id = $1
        FOR UPDATE`,
-      [bookingId]
+      [bookingId],
     );
     if (bookingRows.length === 0) {
       throw notFound(`Không tìm thấy booking ${bookingId}.`);
@@ -1106,7 +1105,7 @@ export async function receiveBookingPhotos({ user, bookingId }) {
       !booking.final_link
     ) {
       throw conflict(
-        `Booking ${bookingId} cần thanh toán đủ 70% còn lại và có link ảnh hoàn chỉnh trước khi nhận ảnh.`
+        `Booking ${bookingId} cần thanh toán đủ 70% còn lại và có link ảnh hoàn chỉnh trước khi nhận ảnh.`,
       );
     }
 
@@ -1116,7 +1115,7 @@ export async function receiveBookingPhotos({ user, bookingId }) {
        SET status = 'Hoàn thành', updated_at = $2
        WHERE id = $1
        RETURNING id, status, payment_status, final_link, updated_at`,
-      [bookingId, now]
+      [bookingId, now],
     );
 
     if (booking.conversation_id) {
@@ -1124,7 +1123,7 @@ export async function receiveBookingPhotos({ user, bookingId }) {
         `UPDATE conversations
          SET status = 'Hoàn thành', updated_at = $2
          WHERE id = $1`,
-        [booking.conversation_id, now]
+        [booking.conversation_id, now],
       );
     }
 

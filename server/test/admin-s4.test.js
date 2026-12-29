@@ -12,7 +12,7 @@ function isPlainObject(value) {
 
 function assertErrorShape(
   body,
-  { expectedCode, requireFields = false, expectedFieldKeys = [], expectEmptyFields = false } = {}
+  { expectedCode, requireFields = false, expectedFieldKeys = [], expectEmptyFields = false } = {},
 ) {
   assert.ok(isPlainObject(body), 'Error body must be a JSON object');
   assert.ok(isPlainObject(body.error), 'Error body must contain an "error" object');
@@ -136,7 +136,7 @@ describe('Admin Accounts & System Settings API (S4, R9 & PO #7 Q4/Q13)', () => {
 
     const { rows: dbUsers } = await pool.query(
       'SELECT role, password_hash FROM users WHERE LOWER(email) = $1',
-      ['minh@gradstudio.test']
+      ['minh@gradstudio.test'],
     );
     assert.equal(dbUsers.length, 1);
     assert.equal(dbUsers[0].role, 'admin');
@@ -226,9 +226,11 @@ describe('Admin Accounts & System Settings API (S4, R9 & PO #7 Q4/Q13)', () => {
     const tokens = await getDemoTokens();
 
     const { rows: beforeReminders } = await pool.query(
-      `SELECT id, remind_at FROM notifications WHERE id IN ('N-GS-1023-REMINDER', 'N-GS-1021-REMINDER') ORDER BY id ASC`
+      `SELECT id, remind_at FROM notifications WHERE id IN ('N-GS-1023-REMINDER', 'N-GS-1021-REMINDER') ORDER BY id ASC`,
     );
-    const beforeMap = new Map(beforeReminders.map((r) => [r.id, new Date(r.remind_at).toISOString()]));
+    const beforeMap = new Map(
+      beforeReminders.map((r) => [r.id, new Date(r.remind_at).toISOString()]),
+    );
 
     const putRes = await request(app)
       .put('/api/admin/settings')
@@ -238,7 +240,7 @@ describe('Admin Accounts & System Settings API (S4, R9 & PO #7 Q4/Q13)', () => {
 
     // Existing reminders remain unchanged (PO #7 Q13)
     const { rows: afterReminders } = await pool.query(
-      `SELECT id, remind_at FROM notifications WHERE id IN ('N-GS-1023-REMINDER', 'N-GS-1021-REMINDER') ORDER BY id ASC`
+      `SELECT id, remind_at FROM notifications WHERE id IN ('N-GS-1023-REMINDER', 'N-GS-1021-REMINDER') ORDER BY id ASC`,
     );
     for (const row of afterReminders) {
       assert.equal(new Date(row.remind_at).toISOString(), beforeMap.get(row.id));
@@ -246,7 +248,7 @@ describe('Admin Accounts & System Settings API (S4, R9 & PO #7 Q4/Q13)', () => {
 
     // Existing booking GS-1021 remains unchanged (PO #7 Q4)
     const { rows: beforeBooking } = await pool.query(
-      `SELECT booking_date, shoot_start, shoot_end FROM bookings WHERE id = 'GS-1021'`
+      `SELECT booking_date, shoot_start, shoot_end FROM bookings WHERE id = 'GS-1021'`,
     );
     assert.equal(beforeBooking[0].booking_date, '2026-10-28');
     assert.equal(String(beforeBooking[0].shoot_start).trim(), '10:00');
@@ -288,7 +290,7 @@ describe('Admin Accounts & System Settings API (S4, R9 & PO #7 Q4/Q13)', () => {
     assert.equal(okResched.status, 200);
 
     const { rows: updatedNotif } = await pool.query(
-      `SELECT remind_at FROM notifications WHERE id = 'N-GS-1021-REMINDER'`
+      `SELECT remind_at FROM notifications WHERE id = 'N-GS-1021-REMINDER'`,
     );
     const expectedMs = Date.parse('2026-10-29T10:00:00+07:00') - 48 * 3600 * 1000;
     assert.equal(new Date(updatedNotif[0].remind_at).getTime(), expectedMs);

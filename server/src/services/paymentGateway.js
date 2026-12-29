@@ -17,7 +17,7 @@ function requireVnpaySecret() {
       500,
       'GATEWAY_CONFIG_ERROR',
       'Cấu hình cổng thanh toán VNPay chưa đầy đủ (thiếu VNP_HASH_SECRET).',
-      {}
+      {},
     );
   }
   return secret;
@@ -36,7 +36,7 @@ function requireVnpayCheckoutConfig() {
       500,
       'GATEWAY_CONFIG_ERROR',
       `Cấu hình cổng thanh toán VNPay chưa đầy đủ (thiếu ${missing.join(', ')}).`,
-      {}
+      {},
     );
   }
 
@@ -113,7 +113,10 @@ export function buildVnpaySignData(params) {
  * Signs canonical VNPay signData using HMAC-SHA512.
  */
 export function signVnpayData(signData, hashSecret) {
-  return crypto.createHmac('sha512', hashSecret).update(Buffer.from(signData, 'utf8')).digest('hex');
+  return crypto
+    .createHmac('sha512', hashSecret)
+    .update(Buffer.from(signData, 'utf8'))
+    .digest('hex');
 }
 
 /**
@@ -231,8 +234,7 @@ export function verifyVnpayReturn(queryParams) {
   const validSignature =
     receivedBuf.length === expectedBuf.length && crypto.timingSafeEqual(receivedBuf, expectedBuf);
 
-  const isSuccess =
-    validSignature && responseCode === '00' && transactionStatus === '00';
+  const isSuccess = validSignature && responseCode === '00' && transactionStatus === '00';
 
   return {
     validSignature,

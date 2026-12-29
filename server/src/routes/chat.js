@@ -141,18 +141,26 @@ function validateProposalBody(req, _res, next) {
   });
   refineScheduleTimes(
     {
-      makeupStart: data.makeupStart ?? (typeof req.body?.makeupStart === 'string' ? req.body.makeupStart.trim() : null),
-      makeupEnd: data.makeupEnd ?? (typeof req.body?.makeupEnd === 'string' ? req.body.makeupEnd.trim() : null),
+      makeupStart:
+        data.makeupStart ??
+        (typeof req.body?.makeupStart === 'string' ? req.body.makeupStart.trim() : null),
+      makeupEnd:
+        data.makeupEnd ??
+        (typeof req.body?.makeupEnd === 'string' ? req.body.makeupEnd.trim() : null),
       makeupStaffId:
-        data.makeupStaffId ?? (typeof req.body?.makeupStaffId === 'string' ? req.body.makeupStaffId.trim() : null),
-      shootStart: data.shootStart ?? (typeof req.body?.shootStart === 'string' ? req.body.shootStart.trim() : null),
-      shootEnd: data.shootEnd ?? (typeof req.body?.shootEnd === 'string' ? req.body.shootEnd.trim() : null),
+        data.makeupStaffId ??
+        (typeof req.body?.makeupStaffId === 'string' ? req.body.makeupStaffId.trim() : null),
+      shootStart:
+        data.shootStart ??
+        (typeof req.body?.shootStart === 'string' ? req.body.shootStart.trim() : null),
+      shootEnd:
+        data.shootEnd ?? (typeof req.body?.shootEnd === 'string' ? req.body.shootEnd.trim() : null),
     },
     (field, msg) => {
       if (!errors[field]) {
         errors[field] = msg;
       }
-    }
+    },
   );
   if (Object.keys(errors).length > 0) {
     return next(badRequest('Thông tin đề xuất khung giờ chưa hợp lệ.', errors));
@@ -202,7 +210,7 @@ chatRouter.get(
     } catch (err) {
       return next(err);
     }
-  }
+  },
 );
 
 chatRouter.post(
@@ -226,7 +234,7 @@ chatRouter.post(
     } catch (err) {
       return next(err);
     }
-  }
+  },
 );
 
 chatRouter.get(
@@ -247,7 +255,7 @@ chatRouter.get(
     } catch (err) {
       return next(err);
     }
-  }
+  },
 );
 
 chatRouter.post(
@@ -269,7 +277,7 @@ chatRouter.post(
     } catch (err) {
       return next(err);
     }
-  }
+  },
 );
 
 chatRouter.post(
@@ -293,7 +301,7 @@ chatRouter.post(
     } catch (err) {
       return next(err);
     }
-  }
+  },
 );
 
 chatRouter.post(
@@ -316,7 +324,7 @@ chatRouter.post(
     } catch (err) {
       return next(err);
     }
-  }
+  },
 );
 
 export default chatRouter;

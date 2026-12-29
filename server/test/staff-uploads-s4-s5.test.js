@@ -54,12 +54,16 @@ function assertNoStackLeak(body) {
     assert.equal(Object.prototype.hasOwnProperty.call(body.error, 'stack'), false);
   }
   assert.equal(/\n\s+at\s+/.test(serialized), false, 'Response must not expose stack traces');
-  assert.equal(serialized.includes('node_modules'), false, 'Response must not expose internal paths');
+  assert.equal(
+    serialized.includes('node_modules'),
+    false,
+    'Response must not expose internal paths',
+  );
 }
 
 function assertErrorShape(
   body,
-  { expectedCode, requireFields = false, expectedFieldKeys = [], expectEmptyFields = false } = {}
+  { expectedCode, requireFields = false, expectedFieldKeys = [], expectEmptyFields = false } = {},
 ) {
   assert.ok(isPlainObject(body), 'Error response body must be a JSON object');
   assert.ok(isPlainObject(body.error), 'Error response must contain an "error" object');
@@ -72,7 +76,7 @@ function assertErrorShape(
     if (Array.isArray(expectedCode)) {
       assert.ok(
         expectedCode.includes(code),
-        `Expected error.code to be one of ${expectedCode.join(', ')}, got ${code}`
+        `Expected error.code to be one of ${expectedCode.join(', ')}, got ${code}`,
       );
     } else {
       assert.equal(code, expectedCode);
@@ -84,7 +88,10 @@ function assertErrorShape(
   assert.ok(isPlainObject(fields), 'error.fields must be a plain object');
 
   if (requireFields) {
-    assert.ok(Object.keys(fields).length > 0, 'error.fields must include field-level error messages');
+    assert.ok(
+      Object.keys(fields).length > 0,
+      'error.fields must include field-level error messages',
+    );
     for (const [key, val] of Object.entries(fields)) {
       assert.equal(typeof val, 'string', `error.fields.${key} must be a string`);
       assert.ok(val.trim().length > 0, `error.fields.${key} must not be empty`);
@@ -92,7 +99,11 @@ function assertErrorShape(
   }
 
   for (const key of expectedFieldKeys) {
-    assert.equal(typeof fields[key], 'string', `Expected validation message for error.fields.${key}`);
+    assert.equal(
+      typeof fields[key],
+      'string',
+      `Expected validation message for error.fields.${key}`,
+    );
     assert.ok(fields[key].trim().length > 0, `error.fields.${key} must not be empty`);
   }
 
@@ -111,7 +122,10 @@ function assertJobShape(job) {
   }
 }
 
-function assertPreviewShape(preview, { expectedBookingId, expectedMimeType, expectedUploadedBy, expectedSize } = {}) {
+function assertPreviewShape(
+  preview,
+  { expectedBookingId, expectedMimeType, expectedUploadedBy, expectedSize } = {},
+) {
   assert.ok(isPlainObject(preview), 'Preview must be a plain object');
   assert.equal(typeof preview.id, 'string');
   assert.match(preview.id, /^[A-Za-z0-9-]{1,40}$/);
@@ -121,7 +135,11 @@ function assertPreviewShape(preview, { expectedBookingId, expectedMimeType, expe
   }
   assert.equal(typeof preview.fileName, 'string');
   assert.ok(preview.fileName.length >= 1 && preview.fileName.length <= 100);
-  assert.equal(/[\\/]/.test(preview.fileName), false, 'preview.fileName must not contain path separators');
+  assert.equal(
+    /[\\/]/.test(preview.fileName),
+    false,
+    'preview.fileName must not contain path separators',
+  );
   assert.equal(typeof preview.mimeType, 'string');
   if (expectedMimeType) {
     assert.equal(preview.mimeType, expectedMimeType);
@@ -138,13 +156,15 @@ function assertPreviewShape(preview, { expectedBookingId, expectedMimeType, expe
     assert.equal(preview.uploadedBy, expectedUploadedBy);
   }
   assert.equal(typeof preview.uploadedAt, 'string');
-  assert.ok(!Number.isNaN(Date.parse(preview.uploadedAt)), 'preview.uploadedAt must be a valid ISO timestamp');
+  assert.ok(
+    !Number.isNaN(Date.parse(preview.uploadedAt)),
+    'preview.uploadedAt must be a valid ISO timestamp',
+  );
 }
 
 function makePngBuffer(totalBytes = 102400) {
   const ihdr = Buffer.from([
-    0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52,
-    0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01,
+    0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01,
     0x08, 0x02, 0x00, 0x00, 0x00, 0x90, 0x77, 0x53, 0xde,
   ]);
   const iend = Buffer.from([
@@ -162,10 +182,8 @@ function makePngBuffer(totalBytes = 102400) {
 
 function makeJpegBuffer(totalBytes = 2048) {
   const header = Buffer.from([
-    0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10,
-    0x4a, 0x46, 0x49, 0x46, 0x00, 0x01,
-    0x01, 0x00, 0x00, 0x01, 0x00, 0x01,
-    0x00, 0x00,
+    0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01, 0x01, 0x00, 0x00, 0x01,
+    0x00, 0x01, 0x00, 0x00,
   ]);
   const eoi = Buffer.from([0xff, 0xd9]);
   const minBytes = header.length + eoi.length;
@@ -182,7 +200,7 @@ function buildRawMultipartFile({ boundary, fieldName = 'file', filename, content
     `--${boundary}\r\n` +
       `Content-Disposition: form-data; name="${fieldName}"; filename="${filename}"\r\n` +
       `Content-Type: ${contentType}\r\n\r\n`,
-    'utf8'
+    'utf8',
   );
   const tail = Buffer.from(`\r\n--${boundary}--\r\n`, 'utf8');
   return Buffer.concat([head, content, tail]);
@@ -354,9 +372,14 @@ describe('Staff Jobs & Secure Preview Uploads (S4 & S5)', () => {
       assertJobShape(job);
     }
     const sortedExpected = [...thaoListRes.body.jobs].sort(
-      (a, b) => a.date.localeCompare(b.date) || a.start.localeCompare(b.start) || a.id.localeCompare(b.id)
+      (a, b) =>
+        a.date.localeCompare(b.date) || a.start.localeCompare(b.start) || a.id.localeCompare(b.id),
     );
-    assert.deepEqual(thaoListRes.body.jobs, sortedExpected, 'Jobs must be sorted by date, start, id ascending');
+    assert.deepEqual(
+      thaoListRes.body.jobs,
+      sortedExpected,
+      'Jobs must be sorted by date, start, id ascending',
+    );
 
     // Positive: empty date returns { jobs: [] }
     const emptyDateRes = await request(app)
@@ -380,8 +403,14 @@ describe('Staff Jobs & Secure Preview Uploads (S4 & S5)', () => {
         expectEmptyFields: true,
       });
 
-      const { rows } = await pool.query('SELECT status FROM staff_jobs WHERE id = $1', ['JOB-1021-SHOOT']);
-      assert.equal(rows[0].status, 'Chưa thực hiện', 'Job status in DB must remain unchanged after 403');
+      const { rows } = await pool.query('SELECT status FROM staff_jobs WHERE id = $1', [
+        'JOB-1021-SHOOT',
+      ]);
+      assert.equal(
+        rows[0].status,
+        'Chưa thực hiện',
+        'Job status in DB must remain unchanged after 403',
+      );
     }
 
     // Negative role boundaries: customer (linh) and superadmin -> 403 FORBIDDEN
@@ -613,7 +642,11 @@ describe('Staff Jobs & Secure Preview Uploads (S4 & S5)', () => {
         .set('Authorization', `Bearer ${tokens[allowedUser]}`)
         .buffer(true);
 
-      assert.equal(newFileRes.status, 200, `${allowedUser} must be able to download uploaded preview`);
+      assert.equal(
+        newFileRes.status,
+        200,
+        `${allowedUser} must be able to download uploaded preview`,
+      );
       assert.match(newFileRes.headers['content-type'] || '', /^image\/png\b/i);
       assert.ok(Buffer.isBuffer(newFileRes.body) && newFileRes.body.length > 0);
       assert.deepEqual(newFileRes.body.subarray(0, PNG_MAGIC.length), PNG_MAGIC);
@@ -623,7 +656,11 @@ describe('Staff Jobs & Secure Preview Uploads (S4 & S5)', () => {
         .set('Authorization', `Bearer ${tokens[allowedUser]}`)
         .buffer(true);
 
-      assert.equal(seededFileRes.status, 200, `${allowedUser} must be able to download seeded preview`);
+      assert.equal(
+        seededFileRes.status,
+        200,
+        `${allowedUser} must be able to download seeded preview`,
+      );
       assert.match(seededFileRes.headers['content-type'] || '', /^image\/(jpeg|png)\b/i);
       assert.ok(Buffer.isBuffer(seededFileRes.body) && seededFileRes.body.length > 0);
     }
@@ -652,7 +689,9 @@ describe('Staff Jobs & Secure Preview Uploads (S4 & S5)', () => {
       expectEmptyFields: true,
     });
 
-    const unauthSeededDownload = await request(app).get('/api/bookings/GS-1023/previews/PREV-1023-01/file');
+    const unauthSeededDownload = await request(app).get(
+      '/api/bookings/GS-1023/previews/PREV-1023-01/file',
+    );
     assert.equal(unauthSeededDownload.status, 401);
     assertErrorShape(unauthSeededDownload.body, {
       expectedCode: 'UNAUTHORIZED',
@@ -739,17 +778,29 @@ describe('Staff Jobs & Secure Preview Uploads (S4 & S5)', () => {
 
     const { rows: pngRows } = await pool.query(
       'SELECT stored_file_name FROM booking_previews WHERE id = $1',
-      [pngRes.body.preview.id]
+      [pngRes.body.preview.id],
     );
     assert.equal(pngRows.length, 1);
     const pngStoredName = pngRows[0].stored_file_name;
     assert.equal(typeof pngStoredName, 'string');
     assert.ok(pngStoredName.length > 0);
     assert.notEqual(pngStoredName, 'preview.png', 'Stored filename must be server-generated');
-    assert.equal(/[\\/]/.test(pngStoredName), false, 'Stored filename must not contain path separators');
+    assert.equal(
+      /[\\/]/.test(pngStoredName),
+      false,
+      'Stored filename must not contain path separators',
+    );
     const pngDiskPath = path.resolve(env.UPLOAD_DIR, pngStoredName);
-    assert.equal(isPathInsideDir(pngDiskPath, env.UPLOAD_DIR), true, 'Stored file must reside inside env.UPLOAD_DIR');
-    assert.equal(isPathInsideDir(pngDiskPath, SERVER_SRC_DIR), false, 'Stored file must be outside server/src/');
+    assert.equal(
+      isPathInsideDir(pngDiskPath, env.UPLOAD_DIR),
+      true,
+      'Stored file must reside inside env.UPLOAD_DIR',
+    );
+    assert.equal(
+      isPathInsideDir(pngDiskPath, SERVER_SRC_DIR),
+      false,
+      'Stored file must be outside server/src/',
+    );
     assert.equal(fs.existsSync(pngDiskPath), true, 'Stored PNG file must exist on disk');
 
     // Positive (b): exact boundary 5 MiB (5,242,880 bytes) valid PNG -> 201 Created
@@ -772,7 +823,7 @@ describe('Staff Jobs & Secure Preview Uploads (S4 & S5)', () => {
     assert.equal(
       fs.existsSync(traversalTargetPath),
       false,
-      'Precondition: traversal target ../../index.js must not already exist'
+      'Precondition: traversal target ../../index.js must not already exist',
     );
 
     const realJpeg = makeJpegBuffer(2048);
@@ -802,21 +853,29 @@ describe('Staff Jobs & Secure Preview Uploads (S4 & S5)', () => {
     assert.equal(
       fs.existsSync(traversalTargetPath),
       false,
-      'Server must never write uploaded files outside env.UPLOAD_DIR'
+      'Server must never write uploaded files outside env.UPLOAD_DIR',
     );
 
     const { rows: jpegRows } = await pool.query(
       'SELECT stored_file_name FROM booking_previews WHERE id = $1',
-      [traversalPreview.id]
+      [traversalPreview.id],
     );
     assert.equal(jpegRows.length, 1);
     const jpegStoredName = jpegRows[0].stored_file_name;
     assert.equal(typeof jpegStoredName, 'string');
     assert.ok(jpegStoredName.length > 0);
-    assert.equal(/[\\/]|\.\./.test(jpegStoredName), false, 'Stored filename must not contain path traversal');
+    assert.equal(
+      /[\\/]|\.\./.test(jpegStoredName),
+      false,
+      'Stored filename must not contain path traversal',
+    );
     assert.notEqual(jpegStoredName, 'index.js', 'Stored filename must be server-generated');
     const jpegDiskPath = path.resolve(env.UPLOAD_DIR, jpegStoredName);
-    assert.equal(isPathInsideDir(jpegDiskPath, env.UPLOAD_DIR), true, 'Stored JPEG must reside inside env.UPLOAD_DIR');
+    assert.equal(
+      isPathInsideDir(jpegDiskPath, env.UPLOAD_DIR),
+      true,
+      'Stored JPEG must reside inside env.UPLOAD_DIR',
+    );
     assert.equal(fs.existsSync(jpegDiskPath), true, 'Stored JPEG file must exist on disk');
 
     // Download the JPEG as linh -> 200 OK with Content-Type: image/jpeg (never text/html) and FF D8 FF bytes
@@ -828,8 +887,14 @@ describe('Staff Jobs & Secure Preview Uploads (S4 & S5)', () => {
     assert.equal(downloadJpegRes.status, 200);
     const jpegContentType = downloadJpegRes.headers['content-type'] || '';
     assert.match(jpegContentType, /^image\/jpeg\b/i);
-    assert.equal(/text\/html/i.test(jpegContentType), false, 'Preview must never be served as HTML');
-    assert.ok(Buffer.isBuffer(downloadJpegRes.body) && downloadJpegRes.body.length === realJpeg.length);
+    assert.equal(
+      /text\/html/i.test(jpegContentType),
+      false,
+      'Preview must never be served as HTML',
+    );
+    assert.ok(
+      Buffer.isBuffer(downloadJpegRes.body) && downloadJpegRes.body.length === realJpeg.length,
+    );
     assert.deepEqual(downloadJpegRes.body.subarray(0, JPEG_MAGIC.length), JPEG_MAGIC);
 
     // Negative S5 checks — each must reject with 400 VALIDATION_ERROR (fields.file) and leave ZERO extra files
@@ -851,10 +916,14 @@ describe('Staff Jobs & Secure Preview Uploads (S4 & S5)', () => {
           request(app)
             .post('/api/bookings/GS-1021/previews')
             .set('Authorization', `Bearer ${tokens.tuan}`)
-            .attach('file', Buffer.from('<!doctype html><html><script>alert(1)</script></html>', 'utf8'), {
-              filename: 'photo.jpg',
-              contentType: 'image/jpeg',
-            }),
+            .attach(
+              'file',
+              Buffer.from('<!doctype html><html><script>alert(1)</script></html>', 'utf8'),
+              {
+                filename: 'photo.jpg',
+                contentType: 'image/jpeg',
+              },
+            ),
       },
       {
         label: 'spoofed bytes (spaces) named spoof.jpg sent as image/jpeg',
@@ -925,7 +994,7 @@ describe('Staff Jobs & Secure Preview Uploads (S4 & S5)', () => {
       assert.deepEqual(
         afterFiles,
         beforeFiles,
-        `Rejected upload (${neg.label}) must not leave any file on disk in env.UPLOAD_DIR`
+        `Rejected upload (${neg.label}) must not leave any file on disk in env.UPLOAD_DIR`,
       );
     }
   });
@@ -961,7 +1030,7 @@ describe('Staff Jobs & Secure Preview Uploads (S4 & S5)', () => {
          'PAY-1023-REM-LOCK', 'GS-1023', 'u-linh', 'remaining', 1260000, 'pending',
          '/pay', '/bookings/GS-1023/gallery', 'PAY-1023-REM-LOCK', $1
        )`,
-      [futureExpiry]
+      [futureExpiry],
     );
 
     const lockedShootRes = await request(app)
@@ -977,7 +1046,7 @@ describe('Staff Jobs & Secure Preview Uploads (S4 & S5)', () => {
     assert.match(
       lockedShootRes.body.error.message,
       /\d{2}:\d{2}/,
-      '409 lock message during pending 70% payment must include expiry time HH:MM'
+      '409 lock message during pending 70% payment must include expiry time HH:MM',
     );
 
     const lockedMakeupRes = await request(app)
@@ -993,20 +1062,20 @@ describe('Staff Jobs & Secure Preview Uploads (S4 & S5)', () => {
     assert.match(
       lockedMakeupRes.body.error.message,
       /\d{2}:\d{2}/,
-      '409 lock message for makeup during pending 70% payment must include expiry time HH:MM'
+      '409 lock message for makeup during pending 70% payment must include expiry time HH:MM',
     );
 
     const { rows: lockedDbJobs } = await pool.query(
-      `SELECT id, status FROM staff_jobs WHERE id IN ('JOB-1023-SHOOT', 'JOB-1023-MAKEUP') ORDER BY id`
+      `SELECT id, status FROM staff_jobs WHERE id IN ('JOB-1023-SHOOT', 'JOB-1023-MAKEUP') ORDER BY id`,
     );
     assert.ok(
       lockedDbJobs.every((j) => j.status === 'Hoàn thành'),
-      'Makeup and shoot jobs must remain Hoàn thành while 70% payment is pending'
+      'Makeup and shoot jobs must remain Hoàn thành while 70% payment is pending',
     );
 
     // Once the pending 70% session expires, staff can reverse again (PO #1 Q1, PO #3 Q1)
     await pool.query(
-      `UPDATE payments SET expires_at = NOW() - INTERVAL '1 minute' WHERE id = 'PAY-1023-REM-LOCK'`
+      `UPDATE payments SET expires_at = NOW() - INTERVAL '1 minute' WHERE id = 'PAY-1023-REM-LOCK'`,
     );
 
     const unlockedAfterExpiry = await request(app)
@@ -1037,7 +1106,7 @@ describe('Staff Jobs & Secure Preview Uploads (S4 & S5)', () => {
     }
 
     const { rows: gs1022Jobs } = await pool.query(
-      `SELECT id, status FROM staff_jobs WHERE id IN ('JOB-1022-SHOOT', 'JOB-1022-MAKEUP')`
+      `SELECT id, status FROM staff_jobs WHERE id IN ('JOB-1022-SHOOT', 'JOB-1022-MAKEUP')`,
     );
     assert.ok(gs1022Jobs.every((j) => j.status === 'Hoàn thành'));
   });
@@ -1052,7 +1121,7 @@ describe('Staff Jobs & Secure Preview Uploads (S4 & S5)', () => {
        ) VALUES
          ('JOB-1023-EDIT', 'GS-1023', 'u-tuan', 'edit', 'Chỉnh ảnh tốt nghiệp', '2026-10-18', '14:00', '16:00', 'Phòng B', 'Chưa thực hiện'),
          ('JOB-1022-EDIT', 'GS-1022', 'u-tuan', 'edit', 'Chỉnh ảnh tốt nghiệp', '2026-10-10', '14:00', '16:00', 'Phòng B', 'Chưa thực hiện')
-       ON CONFLICT (id) DO UPDATE SET status = EXCLUDED.status`
+       ON CONFLICT (id) DO UPDATE SET status = EXCLUDED.status`,
     );
 
     // 1. GS-1023 has neither photo selection nor 70% payment -> edit cannot move to Đang thực hiện or Hoàn thành
@@ -1073,7 +1142,7 @@ describe('Staff Jobs & Secure Preview Uploads (S4 & S5)', () => {
     await pool.query(
       `INSERT INTO booking_photo_selections (booking_id, preview_id)
        VALUES ('GS-1023', 'PREV-1023-01')
-       ON CONFLICT DO NOTHING`
+       ON CONFLICT DO NOTHING`,
     );
     const unpaidAfterSelectRes = await request(app)
       .patch('/api/staff/jobs/JOB-1023-EDIT')
@@ -1088,7 +1157,9 @@ describe('Staff Jobs & Secure Preview Uploads (S4 & S5)', () => {
 
     // 3. Even if booking payment_status is Đã thanh toán đủ, if no photos are selected -> still 409
     await pool.query(`DELETE FROM booking_photo_selections WHERE booking_id = 'GS-1023'`);
-    await pool.query(`UPDATE bookings SET payment_status = 'Đã thanh toán đủ' WHERE id = 'GS-1023'`);
+    await pool.query(
+      `UPDATE bookings SET payment_status = 'Đã thanh toán đủ' WHERE id = 'GS-1023'`,
+    );
     const paidNoSelectionRes = await request(app)
       .patch('/api/staff/jobs/JOB-1023-EDIT')
       .set('Authorization', `Bearer ${tokens.tuan}`)
@@ -1100,7 +1171,9 @@ describe('Staff Jobs & Secure Preview Uploads (S4 & S5)', () => {
       expectEmptyFields: true,
     });
 
-    const { rows: gs1023EditDb } = await pool.query(`SELECT status FROM staff_jobs WHERE id = 'JOB-1023-EDIT'`);
+    const { rows: gs1023EditDb } = await pool.query(
+      `SELECT status FROM staff_jobs WHERE id = 'JOB-1023-EDIT'`,
+    );
     assert.equal(gs1023EditDb[0].status, 'Chưa thực hiện');
 
     // 4. Positive: GS-1022 has photo selection (PREV-1022-01) AND Đã thanh toán đủ, finalLink is null
@@ -1160,7 +1233,9 @@ describe('Staff Jobs & Secure Preview Uploads (S4 & S5)', () => {
       });
     }
 
-    const { rows: gs1022EditDb } = await pool.query(`SELECT status FROM staff_jobs WHERE id = 'JOB-1022-EDIT'`);
+    const { rows: gs1022EditDb } = await pool.query(
+      `SELECT status FROM staff_jobs WHERE id = 'JOB-1022-EDIT'`,
+    );
     assert.equal(gs1022EditDb[0].status, 'Hoàn thành');
   });
 });

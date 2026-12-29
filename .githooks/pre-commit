@@ -1,0 +1,92 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# GradStudio PA#5 pre-commit hook (pure bash — no husky / no install scripts)
+# Enable locally with: git config core.hooksPath .githooks
+
+# Use -c core.quotepath=false and -z (NUL-delimited) so non-ASCII/Vietnamese paths,
+# spaces, and special characters are never quote-wrapped or split, and avoid
+# echo | grep -q SIGPIPE failures under set -o pipefail on large commits.
+BLOCKED=0
+HAS_STAGED=0
+TOUCH_CLIENT=0
+TOUCH_SERVER=0
+
+while IFS= read -r -d '' file; do
+  HAS_STAGED=1
+  base="$(basename "${file}")"
+
+  # 1. Block uploaded user files (S5) first — nothing inside uploads/ is ever allowlisted
+  if [[ "${file}" == uploads/* || "${file}" == server/uploads/* ]]; then
+    echo "[pre-commit] BLOCKED sensitive/upload file: ${file}" >&2
+    BLOCKED=1
+    continue
+  fi
+
+  # 2. Block secrets, local env files, and private keys (S2), allowing .env.example
+  if [[ "${base}" != ".env.example" ]] && [[ "${base}" == ".env" || "${base}" == .env.* \
+    || "${base}" == "marking.env" || "${base}" == *.pem || "${base}" == *.key \
+    || "${base}" == "credentials.json" ]]; then
+    echo "[pre-commit] BLOCKED sensitive/upload file: ${file}" >&2
+    BLOCKED=1
+    continue
+  fi
+
+  if [[ "${file}" == client/* ]]; then
+    TOUCH_CLIENT=1
+  elif [[ "${file}" == server/* ]]; then
+    TOUCH_SERVER=1
+  fi
+done < <(git -c core.quotepath=false diff --cached --name-only --diff-filter=ACMR -z)
+
+if [[ "${HAS_STAGED}" -eq 0 ]]; then
+  exit 0
+fi
+
+if [[ "${BLOCKED}" -ne 0 ]]; then
+  echo "[pre-commit] Commit rejected. Remove staged secrets/env/upload files before committing." >&2
+  exit 1
+fi
+
+has_script() {
+  local dir="$1"
+  local script="$2"
+  node -e '
+    const fs = require("node:fs");
+    const [dir, script] = process.argv.slice(1);
+    const pkgPath = `${dir}/package.json`;
+    if (!fs.existsSync(pkgPath)) {
+      process.exit(1);
+    }
+    const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
+    process.exit(pkg.scripts && pkg.scripts[script] ? 0 : 1);
+  ' "${dir}" "${script}"
+}
+
+run_workspace_gates() {
+  local dir="$1"
+  if has_script "${dir}" "format:check"; then
+    echo "[pre-commit] Running ${dir}: npm run format:check"
+    npm --prefix "${dir}" run format:check
+  else
+    echo "[pre-commit] Note: ${dir} has no format:check script yet; skipping."
+  fi
+
+  if has_script "${dir}" "lint"; then
+    echo "[pre-commit] Running ${dir}: npm run lint"
+    npm --prefix "${dir}" run lint
+  else
+    echo "[pre-commit] Note: ${dir} has no lint script yet; skipping."
+  fi
+}
+
+# 3. Run formatter & linter gates for workspaces touched by staged files
+if [[ "${TOUCH_CLIENT}" -ne 0 ]]; then
+  run_workspace_gates "client"
+fi
+
+if [[ "${TOUCH_SERVER}" -ne 0 ]]; then
+  run_workspace_gates "server"
+fi
+
+echo "[pre-commit] All applicable checks passed."

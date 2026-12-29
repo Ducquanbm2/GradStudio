@@ -1,11 +1,7 @@
 import { Router } from 'express';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
-import {
-  JOB_STATUSES,
-  listStaffJobs,
-  updateStaffJobStatus,
-} from '../services/staffService.js';
+import { JOB_STATUSES, listStaffJobs, updateStaffJobStatus } from '../services/staffService.js';
 import {
   assertCanUploadPreview,
   getPreviewFile,
@@ -140,7 +136,7 @@ staffRouter.get(
     } catch (err) {
       return next(err);
     }
-  }
+  },
 );
 
 staffRouter.patch(
@@ -162,7 +158,7 @@ staffRouter.patch(
     } catch (err) {
       return next(err);
     }
-  }
+  },
 );
 
 staffRouter.post(
@@ -196,7 +192,7 @@ staffRouter.post(
     } catch (err) {
       return next(err);
     }
-  }
+  },
 );
 
 staffRouter.get(
@@ -221,7 +217,7 @@ staffRouter.get(
     } catch (err) {
       return next(err);
     }
-  }
+  },
 );
 
 export default staffRouter;

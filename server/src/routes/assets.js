@@ -8,9 +8,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ASSETS_DIR = path.resolve(__dirname, '../assets');
 
-const ALLOWED_ASSETS = new Map([
-  ['studio.webp', { file: 'studio.webp', mimeType: 'image/webp' }],
-]);
+const ALLOWED_ASSETS = new Map([['studio.webp', { file: 'studio.webp', mimeType: 'image/webp' }]]);
 
 const assetsRouter = Router();
 

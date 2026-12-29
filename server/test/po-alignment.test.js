@@ -42,12 +42,16 @@ function assertNoStackLeak(body) {
     assert.equal(Object.prototype.hasOwnProperty.call(body.error, 'stack'), false);
   }
   assert.equal(/\n\s+at\s+/.test(serialized), false, 'Response must not expose stack traces');
-  assert.equal(serialized.includes('node_modules'), false, 'Response must not expose internal paths');
+  assert.equal(
+    serialized.includes('node_modules'),
+    false,
+    'Response must not expose internal paths',
+  );
 }
 
 function assertErrorShape(
   body,
-  { expectedCode, requireFields = false, expectedFieldKeys = [], expectEmptyFields = false } = {}
+  { expectedCode, requireFields = false, expectedFieldKeys = [], expectEmptyFields = false } = {},
 ) {
   assert.ok(isPlainObject(body), 'Error response body must be a JSON object');
   assert.ok(isPlainObject(body.error), 'Error response must contain an "error" object');
@@ -60,7 +64,7 @@ function assertErrorShape(
     if (Array.isArray(expectedCode)) {
       assert.ok(
         expectedCode.includes(code),
-        `Expected error.code to be one of ${expectedCode.join(', ')}, got ${code}`
+        `Expected error.code to be one of ${expectedCode.join(', ')}, got ${code}`,
       );
     } else {
       assert.equal(code, expectedCode);
@@ -72,7 +76,10 @@ function assertErrorShape(
   assert.ok(isPlainObject(fields), 'error.fields must be a plain object');
 
   if (requireFields) {
-    assert.ok(Object.keys(fields).length > 0, 'error.fields must include field-level error messages');
+    assert.ok(
+      Object.keys(fields).length > 0,
+      'error.fields must include field-level error messages',
+    );
     for (const [key, val] of Object.entries(fields)) {
       assert.equal(typeof val, 'string', `error.fields.${key} must be a string`);
       assert.ok(val.trim().length > 0, `error.fields.${key} must not be empty`);
@@ -80,7 +87,11 @@ function assertErrorShape(
   }
 
   for (const key of expectedFieldKeys) {
-    assert.equal(typeof fields[key], 'string', `Expected validation message for error.fields.${key}`);
+    assert.equal(
+      typeof fields[key],
+      'string',
+      `Expected validation message for error.fields.${key}`,
+    );
     assert.ok(fields[key].trim().length > 0, `error.fields.${key} must not be empty`);
   }
 
@@ -114,7 +125,7 @@ function computeVnpSecureHash(params, secret = VNP_TEST_SECRET) {
         k !== 'vnp_SecureHashType' &&
         params[k] !== undefined &&
         params[k] !== null &&
-        String(params[k]) !== ''
+        String(params[k]) !== '',
     )
     .sort();
 
@@ -133,7 +144,7 @@ function buildSignedVnpReturnParams(
     payDate = '20261023140500',
     orderInfo = 'ThanhToanGradStudio',
   },
-  secret = VNP_TEST_SECRET
+  secret = VNP_TEST_SECRET,
 ) {
   const params = {
     vnp_Amount: String(amountVnd * 100),
@@ -329,7 +340,9 @@ function runRemindersWorker(smtpPort, appNow) {
 
     const timeout = setTimeout(() => {
       child.kill('SIGKILL');
-      reject(new Error(`reminders worker timed out after 15s.\nstdout: ${stdout}\nstderr: ${stderr}`));
+      reject(
+        new Error(`reminders worker timed out after 15s.\nstdout: ${stdout}\nstderr: ${stderr}`),
+      );
     }, 15000);
 
     child.once('error', (err) => {
@@ -387,7 +400,12 @@ async function agreeProposalOnConv1024(thaoToken, linhToken) {
   return acceptRes.body.conversation;
 }
 
-async function confirmDepositViaApi({ token, bookingId, amountVnd = 540000, transactionNo = '14002026' }) {
+async function confirmDepositViaApi({
+  token,
+  bookingId,
+  amountVnd = 540000,
+  transactionNo = '14002026',
+}) {
   const createPayRes = await request(app)
     .post('/api/payments')
     .set('Authorization', `Bearer ${token}`)
@@ -457,7 +475,7 @@ async function insertPendingBooking({
       photographerId,
       roomId,
       HOLD_POLICY,
-    ]
+    ],
   );
 }
 
@@ -495,8 +513,16 @@ describe('PO Business-Rule Alignment (R1, R2, R4, R7, R9 & S5)', () => {
     const smtp = await startLocalSmtpServer();
     try {
       const firstRun = await runRemindersWorker(smtp.port, '2026-10-23T14:00');
-      assert.equal(firstRun.status, 0, `First reminders run must exit 0. stderr: ${firstRun.stderr}`);
-      assert.equal(smtp.getMessages().length, 1, 'First reminders run must deliver exactly 1 email');
+      assert.equal(
+        firstRun.status,
+        0,
+        `First reminders run must exit 0. stderr: ${firstRun.stderr}`,
+      );
+      assert.equal(
+        smtp.getMessages().length,
+        1,
+        'First reminders run must deliver exactly 1 email',
+      );
 
       const notifBeforeRes = await request(app)
         .get('/api/notifications?bookingId=GS-1024')
@@ -509,7 +535,7 @@ describe('PO Business-Rule Alignment (R1, R2, R4, R7, R9 & S5)', () => {
       assert.ok(originalNotif.emailSentAt !== null, 'Sent reminder must have non-null emailSentAt');
       assert.ok(
         originalNotif.message.includes('24/10/2026'),
-        `Reminder message must include shoot date DD/MM/YYYY (24/10/2026), got: ${originalNotif.message}`
+        `Reminder message must include shoot date DD/MM/YYYY (24/10/2026), got: ${originalNotif.message}`,
       );
 
       const rescheduleRes = await request(app)
@@ -539,7 +565,7 @@ describe('PO Business-Rule Alignment (R1, R2, R4, R7, R9 & S5)', () => {
       assert.equal(
         notifications.length,
         2,
-        `Rescheduling after sent reminder must preserve old sent row and create a new pending row (expected 2, got ${notifications.length})`
+        `Rescheduling after sent reminder must preserve old sent row and create a new pending row (expected 2, got ${notifications.length})`,
       );
 
       const sentRow = notifications.find((n) => n.emailStatus === 'sent');
@@ -554,15 +580,19 @@ describe('PO Business-Rule Alignment (R1, R2, R4, R7, R9 & S5)', () => {
       assert.equal(pendingRow.milestoneAt, '2026-10-26T13:00:00+07:00');
       assert.ok(
         pendingRow.message.includes('26/10/2026'),
-        `New reminder message must include rescheduled date 26/10/2026, got: ${pendingRow.message}`
+        `New reminder message must include rescheduled date 26/10/2026, got: ${pendingRow.message}`,
       );
 
       const secondRun = await runRemindersWorker(smtp.port, '2026-10-25T14:00');
-      assert.equal(secondRun.status, 0, `Second reminders run must exit 0. stderr: ${secondRun.stderr}`);
+      assert.equal(
+        secondRun.status,
+        0,
+        `Second reminders run must exit 0. stderr: ${secondRun.stderr}`,
+      );
       assert.equal(
         smtp.getMessages().length,
         2,
-        'Second reminders run must deliver only the new rescheduled reminder (total 2 emails, old sent reminder not resent)'
+        'Second reminders run must deliver only the new rescheduled reminder (total 2 emails, old sent reminder not resent)',
       );
     } finally {
       await smtp.close();
@@ -582,7 +612,7 @@ describe('PO Business-Rule Alignment (R1, R2, R4, R7, R9 & S5)', () => {
     assert.equal(
       Object.prototype.hasOwnProperty.call(activeJob, 'bookingStatus'),
       false,
-      'Active booking job must keep the 12-field schema without bookingStatus'
+      'Active booking job must keep the 12-field schema without bookingStatus',
     );
 
     const cancelRes = await request(app)
@@ -601,11 +631,14 @@ describe('PO Business-Rule Alignment (R1, R2, R4, R7, R9 & S5)', () => {
       .set('Authorization', `Bearer ${tuanToken}`);
     assert.equal(afterJobsRes.status, 200);
     const cancelledJob = afterJobsRes.body?.jobs?.find((j) => j.id === 'JOB-1021-SHOOT');
-    assert.ok(cancelledJob, 'Cancelled booking job JOB-1021-SHOOT must still appear in GET /api/staff/jobs');
+    assert.ok(
+      cancelledJob,
+      'Cancelled booking job JOB-1021-SHOOT must still appear in GET /api/staff/jobs',
+    );
     assert.equal(
       cancelledJob.bookingStatus,
       'Đã hủy',
-      'Cancelled booking job must include bookingStatus="Đã hủy"'
+      'Cancelled booking job must include bookingStatus="Đã hủy"',
     );
 
     const patchRes = await request(app)
@@ -626,10 +659,14 @@ describe('PO Business-Rule Alignment (R1, R2, R4, R7, R9 & S5)', () => {
       .buffer(true)
       .parse(binaryParser);
 
-    assert.equal(assetRes.status, 200, 'Public sample asset /api/assets/studio.webp must return 200 OK');
+    assert.equal(
+      assetRes.status,
+      200,
+      'Public sample asset /api/assets/studio.webp must return 200 OK',
+    );
     assert.ok(
       String(assetRes.headers['content-type'] || '').startsWith('image/webp'),
-      `Expected Content-Type starting with image/webp, got ${assetRes.headers['content-type']}`
+      `Expected Content-Type starting with image/webp, got ${assetRes.headers['content-type']}`,
     );
     assert.equal(assetRes.headers['x-content-type-options'], 'nosniff');
     assert.ok(Buffer.isBuffer(assetRes.body), 'Asset response body must be binary Buffer');
@@ -660,7 +697,7 @@ describe('PO Business-Rule Alignment (R1, R2, R4, R7, R9 & S5)', () => {
 
     const { rows: beforeCountRows } = await pool.query(
       'SELECT COUNT(*)::int AS count FROM messages WHERE conversation_id = $1',
-      ['CONV-1023']
+      ['CONV-1023'],
     );
     const initialCount = beforeCountRows[0].count;
 
@@ -672,7 +709,7 @@ describe('PO Business-Rule Alignment (R1, R2, R4, R7, R9 & S5)', () => {
     assert.equal(
       linhCompletedRes.status,
       409,
-      'Customer posting to completed conversation CONV-1023 must return 409 CONFLICT'
+      'Customer posting to completed conversation CONV-1023 must return 409 CONFLICT',
     );
     assertErrorShape(linhCompletedRes.body, {
       expectedCode: 'CONFLICT',
@@ -687,7 +724,7 @@ describe('PO Business-Rule Alignment (R1, R2, R4, R7, R9 & S5)', () => {
     assert.equal(
       thaoCompletedRes.status,
       409,
-      'Admin posting to completed conversation CONV-1023 must return 409 CONFLICT'
+      'Admin posting to completed conversation CONV-1023 must return 409 CONFLICT',
     );
     assertErrorShape(thaoCompletedRes.body, {
       expectedCode: 'CONFLICT',
@@ -696,12 +733,12 @@ describe('PO Business-Rule Alignment (R1, R2, R4, R7, R9 & S5)', () => {
 
     const { rows: afterCountRows } = await pool.query(
       'SELECT COUNT(*)::int AS count FROM messages WHERE conversation_id = $1',
-      ['CONV-1023']
+      ['CONV-1023'],
     );
     assert.equal(
       afterCountRows[0].count,
       initialCount,
-      'Messages count for completed conversation CONV-1023 must not increase'
+      'Messages count for completed conversation CONV-1023 must not increase',
     );
   });
 
@@ -740,15 +777,18 @@ describe('PO Business-Rule Alignment (R1, R2, R4, R7, R9 & S5)', () => {
     assert.equal(
       noMakeupPropRes.status,
       400,
-      'Proposal omitting makeup for conversation with ext-makeup must return 400 VALIDATION_ERROR'
+      'Proposal omitting makeup for conversation with ext-makeup must return 400 VALIDATION_ERROR',
     );
     assertErrorShape(noMakeupPropRes.body, {
       expectedCode: 'VALIDATION_ERROR',
       requireFields: true,
     });
     assert.ok(
-      Boolean(noMakeupPropRes.body.error.fields.makeupStaffId || noMakeupPropRes.body.error.fields.makeupStart),
-      'Error fields must mention makeupStaffId or makeupStart'
+      Boolean(
+        noMakeupPropRes.body.error.fields.makeupStaffId ||
+        noMakeupPropRes.body.error.fields.makeupStart,
+      ),
+      'Error fields must mention makeupStaffId or makeupStart',
     );
 
     // Positive: valid proposal with Mai + Tuấn + Phòng B, Linh accepts -> Đã chốt lịch
@@ -761,7 +801,7 @@ describe('PO Business-Rule Alignment (R1, R2, R4, R7, R9 & S5)', () => {
       `UPDATE proposals
        SET makeup_start = NULL, makeup_end = NULL, makeup_staff_id = NULL
        WHERE id = $1`,
-      [acceptedProposalId]
+      [acceptedProposalId],
     );
 
     const noMakeupBookingRes = await request(app)
@@ -772,7 +812,7 @@ describe('PO Business-Rule Alignment (R1, R2, R4, R7, R9 & S5)', () => {
     assert.equal(
       noMakeupBookingRes.status,
       400,
-      'POST /api/bookings must return 400 VALIDATION_ERROR if conversation has ext-makeup but proposal lacks makeup'
+      'POST /api/bookings must return 400 VALIDATION_ERROR if conversation has ext-makeup but proposal lacks makeup',
     );
     assertErrorShape(noMakeupBookingRes.body, {
       expectedCode: 'VALIDATION_ERROR',
@@ -780,9 +820,10 @@ describe('PO Business-Rule Alignment (R1, R2, R4, R7, R9 & S5)', () => {
     });
     assert.ok(
       Boolean(
-        noMakeupBookingRes.body.error.fields.makeupStaffId || noMakeupBookingRes.body.error.fields.makeupStart
+        noMakeupBookingRes.body.error.fields.makeupStaffId ||
+        noMakeupBookingRes.body.error.fields.makeupStart,
       ),
-      'Booking validation error fields must mention makeupStaffId or makeupStart'
+      'Booking validation error fields must mention makeupStaffId or makeupStart',
     );
 
     // Restore valid makeup assignment on the accepted proposal
@@ -790,7 +831,7 @@ describe('PO Business-Rule Alignment (R1, R2, R4, R7, R9 & S5)', () => {
       `UPDATE proposals
        SET makeup_start = '13:00', makeup_end = '14:00', makeup_staff_id = 'u-mai'
        WHERE id = $1`,
-      [acceptedProposalId]
+      [acceptedProposalId],
     );
 
     // Positive (PO #3 Q3): adding ext-outfit with same package/date/time keeps 'Đã chốt lịch'
@@ -809,7 +850,7 @@ describe('PO Business-Rule Alignment (R1, R2, R4, R7, R9 & S5)', () => {
     assert.equal(
       addOutfitRes.body?.conversation?.status,
       'Đã chốt lịch',
-      'Adding ext-outfit must keep conversation status as Đã chốt lịch'
+      'Adding ext-outfit must keep conversation status as Đã chốt lịch',
     );
     assert.ok(addOutfitRes.body?.conversation?.extraIds?.includes('ext-outfit'));
 
@@ -846,7 +887,7 @@ describe('PO Business-Rule Alignment (R1, R2, R4, R7, R9 & S5)', () => {
     assert.equal(
       changeTimeRes.body?.conversation?.proposal?.invalidationReason,
       'customer_changed_schedule',
-      'Invalidated proposal must expose invalidationReason="customer_changed_schedule"'
+      'Invalidated proposal must expose invalidationReason="customer_changed_schedule"',
     );
 
     const blockedBookingRes = await request(app)
@@ -861,7 +902,7 @@ describe('PO Business-Rule Alignment (R1, R2, R4, R7, R9 & S5)', () => {
     });
     assert.ok(
       blockedBookingRes.body.error.message.includes('Khách đã gửi yêu cầu đổi giờ'),
-      `Expected booking block message to include "Khách đã gửi yêu cầu đổi giờ", got: ${blockedBookingRes.body.error.message}`
+      `Expected booking block message to include "Khách đã gửi yêu cầu đổi giờ", got: ${blockedBookingRes.body.error.message}`,
     );
 
     // Admin superseding a pending proposal must mark previous proposal with admin_replaced_proposal
@@ -906,7 +947,7 @@ describe('PO Business-Rule Alignment (R1, R2, R4, R7, R9 & S5)', () => {
 
     const { rows: supersededRows } = await pool.query(
       'SELECT status, invalidation_reason FROM proposals WHERE id = $1',
-      [firstPropId]
+      [firstPropId],
     );
     assert.equal(supersededRows.length, 1);
     assert.equal(supersededRows[0].status, 'rejected');
@@ -972,13 +1013,13 @@ describe('PO Business-Rule Alignment (R1, R2, R4, R7, R9 & S5)', () => {
       assert.equal(
         typeof booking?.depositClashReason,
         'string',
-        `GET /api/bookings/GS-9202 as ${label} must persist depositClashReason string`
+        `GET /api/bookings/GS-9202 as ${label} must persist depositClashReason string`,
       );
       assert.ok(booking.depositClashReason.trim().length > 0);
       assert.match(
         booking.depositClashReason,
         /(Tuấn|Phòng B)/i,
-        `depositClashReason must mention conflicting resource Tuấn or Phòng B, got: ${booking.depositClashReason}`
+        `depositClashReason must mention conflicting resource Tuấn or Phòng B, got: ${booking.depositClashReason}`,
       );
     }
 
@@ -989,9 +1030,12 @@ describe('PO Business-Rule Alignment (R1, R2, R4, R7, R9 & S5)', () => {
     assert.equal(cleanDetailRes.status, 200);
     assert.equal(cleanDetailRes.body?.booking?.depositReserved, false);
     assert.equal(
-      Object.prototype.hasOwnProperty.call(cleanDetailRes.body?.booking || {}, 'depositClashReason'),
+      Object.prototype.hasOwnProperty.call(
+        cleanDetailRes.body?.booking || {},
+        'depositClashReason',
+      ),
       false,
-      'Non-reserved booking GS-9201 must not expose depositClashReason'
+      'Non-reserved booking GS-9201 must not expose depositClashReason',
     );
 
     // Admin reschedules GS-9202 to free slot 2026-10-28 14:00-16:00 -> recovers and clears depositClashReason
@@ -1037,7 +1081,7 @@ describe('PO Business-Rule Alignment (R1, R2, R4, R7, R9 & S5)', () => {
     assert.equal(
       afterRes.body?.studio?.openingHours,
       '07:30–21:00',
-      'GET /api/catalogue studio.openingHours must dynamically reflect updated system_settings'
+      'GET /api/catalogue studio.openingHours must dynamically reflect updated system_settings',
     );
   });
 
@@ -1065,7 +1109,7 @@ describe('PO Business-Rule Alignment (R1, R2, R4, R7, R9 & S5)', () => {
     assert.doesNotMatch(
       badEditStaffRes.body.error.fields.editStaffId,
       /không được hỗ trợ/i,
-      'editStaffId must be validated as a staff account, not rejected as an unknown field'
+      'editStaffId must be validated as a staff account, not rejected as an unknown field',
     );
 
     // Positive: valid staff editStaffId ('u-staff3') creates booking and assigns edit job to u-staff3 upon deposit
@@ -1077,7 +1121,11 @@ describe('PO Business-Rule Alignment (R1, R2, R4, R7, R9 & S5)', () => {
         conversationId: 'CONV-1024',
         editStaffId: 'u-staff3',
       });
-    assert.equal(createRes.status, 201, `Expected 201 Created with valid editStaffId, got ${createRes.status}`);
+    assert.equal(
+      createRes.status,
+      201,
+      `Expected 201 Created with valid editStaffId, got ${createRes.status}`,
+    );
     const bookingId = createRes.body?.booking?.id;
     assert.ok(bookingId);
 
@@ -1094,7 +1142,7 @@ describe('PO Business-Rule Alignment (R1, R2, R4, R7, R9 & S5)', () => {
        FROM staff_jobs
        WHERE booking_id = $1
        ORDER BY task_type ASC`,
-      [bookingId]
+      [bookingId],
     );
     const byType = new Map(jobs.map((j) => [j.task_type, j.staff_id]));
     assert.equal(byType.get('makeup'), 'u-mai');

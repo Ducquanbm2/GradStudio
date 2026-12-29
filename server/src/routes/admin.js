@@ -72,7 +72,7 @@ function validateSettingsBody(req, _res, next) {
       badRequest('Cấu hình hệ thống chưa hợp lệ.', {
         openingHours: 'Vui lòng cung cấp giờ mở cửa hợp lệ.',
         reminderHoursBefore: 'Thời gian nhắc lịch phải là số nguyên từ 1 đến 168 giờ.',
-      })
+      }),
     );
   }
 
@@ -123,7 +123,7 @@ function validateSettingsBody(req, _res, next) {
         },
       },
     },
-    { unknownFields: 'strip' }
+    { unknownFields: 'strip' },
   );
   Object.assign(errors, remErrors);
 
@@ -163,7 +163,7 @@ adminRouter.post(
     } catch (err) {
       return next(err);
     }
-  }
+  },
 );
 
 adminRouter.get(
@@ -177,7 +177,7 @@ adminRouter.get(
     } catch (err) {
       return next(err);
     }
-  }
+  },
 );
 
 adminRouter.put(
@@ -192,7 +192,7 @@ adminRouter.put(
     } catch (err) {
       return next(err);
     }
-  }
+  },
 );
 
 export default adminRouter;
