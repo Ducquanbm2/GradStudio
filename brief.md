@@ -543,3 +543,7 @@ okee, tiếp tuc hãy review kỹ và merge pr còn lại
 ## Prompt — Kiểm tra hai bản nộp và tiến độ của Trường
 
 Tôi đã có 2 file zip nộp bài là [PA3.zip](PA3.zip) và [PA4.zip](PA4.zip), kiểm tra thử nhé. Check xem tiến độ tới đâu rồi, Trường đã làm chưa để tiếp tục
+
+## Prompt — Đối chiếu rubric chính thức PA#5
+
+à mình mới vừa có được file rubric giảng viên cung cấp nằm ở [PA5-rubric-harness-and-ai-dossier.pdf](PA5-rubric-harness-and-ai-dossier.pdf) kiểm tra và hoàn thiện lại giúp mình
