@@ -114,6 +114,8 @@ Reproduce the history with `git log --follow -p -- AGENTS.md`. Dates use the aut
 | 2026-12-01 | `cf02dc7` | “another teammate must review and merge it” for Trường’s PRs. | The team required an independent handoff after the G8 integration. See the G8 rollback preparation entry. |
 | 2026-12-01 | `05376b3` | “Do not merge these PRs yourself or enable auto-merge.” | The rollback branch retained the same restriction when withdrawing G8 for review. See the G8 rollback verification entry. |
 | 2026-12-13 | `d70e44d` | “A confirmed deposit re-checks R1 availability.” The PA#4 rewrite replaced the client-only rules and added server test protection. | Payment confirmation moved to Express. The later P11 test in §5 checks this existing R4 rule under concurrency. |
+| 2026-12-29 | `a58c4d3` | Added the PA#5 gate table and incident rules, including “serialize deposit and reschedule slot holds with `pg_advisory_xact_lock`”. | The P11 concurrency case in §5 showed that two customers could reserve one slot. The same update linked the fresh-seed rule to the GS-1022 failure. |
+| 2026-12-29 | `de3298f` | Standardized root commands with `npm --prefix`, bounded the missing-secret check with `timeout 10s` and required a fresh seed “before each file”. | [PR #44](https://github.com/Ducquanbm2/GradStudio/pull/44) review found differences from §3. Running the examples against shared state passed 126/147, while isolated runs passed 147/147. |
 
 ### Submitted log comparison · 29 December 2026
 
@@ -139,11 +141,11 @@ The assistant’s admin update kept cancelled bookings in a filtered list and co
 
 ### PA#4 · The fixture omitted the completed edit job
 
-The final-link check in `1f8467f` required completed editing. The assistant added the guard without updating the GS-1022 fixture. Two of 30 bookings examples returned 409, blocking both final-link delivery and receipt. The PR #33 review in [AI-LOG.md](AI-LOG.md) records the failure. Commit `f70fde4` seeded JOB-1022-EDIT as complete. All 30 examples passed in the isolated rerun. The existing clean-room requirement covers this failure. Section 3 spells out the fresh seed per file.
+The final-link check in `1f8467f` required completed editing. The assistant added the guard without updating the GS-1022 fixture. Two of 30 bookings examples returned 409, blocking both final-link delivery and receipt. The PR #33 review in [AI-LOG.md](AI-LOG.md) records the failure. Commit `f70fde4` seeded JOB-1022-EDIT as complete. All 30 examples passed in the isolated rerun. The [fresh-seed rule](AGENTS.md#6-rules-added-from-real-incidents) landed in `a58c4d3`. Commit `de3298f` made the reset explicit for every file, as shown in §3.
 
 ### PA#4 · Concurrent deposits could reserve the same slot
 
-The assistant’s original check left a gap between reading availability and reserving a slot. Two confirmations could each observe availability before either transaction committed. The R4 case in `bac98a5` sends three confirmations for the same slot and requires one success and two conflicts. Commit `59b7ab8` serialized slot checks by schedule date across payment confirmation and rescheduling. The test protects the existing R4 requirement in `d70e44d`. A losing customer’s verified deposit remains available when the admin finds a free replacement slot.
+The assistant’s original check left a gap between reading availability and reserving a slot. Two confirmations could each observe availability before either transaction committed. The R4 case in `bac98a5` sends three confirmations for the same slot and requires one success and two conflicts. Commit `59b7ab8` serialized slot checks by schedule date across payment confirmation and rescheduling. The test protects R4 from `d70e44d`. The [transactional lock rule](AGENTS.md#6-rules-added-from-real-incidents) in `a58c4d3` records the implementation constraint. A losing customer’s verified deposit remains available when the admin finds a free replacement slot.
 
 ### PA#5 · The room list changed identity on re-render
 
