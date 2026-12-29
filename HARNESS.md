@@ -106,7 +106,17 @@ Reproduce the history with `git log --follow -p -- AGENTS.md`. Dates use the aut
 | 2026-12-01 | `05376b3` | Retained that review rule on the branch withdrawing the premature G8 integration. |
 | 2026-12-13 | `d70e44d` | Added the server contract, R1–R9, S1–S5, RED test commits, test protection and clean-room verification. |
 
-The PA#5 log starts with the full text of each earlier snapshot checked separately at `a8d7717`, `8daeb16` and `fcc1bc3`. The extracted PA#2 submission also matched. PA#3 and PA#4 submission archives were unavailable for comparison.
+### Submitted log comparison · 29 December 2026
+
+Both ZIP archives passed CRC verification. We compared the bytes of `gradstudio-team/AI-LOG.md` in each submission with the beginning of the current log.
+
+| Submission | Result |
+| --- | --- |
+| PA#2 | The extracted submission and the snapshot at `a8d7717` match the beginning of the current log. |
+| PA#3 | Lines 1–891 match through T15. Lines 892–897 contain one additional entry dated 2 December about the final packaging review. The ZIP's Git HEAD points to `codex/pa3-submission`. The shared branch at `8daeb16` ends before T15. |
+| PA#4 | All 246,735 bytes match both `fcc1bc3` and the beginning of the current log. The extra PA#3 packaging entry was already absent in this submission. |
+
+The PA#5 log records the discrepancy separately to preserve the submitted PA#4 history. To repeat the comparison, read each ZIP member as bytes and compare the first 891 lines for PA#3 and the full member length for PA#4.
 
 ## 5. Self-review
 
