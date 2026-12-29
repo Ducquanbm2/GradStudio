@@ -1244,3 +1244,10 @@ Request: Kiểm tra PA3.zip, PA4.zip, tiến độ của Trường và tiếp t�
 Kept: Giữ nguyên nhật ký PA#2–PA#4. Hai ZIP đều qua kiểm tra CRC. Bản PA#4 khớp toàn bộ 246.735 byte đầu nhật ký. PA#3 khớp 891 dòng đầu. Riêng dòng 892–897 của bản nộp trên nhánh codex/pa3-submission là mục “Rà soát tiến độ sau T15 và chuẩn bị ZIP tối giản PA#3” ngày 02/12/2026, đã vắng từ bản nộp PA#4.
 Changed: Đồng bộ e786680, bổ sung kết quả đối chiếu và 4 job xanh trong HARNESS.md. Xác nhận GitHub Actions đạt trên PR #40 và PA05, bao gồm seed hai lần và S2. Thử hook với server/uploads/ảnh.jpg trong kho tạm, ec69769 trả 0 và 8dda322 trả 1. Kiểm tra git cat-file -e đủ 47 hash, git diff --check origin/PA05, git diff -- server/test và git diff -- docs/api đều đạt.
 Rejected: Không chèn hồi tố mục của nhánh đóng gói vào PA#3. Không tự ghi bằng chứng thủ công H09 hoặc nội dung nhóm tự viết ở mục 7.
+
+### 2026-12-29 — H10 · Khung báo cáo tự đánh giá PA#5
+Tool: OpenAI Codex
+Request: Phân tích rubric và chuẩn bị khung SELF_ASSESSMENT_REPORT.md theo docs/PA#5/plan.md đã được Việt xác nhận.
+Kept: Tách nhánh H10 từ 449d434 để giữ nguyên PR #43. Dẫn bằng chứng thực tế, ghi nhận phần chênh lệch nhật ký PA#3 và phạm vi CI.
+Changed: Tạo bảng sáu tiêu chí, mục hạn chế và bảng bằng chứng cần bổ sung. Xác minh PR #43 đạt hai job, kiểm tra đủ 100 điểm tối đa, liên kết nội bộ và tiêu đề đích, git cat-file -e cho 13 hash trong báo cáo và 47 hash trong HARNESS.md. git diff -- server/test, git diff -- docs/api và git diff --check sạch.
+Rejected: Không dùng khoảng điểm dự kiến làm điểm thực tế. Chưa chạy lại npm test vì chỉ thay tài liệu. Điểm chờ H07, H08, H09 và H11.

@@ -543,3 +543,7 @@ okee, tiếp tuc hãy review kỹ và merge pr còn lại
 ## Prompt — Kiểm tra hai bản nộp và tiến độ của Trường
 
 Tôi đã có 2 file zip nộp bài là [PA3.zip](PA3.zip) và [PA4.zip](PA4.zip), kiểm tra thử nhé. Check xem tiến độ tới đâu rồi, Trường đã làm chưa để tiếp tục
+
+## Prompt — Chuẩn bị khung H10
+
+Oke, bạn hãy nghiên cứu kĩ rubric, phân tích và chuẩn bị khung `SELF_ASSESSMENT_REPORT.md` đi
