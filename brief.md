@@ -654,3 +654,7 @@ tiến hành triển khai đi
 ## Prompt — H12 Gắn tag final và chạy lại các gate
 
 tiến hành gắn tag final cho commit đã merge, clone sạch checkout final rồi chạy lại đủ các gate và cập nhật checks/gates-final.txt đúng SHA đi
+
+## Prompt — Bổ sung bằng chứng gate PA03–PA04
+
+tiến hành bổ sung các log test PA03–PA04 với commit đỏ và commit sửa vào mục 2 của HARNESS.md để thầy cô dễ xét nhé, giữ tự chấm 21/25

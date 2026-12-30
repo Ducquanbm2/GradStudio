@@ -1367,3 +1367,10 @@ Request: Gắn tag final cho merge commit PA05, clone mới, checkout tag, chạ
 Kept: Tag `final` trỏ đúng merge commit `40378c44391db45b3eae0d57bfc810a06518da21`. H11 tại `7fa24aa` vẫn có bằng chứng trong commit `9c2509c`.
 Changed: Đẩy tag bằng tài khoản Trường theo yêu cầu, clone mới từ GitHub và chạy trên Node 22.22.1 với PostgreSQL 17.12 tạm. Cả hai lượt cài đặt, formatter, lint, seed lặp lại, 57/57 test server, 59/59 test client, build, S2 (exit 1 như dự kiến), 147/147 ví dụ contract và hai ca hồi quy hook đều đạt. Lưu transcript với SHA đầy đủ, rồi đồng bộ HARNESS.md và báo cáo tự chấm.
 Rejected: Giữ nguyên tag sau lần chạy. Lần chạy cũ tại `7fa24aa` được ghi riêng trong lịch sử H11.
+
+### 2026-12-30 — PA#5 Bổ sung bằng chứng gate PA#3 và PA#4
+Tool: OpenAI Codex
+Request: Thêm log test PA03–PA04, commit đỏ và commit sửa vào mục 2 của HARNESS.md để giảng viên dễ đối chiếu.
+Kept: Giữ nguyên mức tự chấm tiêu chí 2 là 21/25, tag `final`, transcript H12 và các mục nhật ký cũ.
+Changed: Bổ sung bảng bốn lần kiểm tra cục bộ từ PA#3 và PA#4. Đối chiếu log TAP, báo cáo P11, mục nhật ký PR #33 và các commit đỏ/sửa tương ứng.
+Rejected: Không gán các lần chạy cục bộ PA#3–PA#4 cho lịch sử GitHub Actions của PA#5.
