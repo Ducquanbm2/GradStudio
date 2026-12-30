@@ -630,3 +630,11 @@ gợi ý cho tôi vài mẫu câu xem
 kiểm tra xem oke chưa
 tôi giờ còn nhiệm vụ gì chekc xem
 tiến hành làm đi
+
+## Prompt — Kiểm tra tiến độ, review H11 và hoàn thiện HARNESS.md & SELF_ASSESSMENT_REPORT.md
+
+kiểm tra tiến độ
+rồi á kiểm tra lại đi
+Review task của Trường để tôi merge, các mục harness của nhóm làm chung thì để tôi làm luôn, làm mục 7,6 cho tôi luôn đi, gắn dẫn chứng H11. Dùng ponytail để kiểm tra và phản biện lại lần cuối để điểm của nhóm được cao nhất
+1. Tôi đã merge rồi
+2. Dùng superpowers để xem có cách nào làm điểm cao lên ko, có thì làm cho tôi, bắt đầu công việc đi. Dựa vào những phản biện của ponytail nữa nha
