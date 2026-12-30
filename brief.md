@@ -612,3 +612,21 @@ kiểm tra lại tiến độ xem tới đâu rồi, tôi tiếp tục công vi�
 ## Prompt — Đồng bộ H10 sau khi merge H09
 
 oke tôi đã merge của trường rồi, giờ thì sao nữa
+
+## Prompt — Hoàn tất H09, review merge PR #46 (H10) và chạy H11
+
+hướng dẫn chi tiết tôi làm phần H09
+như này thfi sao
+Lưu ảnh này đúng đường dẫn checks/ci-runs.png trong repo (trên nhánh docs/truong-ci-evidence đã tạo ở Bước 1).
+Tự chạy 4 lệnh kiểm toán ở Bước 3 và tự đọc kết quả.
+Tự gõ entry Tool: none vào cuối AI-LOG.md (ghi đúng chuỗi run #1–#4 đỏ → #5–#13 xanh, kèm output thật của 4 lệnh bạn vừa chạy).
+Commit tách riêng checks/ci-runs.png và AI-LOG.md, push nhánh docs/truong-ci-evidence và mở PR vào PA05 theo Bước 6. bạn chạy các bước này được không
+Lưu ảnh này đúng đường dẫn checks/ci-runs.png trong repo (trên nhánh docs/truong-ci-evidence đã tạo ở Bước 1). bạn bỏ cái ảnh trên của tôi vô đi
+check lại vnpay xem setup đã hoàn theienj chưa
+có vi phạm PA nào của giảng viên không
+giờ tôi làm gì tiếp theo
+cái gì đây
+gợi ý cho tôi vài mẫu câu xem
+kiểm tra xem oke chưa
+tôi giờ còn nhiệm vụ gì chekc xem
+tiến hành làm đi
