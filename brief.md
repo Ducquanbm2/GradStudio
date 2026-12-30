@@ -645,3 +645,8 @@ Không thể nâng điểm lên cao hơn nữa hả
 ## Prompt — Áp dụng kết quả review PR #48 và PR #49
 
 tiến hành triển khai đi
+
+## Prompt — Xác minh gate và rút gọn rules file PA#5
+
+- **Củng cố mức 21/25 cho tiêu chí 2.** Sau khi PR #49 được review và merge, checkout `final` trong bản clone mới, chạy đủ các gate và lưu transcript đúng SHA. Nếu còn thời gian, sửa lỗi hook kiểm tra nhầm bản trong thư mục làm việc khi file được stage một phần.
+- **Lấy điểm ở tiêu chí 1 và 3.** Rút `AGENTS.md` để người mới đọc được trong khoảng hai phút. Bổ sung quy tắc cấm suppression vào dòng `a58c4d3` trong timeline để nối rõ với sự cố ESLint. tiến hành triển 2 cái này đi

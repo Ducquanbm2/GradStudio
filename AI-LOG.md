@@ -1353,3 +1353,10 @@ Request: Triển khai các chỉnh sửa sau khi review PR #48 và PR #49.
 Kept: Giữ nguyên các mục AI-LOG.md cũ, mục của PR #48 về lý do kiểm toán H09 do người thực hiện và mức tự chấm 91/100. Giữ bằng chứng H11 tại `7fa24aa` và các lệnh gate hiện hành.
 Changed: Tách 16 lỗi ESLint được báo khỏi cảnh báo reset effect bị suppression che ở `084dcbf`; chạy lại lint trước và sau khi gỡ comment và xác nhận `cffc6a9` đạt. Làm rõ phạm vi gate CI và gate cục bộ, mô tả đúng bản tóm tắt lỗi fixture PR #33 và giữ yêu cầu kiểm chứng lại trên tag `final`.
 Rejected: Không coi bản tóm tắt PR #33 là stdout/stderr gốc và không dùng lần chạy H11 trên `7fa24aa` làm bằng chứng cho lần chạy trên tag `final`.
+
+### 2026-12-30 — PA#5 Bổ sung bằng chứng gate và rút gọn rules file
+Tool: OpenAI Codex
+Request: Củng cố tiêu chí gate, sửa hook kiểm tra file stage một phần, rút AGENTS.md và nối quy tắc cấm suppression với sự cố ESLint.
+Kept: Giữ nguyên lệnh formatter, lint và test của ứng dụng, hồ sơ H11 tại SHA cũ và các mục nhật ký đã ghi.
+Changed: Test hồi quy ở 07cb446 báo đỏ khi hook chấp nhận file stage lỗi. Sửa hook ở 21f1490 để chạy trên bản sao Git index và xác nhận cả hai ca stage một phần đều xanh. Rút AGENTS.md từ 1.366 xuống 510 từ ở aba8033 và bổ sung dòng a58c4d3 trong timeline với bằng chứng ClashChecker.
+Rejected: Không dùng việc chạy gate trên nhánh PR thay cho bằng chứng trên tag final. H12 cần chạy lại bản sao sạch sau khi xác định commit nộp.
