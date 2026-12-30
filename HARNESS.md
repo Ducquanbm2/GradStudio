@@ -16,16 +16,16 @@ Commands run at the repository root. [PR #39](https://github.com/Ducquanbm2/Grad
 
 | Checks | Tool | Command | Where it runs | Commit added | First available failure evidence |
 | --- | --- | --- | --- | --- | --- |
-| Client formatting | Prettier | `npm --prefix client run format:check` | H02 locally, client CI | `cc8c28a` | 60 files at `cc8c28a`, clean at `df389fc` |
-| Client lint | ESLint | `npm --prefix client run lint` | H02 locally, client CI | `084dcbf` | 16 errors at `084dcbf` |
-| Server formatting | Prettier | `npm --prefix server run format:check` | Local and server CI | `fcf390b` | 39 files at `fcf390b`, clean at `51535c6` |
-| Server lint | ESLint | `npm --prefix server run lint` | Local and server CI | `484571f` | no-control-regex in uploadService.js, fixed in `5140fcd` |
-| Server HTTP tests | Node test runner | `npm --prefix server test` | Local and server CI | `2aed5de`, serialized in `b5b30de` | `bac98a5` |
-| Client unit and routing tests | Node test runner | `npm --prefix client test` | Local and client CI | `34ae0fd`, routing included in `cffc6a9` | Staff date validation at `d345d4c` |
+| Client formatting | Prettier | `npm --prefix client run format:check` | Pre-commit hook, local, client CI | `cc8c28a` | 60 files at `cc8c28a`, clean at `df389fc` |
+| Client lint | ESLint | `npm --prefix client run lint` | Pre-commit hook, local, client CI | `084dcbf` | 16 errors at `084dcbf`, clean at `cffc6a9` |
+| Server formatting | Prettier | `npm --prefix server run format:check` | Pre-commit hook, local, server CI | `fcf390b` | 39 files at `fcf390b`, clean at `51535c6` |
+| Server lint | ESLint | `npm --prefix server run lint` | Pre-commit hook, local, server CI | `484571f` | no-control-regex in uploadService.js, fixed in `5140fcd` |
+| Server HTTP tests | Node test runner | `npm --prefix server test` | Local and server CI | `2aed5de`, serialized in `b5b30de` | `bac98a5`, fixed in `59b7ab8` |
+| Client unit and routing tests | Node test runner | `npm --prefix client test` | Local and client CI | `34ae0fd`, routing included in `cffc6a9` | Staff date validation at `d345d4c`, fixed in `3ff8019` |
 | Production build | Vite | `npm --prefix client run build` | Local and client CI | `2d26c17`, moved in `d267479` | Controlled local run on 29 December, described below |
 | Staged changes | Git | `git commit` | Local after activation | `ec69769` | Vietnamese upload path passed at `ec69769`, blocked at `8dda322` |
 | Push and pull request checks | GitHub Actions | Push to main or PA05, or open a PR targeting either | GitHub | `c5c462f`, `0fa9e98`, `887393f` | [Push at `31eb78b`](https://github.com/Ducquanbm2/GradStudio/actions/runs/52224366183) |
-| API examples | contract-check | `node tool/contract-check.mjs --only 05-bookings.md` | Local, fresh seed per file | `b621fcb` | `1f8467f` introduced the prerequisite missing from the fixture |
+| API examples | contract-check | `node tool/contract-check.mjs --only 05-bookings.md` | Local, fresh seed per file | `b621fcb` | `1f8467f` introduced the prerequisite missing from the fixture, fixed in `f70fde4` |
 
 **Build failure probe.** On 29 December, we installed dependencies in a disposable copy of `449d434` with Node 22.24.0. Moving `client/src/main.jsx` outside the client directory made the build exit 1 with “Failed to resolve /src/main.jsx”. Restoring the file and repeating the command produced the bundle with exit 0. This was an intentional local check of the build gate.
 
@@ -101,6 +101,8 @@ For contracts, run `npm --prefix server run seed` twice and start `npm --prefix 
 
 All 147 examples passed across nine independent runs on the PA#4 server. A single shared-state run passed 126/147. Earlier files change the booking and staff fixtures that later files expect. The global coverage check also flagged the missing example for `GET /api/assets/:filename` (34/35). The per-file results cover only the examples.
 
+**Clean-copy verification (`checks/gates-final.txt`).** Commit `9c2509c` (merged via [PR #47](https://github.com/Ducquanbm2/GradStudio/pull/47) at `4a70576`) records the verbatim output of all 13 commands above run in a fresh clone of `7fa24aa` on Node 22.22.1 and an isolated PostgreSQL 17.12 instance: both `npm ci --ignore-scripts` installs, formatting, lint, idempotent seed (×2), 57/57 server tests, 59/59 client tests, Vite production build, S2 startup failure (`exit=1`), 9/9 per-file contract runs (147/147 examples, 0 FAIL), and `.githooks/pre-commit` syntax verification all passed with zero secrets printed. Later commits before `final` modify only documentation and logs (`HARNESS.md`, `SELF_ASSESSMENT_REPORT.md`, `AI-LOG.md`, `brief.md`), leaving `client/`, `server/`, `docs/api/`, `.github/`, `.githooks/`, and `AGENTS.md` unchanged from `7fa24aa`. See [checks/gates-final.txt](checks/gates-final.txt).
+
 Activate the hook in each clone with `git config core.hooksPath .githooks`. It checks staged paths for sensitive filenames and uploads, then runs formatting and lint on each affected workspace. Review push and pull request results in [GitHub Actions](https://github.com/Ducquanbm2/GradStudio/actions).
 
 ## 4. Rules file timeline
@@ -153,21 +155,28 @@ The assistant’s original check left a gap between reading availability and res
 
 The H02 checks caught two separate issues locally. Replaying `npm run format:check` on Node 22 after installing from the lockfile flagged 60 files at `cc8c28a`. The same command passed after the formatting commit `df389fc`. To reproduce each result, use a separate checkout of the corresponding commit and run `npm --prefix client ci --ignore-scripts` followed by `npm --prefix client run format:check` from the root.
 
-At `084dcbf`, ESLint reported 16 client errors locally. In the assistant-generated ClashChecker, a newly allocated fallback array could retrigger the room-selection effect. The react-hooks/exhaustive-deps diagnostic identified the dependency. Commit `cffc6a9` memoized room options and corrected the other violations. Replaying lint at the failing revision and at `ee7d71a` reproduced the failure and clean result. The existing exhaustive-deps rule now catches recurrences in CI, so a second written rule would duplicate the check.
+At `084dcbf`, ESLint reported 16 client errors locally. In the assistant-generated ClashChecker, a newly allocated fallback array could retrigger the room-selection effect. The react-hooks/exhaustive-deps diagnostic identified the dependency. Commit `cffc6a9` memoized room options, corrected the other violations, and removed the repository's sole legacy `eslint-disable-line` comment in `ClashChecker.jsx` rather than suppressing any rule (leaving zero `eslint-disable` comments and zero `.skip`/`.only` tests across both workspaces). Replaying lint at the failing revision and at `ee7d71a` reproduced the failure and clean result. The existing exhaustive-deps rule now catches recurrences in CI, so a second written rule would duplicate the check.
 
 ## 6. Human gates
 
-| Operation | Responsible person | Evidence or control |
+| Operation | Responsible person | Control and where it is recorded |
 | --- | --- | --- |
-| Reset or migrate a database | GitHub Actions ran the automated seed on an isolated PostgreSQL service. A database owner must authorize any persistent reset. | [Seed step](.github/workflows/ci.yml) and [successful run](https://github.com/Ducquanbm2/GradStudio/actions/runs/52266752104/job/161633531490). |
-| Push and integrate changes | Việt pushed the reviewed H02 merge to PA05. Quân merged H04 and coordinates the final main merge. | Merge authors at `14976be` and `064e873`. The G8 rollback at `05376b3` records why peer review matters. |
-| Send email outside Mailpit or charge outside the sandbox | Studio operator with explicit authority | Course verification uses local SMTP fixtures and sandbox settings. No live delivery or charge is required. |
-| Review submission contents and sensitive files | Trường | Trường recorded a manual review of tracked paths, history and server/.env.example in the [H09 log](AI-LOG.md) at `1c74bd0`. The team still needs to explain why it reserved this work for a person. |
-| Tag and submit the archive | Quân | H12 requires the final tag, archive inspection and submission record. |
+| Reset or migrate a persistent database | Database owner / developer | Automated seeding runs only on disposable CI Postgres ([ci.yml](.github/workflows/ci.yml), [run `52266752104`](https://github.com/Ducquanbm2/GradStudio/actions/runs/52266752104/job/161633531490)) and isolated clean-room test DBs ([checks/gates-final.txt](checks/gates-final.txt)). [AGENTS.md](AGENTS.md#5-never-list) forbids changing schema outside `server/src/db/schema.sql`. |
+| Push and merge into `PA05` or `main` | Peer reviewer (distinct from PR author); Quân coordinates the final `PA05` → `main` merge | [AGENTS.md](AGENTS.md#5-never-list) and [§6](AGENTS.md#6-rules-added-from-real-incidents) (`18cb146`, `cf02dc7`, `05376b3`) require peer review and prohibit self-merging. Distinct merge authors across PA#5: Việt merged H02 (`14976be`), H09 (`37fb2d8`), H11 (`4a70576`); Quân merged H03 (`e7fb153`), H05 (`01ab817`), H04 (`064e873`); Trường merged H08 (`e8d7891`), H07 (`87acee0`), H10 (`7fa24aa`). |
+| Send email outside Mailpit or charge outside VNPay Sandbox | Studio operator with explicit authority | [AGENTS.md](AGENTS.md#5-never-list) forbids live payment gateways and live SMTP. [server/.env.example](server/.env.example) contains only placeholders (`SMTP_HOST=localhost`, `SMTP_PORT=1025`, empty `SMTP_USER`/`SMTP_PASS`, `VNP_URL` pinned to VNPay Sandbox); tests use local SMTP fixtures and HMAC-signed sandbox test payloads. |
+| Block secrets, `.env` files and uploads from Git | Every committer locally; enforced automatically by hook | [.githooks/pre-commit](.githooks/pre-commit) (`ec69769`, hardened in `8dda322`) blocks staged `.env*` (except `.env.example`), `marking.env`, `*.pem`, `*.key`, `credentials.json`, and `uploads/*`; [AGENTS.md](AGENTS.md#5-never-list) forbids committing secrets or uploads. |
+| Pre-submission secret and `.env.example` audit | Trường | Logged manually with `Tool: none` in [AI-LOG.md](AI-LOG.md) at `1c74bd0` (replacing the initial template scaffold committed in `48c01f3` with verified outputs of all four inspection commands) and confirmed against [server/.env.example](server/.env.example). |
+| Tag `final` and package/submit the archive | Quân (H12) | Recorded by the `git tag final` author, manual extraction check of the `.zip` (verifying `.git/` is present and `node_modules/`, `.env`, `marking.env`, `server/uploads/` are excluded), and the H12 submission log. |
+
+### Why these steps stayed with humans
+
+- **Secret and credential history audit (`1c74bd0`, `Tool: none`):** Publishing a live key inside a `.zip` containing `.git/` cannot be undone with one command once submitted. An assistant cannot reliably tell whether an unfamiliar string is a personal/third-party credential or a benign placeholder, and text searches over Git history require human judgment on scope (as the 10-vs-15 `JWT_SECRET=` count at `48c01f3` illustrates). Trường therefore executed the four Git and `.env.example` checks himself and recorded the verified output in `1c74bd0`.
+- **PR diff approval and rejecting destructive history rewrites (`14976be`, `05376b3`, `Rejected` entries in `AI-LOG.md`):** Assistants optimize for making a branch pass and can accidentally overwrite shared records or bypass review boundaries. In PR #39 (`ee7d71a`), the proposed branch deleted 429 lines of `brief.md`; Việt caught the deletion during review, rejected automatic merge (logged under `Rejected` in [AI-LOG.md](AI-LOG.md)), and preserved all 444 original lines in `14976be`. Earlier in PA#3, Trường reverted an unreviewed G8 merge (`05376b3`) and recorded the peer-merge gate in `cf02dc7`.
+- **Final tag and submission archive verification (H12):** Opening the packaged `.zip` in a fresh folder to confirm `.git/` integrity, zero leaked secrets, and exact filename alignment with [SELF_ASSESSMENT_REPORT.md](SELF_ASSESSMENT_REPORT.md) stays with a human before uploading under a student account.
 
 ### Review evidence from PR #39
 
-The H02 client checks passed locally, but review of `git diff --numstat 38d11c5 ee7d71a -- brief.md` revealed 429 deletions. The proposed file replaced earlier prompts with four H02 requests. The reviewer preserved the 444 original lines and appended the new material in merge `14976be`. Verify with `git diff --numstat 38d11c5 14976be -- brief.md` (61 additions, zero deletions). The review used AI assistance, recorded in [AI-LOG.md](AI-LOG.md). Việt merged the separate [H09 audit](https://github.com/Ducquanbm2/GradStudio/pull/45) at `37fb2d8`.
+The H02 client checks passed locally, but review of `git diff --numstat 38d11c5 ee7d71a -- brief.md` revealed 429 deletions. The proposed file replaced earlier prompts with four H02 requests. The reviewer preserved the 444 original lines and appended the new material in merge `14976be`. Verify with `git diff --numstat 38d11c5 14976be -- brief.md` (61 additions, zero deletions). The review used AI assistance, recorded in [AI-LOG.md](AI-LOG.md). Việt merged the separate [H09 audit](https://github.com/Ducquanbm2/GradStudio/pull/45) at `37fb2d8` and the [H11 clean-copy verification](https://github.com/Ducquanbm2/GradStudio/pull/47) at `4a70576`.
 
 ### Reproducing the H09 count
 
@@ -175,4 +184,4 @@ The ten commits listed in the manual record can be reproduced with `git log 48c0
 
 ## 7. What we would change
 
-The three team members will write this reflection together after reviewing the gate results.
+On our next project, we would set up a single GitHub Actions workflow running Prettier (`format:check`), ESLint (`lint`), and the test suite on every branch push and pull request from the first milestone, paired with a lightweight `.githooks/pre-commit` hook blocking `.env` files, uploads, and style errors locally. Because we added those gates only in PA#5, [checks/ci-runs.png](checks/ci-runs.png) shows runs from a single milestone and 99 files drifted in formatting (`60` client files at `cc8c28a`, `39` server files at `fcf390b`), alongside 16 client lint defects including stale hook dependencies and a legacy `eslint-disable` comment (`084dcbf` → `cffc6a9`) and a `no-control-regex` issue in `uploadService.js` (`484571f` → `5140fcd`). Running the same commands in CI on every push from day one — and adding per-file fresh-seed `contract-check` as soon as the API contract existed — would have caught the missing `JOB-1022-EDIT` fixture (`1f8467f` → `f70fde4`) and the missing workflow scripts (`31eb78b`) on the introducing commit instead of during manual PR review or late cleanup.
