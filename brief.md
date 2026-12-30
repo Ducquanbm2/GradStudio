@@ -630,3 +630,23 @@ gợi ý cho tôi vài mẫu câu xem
 kiểm tra xem oke chưa
 tôi giờ còn nhiệm vụ gì chekc xem
 tiến hành làm đi
+
+## Prompt — Kiểm tra tiến độ, review H11 và hoàn thiện HARNESS.md & SELF_ASSESSMENT_REPORT.md
+
+kiểm tra tiến độ
+rồi á kiểm tra lại đi
+Review task của Trường để tôi merge, các mục harness của nhóm làm chung thì để tôi làm luôn, làm mục 7,6 cho tôi luôn đi, gắn dẫn chứng H11. Dùng ponytail để kiểm tra và phản biện lại lần cuối để điểm của nhóm được cao nhất
+1. Tôi đã merge rồi
+2. Dùng superpowers để xem có cách nào làm điểm cao lên ko, có thì làm cho tôi, bắt đầu công việc đi. Dựa vào những phản biện của ponytail nữa nha
+Không thể nâng điểm lên cao hơn nữa hả
+ý tôi là ko thể làm gì để điểm thật tăng lên hả? tối ưu code? báo cáo ??
+À vậy thôi, giờ check lại toàn bộ lần nữa để tôi push và cho Quân tổng hợp, chỉ tối ưu những phần chỉ cần tôi làm
+
+## Prompt — Áp dụng kết quả review PR #48 và PR #49
+
+tiến hành triển khai đi
+
+## Prompt — Xác minh gate và rút gọn rules file PA#5
+
+- **Củng cố mức 21/25 cho tiêu chí 2.** Sau khi PR #49 được review và merge, checkout `final` trong bản clone mới, chạy đủ các gate và lưu transcript đúng SHA. Nếu còn thời gian, sửa lỗi hook kiểm tra nhầm bản trong thư mục làm việc khi file được stage một phần.
+- **Lấy điểm ở tiêu chí 1 và 3.** Rút `AGENTS.md` để người mới đọc được trong khoảng hai phút. Bổ sung quy tắc cấm suppression vào dòng `a58c4d3` trong timeline để nối rõ với sự cố ESLint. tiến hành triển 2 cái này đi

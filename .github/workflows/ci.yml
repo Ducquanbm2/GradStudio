@@ -1,8 +1,8 @@
 name: GradStudio CI
 
 on:
+  # Run the CI jobs below on every push. HARNESS.md also lists local checks.
   push:
-    branches: [main, PA05]
   pull_request:
     branches: [main, PA05]
 

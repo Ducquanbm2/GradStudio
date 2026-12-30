@@ -64,29 +64,45 @@ has_script() {
 }
 
 run_workspace_gates() {
-  local dir="$1"
+  local workspace="$1"
+  local dir="${snapshot_dir}/${workspace}"
+
+  # Check the proposed commit, including staged config and package scripts.
+  git ls-files --cached -z -- "${workspace}/" |
+    git checkout-index --stdin -z --prefix="${snapshot_dir}/"
+
+  if [[ -d "${repo_root}/${workspace}/node_modules" ]]; then
+    ln -s -- "${repo_root}/${workspace}/node_modules" "${dir}/node_modules"
+  fi
+
   if has_script "${dir}" "format:check"; then
-    echo "[pre-commit] Running ${dir}: npm run format:check"
+    echo "[pre-commit] Running ${workspace}: npm run format:check"
     npm --prefix "${dir}" run format:check
   else
-    echo "[pre-commit] Note: ${dir} has no format:check script yet; skipping."
+    echo "[pre-commit] Note: ${workspace} has no format:check script yet; skipping."
   fi
 
   if has_script "${dir}" "lint"; then
-    echo "[pre-commit] Running ${dir}: npm run lint"
+    echo "[pre-commit] Running ${workspace}: npm run lint"
     npm --prefix "${dir}" run lint
   else
-    echo "[pre-commit] Note: ${dir} has no lint script yet; skipping."
+    echo "[pre-commit] Note: ${workspace} has no lint script yet; skipping."
   fi
 }
 
 # 3. Run formatter & linter gates for workspaces touched by staged files
-if [[ "${TOUCH_CLIENT}" -ne 0 ]]; then
-  run_workspace_gates "client"
-fi
+if [[ "${TOUCH_CLIENT}" -ne 0 || "${TOUCH_SERVER}" -ne 0 ]]; then
+  repo_root="$(git rev-parse --show-toplevel)"
+  snapshot_dir="$(mktemp -d)"
+  trap 'rm -rf -- "${snapshot_dir}"' EXIT
 
-if [[ "${TOUCH_SERVER}" -ne 0 ]]; then
-  run_workspace_gates "server"
+  if [[ "${TOUCH_CLIENT}" -ne 0 ]]; then
+    run_workspace_gates "client"
+  fi
+
+  if [[ "${TOUCH_SERVER}" -ne 0 ]]; then
+    run_workspace_gates "server"
+  fi
 fi
 
 echo "[pre-commit] All applicable checks passed."
