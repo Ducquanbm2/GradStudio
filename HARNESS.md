@@ -162,7 +162,7 @@ At `084dcbf`, ESLint reported 16 client errors locally. In the assistant-generat
 | Reset or migrate a database | GitHub Actions ran the automated seed on an isolated PostgreSQL service. A database owner must authorize any persistent reset. | [Seed step](.github/workflows/ci.yml) and [successful run](https://github.com/Ducquanbm2/GradStudio/actions/runs/52266752104/job/161633531490). |
 | Push and integrate changes | Việt pushed the reviewed H02 merge to PA05. Quân merged H04 and coordinates the final main merge. | Merge authors at `14976be` and `064e873`. The G8 rollback at `05376b3` records why peer review matters. |
 | Send email outside Mailpit or charge outside the sandbox | Studio operator with explicit authority | Course verification uses local SMTP fixtures and sandbox settings. No live delivery or charge is required. |
-| Review submission contents and sensitive files | Trường | Trường recorded a manual review of tracked paths, history and server/.env.example in the [H09 log](AI-LOG.md) at `1c74bd0`. The team still needs to explain why it reserved this work for a person. |
+| Review submission contents and sensitive files | Trường | Trường recorded a manual review of tracked paths, history and server/.env.example in the [H09 log](AI-LOG.md) at `1c74bd0`. We kept this check manual so no sensitive files are pasted into AI prompts and a team member directly confirms the submission before tagging and zipping. |
 | Tag and submit the archive | Quân | H12 requires the final tag, archive inspection and submission record. |
 
 ### Review evidence from PR #39
@@ -175,4 +175,7 @@ The ten commits listed in the manual record can be reproduced with `git log 48c0
 
 ## 7. What we would change
 
-The three team members will write this reflection together after reviewing the gate results.
+- **Set up CI, Prettier, and ESLint from the start.** We added `format:check`, `lint`, and GitHub Actions only in PA#5, so CI history covers one milestone and issues piled up until late (`60` client files at `cc8c28a`, `39` server files at `fcf390b`, and `16` client lint errors).
+- **Enable `.githooks/pre-commit` early and test edge cases.** Our first hook (`ec69769`) missed quoted Vietnamese paths and could hit a `SIGPIPE` skip on large commits until `8dda322` fixed both with `-c core.quotepath=false -z`.
+- **Protect `AI-LOG.md` and `brief.md` with an append-only check.** PR #39 (`14976be`) nearly dropped `429` prompt lines before review caught it, and one packaging entry disappeared between PA#3 and PA#4 until `34f5f42` appended it back.
+- **Isolate contract seeds and save raw failure logs.** Running `docs/api/0*.md` on shared state passed `126/147` instead of `147/147` with a fresh seed per file, and we did not archive the raw PR #33 failure log for `GS-1022`. We would also add an example for `GET /api/assets/:filename` to cover `35/35` endpoints.
