@@ -1,7 +1,7 @@
 name: GradStudio CI
 
 on:
-  # Every push runs the same gates as HARNESS.md (rubric: CI on every push).
+  # Run the CI jobs below on every push. HARNESS.md also lists local checks.
   push:
   pull_request:
     branches: [main, PA05]

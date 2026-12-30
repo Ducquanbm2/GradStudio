@@ -1339,3 +1339,17 @@ Request: Kiểm tra lại toàn bộ trước khi push để Quân tổng hợp;
 Kept: `client/`, `server/`, `docs/api/`, `.githooks/`, `AGENTS.md` và mọi lệnh gate không đổi kể từ `7fa24aa`; điểm tự chấm giữ 91/100; toàn bộ mục cũ trong `AI-LOG.md` và `brief.md`.
 Changed: Đọc lại đủ 7 trang rubric (lượt trước đọc PDF bị lỗi, đã đính chính với người dùng). (1) `7e8f7e7`: bỏ bộ lọc nhánh của `push` trong `.github/workflows/ci.yml` để CI chạy trên mọi push đúng yêu cầu rubric tiêu chí 2; không đổi lệnh nào; Prettier parse YAML được (cảnh báo dấu nháy `APP_NOW` có sẵn từ trước). (2) `3bd371e`: thêm sự cố PA#3 — trợ lý thêm `// eslint-disable-line react-hooks/exhaustive-deps` trong `ClashChecker.jsx` ở `38bdab7`, Quân gỡ ở `cffc6a9`, quy tắc cấm `eslint-disable` thêm ở `a58c4d3` (đã kiểm `git log -S` và `git show a58c4d3`); ghi rõ comment đã che lỗi khỏi ESLint nên phát hiện là do người đọc khi sửa lint. Sửa câu Mục 7 từng gộp nhầm comment này vào 16 lỗi lint và bỏ ví dụ `31eb78b` không hợp lý; sửa câu Mục 6 thành "Trường ghi nhận kiểm toán là việc thủ công (`Tool: none`)" thay vì khẳng định chi tiết không kiểm chứng được. Xác minh tác giả 9 merge commit PA#5 khớp bảng Human gates. (3) `186ad04`: cập nhật báo cáo theo sáu sự cố, CI mọi push và ghi chú H12 cần chạy lại `checks/gates-final.txt` trên commit gắn tag `final`.
 Rejected: Không tối ưu code vì rubric PA#5 không chấm chất lượng code và sẽ làm `checks/gates-final.txt` hết hiệu lực; không rút gọn `AGENTS.md` (phần của Quân); không tự viết mục "việc giữ lại vì chưa hiểu" khi nhóm chưa cung cấp ví dụ thật; không nâng điểm tự chấm vì con số này chỉ dùng để so lệch, không cộng điểm thật.
+
+### 2026-12-30 — PA#5 Hoàn thiện mục 6 và mục 7 trong HARNESS.md
+Tool: Antigravity.
+Request: Hoàn thiện câu lý do giữ bước kiểm toán H09 cho người làm ở mục 6 (dòng 165) và 4 gạch đầu dòng nhìn lại ở mục 7 (dòng 178) của `HARNESS.md` sau khi merge PR #47 (H11).
+Kept: Giữ nguyên toàn bộ mục 1–5, số liệu H09–H11 và toàn bộ lịch sử `AI-LOG.md` cũ (`0` dòng cũ bị xóa).
+Changed: Cập nhật dòng 165 (mục 6: lý do không dán dữ liệu nhạy cảm vào AI và người nộp bài trực tiếp xác nhận trước khi gắn tag/đóng zip) và mục 7 (4 ý nhìn lại gắn các mốc thật `cc8c28a`, `fcf390b`, `ec69769`, `8dda322`, `14976be`, `34f5f42`, `126/147` vs `147/147`, `35/35`); sửa lỗi gõ `..` cuối dòng 165 và bổ sung ký tự xuống dòng cuối file; `git diff --check` sạch.
+Rejected: Không gán `Tool: none` cho nội dung giữ nguyên văn bản gợi ý của AI; ghi trung thực `Tool: Antigravity` (nhóm đã đọc lại, đối chiếu số liệu thật và đồng thuận sử dụng); giữ nguyên entry `Tool: none` thật của H09 (`1c74bd0`).
+
+### 2026-12-30 — PA#5 Tích hợp rà soát bằng chứng cho PR #49
+Tool: OpenAI Codex
+Request: Triển khai các chỉnh sửa sau khi review PR #48 và PR #49.
+Kept: Giữ nguyên các mục AI-LOG.md cũ, mục của PR #48 về lý do kiểm toán H09 do người thực hiện và mức tự chấm 91/100. Giữ bằng chứng H11 tại `7fa24aa` và các lệnh gate hiện hành.
+Changed: Tách 16 lỗi ESLint được báo khỏi cảnh báo reset effect bị suppression che ở `084dcbf`; chạy lại lint trước và sau khi gỡ comment và xác nhận `cffc6a9` đạt. Làm rõ phạm vi gate CI và gate cục bộ, mô tả đúng bản tóm tắt lỗi fixture PR #33 và giữ yêu cầu kiểm chứng lại trên tag `final`.
+Rejected: Không coi bản tóm tắt PR #33 là stdout/stderr gốc và không dùng lần chạy H11 trên `7fa24aa` làm bằng chứng cho lần chạy trên tag `final`.

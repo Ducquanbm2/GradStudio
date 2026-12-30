@@ -641,3 +641,7 @@ Review task của Trường để tôi merge, các mục harness của nhóm là
 Không thể nâng điểm lên cao hơn nữa hả
 ý tôi là ko thể làm gì để điểm thật tăng lên hả? tối ưu code? báo cáo ??
 À vậy thôi, giờ check lại toàn bộ lần nữa để tôi push và cho Quân tổng hợp, chỉ tối ưu những phần chỉ cần tôi làm
+
+## Prompt — Áp dụng kết quả review PR #48 và PR #49
+
+tiến hành triển khai đi
