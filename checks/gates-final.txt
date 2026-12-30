@@ -1,40 +1,29 @@
-================================================================================
-GradStudio PA#5 — H11 Fresh-Copy Clean-Room Gate Verification
-Date (UTC): 2026-12-30T04:43:13Z
-Commit:     7fa24aafe190f37a74657391f3788ecfb435d8a6 (origin/PA05)
-Clone path: /tmp/gradstudio-fresh
-Node:       v22.22.1
-npm:        9.2.0
-PostgreSQL: postgres (PostgreSQL) 17.12
-OpenSSL:    OpenSSL 3.6.4 25 Aug 2026 (Library: OpenSSL 3.6.4 25 Aug 2026)
-Env flags:  TZ=UTC APP_NOW=2026-10-23T14:00 VNP_TMN_CODE=DEMO_TMN_CODE (secrets generated via openssl rand -hex 32, NOT printed)
-================================================================================
+GradStudio PA05 clean-copy gate verification
+Date (UTC): 2026-12-30T09:03:02Z
+Verified ref: refs/tags/final
+Commit: 40378c44391db45b3eae0d57bfc810a06518da21
+Node: v22.22.1
+npm: 9.2.0
+postgres (PostgreSQL) 17.12
+waiting for server to start.... done
+server started
+Gate runtime: loopback-only disposable database and API, cached lockfile installs, TZ=UTC, APP_NOW=2026-10-23T14:00
 
->>> [1. Server clean install]
+>>> Server clean install
 $ npm --prefix server ci --ignore-scripts
 npm WARN deprecated eslint@9.39.5: This version is no longer supported. Please see https://eslint.org/version-support for other options.
 
-added 218 packages, and audited 219 packages in 1s
-
-50 packages are looking for funding
-  run `npm fund` for details
-
-found 0 vulnerabilities
+added 218 packages in 1s
 [exit=0]
 
->>> [2. Client clean install]
+>>> Client clean install
 $ npm --prefix client ci --ignore-scripts
 npm WARN deprecated eslint@9.39.5: This version is no longer supported. Please see https://eslint.org/version-support for other options.
 
-added 249 packages, and audited 256 packages in 2s
-
-119 packages are looking for funding
-  run `npm fund` for details
-
-found 0 vulnerabilities
+added 249 packages in 2s
 [exit=0]
 
->>> [3. Server format:check]
+>>> Server formatter
 $ npm --prefix server run format:check
 
 > gradstudio-server@1.0.0 format:check
@@ -44,7 +33,7 @@ Checking formatting...
 All matched files use Prettier code style!
 [exit=0]
 
->>> [4. Server lint]
+>>> Server linter
 $ npm --prefix server run lint
 
 > gradstudio-server@1.0.0 lint
@@ -52,13 +41,8 @@ $ npm --prefix server run lint
 
 [exit=0]
 
->>> [5. Server idempotent seed (x2)]
-$ bash -c npm --prefix server run seed && npm --prefix server run seed
-
-> gradstudio-server@1.0.0 seed
-> node src/db/seed.js
-
-Seed completed successfully (7 demo accounts and GradStudio October 2026 fixtures).
+>>> Server seed on empty database
+$ npm --prefix server run seed
 
 > gradstudio-server@1.0.0 seed
 > node src/db/seed.js
@@ -66,7 +50,16 @@ Seed completed successfully (7 demo accounts and GradStudio October 2026 fixture
 Seed completed successfully (7 demo accounts and GradStudio October 2026 fixtures).
 [exit=0]
 
->>> [6. Server test suite]
+>>> Server seed again
+$ npm --prefix server run seed
+
+> gradstudio-server@1.0.0 seed
+> node src/db/seed.js
+
+Seed completed successfully (7 demo accounts and GradStudio October 2026 fixtures).
+[exit=0]
+
+>>> Server test suite
 $ npm --prefix server test
 
 > gradstudio-server@1.0.0 test
@@ -77,412 +70,412 @@ TAP version 13
     # Subtest: S4 superadmin-only admin accounts enforce role guard, bcryptjs hashing, case-insensitive duplicate 409, and ignore client role elevation
     ok 1 - S4 superadmin-only admin accounts enforce role guard, bcryptjs hashing, case-insensitive duplicate 409, and ignore client role elevation
       ---
-      duration_ms: 1157.811406
+      duration_ms: 1206.233859
       type: 'test'
       ...
     # Subtest: S4 system settings enforce superadmin-only writes, admin/superadmin reads, and validation rules
     ok 2 - S4 system settings enforce superadmin-only writes, admin/superadmin reads, and validation rules
       ---
-      duration_ms: 819.118408
+      duration_ms: 838.51071
       type: 'test'
       ...
     # Subtest: R9 and PO \#7 Q4/Q13 updating settings preserves existing reminders and existing bookings while applying to future reschedules
     ok 3 - R9 and PO \#7 Q4/Q13 updating settings preserves existing reminders and existing bookings while applying to future reschedules
       ---
-      duration_ms: 863.494286
+      duration_ms: 848.561501
       type: 'test'
       ...
     1..3
 ok 1 - Admin Accounts & System Settings API (S4, R9 & PO \#7 Q4/Q13)
   ---
-  duration_ms: 2844.238395
+  duration_ms: 2896.539767
   type: 'suite'
   ...
 # Subtest: Auth, Security (S1-S3), Validation & Catalogue API
     # Subtest: S1 login and catalogue resist SQL and NoSQL injection
     ok 1 - S1 login and catalogue resist SQL and NoSQL injection
       ---
-      duration_ms: 430.730903
+      duration_ms: 444.555575
       type: 'test'
       ...
     # Subtest: S2 server refuses to start without JWT_SECRET
     ok 2 - S2 server refuses to start without JWT_SECRET
       ---
-      duration_ms: 834.393117
+      duration_ms: 974.077058
       type: 'test'
       ...
     # Subtest: S3 rejects untrusted Origin header
     ok 3 - S3 rejects untrusted Origin header
       ---
-      duration_ms: 8.613085
+      duration_ms: 8.553093
       type: 'test'
       ...
     # Subtest: Auth login returns HS256 JWT (exp <= 24h), hides password_hash, and stores hashed passwords
     ok 4 - Auth login returns HS256 JWT (exp <= 24h), hides password_hash, and stores hashed passwords
       ---
-      duration_ms: 609.198381
+      duration_ms: 631.765598
       type: 'test'
       ...
     # Subtest: Auth login returns identical 401 status and error payload for wrong password and unknown email
     ok 5 - Auth login returns identical 401 status and error payload for wrong password and unknown email
       ---
-      duration_ms: 210.388738
+      duration_ms: 219.466881
       type: 'test'
       ...
     # Subtest: Auth GET /api/auth/me returns 200 for valid token and 401 for missing/invalid/alg:none/expired/tampered tokens
     ok 6 - Auth GET /api/auth/me returns 200 for valid token and 401 for missing/invalid/alg:none/expired/tampered tokens
       ---
-      duration_ms: 88.111164
+      duration_ms: 90.12732
       type: 'test'
       ...
     # Subtest: Auth POST /api/auth/logout requires valid token and returns contract payload
     ok 7 - Auth POST /api/auth/logout requires valid token and returns contract payload
       ---
-      duration_ms: 76.197055
+      duration_ms: 76.291219
       type: 'test'
       ...
     # Subtest: Auth ignores role: "Superadmin" in request body and returns 403 error shape for wrong role
     ok 8 - Auth ignores role: "Superadmin" in request body and returns 403 error shape for wrong role
       ---
-      duration_ms: 294.978246
+      duration_ms: 337.918102
       type: 'test'
       ...
     # Subtest: Validation and malformed JSON return 400 with standard error shape and no stack trace
     ok 9 - Validation and malformed JSON return 400 with standard error shape and no stack trace
       ---
-      duration_ms: 12.784903
+      duration_ms: 26.6018
       type: 'test'
       ...
     # Subtest: Catalogue GET /api/catalogue and GET /api/packages/:id match contract
     ok 10 - Catalogue GET /api/catalogue and GET /api/packages/:id match contract
       ---
-      duration_ms: 17.49709
+      duration_ms: 36.506132
       type: 'test'
       ...
     1..10
 ok 2 - Auth, Security (S1-S3), Validation & Catalogue API
   ---
-  duration_ms: 3142.359612
+  duration_ms: 3437.867385
   type: 'suite'
   ...
 # Subtest: Bookings & Gallery API (R2, R5, R6, R7 & S4)
     # Subtest: R2 booking creation requires customer agreement, calculates prices server-side (R3), and checks R1
     ok 1 - R2 booking creation requires customer agreement, calculates prices server-side (R3), and checks R1
       ---
-      duration_ms: 1145.319561
+      duration_ms: 1191.765615
       type: 'test'
       ...
     # Subtest: R5 photo selection enforces owner-only, preview membership, package limit 30, and lock after 70% payment
     ok 2 - R5 photo selection enforces owner-only, preview membership, package limit 30, and lock after 70% payment
       ---
-      duration_ms: 961.257859
+      duration_ms: 968.822056
       type: 'test'
       ...
     # Subtest: R6 final-link and receive enforce step order and auto-complete linked conversation
     ok 3 - R6 final-link and receive enforce step order and auto-complete linked conversation
       ---
-      duration_ms: 985.60326
+      duration_ms: 1001.486724
       type: 'test'
       ...
     # Subtest: R7 reschedule and cancel enforce R1 clash check, opening hours, active payment lock, shoot-status lock, depositReserved recovery, and resource release
     ok 4 - R7 reschedule and cancel enforce R1 clash check, opening hours, active payment lock, shoot-status lock, depositReserved recovery, and resource release
       ---
-      duration_ms: 1019.337136
+      duration_ms: 1035.514713
       type: 'test'
       ...
     # Subtest: S4 bookings and gallery enforce customer ownership, staff assignment, and admin-only mutations
     ok 5 - S4 bookings and gallery enforce customer ownership, staff assignment, and admin-only mutations
       ---
-      duration_ms: 980.130771
+      duration_ms: 999.39858
       type: 'test'
       ...
     1..5
 ok 3 - Bookings & Gallery API (R2, R5, R6, R7 & S4)
   ---
-  duration_ms: 5094.757266
+  duration_ms: 5200.602305
   type: 'suite'
   ...
 # Subtest: Chat & Schedule API (R1, R2, S1, S4 & PO rules)
     # Subtest: R1 schedule resources and clash-check enforce Mai busy 08:00-12:00, half-open [start, end), opening hours, past dates, and booking status holds
     ok 1 - R1 schedule resources and clash-check enforce Mai busy 08:00-12:00, half-open [start, end), opening hours, past dates, and booking status holds
       ---
-      duration_ms: 1131.322406
+      duration_ms: 1184.004533
       type: 'test'
       ...
     # Subtest: R2 chat flow, PO multi-conversation routing, proposal superseding, and agreement lifecycle
     ok 2 - R2 chat flow, PO multi-conversation routing, proposal superseding, and agreement lifecycle
       ---
-      duration_ms: 1048.676887
+      duration_ms: 1077.538524
       type: 'test'
       ...
     # Subtest: S1 chat and schedule query filters reject SQL injection and enforce strict allow-list
     ok 3 - S1 chat and schedule query filters reject SQL injection and enforce strict allow-list
       ---
-      duration_ms: 931.599697
+      duration_ms: 957.774687
       type: 'test'
       ...
     # Subtest: S4 chat and schedule enforce strict customer ownership and role boundaries
     ok 4 - S4 chat and schedule enforce strict customer ownership and role boundaries
       ---
-      duration_ms: 977.938353
+      duration_ms: 990.457304
       type: 'test'
       ...
     1..4
 ok 4 - Chat & Schedule API (R1, R2, S1, S4 & PO rules)
   ---
-  duration_ms: 4093.016117
+  duration_ms: 4213.546319
   type: 'suite'
   ...
 # Subtest: P11 Security & Concurrency Hardening Regression Tests (R1, R4, R8, S2, S4)
     # Subtest: R1 schedule clash-check rejects non-staff user IDs as photographer or makeup artist
     ok 1 - R1 schedule clash-check rejects non-staff user IDs as photographer or makeup artist
       ---
-      duration_ms: 709.854052
+      duration_ms: 714.128065
       type: 'test'
       ...
     # Subtest: R4 concurrent deposit confirmations on the same slot never double-book staff or room
     ok 2 - R4 concurrent deposit confirmations on the same slot never double-book staff or room
       ---
-      duration_ms: 787.134499
+      duration_ms: 779.72734
       type: 'test'
       ...
     # Subtest: R8 payment creation ignores untrusted X-Forwarded-For and failed confirmation rejects conflicting replay
     ok 3 - R8 payment creation ignores untrusted X-Forwarded-For and failed confirmation rejects conflicting replay
       ---
-      duration_ms: 726.608788
+      duration_ms: 749.686157
       type: 'test'
       ...
     # Subtest: S2 every environment variable read by config/env.js is documented in .env.example
     ok 4 - S2 every environment variable read by config/env.js is documented in .env.example
       ---
-      duration_ms: 511.28339
+      duration_ms: 515.125176
       type: 'test'
       ...
     # Subtest: S4 admin settings rejects unknown fields while preserving superadmin-only access
     ok 5 - S4 admin settings rejects unknown fields while preserving superadmin-only access
       ---
-      duration_ms: 657.150392
+      duration_ms: 682.238087
       type: 'test'
       ...
     1..5
 ok 5 - P11 Security & Concurrency Hardening Regression Tests (R1, R4, R8, S2, S4)
   ---
-  duration_ms: 3395.026028
+  duration_ms: 3444.552757
   type: 'suite'
   ...
 # Subtest: Payments API (R3, R4, R6, R8 & S4)
     # Subtest: R3 deposit and remainder amounts come from the package
     ok 1 - R3 deposit and remainder amounts come from the package
       ---
-      duration_ms: 718.401835
+      duration_ms: 767.695265
       type: 'test'
       ...
     # Subtest: R4 successful deposit re-checks resources, books slot, assigns staff and creates reminder
     ok 2 - R4 successful deposit re-checks resources, books slot, assigns staff and creates reminder
       ---
-      duration_ms: 1721.366551
+      duration_ms: 1846.430256
       type: 'test'
       ...
     # Subtest: R6 remainder 70% can only be paid after shoot and photo choice
     ok 3 - R6 remainder 70% can only be paid after shoot and photo choice
       ---
-      duration_ms: 618.914625
+      duration_ms: 683.556429
       type: 'test'
       ...
     # Subtest: R8 gateway confirmation rejects tampered results and is idempotent
     ok 4 - R8 gateway confirmation rejects tampered results and is idempotent
       ---
-      duration_ms: 660.453931
+      duration_ms: 690.33951
       type: 'test'
       ...
     # Subtest: S4 customer2 cannot initiate or confirm payment for GS-1024
     ok 5 - S4 customer2 cannot initiate or confirm payment for GS-1024
       ---
-      duration_ms: 842.618368
+      duration_ms: 892.536006
       type: 'test'
       ...
     1..5
 ok 6 - Payments API (R3, R4, R6, R8 & S4)
   ---
-  duration_ms: 4565.0189
+  duration_ms: 4884.649663
   type: 'suite'
   ...
 # Subtest: PO Business-Rule Alignment (R1, R2, R4, R7, R9 & S5)
     # Subtest: R9 reschedule preserves already-sent reminder history and creates a new pending reminder
     ok 1 - R9 reschedule preserves already-sent reminder history and creates a new pending reminder
       ---
-      duration_ms: 1622.578253
+      duration_ms: 1727.315602
       type: 'test'
       ...
     # Subtest: R7 cancelled booking jobs appear in staff list with bookingStatus='Đã hủy' and reject updates
     ok 2 - R7 cancelled booking jobs appear in staff list with bookingStatus='Đã hủy' and reject updates
       ---
-      duration_ms: 681.899343
+      duration_ms: 729.309608
       type: 'test'
       ...
     # Subtest: S5 public catalogue sample asset /api/assets/studio.webp serves image/webp and blocks traversal
     ok 3 - S5 public catalogue sample asset /api/assets/studio.webp serves image/webp and blocks traversal
       ---
-      duration_ms: 533.843904
+      duration_ms: 550.647091
       type: 'test'
       ...
     # Subtest: R2 completed conversation blocks new messages with 409 while active conversation accepts messages
     ok 4 - R2 completed conversation blocks new messages with 409 while active conversation accepts messages
       ---
-      duration_ms: 669.616955
+      duration_ms: 685.144363
       type: 'test'
       ...
     # Subtest: R1 ext-makeup requires makeup slot/staff on proposal & booking and catalogue exposes ext-outfit
     ok 5 - R1 ext-makeup requires makeup slot/staff on proposal & booking and catalogue exposes ext-outfit
       ---
-      duration_ms: 724.488167
+      duration_ms: 753.606334
       type: 'test'
       ...
     # Subtest: R2 customer schedule change invalidates proposal with exact reason and blocks booking with exact message
     ok 6 - R2 customer schedule change invalidates proposal with exact reason and blocks booking with exact message
       ---
-      duration_ms: 704.327993
+      duration_ms: 735.88379
       type: 'test'
       ...
     # Subtest: R4 deposit clash persists depositClashReason on booking and clears it after Admin reschedule recovery
     ok 7 - R4 deposit clash persists depositClashReason on booking and clears it after Admin reschedule recovery
       ---
-      duration_ms: 809.48793
+      duration_ms: 846.510513
       type: 'test'
       ...
     # Subtest: R1 catalogue studio.openingHours dynamically reflects updated Superadmin system_settings
     ok 8 - R1 catalogue studio.openingHours dynamically reflects updated Superadmin system_settings
       ---
-      duration_ms: 600.987168
+      duration_ms: 602.385541
       type: 'test'
       ...
     # Subtest: R4 optional editStaffId on POST /api/bookings assigns edit job to chosen staff and rejects non-staff
     ok 9 - R4 optional editStaffId on POST /api/bookings assigns edit job to chosen staff and rejects non-staff
       ---
-      duration_ms: 707.072585
+      duration_ms: 712.447939
       type: 'test'
       ...
     1..9
 ok 7 - PO Business-Rule Alignment (R1, R2, R4, R7, R9 & S5)
   ---
-  duration_ms: 7057.892677
+  duration_ms: 7347.013602
   type: 'suite'
   ...
 # Subtest: PO Remaining Business-Rule Fixes (R1, R2, R4, R6, R7)
     # Subtest: R1 catalogue provides at least one package for class, graduation, and portrait
     ok 1 - R1 catalogue provides at least one package for class, graduation, and portrait
       ---
-      duration_ms: 616.273332
+      duration_ms: 627.091543
       type: 'test'
       ...
     # Subtest: R2 adding ext-outfit on agreed conversation preserves existing ext-makeup
     ok 2 - R2 adding ext-outfit on agreed conversation preserves existing ext-makeup
       ---
-      duration_ms: 707.496038
+      duration_ms: 764.930209
       type: 'test'
       ...
     # Subtest: R1 package-inherent makeup (pkg-grad-premium) requires makeup fields even when extraIds is empty
     ok 3 - R1 package-inherent makeup (pkg-grad-premium) requires makeup fields even when extraIds is empty
       ---
-      duration_ms: 606.914331
+      duration_ms: 664.448285
       type: 'test'
       ...
     # Subtest: R4 bookings persist extraIds and expose editStaffId in serialized response
     ok 4 - R4 bookings persist extraIds and expose editStaffId in serialized response
       ---
-      duration_ms: 723.798895
+      duration_ms: 736.289643
       type: 'test'
       ...
     # Subtest: R4 depositClashReason includes formatted VND amount alongside conflicting resource
     ok 5 - R4 depositClashReason includes formatted VND amount alongside conflicting resource
       ---
-      duration_ms: 731.988946
+      duration_ms: 737.780426
       type: 'test'
       ...
     # Subtest: R7 conversation exposes bookingStatus for cancelled booking and notifications/email use DD/MM/YYYY
     ok 6 - R7 conversation exposes bookingStatus for cancelled booking and notifications/email use DD/MM/YYYY
       ---
-      duration_ms: 1131.008675
+      duration_ms: 1153.257315
       type: 'test'
       ...
     # Subtest: R1 opening hours error message names the Vietnamese day of week
     ok 7 - R1 opening hours error message names the Vietnamese day of week
       ---
-      duration_ms: 605.895821
+      duration_ms: 609.056804
       type: 'test'
       ...
     # Subtest: R6 seeded GS-1023 includes JOB-1023-EDIT so full G9-G10 flow succeeds
     ok 8 - R6 seeded GS-1023 includes JOB-1023-EDIT so full G9-G10 flow succeeds
       ---
-      duration_ms: 761.042693
+      duration_ms: 772.362055
       type: 'test'
       ...
     1..8
 ok 8 - PO Remaining Business-Rule Fixes (R1, R2, R4, R6, R7)
   ---
-  duration_ms: 5888.292947
+  duration_ms: 6068.974214
   type: 'suite'
   ...
 # Subtest: Notifications & Reminders API + SMTP Worker (R9, S4)
     # Subtest: R9 sends due reminder email once via SMTP, syncs notifications, and skips cancelled bookings
     ok 1 - R9 sends due reminder email once via SMTP, syncs notifications, and skips cancelled bookings
       ---
-      duration_ms: 1422.820414
+      duration_ms: 1549.585551
       type: 'test'
       ...
     # Subtest: R9 records sanitized emailError when SMTP fails and GET notifications stays read-only
     ok 2 - R9 records sanitized emailError when SMTP fails and GET notifications stays read-only
       ---
-      duration_ms: 997.326422
+      duration_ms: 1050.698142
       type: 'test'
       ...
     # Subtest: S4 notifications endpoint enforces customer ownership, role guard and strict query validation
     ok 3 - S4 notifications endpoint enforces customer ownership, role guard and strict query validation
       ---
-      duration_ms: 913.049317
+      duration_ms: 931.736233
       type: 'test'
       ...
     1..3
 ok 9 - Notifications & Reminders API + SMTP Worker (R9, S4)
   ---
-  duration_ms: 3346.819372
+  duration_ms: 3544.436622
   type: 'suite'
   ...
 # Subtest: Staff Jobs & Secure Preview Uploads (S4 & S5)
     # Subtest: S4 staff jobs list and update enforce staff ownership and role boundaries
     ok 1 - S4 staff jobs list and update enforce staff ownership and role boundaries
       ---
-      duration_ms: 1180.121604
+      duration_ms: 1188.183406
       type: 'test'
       ...
     # Subtest: S4 preview upload and file download enforce booking ownership and authentication
     ok 2 - S4 preview upload and file download enforce booking ownership and authentication
       ---
-      duration_ms: 1056.90144
+      duration_ms: 1055.003219
       type: 'test'
       ...
     # Subtest: S5 preview upload enforces magic bytes, size limit, safe UUID storage and image content-type
     ok 3 - S5 preview upload enforces magic bytes, size limit, safe UUID storage and image content-type
       ---
-      duration_ms: 775.661304
+      duration_ms: 797.434729
       type: 'test'
       ...
     # Subtest: R6 makeup and shoot jobs lock during pending 70% payment and permanently after full payment
     ok 4 - R6 makeup and shoot jobs lock during pending 70% payment and permanently after full payment
       ---
-      duration_ms: 778.956251
+      duration_ms: 785.391338
       type: 'test'
       ...
     # Subtest: R6 edit job requires photo selection and full 70% payment to start, and locks after finalLink
     ok 5 - R6 edit job requires photo selection and full 70% payment to start, and locks after finalLink
       ---
-      duration_ms: 704.639979
+      duration_ms: 763.046773
       type: 'test'
       ...
     1..5
 ok 10 - Staff Jobs & Secure Preview Uploads (S4 & S5)
   ---
-  duration_ms: 4500.77346
+  duration_ms: 4593.724509
   type: 'suite'
   ...
 1..10
@@ -493,10 +486,10 @@ ok 10 - Staff Jobs & Secure Preview Uploads (S4 & S5)
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 48665.469103
+# duration_ms 51005.385812
 [exit=0]
 
->>> [7. Client format:check]
+>>> Client formatter
 $ npm --prefix client run format:check
 
 > gradstudio@1.0.0 format:check
@@ -506,7 +499,7 @@ Checking formatting...
 All matched files use Prettier code style!
 [exit=0]
 
->>> [8. Client lint]
+>>> Client linter
 $ npm --prefix client run lint
 
 > gradstudio@1.0.0 lint
@@ -514,7 +507,7 @@ $ npm --prefix client run lint
 
 [exit=0]
 
->>> [9. Client test suite (incl. authRouting)]
+>>> Client test suite
 $ npm --prefix client test
 
 > gradstudio@1.0.0 test
@@ -525,389 +518,389 @@ TAP version 13
     # Subtest: maps each role to its default route and falls back to / for unknown roles
     ok 1 - maps each role to its default route and falls back to / for unknown roles
       ---
-      duration_ms: 3.491554
+      duration_ms: 6.869266
       type: 'test'
       ...
     # Subtest: returns role home CTA metadata when authenticated
     ok 2 - returns role home CTA metadata when authenticated
       ---
-      duration_ms: 0.289077
+      duration_ms: 0.433022
       type: 'test'
       ...
     # Subtest: preserves pathname, search, and hash for valid internal locations
     ok 3 - preserves pathname, search, and hash for valid internal locations
       ---
-      duration_ms: 0.838317
+      duration_ms: 1.016065
       type: 'test'
       ...
     # Subtest: keeps valid cross-role from paths so ProtectedRoute enforces 403
     ok 4 - keeps valid cross-role from paths so ProtectedRoute enforces 403
       ---
-      duration_ms: 0.686549
+      duration_ms: 0.67726
       type: 'test'
       ...
     # Subtest: rejects external URLs, protocol-relative paths, backslashes, and control characters
     ok 5 - rejects external URLs, protocol-relative paths, backslashes, and control characters
       ---
-      duration_ms: 0.599945
+      duration_ms: 0.610142
       type: 'test'
       ...
     # Subtest: rejects /login destinations to prevent redirect loops
     ok 6 - rejects /login destinations to prevent redirect loops
       ---
-      duration_ms: 0.546236
+      duration_ms: 0.784329
       type: 'test'
       ...
     1..6
 ok 1 - authRouting
   ---
-  duration_ms: 9.328619
+  duration_ms: 14.256064
   type: 'suite'
   ...
 # Subtest: validateCancelReason enforces 5-300 trimmed chars
 ok 2 - validateCancelReason enforces 5-300 trimmed chars
   ---
-  duration_ms: 3.421572
+  duration_ms: 4.868424
   type: 'test'
   ...
 # Subtest: validateFinalLinkUrl enforces http/https URL of 10-500 chars
 ok 3 - validateFinalLinkUrl enforces http/https URL of 10-500 chars
   ---
-  duration_ms: 0.634866
+  duration_ms: 0.573894
   type: 'test'
   ...
 # Subtest: admin account validators enforce name, email, and untrimmed password limits
 ok 4 - admin account validators enforce name, email, and untrimmed password limits
   ---
-  duration_ms: 0.645622
+  duration_ms: 0.632841
   type: 'test'
   ...
 # Subtest: system settings validators enforce openingStart < openingEnd and integer reminderHoursBefore 1..168
 ok 5 - system settings validators enforce openingStart < openingEnd and integer reminderHoursBefore 1..168
   ---
-  duration_ms: 3.013274
+  duration_ms: 2.806541
   type: 'test'
   ...
 # Subtest: apiClient attaches Authorization Bearer token on protected endpoints and skips it on login
 ok 6 - apiClient attaches Authorization Bearer token on protected endpoints and skips it on login
   ---
-  duration_ms: 79.559191
+  duration_ms: 93.447831
   type: 'test'
   ...
 # Subtest: apiClient and apiBlobClient invoke onUnauthorized on 401 except login and logout
 ok 7 - apiClient and apiBlobClient invoke onUnauthorized on 401 except login and logout
   ---
-  duration_ms: 3.181943
+  duration_ms: 2.162037
   type: 'test'
   ...
 # Subtest: apiBlobClient sends Authorization Bearer header and returns Blob on 200
 ok 8 - apiBlobClient sends Authorization Bearer header and returns Blob on 200
   ---
-  duration_ms: 1.405226
+  duration_ms: 1.063279
   type: 'test'
   ...
 # Subtest: standard error helpers preserve exact server 400 field errors, 403, and 409 conflict reasons
 ok 9 - standard error helpers preserve exact server 400 field errors, 403, and 409 conflict reasons
   ---
-  duration_ms: 3.115034
+  duration_ms: 2.63487
   type: 'test'
   ...
 # Subtest: formatSessionExpiredMessage appends clear Vietnamese re-login guidance
 ok 10 - formatSessionExpiredMessage appends clear Vietnamese re-login guidance
   ---
-  duration_ms: 1.262329
+  duration_ms: 0.648136
   type: 'test'
   ...
 # Subtest: isProtectedPreviewUrl matches protected preview file endpoints only
 ok 11 - isProtectedPreviewUrl matches protected preview file endpoints only
   ---
-  duration_ms: 0.523747
+  duration_ms: 0.405434
   type: 'test'
   ...
 # Subtest: preferredDate accepts real YYYY-MM-DD dates and rejects blank, badInput, or impossible dates
 ok 12 - preferredDate accepts real YYYY-MM-DD dates and rejects blank, badInput, or impossible dates
   ---
-  duration_ms: 3.78992
+  duration_ms: 6.510836
   type: 'test'
   ...
 # Subtest: preferredTime accepts 24h HH:mm and rejects blank, badInput, or out-of-range times
 ok 13 - preferredTime accepts 24h HH:mm and rejects blank, badInput, or out-of-range times
   ---
-  duration_ms: 0.595265
+  duration_ms: 1.814711
   type: 'test'
   ...
 # Subtest: booking message and chat message enforce trimmed character limits from 03-chat.md
 ok 14 - booking message and chat message enforce trimmed character limits from 03-chat.md
   ---
-  duration_ms: 3.881692
+  duration_ms: 0.772525
   type: 'test'
   ...
 # Subtest: proposal decision and optional note enforce contract rules
 ok 15 - proposal decision and optional note enforce contract rules
   ---
-  duration_ms: 0.550776
+  duration_ms: 0.56209
   type: 'test'
   ...
 # Subtest: bookingRules IDs and URLs
     # Subtest: validates booking, payment booking, and payment ID boundaries
     ok 1 - validates booking, payment booking, and payment ID boundaries
       ---
-      duration_ms: 2.635427
+      duration_ms: 3.150864
       type: 'test'
       ...
     # Subtest: validates internal checkoutUrl and post-payment redirectUrl strictly
     ok 2 - validates internal checkoutUrl and post-payment redirectUrl strictly
       ---
-      duration_ms: 1.251433
+      duration_ms: 1.408788
       type: 'test'
       ...
     # Subtest: allows only http/https URLs with hostname for finalLink and sandbox gateway checkoutUrl
     ok 3 - allows only http/https URLs with hostname for finalLink and sandbox gateway checkoutUrl
       ---
-      duration_ms: 0.832799
+      duration_ms: 0.936026
       type: 'test'
       ...
     # Subtest: extracts raw gateway Return URL query parameters and validates vnp_TxnRef
     ok 4 - extracts raw gateway Return URL query parameters and validates vnp_TxnRef
       ---
-      duration_ms: 1.668671
+      duration_ms: 2.081719
       type: 'test'
       ...
     1..4
 ok 16 - bookingRules IDs and URLs
   ---
-  duration_ms: 10.206188
+  duration_ms: 11.894975
   type: 'suite'
   ...
 # Subtest: payment state machine, pending continuation, R4 depositReserved, and R6 lock
     # Subtest: determines available payment type from booking status, paymentStatus, and depositReserved
     ok 1 - determines available payment type from booking status, paymentStatus, and depositReserved
       ---
-      duration_ms: 0.68634
+      duration_ms: 0.765471
       type: 'test'
       ...
     # Subtest: finds newest unexpired pending payment session for the same booking and installment
     ok 2 - finds newest unexpired pending payment session for the same booking and installment
       ---
-      duration_ms: 0.612168
+      duration_ms: 0.674886
       type: 'test'
       ...
     # Subtest: locks 70% remaining payment (R6) unless shoot completed and valid 1..limit selection saved
     ok 3 - locks 70% remaining payment (R6) unless shoot completed and valid 1..limit selection saved
       ---
-      duration_ms: 1.440287
+      duration_ms: 1.559229
       type: 'test'
       ...
     # Subtest: requires pending payment matching booking state to confirm
     ok 4 - requires pending payment matching booking state to confirm
       ---
-      duration_ms: 0.912349
+      duration_ms: 1.008452
       type: 'test'
       ...
     1..4
 ok 17 - payment state machine, pending continuation, R4 depositReserved, and R6 lock
   ---
-  duration_ms: 4.348658
+  duration_ms: 4.842653
   type: 'suite'
   ...
 # Subtest: gallery selection and receive rules
     # Subtest: rejects empty selection, over-limit selection, duplicates, and foreign IDs
     ok 1 - rejects empty selection, over-limit selection, duplicates, and foreign IDs
       ---
-      duration_ms: 3.154565
+      duration_ms: 4.080814
       type: 'test'
       ...
     # Subtest: allows receive only when booked, paid in full, and finalLink is present
     ok 2 - allows receive only when booked, paid in full, and finalLink is present
       ---
-      duration_ms: 0.98736
+      duration_ms: 1.185362
       type: 'test'
       ...
     1..2
 ok 18 - gallery selection and receive rules
   ---
-  duration_ms: 4.801166
+  duration_ms: 5.904046
   type: 'suite'
   ...
 # Subtest: notifications and Asia/Ho_Chi_Minh timestamps
     # Subtest: maps pending, sent, and failed email statuses clearly
     ok 1 - maps pending, sent, and failed email statuses clearly
       ---
-      duration_ms: 0.540021
+      duration_ms: 0.483518
       type: 'test'
       ...
     # Subtest: formats ISO timestamps and HH:mm in Asia/Ho_Chi_Minh timezone
     ok 2 - formats ISO timestamps and HH:mm in Asia/Ho_Chi_Minh timezone
       ---
-      duration_ms: 0.444407
+      duration_ms: 2.93568
       type: 'test'
       ...
     1..2
 ok 19 - notifications and Asia/Ho_Chi_Minh timestamps
   ---
-  duration_ms: 1.219656
+  duration_ms: 3.705202
   type: 'suite'
   ...
 # Subtest: Fix \#2: StaffJobCard marks cancelled bookings and disables JobStatusForm & PreviewUploadForm
 ok 20 - Fix \#2: StaffJobCard marks cancelled bookings and disables JobStatusForm & PreviewUploadForm
   ---
-  duration_ms: 3.755348
+  duration_ms: 4.018305
   type: 'test'
   ...
 # Subtest: Fix \#4 & \#6: ChatThread handles proposal invalidationReason, completed composer lock, closed deposit policy, and /my-bookings link
 ok 21 - Fix \#4 & \#6: ChatThread handles proposal invalidationReason, completed composer lock, closed deposit policy, and /my-bookings link
   ---
-  duration_ms: 0.899359
+  duration_ms: 0.934979
   type: 'test'
   ...
 # Subtest: Fix \#6: AdminInbox displays customer_changed_schedule lock reason and deep-links to /admin/:bookingId
 ok 22 - Fix \#6: AdminInbox displays customer_changed_schedule lock reason and deep-links to /admin/:bookingId
   ---
-  duration_ms: 0.843136
+  duration_ms: 1.086606
   type: 'test'
   ...
 # Subtest: Fix \#8: PaymentAction, BookingGallery, MyBookings, and AdminBookings prefer persisted depositClashReason
 ok 23 - Fix \#8: PaymentAction, BookingGallery, MyBookings, and AdminBookings prefer persisted depositClashReason
   ---
-  duration_ms: 1.493297
+  duration_ms: 2.093452
   type: 'test'
   ...
 # Subtest: Fix \#9: PaymentAction warns about unsaved photo edits locking the last saved selection on 70% payment
 ok 24 - Fix \#9: PaymentAction warns about unsaved photo edits locking the last saved selection on 70% payment
   ---
-  duration_ms: 0.764353
+  duration_ms: 1.060345
   type: 'test'
   ...
 # Subtest: Fix \#10: ClashChecker defers opening-hours rejection to server verbatim
 ok 25 - Fix \#10: ClashChecker defers opening-hours rejection to server verbatim
   ---
-  duration_ms: 0.758627
+  duration_ms: 0.873378
   type: 'test'
   ...
 # Subtest: Bonus Nit: PaymentResult clarifies paymentStatus transition on remaining 70% payment
 ok 26 - Bonus Nit: PaymentResult clarifies paymentStatus transition on remaining 70% payment
   ---
-  duration_ms: 0.571729
+  duration_ms: 0.733344
   type: 'test'
   ...
 # Subtest: F1: CustomerChat passes bookingStatus to ChatThread
 ok 27 - F1: CustomerChat passes bookingStatus to ChatThread
   ---
-  duration_ms: 4.479822
+  duration_ms: 4.058394
   type: 'test'
   ...
 # Subtest: F1: ChatThread passes hideDepositPolicy to ProposalCard and hides Chính sách giữ lịch when true
 ok 28 - F1: ChatThread passes hideDepositPolicy to ProposalCard and hides Chính sách giữ lịch when true
   ---
-  duration_ms: 0.88986
+  duration_ms: 2.051407
   type: 'test'
   ...
 # Subtest: F2: CustomerChat and Home display accurate 0đ extra-fee wording
 ok 29 - F2: CustomerChat and Home display accurate 0đ extra-fee wording
   ---
-  duration_ms: 3.680407
+  duration_ms: 1.367093
   type: 'test'
   ...
 # Subtest: F3: AdminInbox renders optional editStaffId selector and forwards editStaffId to createBookingApi
 ok 30 - F3: AdminInbox renders optional editStaffId selector and forwards editStaffId to createBookingApi
   ---
-  duration_ms: 0.845859
+  duration_ms: 0.738791
   type: 'test'
   ...
 # Subtest: F3: AdminBookings displays editStaffId and extraIds safely
 ok 31 - F3: AdminBookings displays editStaffId and extraIds safely
   ---
-  duration_ms: 1.167832
+  duration_ms: 1.0007
   type: 'test'
   ...
 # Subtest: F3: createBookingApi includes editStaffId only when provided
 ok 32 - F3: createBookingApi includes editStaffId only when provided
   ---
-  duration_ms: 76.569314
+  duration_ms: 87.633184
   type: 'test'
   ...
 # Subtest: R1: JOB_STATUSES, nextJobStatus, and getTaskTypeLabel work as expected
 ok 33 - R1: JOB_STATUSES, nextJobStatus, and getTaskTypeLabel work as expected
   ---
-  duration_ms: 4.243615
+  duration_ms: 5.896643
   type: 'test'
   ...
 # Subtest: M6: extractBearerToken and shouldHandleUnauthorized prevent stale-token 401 races
 ok 34 - M6: extractBearerToken and shouldHandleUnauthorized prevent stale-token 401 races
   ---
-  duration_ms: 65.510422
+  duration_ms: 86.849902
   type: 'test'
   ...
 # Subtest: M6: apiClient and apiBlobClient pass { requestToken } as second argument to onUnauthorized on 401
 ok 35 - M6: apiClient and apiBlobClient pass { requestToken } as second argument to onUnauthorized on 401
   ---
-  duration_ms: 4.043028
+  duration_ms: 3.219169
   type: 'test'
   ...
 # Subtest: M7: isValidImageBlob accepts non-empty image blobs and rejects empty/non-image blobs
 ok 36 - M7: isValidImageBlob accepts non-empty image blobs and rejects empty/non-image blobs
   ---
-  duration_ms: 0.959353
+  duration_ms: 0.891816
   type: 'test'
   ...
 # Subtest: Structural regression checks for R1, R2, R3, M4, M5, M7, and M8
 ok 37 - Structural regression checks for R1, R2, R3, M4, M5, M7, and M8
   ---
-  duration_ms: 1.550078
+  duration_ms: 2.087516
   type: 'test'
   ...
 # Subtest: addHoursToTime computes valid 24h times and rejects out-of-day shifts
 ok 38 - addHoursToTime computes valid 24h times and rejects out-of-day shifts
   ---
-  duration_ms: 3.199823
+  duration_ms: 3.818766
   type: 'test'
   ...
 # Subtest: validateSchedulePayload enforces opening hours, start < end, and makeupEnd <= shootStart
 ok 39 - validateSchedulePayload enforces opening hours, start < end, and makeupEnd <= shootStart
   ---
-  duration_ms: 2.889304
+  duration_ms: 3.938056
   type: 'test'
   ...
 # Subtest: buildSchedulePayload omits makeup fields as null when includeMakeup is false
 ok 40 - buildSchedulePayload omits makeup fields as null when includeMakeup is false
   ---
-  duration_ms: 0.644365
+  duration_ms: 0.937563
   type: 'test'
   ...
 # Subtest: upload accepts JPEG/PNG including exact 5 MiB and uppercase extensions
 ok 41 - upload accepts JPEG/PNG including exact 5 MiB and uppercase extensions
   ---
-  duration_ms: 2.596804
+  duration_ms: 3.657849
   type: 'test'
   ...
 # Subtest: upload rejects missing, multiple, empty and oversized files before HTTP
 ok 42 - upload rejects missing, multiple, empty and oversized files before HTTP
   ---
-  duration_ms: 0.418425
+  duration_ms: 0.73495
   type: 'test'
   ...
 # Subtest: upload rejects unsupported types, extension mismatches and unsafe names
 ok 43 - upload rejects unsupported types, extension mismatches and unsafe names
   ---
-  duration_ms: 0.302068
+  duration_ms: 0.645552
   type: 'test'
   ...
 # Subtest: date filter accepts blank/all and real calendar days only
 ok 44 - date filter accepts blank/all and real calendar days only
   ---
-  duration_ms: 0.757649
+  duration_ms: 0.972484
   type: 'test'
   ...
 # Subtest: job statuses advance one step and completed has no further transition
 ok 45 - job statuses advance one step and completed has no further transition
   ---
-  duration_ms: 0.329236
+  duration_ms: 0.440985
   type: 'test'
   ...
 # Subtest: date filter rejects native invalid or incomplete entries reported as an empty value
 ok 46 - date filter rejects native invalid or incomplete entries reported as an empty value
   ---
-  duration_ms: 0.188713
+  duration_ms: 0.255483
   type: 'test'
   ...
 1..46
@@ -918,10 +911,10 @@ ok 46 - date filter rejects native invalid or incomplete entries reported as an 
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 411.771527
+# duration_ms 432.931867
 [exit=0]
 
->>> [10. Client production build]
+>>> Client production build
 $ npm --prefix client run build
 
 > gradstudio@1.0.0 build
@@ -937,39 +930,77 @@ computing gzip size...
 dist/index.html                   0.55 kB │ gzip:   0.36 kB
 dist/assets/index-CxO-2mD_.css   28.24 kB │ gzip:   5.78 kB
 dist/assets/index-CnZ77Laz.js   474.04 kB │ gzip: 138.12 kB
-✓ built in 1.92s
+✓ built in 2.08s
 [exit=0]
 
->>> [11. S2 missing JWT_SECRET startup check]
-$ (cd server && JWT_SECRET='' timeout 10s node src/index.js) # expect exit=1 & 'JWT_SECRET is required'
+>>> S2 missing signing key (expected process exit 1)
+$ bash -c cd\ server\;\ status=0\;\ output=\$\(JWT_SECRET=\"\"\ timeout\ 10s\ node\ src/index.js\ 2\>\&1\)\ \|\|\ status=\$\?\;\ printf\ \"%s\\n\"\ \"\$output\"\;\ test\ \"\$status\"\ -eq\ 1\ \&\&\ grep\ -Fq\ \"JWT_SECRET\ is\ required\"\ \<\<\<\ \"\$output\"
 [env] Configuration error: JWT_SECRET is required and must not be empty.
-[check=PASS exit=1]
+[exit=0]
 
->>> [12. Per-file contract-check (fresh seed before each docs/api/0*.md)]
+>>> Seed before starting contract checks
+$ npm --prefix server run seed
 
-$ npm --prefix server run seed && node tool/contract-check.mjs --base http://127.0.0.1:3001 --only "01-auth.md"
-contract-check — 147 example(s) in 10 file(s) of docs/api, sent to http://127.0.0.1:3001
+> gradstudio-server@1.0.0 seed
+> node src/db/seed.js
+
+Seed completed successfully (7 demo accounts and GradStudio October 2026 fixtures).
+[exit=0]
+
+>>> Confirm repeatable seed before starting contract checks
+$ npm --prefix server run seed
+
+> gradstudio-server@1.0.0 seed
+> node src/db/seed.js
+
+Seed completed successfully (7 demo accounts and GradStudio October 2026 fixtures).
+[exit=0]
+
+>>> Start Express on isolated loopback port 49219
+
+>>> Fresh seed for 01-auth.md
+$ npm --prefix server run seed
+
+> gradstudio-server@1.0.0 seed
+> node src/db/seed.js
+
+Seed completed successfully (7 demo accounts and GradStudio October 2026 fixtures).
+[exit=0]
+
+>>> Contract check for 01-auth.md
+$ node tool/contract-check.mjs --base http://127.0.0.1:49219 --only 01-auth.md
+contract-check — 147 example(s) in 10 file(s) of docs/api, sent to http://127.0.0.1:49219
 sign-in example: POST /api/auth/login (01-auth.md:49)
 
-PASS  01-auth.md:49  POST /api/auth/login → 200 (180 ms)
-PASS  01-auth.md:74  POST /api/auth/login → 400 (7 ms)
-PASS  01-auth.md:99  POST /api/auth/login → 401 (72 ms)
-PASS  01-auth.md:134  GET /api/auth/me → 200 (7 ms)
-PASS  01-auth.md:156  GET /api/auth/me → 401 (3 ms)
-PASS  01-auth.md:189  POST /api/auth/logout → 200 (5 ms)
-PASS  01-auth.md:209  POST /api/auth/logout → 401 (4 ms)
+PASS  01-auth.md:49  POST /api/auth/login → 200 (210 ms)
+PASS  01-auth.md:74  POST /api/auth/login → 400 (8 ms)
+PASS  01-auth.md:99  POST /api/auth/login → 401 (74 ms)
+PASS  01-auth.md:134  GET /api/auth/me → 200 (6 ms)
+PASS  01-auth.md:156  GET /api/auth/me → 401 (2 ms)
+PASS  01-auth.md:189  POST /api/auth/logout → 200 (4 ms)
+PASS  01-auth.md:209  POST /api/auth/logout → 401 (5 ms)
         note : $.error.message: example "Bạn cần đăng nhập để thực hiện thao tác này.", answer "Phiên đăng nhập không hợp lệ hoặc đã hết hạn."
 
 
 7/7 examples answered as written; 0 FAIL line(s)
 [exit=0]
 
-$ npm --prefix server run seed && node tool/contract-check.mjs --base http://127.0.0.1:3001 --only "02-catalogue.md"
-contract-check — 147 example(s) in 10 file(s) of docs/api, sent to http://127.0.0.1:3001
+>>> Fresh seed for 02-catalogue.md
+$ npm --prefix server run seed
+
+> gradstudio-server@1.0.0 seed
+> node src/db/seed.js
+
+Seed completed successfully (7 demo accounts and GradStudio October 2026 fixtures).
+[exit=0]
+
+>>> Contract check for 02-catalogue.md
+$ node tool/contract-check.mjs --base http://127.0.0.1:49219 --only 02-catalogue.md
+contract-check — 147 example(s) in 10 file(s) of docs/api, sent to http://127.0.0.1:49219
 sign-in example: POST /api/auth/login (01-auth.md:49)
 
-PASS  02-catalogue.md:32  GET /api/catalogue → 200 (87 ms)
-PASS  02-catalogue.md:111  GET /api/catalogue?serviceId=invalid_service_id! → 400 (7 ms)
+PASS  02-catalogue.md:32  GET /api/catalogue → 200 (106 ms)
+PASS  02-catalogue.md:111  GET /api/catalogue?serviceId=invalid_service_id! → 400 (6 ms)
 PASS  02-catalogue.md:145  GET /api/packages/pkg-grad-premium → 200 (7 ms)
 PASS  02-catalogue.md:173  GET /api/packages/pkg-khong-ton-tai → 404 (4 ms)
 
@@ -977,185 +1008,235 @@ PASS  02-catalogue.md:173  GET /api/packages/pkg-khong-ton-tai → 404 (4 ms)
 4/4 examples answered as written; 0 FAIL line(s)
 [exit=0]
 
-$ npm --prefix server run seed && node tool/contract-check.mjs --base http://127.0.0.1:3001 --only "03-chat.md"
-contract-check — 147 example(s) in 10 file(s) of docs/api, sent to http://127.0.0.1:3001
+>>> Fresh seed for 03-chat.md
+$ npm --prefix server run seed
+
+> gradstudio-server@1.0.0 seed
+> node src/db/seed.js
+
+Seed completed successfully (7 demo accounts and GradStudio October 2026 fixtures).
+[exit=0]
+
+>>> Contract check for 03-chat.md
+$ node tool/contract-check.mjs --base http://127.0.0.1:49219 --only 03-chat.md
+contract-check — 147 example(s) in 10 file(s) of docs/api, sent to http://127.0.0.1:49219
 sign-in example: POST /api/auth/login (01-auth.md:49)
 
-PASS  03-chat.md:98  GET /api/conversations → 200 (11 ms)
-PASS  03-chat.md:146  GET /api/conversations?status=Ch%C6%B0a%20tr%E1%BA%A3%20l%E1%BB%9Di → 200 (6 ms)
-PASS  03-chat.md:178  GET /api/conversations?status=invalid → 400 (4 ms)
-PASS  03-chat.md:200  GET /api/conversations → 401 (3 ms)
+PASS  03-chat.md:98  GET /api/conversations → 200 (13 ms)
+PASS  03-chat.md:146  GET /api/conversations?status=Ch%C6%B0a%20tr%E1%BA%A3%20l%E1%BB%9Di → 200 (7 ms)
+PASS  03-chat.md:178  GET /api/conversations?status=invalid → 400 (3 ms)
+PASS  03-chat.md:200  GET /api/conversations → 401 (4 ms)
         note : $.error.message: example "Bạn cần đăng nhập để xem danh sách hội thoại.", answer "Phiên đăng nhập không hợp lệ hoặc đã hết hạn."
 PASS  03-chat.md:219  GET /api/conversations → 403 (3 ms)
         note : $.error.message: example "Tài khoản nhân sự không có quyền truy cập hộp thư tư vấn.", answer "Bạn không có quyền thực hiện thao tác này."
-PASS  03-chat.md:257  POST /api/conversations → 201 (13 ms)
-PASS  03-chat.md:307  POST /api/conversations → 400 (3 ms)
+PASS  03-chat.md:257  POST /api/conversations → 201 (16 ms)
+PASS  03-chat.md:307  POST /api/conversations → 400 (4 ms)
 PASS  03-chat.md:340  POST /api/conversations → 403 (3 ms)
         note : $.error.message: example "Chỉ khách hàng mới được gửi Booking Request mới.", answer "Bạn không có quyền thực hiện thao tác này."
 PASS  03-chat.md:381  GET /api/conversations/CONV-1024 → 200 (5 ms)
-PASS  03-chat.md:423  GET /api/conversations/CONV-1024 → 403 (3 ms)
+PASS  03-chat.md:423  GET /api/conversations/CONV-1024 → 403 (4 ms)
 PASS  03-chat.md:443  GET /api/conversations/CONV-KHONG-TON-TAI → 404 (3 ms)
-PASS  03-chat.md:477  POST /api/conversations/CONV-1024/messages → 201 (7 ms)
+PASS  03-chat.md:477  POST /api/conversations/CONV-1024/messages → 201 (6 ms)
 PASS  03-chat.md:512  POST /api/conversations/CONV-1024/messages → 400 (3 ms)
-PASS  03-chat.md:564  POST /api/conversations/CONV-1024/proposal → 409 (9 ms)
+PASS  03-chat.md:564  POST /api/conversations/CONV-1024/proposal → 409 (12 ms)
         note : $.error.message: example "Khung giờ đề xuất bị trùng lịch: Mai bận 08:00–12:00 ngày 2, answer "Khung giờ đề xuất bị trùng lịch: Trùng lịch ngày 2026-10-24
-PASS  03-chat.md:597  POST /api/conversations/CONV-1024/proposal → 200 (11 ms)
+PASS  03-chat.md:597  POST /api/conversations/CONV-1024/proposal → 200 (15 ms)
 PASS  03-chat.md:658  POST /api/conversations/CONV-1024/proposal → 403 (2 ms)
         note : $.error.message: example "Chỉ Admin mới được gửi đề xuất khung giờ.", answer "Bạn không có quyền thực hiện thao tác này."
-PASS  03-chat.md:703  POST /api/conversations/CONV-1024/proposal/respond → 200 (8 ms)
-PASS  03-chat.md:757  POST /api/conversations/CONV-1024/proposal/respond → 400 (4 ms)
-PASS  03-chat.md:784  POST /api/conversations/CONV-1024/proposal/respond → 409 (5 ms)
+PASS  03-chat.md:703  POST /api/conversations/CONV-1024/proposal/respond → 200 (9 ms)
+PASS  03-chat.md:757  POST /api/conversations/CONV-1024/proposal/respond → 400 (3 ms)
+PASS  03-chat.md:784  POST /api/conversations/CONV-1024/proposal/respond → 409 (4 ms)
 
 
 19/19 examples answered as written; 0 FAIL line(s)
 [exit=0]
 
-$ npm --prefix server run seed && node tool/contract-check.mjs --base http://127.0.0.1:3001 --only "04-schedule.md"
-contract-check — 147 example(s) in 10 file(s) of docs/api, sent to http://127.0.0.1:3001
+>>> Fresh seed for 04-schedule.md
+$ npm --prefix server run seed
+
+> gradstudio-server@1.0.0 seed
+> node src/db/seed.js
+
+Seed completed successfully (7 demo accounts and GradStudio October 2026 fixtures).
+[exit=0]
+
+>>> Contract check for 04-schedule.md
+$ node tool/contract-check.mjs --base http://127.0.0.1:49219 --only 04-schedule.md
+contract-check — 147 example(s) in 10 file(s) of docs/api, sent to http://127.0.0.1:49219
 sign-in example: POST /api/auth/login (01-auth.md:49)
 
-PASS  04-schedule.md:40  GET /api/schedule/resources?date=2026-10-24 → 200 (9 ms)
+PASS  04-schedule.md:40  GET /api/schedule/resources?date=2026-10-24 → 200 (10 ms)
 PASS  04-schedule.md:94  GET /api/schedule/resources?date=2026-02-30 → 400 (4 ms)
 PASS  04-schedule.md:116  GET /api/schedule/resources?date=2026-10-24 → 401 (3 ms)
         note : $.error.message: example "Bạn cần đăng nhập để xem lịch nhân sự và phòng.", answer "Phiên đăng nhập không hợp lệ hoặc đã hết hạn."
-PASS  04-schedule.md:135  GET /api/schedule/resources?date=2026-10-24 → 403 (2 ms)
+PASS  04-schedule.md:135  GET /api/schedule/resources?date=2026-10-24 → 403 (4 ms)
         note : $.error.message: example "Chỉ Admin mới được xem lịch phân bổ nhân sự và phòng.", answer "Bạn không có quyền thực hiện thao tác này."
-PASS  04-schedule.md:176  POST /api/schedule/clash-check → 200 (9 ms)
+PASS  04-schedule.md:176  POST /api/schedule/clash-check → 200 (10 ms)
         note : $.summary: example "Trùng lịch: Mai bận 08:00–12:00 ngày 2026-10-24 (Lịch make-, answer "Trùng lịch ngày 2026-10-24: Mai bận 08:00–12:00 (Lịch make-
-PASS  04-schedule.md:226  POST /api/schedule/clash-check → 200 (6 ms)
+PASS  04-schedule.md:226  POST /api/schedule/clash-check → 200 (8 ms)
 PASS  04-schedule.md:257  POST /api/schedule/clash-check → 400 (5 ms)
-PASS  04-schedule.md:290  POST /api/schedule/clash-check → 403 (3 ms)
+PASS  04-schedule.md:290  POST /api/schedule/clash-check → 403 (2 ms)
         note : $.error.message: example "Chỉ Admin mới được thực hiện kiểm tra trùng lịch.", answer "Bạn không có quyền thực hiện thao tác này."
 
 
 8/8 examples answered as written; 0 FAIL line(s)
 [exit=0]
 
-$ npm --prefix server run seed && node tool/contract-check.mjs --base http://127.0.0.1:3001 --only "05-bookings.md"
-contract-check — 147 example(s) in 10 file(s) of docs/api, sent to http://127.0.0.1:3001
+>>> Fresh seed for 05-bookings.md
+$ npm --prefix server run seed
+
+> gradstudio-server@1.0.0 seed
+> node src/db/seed.js
+
+Seed completed successfully (7 demo accounts and GradStudio October 2026 fixtures).
+[exit=0]
+
+>>> Contract check for 05-bookings.md
+$ node tool/contract-check.mjs --base http://127.0.0.1:49219 --only 05-bookings.md
+contract-check — 147 example(s) in 10 file(s) of docs/api, sent to http://127.0.0.1:49219
 sign-in example: POST /api/auth/login (01-auth.md:49)
 
-PASS  05-bookings.md:93  POST /api/bookings → 409 (9 ms)
-PASS  05-bookings.md:118  POST /api/conversations/CONV-1024/proposal → 200 (14 ms)
-PASS  05-bookings.md:150  POST /api/conversations/CONV-1024/proposal/respond → 200 (10 ms)
-PASS  05-bookings.md:177  POST /api/bookings → 201 (13 ms)
-PASS  05-bookings.md:232  POST /api/bookings → 400 (5 ms)
-PASS  05-bookings.md:259  POST /api/bookings → 403 (6 ms)
+PASS  05-bookings.md:93  POST /api/bookings → 409 (10 ms)
+PASS  05-bookings.md:118  POST /api/conversations/CONV-1024/proposal → 200 (19 ms)
+PASS  05-bookings.md:150  POST /api/conversations/CONV-1024/proposal/respond → 200 (12 ms)
+PASS  05-bookings.md:177  POST /api/bookings → 201 (18 ms)
+PASS  05-bookings.md:232  POST /api/bookings → 400 (4 ms)
+PASS  05-bookings.md:259  POST /api/bookings → 403 (4 ms)
         note : $.error.message: example "Chỉ Admin mới được tạo booking từ hội thoại.", answer "Bạn không có quyền thực hiện thao tác này."
-PASS  05-bookings.md:284  POST /api/bookings → 409 (6 ms)
-PASS  05-bookings.md:322  GET /api/bookings → 200 (5 ms)
-PASS  05-bookings.md:375  GET /api/bookings?status=pending → 400 (3 ms)
-PASS  05-bookings.md:397  GET /api/bookings → 401 (1 ms)
+PASS  05-bookings.md:284  POST /api/bookings → 409 (8 ms)
+PASS  05-bookings.md:322  GET /api/bookings → 200 (7 ms)
+PASS  05-bookings.md:375  GET /api/bookings?status=pending → 400 (2 ms)
+PASS  05-bookings.md:397  GET /api/bookings → 401 (2 ms)
         note : $.error.message: example "Bạn cần đăng nhập để xem danh sách booking.", answer "Phiên đăng nhập không hợp lệ hoặc đã hết hạn."
-PASS  05-bookings.md:423  GET /api/bookings/GS-1024 → 200 (4 ms)
-PASS  05-bookings.md:473  GET /api/bookings/GS-1024 → 403 (5 ms)
-PASS  05-bookings.md:493  GET /api/bookings/GS-9999 → 404 (3 ms)
-PASS  05-bookings.md:542  PATCH /api/bookings/GS-1021 → 409 (10 ms)
+PASS  05-bookings.md:423  GET /api/bookings/GS-1024 → 200 (5 ms)
+PASS  05-bookings.md:473  GET /api/bookings/GS-1024 → 403 (7 ms)
+PASS  05-bookings.md:493  GET /api/bookings/GS-9999 → 404 (4 ms)
+PASS  05-bookings.md:542  PATCH /api/bookings/GS-1021 → 409 (11 ms)
         note : $.error.message: example "Không thể đổi lịch vì trùng tài nguyên: Mai bận 08:00–12:00, answer "Không thể đổi lịch vì trùng tài nguyên: Trùng lịch ngày 202
-PASS  05-bookings.md:575  PATCH /api/bookings/GS-1021 → 200 (17 ms)
-PASS  05-bookings.md:638  PATCH /api/bookings/GS-1021 → 200 (7 ms)
-PASS  05-bookings.md:694  PATCH /api/bookings/GS-1024 → 400 (3 ms)
+PASS  05-bookings.md:575  PATCH /api/bookings/GS-1021 → 200 (21 ms)
+PASS  05-bookings.md:638  PATCH /api/bookings/GS-1021 → 200 (9 ms)
+PASS  05-bookings.md:694  PATCH /api/bookings/GS-1024 → 400 (5 ms)
 PASS  05-bookings.md:729  GET /api/bookings/GS-1023/gallery → 200 (4 ms)
-PASS  05-bookings.md:764  GET /api/bookings/GS-9999/gallery → 404 (3 ms)
-PASS  05-bookings.md:798  PUT /api/bookings/GS-1023/gallery/selection → 200 (6 ms)
+PASS  05-bookings.md:764  GET /api/bookings/GS-9999/gallery → 404 (4 ms)
+PASS  05-bookings.md:798  PUT /api/bookings/GS-1023/gallery/selection → 200 (7 ms)
 PASS  05-bookings.md:822  PUT /api/bookings/GS-1023/gallery/selection → 400 (2 ms)
-PASS  05-bookings.md:849  PUT /api/bookings/GS-1023/gallery/selection → 403 (2 ms)
+PASS  05-bookings.md:849  PUT /api/bookings/GS-1023/gallery/selection → 403 (3 ms)
         note : $.error.message: example "Chỉ khách hàng sở hữu booking mới được chọn ảnh chỉnh sửa.", answer "Bạn không có quyền thực hiện thao tác này."
-PASS  05-bookings.md:876  PUT /api/bookings/GS-1023/gallery/selection → 403 (3 ms)
-PASS  05-bookings.md:913  PATCH /api/bookings/GS-1022/final-link → 200 (5 ms)
-PASS  05-bookings.md:940  PATCH /api/bookings/GS-1023/final-link → 409 (3 ms)
+PASS  05-bookings.md:876  PUT /api/bookings/GS-1023/gallery/selection → 403 (4 ms)
+PASS  05-bookings.md:913  PATCH /api/bookings/GS-1022/final-link → 200 (7 ms)
+PASS  05-bookings.md:940  PATCH /api/bookings/GS-1023/final-link → 409 (4 ms)
 PASS  05-bookings.md:965  PATCH /api/bookings/GS-1022/final-link → 400 (3 ms)
-PASS  05-bookings.md:992  PATCH /api/bookings/GS-1022/final-link → 403 (2 ms)
+PASS  05-bookings.md:992  PATCH /api/bookings/GS-1022/final-link → 403 (3 ms)
         note : $.error.message: example "Chỉ Admin mới được gắn link file ảnh hoàn chỉnh.", answer "Bạn không có quyền thực hiện thao tác này."
-PASS  05-bookings.md:1025  POST /api/bookings/GS-1023/receive → 409 (5 ms)
+PASS  05-bookings.md:1025  POST /api/bookings/GS-1023/receive → 409 (6 ms)
 PASS  05-bookings.md:1048  POST /api/bookings/GS-1022/receive → 200 (5 ms)
-PASS  05-bookings.md:1073  POST /api/bookings/GS-1022/receive → 403 (2 ms)
+PASS  05-bookings.md:1073  POST /api/bookings/GS-1022/receive → 403 (3 ms)
         note : $.error.message: example "Chỉ khách hàng sở hữu booking mới được xác nhận nhận ảnh.", answer "Bạn không có quyền thực hiện thao tác này."
 
 
 30/30 examples answered as written; 0 FAIL line(s)
 [exit=0]
 
-$ npm --prefix server run seed && node tool/contract-check.mjs --base http://127.0.0.1:3001 --only "06-payments.md"
-contract-check — 147 example(s) in 10 file(s) of docs/api, sent to http://127.0.0.1:3001
+>>> Fresh seed for 06-payments.md
+$ npm --prefix server run seed
+
+> gradstudio-server@1.0.0 seed
+> node src/db/seed.js
+
+Seed completed successfully (7 demo accounts and GradStudio October 2026 fixtures).
+[exit=0]
+
+>>> Contract check for 06-payments.md
+$ node tool/contract-check.mjs --base http://127.0.0.1:49219 --only 06-payments.md
+contract-check — 147 example(s) in 10 file(s) of docs/api, sent to http://127.0.0.1:49219
 sign-in example: POST /api/auth/login (01-auth.md:49)
 
 PASS  06-payments.md:26  GET /api/payments → 200 (8 ms)
-PASS  06-payments.md:60  GET /api/payments?status=unknown → 400 (3 ms)
-PASS  06-payments.md:82  GET /api/payments → 401 (3 ms)
+PASS  06-payments.md:60  GET /api/payments?status=unknown → 400 (4 ms)
+PASS  06-payments.md:82  GET /api/payments → 401 (2 ms)
         note : $.error.message: example "Bạn cần đăng nhập để xem lịch sử thanh toán.", answer "Phiên đăng nhập không hợp lệ hoặc đã hết hạn."
 PASS  06-payments.md:101  GET /api/payments → 403 (3 ms)
         note : $.error.message: example "Tài khoản nhân sự không có quyền truy cập danh sách thanh t, answer "Bạn không có quyền thực hiện thao tác này."
-PASS  06-payments.md:153  POST /api/payments → 409 (10 ms)
-PASS  06-payments.md:176  POST /api/payments → 409 (6 ms)
-PASS  06-payments.md:199  PUT /api/bookings/GS-1023/gallery/selection → 200 (9 ms)
-PASS  06-payments.md:221  POST /api/payments → 201 (9 ms)
+PASS  06-payments.md:153  POST /api/payments → 409 (11 ms)
+PASS  06-payments.md:176  POST /api/payments → 409 (7 ms)
+PASS  06-payments.md:199  PUT /api/bookings/GS-1023/gallery/selection → 200 (8 ms)
+PASS  06-payments.md:221  POST /api/payments → 201 (11 ms)
 PASS  06-payments.md:255  POST /api/conversations/CONV-1024/proposal → 200 (14 ms)
 PASS  06-payments.md:287  POST /api/conversations/CONV-1024/proposal/respond → 200 (8 ms)
-PASS  06-payments.md:311  POST /api/bookings → 201 (11 ms)
-PASS  06-payments.md:335  POST /api/payments → 201 (8 ms)
-PASS  06-payments.md:369  POST /api/payments → 409 (5 ms)
+PASS  06-payments.md:311  POST /api/bookings → 201 (15 ms)
+PASS  06-payments.md:335  POST /api/payments → 201 (7 ms)
+PASS  06-payments.md:369  POST /api/payments → 409 (6 ms)
 PASS  06-payments.md:392  POST /api/payments → 400 (2 ms)
-PASS  06-payments.md:417  POST /api/payments → 400 (2 ms)
-PASS  06-payments.md:443  POST /api/payments → 403 (2 ms)
+PASS  06-payments.md:417  POST /api/payments → 400 (3 ms)
+PASS  06-payments.md:443  POST /api/payments → 403 (3 ms)
         note : $.error.message: example "Chỉ khách hàng mới được khởi tạo giao dịch thanh toán.", answer "Bạn không có quyền thực hiện thao tác này."
-PASS  06-payments.md:466  POST /api/payments → 403 (4 ms)
+PASS  06-payments.md:466  POST /api/payments → 403 (5 ms)
 PASS  06-payments.md:489  POST /api/payments → 404 (3 ms)
 PASS  06-payments.md:525  GET /api/payments/PAY-1023-DEP → 200 (3 ms)
-PASS  06-payments.md:566  GET /api/payments/PAY-1023-DEP → 403 (3 ms)
+PASS  06-payments.md:566  GET /api/payments/PAY-1023-DEP → 403 (4 ms)
 PASS  06-payments.md:586  GET /api/payments/PAY-KHONG-TON-TAI → 404 (3 ms)
 PASS  06-payments.md:738  POST /api/payments/PAY-1023-DEP/confirm → 400 (3 ms)
 PASS  06-payments.md:763  POST /api/payments/PAY-1023-DEP/confirm → 400 (4 ms)
-PASS  06-payments.md:796  POST /api/payments/PAY-1023-DEP/confirm → 401 (1 ms)
+PASS  06-payments.md:796  POST /api/payments/PAY-1023-DEP/confirm → 401 (2 ms)
         note : $.error.message: example "Bạn cần đăng nhập để xác nhận thanh toán.", answer "Phiên đăng nhập không hợp lệ hoặc đã hết hạn."
-PASS  06-payments.md:818  POST /api/payments/PAY-1023-DEP/confirm → 403 (3 ms)
-PASS  06-payments.md:849  POST /api/payments/PAY-KHONG-TON-TAI/confirm → 404 (3 ms)
+PASS  06-payments.md:818  POST /api/payments/PAY-1023-DEP/confirm → 403 (4 ms)
+PASS  06-payments.md:849  POST /api/payments/PAY-KHONG-TON-TAI/confirm → 404 (5 ms)
 PASS  06-payments.md:880  POST /api/payments → 409 (4 ms)
 
 
 27/27 examples answered as written; 0 FAIL line(s)
 [exit=0]
 
-$ npm --prefix server run seed && node tool/contract-check.mjs --base http://127.0.0.1:3001 --only "07-staff.md"
-contract-check — 147 example(s) in 10 file(s) of docs/api, sent to http://127.0.0.1:3001
+>>> Fresh seed for 07-staff.md
+$ npm --prefix server run seed
+
+> gradstudio-server@1.0.0 seed
+> node src/db/seed.js
+
+Seed completed successfully (7 demo accounts and GradStudio October 2026 fixtures).
+[exit=0]
+
+>>> Contract check for 07-staff.md
+$ node tool/contract-check.mjs --base http://127.0.0.1:49219 --only 07-staff.md
+contract-check — 147 example(s) in 10 file(s) of docs/api, sent to http://127.0.0.1:49219
 sign-in example: POST /api/auth/login (01-auth.md:49)
 
-PASS  07-staff.md:48  GET /api/staff/jobs?date=2026-10-28 → 200 (8 ms)
-PASS  07-staff.md:79  GET /api/staff/jobs?date=2026-10-18 → 200 (5 ms)
+PASS  07-staff.md:48  GET /api/staff/jobs?date=2026-10-28 → 200 (7 ms)
+PASS  07-staff.md:79  GET /api/staff/jobs?date=2026-10-18 → 200 (4 ms)
 PASS  07-staff.md:110  GET /api/staff/jobs?date=2026-10-18 → 200 (4 ms)
-PASS  07-staff.md:169  GET /api/staff/jobs?date=2099-01-01 → 200 (5 ms)
-PASS  07-staff.md:185  GET /api/staff/jobs?date=2026-02-30 → 400 (4 ms)
+PASS  07-staff.md:169  GET /api/staff/jobs?date=2099-01-01 → 200 (4 ms)
+PASS  07-staff.md:185  GET /api/staff/jobs?date=2026-02-30 → 400 (5 ms)
 PASS  07-staff.md:207  GET /api/staff/jobs → 401 (3 ms)
         note : $.error.message: example "Bạn cần đăng nhập để xem công việc.", answer "Phiên đăng nhập không hợp lệ hoặc đã hết hạn."
-PASS  07-staff.md:226  GET /api/staff/jobs → 403 (2 ms)
+PASS  07-staff.md:226  GET /api/staff/jobs → 403 (3 ms)
         note : $.error.message: example "Chỉ nhân sự và Admin được xem công việc.", answer "Bạn không có quyền thực hiện thao tác này."
 PASS  07-staff.md:269  PATCH /api/staff/jobs/JOB-1021-SHOOT → 200 (6 ms)
-PASS  07-staff.md:303  PATCH /api/staff/jobs/JOB-1021-SHOOT → 200 (6 ms)
-PASS  07-staff.md:337  PATCH /api/staff/jobs/JOB-1021-SHOOT → 400 (2 ms)
-PASS  07-staff.md:364  PATCH /api/staff/jobs/JOB-1021-SHOOT → 403 (5 ms)
+PASS  07-staff.md:303  PATCH /api/staff/jobs/JOB-1021-SHOOT → 200 (5 ms)
+PASS  07-staff.md:337  PATCH /api/staff/jobs/JOB-1021-SHOOT → 400 (3 ms)
+PASS  07-staff.md:364  PATCH /api/staff/jobs/JOB-1021-SHOOT → 403 (6 ms)
 PASS  07-staff.md:389  PATCH /api/staff/jobs/JOB-KHONG-TON-TAI → 404 (4 ms)
-PASS  07-staff.md:414  PATCH /api/staff/jobs/JOB-1021-SHOOT → 200 (6 ms)
+PASS  07-staff.md:414  PATCH /api/staff/jobs/JOB-1021-SHOOT → 200 (8 ms)
 PASS  07-staff.md:448  PATCH /api/staff/jobs/JOB-1022-SHOOT → 409 (5 ms)
-PASS  07-staff.md:478  POST /api/bookings/GS-1021/previews → 409 (5 ms)
+PASS  07-staff.md:478  POST /api/bookings/GS-1021/previews → 409 (6 ms)
 PASS  07-staff.md:499  PATCH /api/staff/jobs/JOB-1021-SHOOT → 401 (2 ms)
         note : $.error.message: example "Bạn cần đăng nhập để cập nhật công việc.", answer "Phiên đăng nhập không hợp lệ hoặc đã hết hạn."
-PASS  07-staff.md:523  PATCH /api/staff/jobs/JOB-1021-SHOOT → 200 (7 ms)
+PASS  07-staff.md:523  PATCH /api/staff/jobs/JOB-1021-SHOOT → 200 (6 ms)
 PASS  07-staff.md:604  POST /api/bookings/GS-1021/previews → 401 (1 ms)
         note : $.error.message: example "Bạn cần đăng nhập để upload ảnh preview.", answer "Phiên đăng nhập không hợp lệ hoặc đã hết hạn."
-PASS  07-staff.md:623  POST /api/bookings/GS-1021/previews → 201 (16 ms)
-PASS  07-staff.md:649  POST /api/bookings/GS-1021/previews → 201 (33 ms)
-PASS  07-staff.md:675  POST /api/bookings/GS-1021/previews → 400 (26 ms)
-PASS  07-staff.md:698  POST /api/bookings/GS-1021/previews → 400 (5 ms)
-PASS  07-staff.md:721  POST /api/bookings/GS-1021/previews → 400 (5 ms)
-PASS  07-staff.md:744  POST /api/bookings/GS-1021/previews → 400 (4 ms)
+PASS  07-staff.md:623  POST /api/bookings/GS-1021/previews → 201 (18 ms)
+PASS  07-staff.md:649  POST /api/bookings/GS-1021/previews → 201 (35 ms)
+PASS  07-staff.md:675  POST /api/bookings/GS-1021/previews → 400 (32 ms)
+PASS  07-staff.md:698  POST /api/bookings/GS-1021/previews → 400 (9 ms)
+PASS  07-staff.md:721  POST /api/bookings/GS-1021/previews → 400 (4 ms)
+PASS  07-staff.md:744  POST /api/bookings/GS-1021/previews → 400 (5 ms)
 PASS  07-staff.md:767  POST /api/bookings/GS-1021/previews → 400 (6 ms)
-PASS  07-staff.md:790  POST /api/bookings/GS-1021/previews → 403 (3 ms)
+PASS  07-staff.md:790  POST /api/bookings/GS-1021/previews → 403 (2 ms)
         note : $.error.message: example "Chỉ nhân sự và Admin được upload ảnh preview.", answer "Bạn không có quyền thực hiện thao tác này."
-PASS  07-staff.md:811  POST /api/bookings/GS-1021/previews → 403 (4 ms)
-PASS  07-staff.md:832  POST /api/bookings/GS-9999/previews → 404 (4 ms)
-PASS  07-staff.md:858  GET /api/bookings/GS-1023/previews/PREV-1023-01/file → 200 (4 ms)
+PASS  07-staff.md:811  POST /api/bookings/GS-1021/previews → 403 (5 ms)
+PASS  07-staff.md:832  POST /api/bookings/GS-9999/previews → 404 (6 ms)
+PASS  07-staff.md:858  GET /api/bookings/GS-1023/previews/PREV-1023-01/file → 200 (3 ms)
         note : the example shows no body, the answer has ���� JFIF      �� C     $.' ",
-PASS  07-staff.md:870  GET /api/bookings/GS-1023/previews/PREV-1023-01/file → 401 (2 ms)
+PASS  07-staff.md:870  GET /api/bookings/GS-1023/previews/PREV-1023-01/file → 401 (1 ms)
         note : $.error.message: example "Bạn cần đăng nhập để xem ảnh preview.", answer "Phiên đăng nhập không hợp lệ hoặc đã hết hạn."
 PASS  07-staff.md:889  GET /api/bookings/GS-1023/previews/PREV-1023-01/file → 403 (3 ms)
 PASS  07-staff.md:909  GET /api/bookings/GS-1023/previews/PREV-1023-01/file → 403 (3 ms)
@@ -1165,25 +1246,35 @@ PASS  07-staff.md:929  GET /api/bookings/GS-1023/previews/PREV-KHONG-TON-TAI/fil
 33/33 examples answered as written; 0 FAIL line(s)
 [exit=0]
 
-$ npm --prefix server run seed && node tool/contract-check.mjs --base http://127.0.0.1:3001 --only "08-admin.md"
-contract-check — 147 example(s) in 10 file(s) of docs/api, sent to http://127.0.0.1:3001
+>>> Fresh seed for 08-admin.md
+$ npm --prefix server run seed
+
+> gradstudio-server@1.0.0 seed
+> node src/db/seed.js
+
+Seed completed successfully (7 demo accounts and GradStudio October 2026 fixtures).
+[exit=0]
+
+>>> Contract check for 08-admin.md
+$ node tool/contract-check.mjs --base http://127.0.0.1:49219 --only 08-admin.md
+contract-check — 147 example(s) in 10 file(s) of docs/api, sent to http://127.0.0.1:49219
 sign-in example: POST /api/auth/login (01-auth.md:49)
 
-PASS  08-admin.md:30  GET /api/admin/accounts → 200 (6 ms)
-PASS  08-admin.md:55  GET /api/admin/accounts → 401 (3 ms)
+PASS  08-admin.md:30  GET /api/admin/accounts → 200 (7 ms)
+PASS  08-admin.md:55  GET /api/admin/accounts → 401 (4 ms)
         note : $.error.message: example "Bạn cần đăng nhập để xem danh sách tài khoản Admin.", answer "Phiên đăng nhập không hợp lệ hoặc đã hết hạn."
 PASS  08-admin.md:74  GET /api/admin/accounts → 403 (3 ms)
         note : $.error.message: example "Chỉ Superadmin mới có quyền quản lý tài khoản Admin.", answer "Bạn không có quyền thực hiện thao tác này."
-PASS  08-admin.md:109  POST /api/admin/accounts → 201 (74 ms)
+PASS  08-admin.md:109  POST /api/admin/accounts → 201 (79 ms)
 PASS  08-admin.md:138  POST /api/admin/accounts → 400 (4 ms)
 PASS  08-admin.md:169  POST /api/admin/accounts → 409 (5 ms)
 PASS  08-admin.md:196  POST /api/admin/accounts → 403 (4 ms)
         note : $.error.message: example "Chỉ Superadmin mới được tạo tài khoản Admin mới.", answer "Bạn không có quyền thực hiện thao tác này."
-PASS  08-admin.md:230  GET /api/admin/settings → 200 (4 ms)
+PASS  08-admin.md:230  GET /api/admin/settings → 200 (3 ms)
 PASS  08-admin.md:253  GET /api/admin/settings → 403 (1 ms)
         note : $.error.message: example "Chỉ Admin hoặc Superadmin mới được xem cấu hình hệ thống.", answer "Bạn không có quyền thực hiện thao tác này."
 PASS  08-admin.md:287  PUT /api/admin/settings → 200 (3 ms)
-PASS  08-admin.md:319  PUT /api/admin/settings → 400 (2 ms)
+PASS  08-admin.md:319  PUT /api/admin/settings → 400 (3 ms)
 PASS  08-admin.md:351  PUT /api/admin/settings → 403 (2 ms)
         note : $.error.message: example "Chỉ Superadmin mới được thay đổi cấu hình hệ thống.", answer "Bạn không có quyền thực hiện thao tác này."
 
@@ -1191,15 +1282,25 @@ PASS  08-admin.md:351  PUT /api/admin/settings → 403 (2 ms)
 12/12 examples answered as written; 0 FAIL line(s)
 [exit=0]
 
-$ npm --prefix server run seed && node tool/contract-check.mjs --base http://127.0.0.1:3001 --only "09-notifications.md"
-contract-check — 147 example(s) in 10 file(s) of docs/api, sent to http://127.0.0.1:3001
+>>> Fresh seed for 09-notifications.md
+$ npm --prefix server run seed
+
+> gradstudio-server@1.0.0 seed
+> node src/db/seed.js
+
+Seed completed successfully (7 demo accounts and GradStudio October 2026 fixtures).
+[exit=0]
+
+>>> Contract check for 09-notifications.md
+$ node tool/contract-check.mjs --base http://127.0.0.1:49219 --only 09-notifications.md
+contract-check — 147 example(s) in 10 file(s) of docs/api, sent to http://127.0.0.1:49219
 sign-in example: POST /api/auth/login (01-auth.md:49)
 
 PASS  09-notifications.md:52  GET /api/notifications?bookingId=GS-1023 → 200 (7 ms)
-PASS  09-notifications.md:81  GET /api/notifications?bookingId=GS-1023 → 200 (4 ms)
-PASS  09-notifications.md:97  GET /api/notifications?bookingId=GS-9999 → 200 (5 ms)
+PASS  09-notifications.md:81  GET /api/notifications?bookingId=GS-1023 → 200 (3 ms)
+PASS  09-notifications.md:97  GET /api/notifications?bookingId=GS-9999 → 200 (3 ms)
 PASS  09-notifications.md:113  GET /api/notifications?bookingId= → 400 (3 ms)
-PASS  09-notifications.md:135  GET /api/notifications → 401 (3 ms)
+PASS  09-notifications.md:135  GET /api/notifications → 401 (4 ms)
         note : $.error.message: example "Bạn cần đăng nhập để xem nhắc lịch.", answer "Phiên đăng nhập không hợp lệ hoặc đã hết hạn."
 PASS  09-notifications.md:154  GET /api/notifications → 403 (4 ms)
         note : $.error.message: example "Chỉ khách hàng được xem nhắc lịch trong tài khoản.", answer "Bạn không có quyền thực hiện thao tác này."
@@ -1210,13 +1311,20 @@ PASS  09-notifications.md:174  GET /api/notifications → 403 (2 ms)
 7/7 examples answered as written; 0 FAIL line(s)
 [exit=0]
 
-[contract-files-summary: 9/9 passed]
-
->>> [13. Pre-commit hook syntax check]
-$ bash -c git config core.hooksPath .githooks && bash -n .githooks/pre-commit && git config --get core.hooksPath
-.githooks
+>>> Enable pre-commit hook
+$ git config core.hooksPath .githooks
 [exit=0]
 
-================================================================================
+>>> Validate hook syntax
+$ bash -n .githooks/pre-commit
+[exit=0]
+
+>>> Exercise both partially staged cases
+$ bash checks/pre-commit-index.test.sh
+PASS: invalid staged contents fail when the working copy is valid.
+PASS: valid staged contents pass when the working copy is invalid.
+[exit=0]
+
 OVERALL: ALL GATES PASSED (exit=0)
-================================================================================
+waiting for server to shut down.... done
+server stopped

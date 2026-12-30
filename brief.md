@@ -650,3 +650,7 @@ tiến hành triển khai đi
 
 - **Củng cố mức 21/25 cho tiêu chí 2.** Sau khi PR #49 được review và merge, checkout `final` trong bản clone mới, chạy đủ các gate và lưu transcript đúng SHA. Nếu còn thời gian, sửa lỗi hook kiểm tra nhầm bản trong thư mục làm việc khi file được stage một phần.
 - **Lấy điểm ở tiêu chí 1 và 3.** Rút `AGENTS.md` để người mới đọc được trong khoảng hai phút. Bổ sung quy tắc cấm suppression vào dòng `a58c4d3` trong timeline để nối rõ với sự cố ESLint. tiến hành triển 2 cái này đi
+
+## Prompt — H12 Gắn tag final và chạy lại các gate
+
+tiến hành gắn tag final cho commit đã merge, clone sạch checkout final rồi chạy lại đủ các gate và cập nhật checks/gates-final.txt đúng SHA đi

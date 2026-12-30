@@ -1360,3 +1360,10 @@ Request: Củng cố tiêu chí gate, sửa hook kiểm tra file stage một ph�
 Kept: Giữ nguyên lệnh formatter, lint và test của ứng dụng, hồ sơ H11 tại SHA cũ và các mục nhật ký đã ghi.
 Changed: Test hồi quy ở 07cb446 báo đỏ khi hook chấp nhận file stage lỗi. Sửa hook ở 21f1490 để chạy trên bản sao Git index và xác nhận cả hai ca stage một phần đều xanh. Rút AGENTS.md từ 1.366 xuống 510 từ ở aba8033 và bổ sung dòng a58c4d3 trong timeline với bằng chứng ClashChecker.
 Rejected: Không dùng việc chạy gate trên nhánh PR thay cho bằng chứng trên tag final. H12 cần chạy lại bản sao sạch sau khi xác định commit nộp.
+
+### 2026-12-30 — H12 Gắn tag final và xác minh các gate trên bản nộp
+Tool: OpenAI Codex
+Request: Gắn tag final cho merge commit PA05, clone mới, checkout tag, chạy đủ các gate và cập nhật checks/gates-final.txt theo đúng SHA.
+Kept: Tag `final` trỏ đúng merge commit `40378c44391db45b3eae0d57bfc810a06518da21`. H11 tại `7fa24aa` vẫn có bằng chứng trong commit `9c2509c`.
+Changed: Đẩy tag bằng tài khoản Trường theo yêu cầu, clone mới từ GitHub và chạy trên Node 22.22.1 với PostgreSQL 17.12 tạm. Cả hai lượt cài đặt, formatter, lint, seed lặp lại, 57/57 test server, 59/59 test client, build, S2 (exit 1 như dự kiến), 147/147 ví dụ contract và hai ca hồi quy hook đều đạt. Lưu transcript với SHA đầy đủ, rồi đồng bộ HARNESS.md và báo cáo tự chấm.
+Rejected: Giữ nguyên tag sau lần chạy. Lần chạy cũ tại `7fa24aa` được ghi riêng trong lịch sử H11.
