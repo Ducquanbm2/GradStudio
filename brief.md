@@ -638,3 +638,6 @@ rồi á kiểm tra lại đi
 Review task của Trường để tôi merge, các mục harness của nhóm làm chung thì để tôi làm luôn, làm mục 7,6 cho tôi luôn đi, gắn dẫn chứng H11. Dùng ponytail để kiểm tra và phản biện lại lần cuối để điểm của nhóm được cao nhất
 1. Tôi đã merge rồi
 2. Dùng superpowers để xem có cách nào làm điểm cao lên ko, có thì làm cho tôi, bắt đầu công việc đi. Dựa vào những phản biện của ponytail nữa nha
+Không thể nâng điểm lên cao hơn nữa hả
+ý tôi là ko thể làm gì để điểm thật tăng lên hả? tối ưu code? báo cáo ??
+À vậy thôi, giờ check lại toàn bộ lần nữa để tôi push và cho Quân tổng hợp, chỉ tối ưu những phần chỉ cần tôi làm
