@@ -544,6 +544,10 @@ okee, tiếp tuc hãy review kỹ và merge pr còn lại
 
 Tôi đã có 2 file zip nộp bài là [PA3.zip](PA3.zip) và [PA4.zip](PA4.zip), kiểm tra thử nhé. Check xem tiến độ tới đâu rồi, Trường đã làm chưa để tiếp tục
 
+## Prompt — Chuẩn bị khung H10
+
+Oke, bạn hãy nghiên cứu kĩ rubric, phân tích và chuẩn bị khung `SELF_ASSESSMENT_REPORT.md` đi
+
 ## Prompt — Đối chiếu rubric chính thức PA#5
 
 à mình mới vừa có được file rubric giảng viên cung cấp nằm ở [PA5-rubric-harness-and-ai-dossier.pdf](PA5-rubric-harness-and-ai-dossier.pdf) kiểm tra và hoàn thiện lại giúp mình
@@ -600,3 +604,11 @@ tiến hành sửa cho quân rồi merge luôn
 ## Prompt — Merge PR #43 (H06, H07)
 
 merge pr43 luôn đi
+
+## Prompt — Kiểm tra tiến độ sau khi tích hợp H08
+
+kiểm tra lại tiến độ xem tới đâu rồi, tôi tiếp tục công việc của tôi
+
+## Prompt — Đồng bộ H10 sau khi merge H09
+
+oke tôi đã merge của trường rồi, giờ thì sao nữa

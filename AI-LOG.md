@@ -1245,6 +1245,13 @@ Kept: Giữ nguyên nhật ký PA#2–PA#4. Hai ZIP đều qua kiểm tra CRC. B
 Changed: Đồng bộ e786680, bổ sung kết quả đối chiếu và 4 job xanh trong HARNESS.md. Xác nhận GitHub Actions đạt trên PR #40 và PA05, bao gồm seed hai lần và S2. Thử hook với server/uploads/ảnh.jpg trong kho tạm, ec69769 trả 0 và 8dda322 trả 1. Kiểm tra git cat-file -e đủ 47 hash, git diff --check origin/PA05, git diff -- server/test và git diff -- docs/api đều đạt.
 Rejected: Không chèn hồi tố mục của nhánh đóng gói vào PA#3. Không tự ghi bằng chứng thủ công H09 hoặc nội dung nhóm tự viết ở mục 7.
 
+### 2026-12-29 — H10 · Khung báo cáo tự đánh giá PA#5
+Tool: OpenAI Codex
+Request: Phân tích rubric và chuẩn bị khung SELF_ASSESSMENT_REPORT.md theo docs/PA#5/plan.md đã được Việt xác nhận.
+Kept: Tách nhánh H10 từ 449d434 để giữ nguyên PR #43. Dẫn bằng chứng thực tế, ghi nhận phần chênh lệch nhật ký PA#3 và phạm vi CI.
+Changed: Tạo bảng sáu tiêu chí, mục hạn chế và bảng bằng chứng cần bổ sung. Xác minh PR #43 đạt hai job, kiểm tra đủ 100 điểm tối đa, liên kết nội bộ và tiêu đề đích, git cat-file -e cho 13 hash trong báo cáo và 47 hash trong HARNESS.md. git diff -- server/test, git diff -- docs/api và git diff --check sạch.
+Rejected: Không dùng khoảng điểm dự kiến làm điểm thực tế. Chưa chạy lại npm test vì chỉ thay tài liệu. Điểm chờ H07, H08, H09 và H11.
+
 ### 2026-12-29 — Đính chính nhật ký PA#3 theo rubric và kiểm chứng H07
 Tool: OpenAI Codex
 Request: Đối chiếu hồ sơ với rubric PA#5 chính thức và hoàn thiện bằng chứng.
@@ -1262,6 +1269,13 @@ Kept: Giữ toàn bộ client/src, contract docs/api, mock, lockfile và lịch 
 Changed: Đối chiếu PDF rubric PA#3 và lịch sử main 25d872e; xác nhận PR20 đã merge ở 8daeb16 và T15 ở eb611dc. Cập nhật FRONTEND.md về trạng thái tích hợp, môi trường, thứ tự chạy checker/browser và thành phần ZIP; thay liên kết đến tài liệu phụ bằng đường dẫn source hoặc lệnh tra lịch sử. Viết lại SELF_ASSESSMENT_REPORT.md bằng tiếng Việt, sửa mô tả metadata tác giả theo git shortlog, phân biệt bằng chứng cũ/mới. Chạy build production (dist không đổi nội dung), unit 26/26, auth routing 6/6, mock 24/24, contract trên mock mới 121/121 ví dụ và 33/33 endpoint, browser 86/86 TAP nodes (0 fail/skip/cancel), 48 lượt direct/F5, 111 phép đo ở 360/768/1280px, 21 ca mode và 8 mục tiêu bàn phím; không lỗi runtime/console. Nu 26.11.28 chạy cục bộ trên 126 HTML mới: 0 errors, 11 warnings và 3 info về void elements. Kiểm tra trực quan ảnh admin 360px và gallery hoàn thành 1280px. Lỗi thao tác kiểm tra: sandbox không mở localhost/Chrome nên chuyển sang quyền chạy ngoài sandbox; lượt browser đầu ngoài sandbox bị EADDRINUSE do mock checker riêng chiếm 3001, được browser.log bắt; dừng mock sau khi checker xong, chạy lại toàn bộ browser đạt 86/86, không sửa ứng dụng hay hạ assertion. Công cụ apply_patch từ chối thao tác xóa/thêm cùng một đường dẫn báo cáo; ghi lại tệp rồi kiểm tra diff. Chỉ dùng các tệp báo cáo sẵn có, nối nguyên văn prompt mới vào brief.md. Tạo bản sao độc lập, lọc tài liệu phụ và commit cục bộ trên codex/pa3-submission; không xóa tài liệu khỏi workspace nhóm. Đóng gói 24120218-24120245-24120486_98.zip; kiểm tra CRC, đủ tệp bắt buộc, không node_modules/tài liệu phụ, đối chiếu byte sau giải nén, Git sạch và git fsck --full đạt. Chạy trực tiếp mock từ bản giải nén không cài npm: catalogue, đăng nhập, bookings có token và assets dist đều PASS. Kiểm tra git diff -- docs/api mock trống và git diff --check sạch.
 Rejected: Không thêm báo cáo QA/manifest/ảnh/log vào repo hay ZIP; bằng chứng mới để trong thư mục tạm. Loại khỏi bản sao nộp các kế hoạch/tasks, design/prototype cũ, screenshots, PDF đề, bảng phân công và bộ evidence QA cũ. Giữ docs/api vì rubric bắt buộc; giữ .git đầy đủ, client/dist và công cụ chạy kiểm thử. Không cài dependency dự án, không sửa contract/mock, không sửa/push/merge nhánh main, không chạy lại npm audit rồi suy diễn từ dữ liệu cũ.
 ```
+
+### 2026-12-29 — H10 · Tự đánh giá theo rubric chính thức
+Tool: OpenAI Codex
+Request: Kiểm tra và hoàn thiện báo cáo khi có PDF rubric giảng viên.
+Kept: Giữ các dẫn chứng đã xác minh, tách riêng thay đổi H07 và H10. Giữ mục phản hồi của nhóm để các thành viên tự viết.
+Changed: Đọc 7 trang rubric, đối chiếu sáu tiêu chí và chấm theo bằng chứng hiện có trong b5d10d9. Kiểm tra bằng chương trình tổng 83/100 khớp tên ZIP dự kiến, liên kết nội bộ, 48 hash HARNESS.md và 15 hash báo cáo qua git cat-file -e. Đối chiếu lại PA3.zip và PA4.zip. git diff --check 449d434 và git diff --exit-code 449d434 -- docs/api server/test đều sạch.
+Rejected: Không trừ điểm vì thiếu TypeScript do rubric ghi rõ đây là tùy chọn. Không tính trước bằng chứng H08, H09, H11 hoặc lịch sử CI nhiều mốc. Không chạy lại npm test trong lần sửa tài liệu này.
 
 ### 2026-12-29 — H08: Rút gọn & đồng bộ `AGENTS.md` cho PA#5
 Tool: Antigravity.
@@ -1284,9 +1298,23 @@ Kept: Giữ nguyên toàn bộ 16 commit gốc của Việt (`d1e9bd6`..`34f5f42
 Changed: Merge `origin/PA05` (`e8d7891`) vào `docs/viet-harness-md` (`1e99f4a`), giải quyết xung đột tại `AI-LOG.md` và `brief.md` bằng cách giữ đủ toàn bộ nội dung cả hai nhánh theo thứ tự thời gian (xác nhận `0` conflict marker, `0` dòng bị xóa so với `origin/PA05`, và `git diff --name-only origin/PA05 -- server/ client/ docs/ AGENTS.md .github/ .githooks/` rỗng). Các kiểm chứng review trước đó: 47/47 commit hash trong `HARNESS.md` tồn tại thật, 5/5 đường dẫn dẫn chiếu tồn tại, `34f5f42` chỉ append mục đính chính PA#3 (không sửa hồi tố PA#2–PA#4), tác giả merge `14976be`/`064e873` chính xác. Lưu ý còn mở trước H12: cả 3 thành viên cần tự viết tay mục 7 (`What we would change`) của `HARNESS.md`. Chờ CI xanh sau khi push rồi approve và merge `--no-ff` vào `PA05`.
 Rejected: Không squash hay force-push; không sửa nội dung `HARNESS.md` của Việt hoặc tự viết thay mục 7 (`What we would change`).
 
+### 2026-12-30 — Đồng bộ H08 và cập nhật H10 sau PR #43, #44
+Tool: OpenAI Codex
+Request: Kiểm tra tiến độ nhóm và tiếp tục phần việc của Việt.
+Kept: Đồng bộ PA05 tại 87acee0, giữ đủ nội dung nhật ký và prompt hai nhánh. Mục 7 chờ nhóm tự viết.
+Changed: Bổ sung hai thay đổi quy tắc của H08 trong bd24334, đối chiếu đủ 9 mốc git log --follow và 8 lệnh. Cập nhật tiêu chí 1 từ 11 lên 13 trong a9f91c7. Xác minh CI 52498795128 thành công, 50 hash trong HARNESS.md và 17 hash trong báo cáo bằng git cat-file -e, liên kết nội bộ, tổng 85/100 và tên ZIP dự kiến. git diff --check origin/PA05 và git diff --exit-code origin/PA05 -- client server docs/api đều sạch.
+Rejected: Không tính trước bằng chứng kiểm toán H09 và lần chạy từ bản sạch H11. Chỉ sửa tài liệu nên chưa chạy lại npm test.
+
 ### 2026-12-30 — PA#5 H09: Kiểm toán thủ công secret, Human Gates và bằng chứng CI
 Tool: none
 Request: Tự kiểm toán thủ công (không dùng AI) secret/file nhạy cảm trong repo và lịch sử git, kiểm tra `server/.env.example`, và lưu bằng chứng RED → GREEN trên GitHub Actions.
 Kept: `git ls-files` chỉ ghi nhận `server/.env.example` (toàn bộ giá trị là placeholder: `JWT_SECRET=change-me-to-a-long-random-secret`, `VNP_HASH_SECRET=replace-with-vnpay-sandbox-hash-secret`); `VNP_URL` trỏ VNPay Sandbox (`https://sandbox.vnpayment.vn/paymentv2/vpcpay.html`), SMTP trỏ Mailpit (`localhost:1025`, user/pass rỗng). Không sửa code ứng dụng, test hay các mục `AI-LOG.md` cũ.
 Changed: Thêm `checks/ci-runs.png` ghi lại chuỗi 13 run `GradStudio CI` từ `#1`–`#4` đỏ (`31eb78b`, `3d91dee`, PR #40) đến `#5`–`#13` xanh (gồm run `52255142748` trên PR #40 và `87acee0` trên `PA05`). Kết quả thực tế 4 lệnh kiểm toán: (1) `git ls-files` chỉ ra `server/.env.example`; (2) `git log --all --stat` cho `.env`/`marking.env`/`uploads/`/`*.pem`/`*.key`/`credentials.json` trả về trống; (3) `git log --all -S 'JWT_SECRET='` chỉ khớp 10 commit (`3a091fd`, `969361c`, `887393f`, `0fa9e98`, `ee7d71a`, `fcc1bc3`, `9055a15`, `2b08476`, `2aed5de`, `d70e44d`), tất cả đều là `openssl rand -hex 32`, `JWT_SECRET=''` hoặc văn bản placeholder/tài liệu; (4) `cat server/.env.example` xác nhận không có khóa hay mật khẩu thật.
 Rejected: Không phát hiện secret thật, file `.env`, `marking.env` hoặc file `uploads/` trong repo và toàn bộ lịch sử Git; không sửa hồi tố lịch sử commit.
+
+### 2026-12-30 — H10 · Cập nhật bằng chứng H09 và đính chính phạm vi đếm
+Tool: OpenAI Codex
+Request: Tiếp tục H10 sau khi Việt merge PR #45.
+Kept: Giữ nguyên nội dung mục kiểm toán thủ công của Trường, ảnh CI và hai phần nhật ký khi đồng bộ 37fb2d8.
+Changed: Tại 48c01f3, git log 48c01f3 -S 'JWT_SECRET=' cho 15 commit. Khi thêm -- . ':(exclude)AI-LOG.md' thu được đúng 10 commit đã liệt kê. Đây là phép đối chiếu bổ sung, không xác nhận lệnh Trường đã dùng. Đã liên kết bằng chứng trong b9d781d, kiểm tra 54 hash HARNESS.md và 17 hash báo cáo, liên kết nội bộ, tổng 87/100 và tên ZIP. git diff --check origin/PA05 và git diff --exit-code origin/PA05 -- client server docs/api đều sạch.
+Rejected: Chưa chấm mức 9–10 cho Human Gates vì thiếu lý do nhóm tự thực hiện kiểm toán. Chưa tính bằng chứng H11.
