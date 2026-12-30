@@ -1,8 +1,8 @@
 name: GradStudio CI
 
 on:
+  # Every push runs the same gates as HARNESS.md (rubric: CI on every push).
   push:
-    branches: [main, PA05]
   pull_request:
     branches: [main, PA05]
 
