@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { ApiError } from '../api/client.js';
+import { applyApiErrorToForm, formatApiErrorMessage } from '../api/client.js';
 import { checkScheduleClashApi, getScheduleResourcesApi } from '../api/schedule.js';
 import { EmptyState, ErrorState, Loading } from './StateViews.jsx';
 import { formatDateVi } from '../utils/formatters.js';
@@ -84,31 +84,47 @@ export default function ClashChecker({
     },
   });
 
+  const initialValuesRef = useRef(initialValues);
+  initialValuesRef.current = initialValues;
+
   useEffect(() => {
+    const nextValues = initialValuesRef.current;
     reset({
-      date: initialValues?.date || '2026-10-24',
-      includeMakeup: Boolean(initialValues?.includeMakeup),
-      makeupStaffId: initialValues?.makeupStaffId || '',
-      makeupStart: initialValues?.makeupStart || '08:00',
-      makeupEnd: initialValues?.makeupEnd || '09:00',
-      photographerId: initialValues?.photographerId || '',
-      roomId: initialValues?.roomId || '',
-      shootStart: initialValues?.shootStart || '09:00',
-      shootEnd: initialValues?.shootEnd || '11:00',
-      note: initialValues?.note || '',
+      date: nextValues?.date || '2026-10-24',
+      includeMakeup: Boolean(nextValues?.includeMakeup),
+      makeupStaffId: nextValues?.makeupStaffId || '',
+      makeupStart: nextValues?.makeupStart || '08:00',
+      makeupEnd: nextValues?.makeupEnd || '09:00',
+      photographerId: nextValues?.photographerId || '',
+      roomId: nextValues?.roomId || '',
+      shootStart: nextValues?.shootStart || '09:00',
+      shootEnd: nextValues?.shootEnd || '11:00',
+      note: nextValues?.note || '',
     });
     setClashResult(null);
     setSlotAppliedNotice('');
     clearErrors();
-  }, [resetKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [resetKey, reset, clearErrors]);
 
   const watchedDate = watch('date');
   const includeMakeup = watch('includeMakeup');
 
-  const staffList = Array.isArray(resourcesData?.staff) ? resourcesData.staff : [];
-  const makeupStaffOptions = staffList.filter((s) => s.specialty === 'Make-up');
-  const photographerOptions = staffList.filter((s) => s.specialty === 'Chụp ảnh');
-  const roomOptions = Array.isArray(resourcesData?.rooms) ? resourcesData.rooms : [];
+  const staffList = useMemo(
+    () => (Array.isArray(resourcesData?.staff) ? resourcesData.staff : []),
+    [resourcesData?.staff],
+  );
+  const makeupStaffOptions = useMemo(
+    () => staffList.filter((s) => s.specialty === 'Make-up'),
+    [staffList],
+  );
+  const photographerOptions = useMemo(
+    () => staffList.filter((s) => s.specialty === 'Chụp ảnh'),
+    [staffList],
+  );
+  const roomOptions = useMemo(
+    () => (Array.isArray(resourcesData?.rooms) ? resourcesData.rooms : []),
+    [resourcesData?.rooms],
+  );
   const openingHours = resourcesData?.openingHours || null;
 
   useEffect(() => {
@@ -153,7 +169,7 @@ export default function ClashChecker({
       setResourcesData(data || null);
     } catch (err) {
       if (err?.name === 'AbortError' || reqId !== resourcesReqIdRef.current) return;
-      setResourcesError(err instanceof ApiError ? err.message : NETWORK_ERROR_MESSAGE);
+      setResourcesError(formatApiErrorMessage(err, NETWORK_ERROR_MESSAGE));
     } finally {
       if (reqId === resourcesReqIdRef.current) {
         setIsResourcesLoading(false);
@@ -180,7 +196,7 @@ export default function ClashChecker({
         shootStartBadInput: shootStartRef.current?.validity?.badInput === true,
         shootEndBadInput: shootEndRef.current?.validity?.badInput === true,
       },
-      openingHours,
+      null,
     );
 
     const fieldEntries = Object.entries(validationErrors);
@@ -195,30 +211,13 @@ export default function ClashChecker({
   };
 
   const mapServerErrorToForm = (err) => {
-    if (err instanceof ApiError) {
-      let firstField = null;
-      const extra = [];
-      Object.entries(err.fields || {}).forEach(([field, msg]) => {
-        if (SCHEDULE_FIELDS.has(field)) {
-          setError(field, { type: 'server', message: msg });
-          if (!firstField) firstField = field;
-        } else if (msg) {
-          extra.push(msg);
-        }
-      });
-      setError('root.server', {
-        type: 'server',
-        message: [err.message, ...extra].filter(Boolean).join(' '),
-      });
-      if (firstField) {
-        setFocus(firstField);
-      } else {
-        setTimeout(() => alertRef.current?.focus(), 0);
-      }
-      return;
-    }
-    setError('root.server', { type: 'network', message: NETWORK_ERROR_MESSAGE });
-    setTimeout(() => alertRef.current?.focus(), 0);
+    applyApiErrorToForm(err, {
+      setError,
+      setFocus,
+      supportedFields: SCHEDULE_FIELDS,
+      alertRef,
+      fallbackMessage: NETWORK_ERROR_MESSAGE,
+    });
   };
 
   const handleRunClashCheck = async () => {
@@ -257,7 +256,9 @@ export default function ClashChecker({
     setValue('shootEnd', slot.shootEnd, { shouldDirty: true });
     clearErrors();
     setClashResult(null);
-    setSlotAppliedNotice(`Đã điền khung giờ gợi ý: ${slot.label}. Bạn có thể kiểm tra lại hoặc gửi ngay.`);
+    setSlotAppliedNotice(
+      `Đã điền khung giờ gợi ý: ${slot.label}. Bạn có thể kiểm tra lại hoặc gửi ngay.`,
+    );
   };
 
   const onFormSubmit = async () => {
@@ -323,7 +324,9 @@ export default function ClashChecker({
         </div>
 
         {!isValidCalendarDate(watchedDate) && (
-          <p className="muted">Nhập ngày chụp hợp lệ (YYYY-MM-DD) để xem lịch bận/trống của nhân sự và phòng.</p>
+          <p className="muted">
+            Nhập ngày chụp hợp lệ (YYYY-MM-DD) để xem lịch bận/trống của nhân sự và phòng.
+          </p>
         )}
 
         {isValidCalendarDate(watchedDate) && isResourcesLoading && (
@@ -384,7 +387,11 @@ export default function ClashChecker({
                     <ul className="clash-busy-list">
                       {member.busySlots.map((slot) => (
                         <li key={`${member.id}-${slot.start}-${slot.end}`}>
-                          Bận <strong>{slot.start}–{slot.end}</strong> — {slot.reason}
+                          Bận{' '}
+                          <strong>
+                            {slot.start}–{slot.end}
+                          </strong>{' '}
+                          — {slot.reason}
                         </li>
                       ))}
                     </ul>
@@ -409,7 +416,11 @@ export default function ClashChecker({
                     <ul className="clash-busy-list">
                       {room.busySlots.map((slot) => (
                         <li key={`${room.id}-${slot.start}-${slot.end}`}>
-                          Bận <strong>{slot.start}–{slot.end}</strong> — {slot.reason}
+                          Bận{' '}
+                          <strong>
+                            {slot.start}–{slot.end}
+                          </strong>{' '}
+                          — {slot.reason}
                         </li>
                       ))}
                     </ul>
@@ -492,11 +503,7 @@ export default function ClashChecker({
         </div>
 
         <label className="chat-checkbox-option" htmlFor={`${idPrefix}-include-makeup`}>
-          <input
-            id={`${idPrefix}-include-makeup`}
-            type="checkbox"
-            {...register('includeMakeup')}
-          />
+          <input id={`${idPrefix}-include-makeup`} type="checkbox" {...register('includeMakeup')} />
           <span>
             <strong>Có đăng ký Make-up trước buổi chụp</strong>
           </span>

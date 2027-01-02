@@ -6,13 +6,13 @@ Base `/api`, Bearer token và error shape theo [README.md](README.md); không th
 ## 0. Quy tắc nhắc lịch và fixture
 
 - Chỉ tạo reminder cho booking đã cọc thành công và giữ lịch chính thức; booking đang Chờ cọc 30% không có reminder xác nhận lịch.
-- **Một reminder/booking** lấy `milestoneAt` là mốc bắt đầu sớm nhất trong các mốc khách cần có mặt (make-up nếu có, nếu không là giờ chụp).
-- `remindAt = milestoneAt - số giờ nhắc trước của system settings`. Mặc định đề là **24 giờ**; lấy cấu hình có hiệu lực khi tạo/cập nhật lịch, không hardcode 24 ở FE. Khi đổi cấu hình nhắc trước, mock tính lại remindAt cho các reminder chưa gửi; không sửa lịch sử reminder đã sent.
+- Mỗi booking có tối đa **một reminder đang chờ gửi (`pending`)**, lấy `milestoneAt` là mốc bắt đầu sớm nhất trong các mốc khách cần có mặt (make-up nếu có, nếu không là giờ chụp). Khi đổi lịch sau khi reminder cũ đã `sent`, hệ thống giữ nguyên lịch sử reminder `sent` và tạo thêm một reminder `pending` mới cho mốc lịch mới (**PO #7 câu 12**).
+- `remindAt = milestoneAt - số giờ nhắc trước của system settings`. Mặc định đề là **24 giờ**; lấy cấu hình có hiệu lực khi tạo/cập nhật lịch, không hardcode 24 ở FE. Theo quyết định **PO #7 câu 13**, đổi `reminderHoursBefore` chỉ áp dụng cho nhắc lịch mới tạo sau đó (booking mới xác nhận hoặc đổi lịch sau đó), **giữ nguyên** `remindAt` của các nhắc đã tạo.
 - Với GS-1024: makeup 2026-10-24 13:00, chụp 14:00 tại Phòng B; `milestoneAt = 2026-10-24T13:00:00+07:00`, mặc định `remindAt = 2026-10-23T13:00:00+07:00`.
-- Đổi lịch: cập nhật cùng reminder theo mốc mới nếu chưa gửi; hủy booking: loại reminder chưa gửi khỏi danh sách chờ gửi. Reminder đã gửi có thể giữ trong lịch sử với thời gian/nội dung đã gửi; không tự gửi lại qua GET. Cách điều phối này thuộc mock/bookings/settings, không được frontend tự suy diễn thời gian.
+- Đổi lịch (**PO #7 câu 12**): tính lại reminder theo mốc sớm nhất mới (cập nhật/thay thế reminder `pending` cũ nếu chưa gửi; nếu reminder cũ đã `sent` thì giữ nguyên lịch sử bản ghi `sent` đó và tạo thêm một reminder `pending` mới cho mốc lịch mới). Hủy booking: loại reminder chưa gửi khỏi danh sách chờ gửi. Reminder đã gửi được giữ trong lịch sử với thời gian/nội dung đã gửi; không tự gửi lại qua GET. Cách điều phối này thuộc backend/bookings/settings, không được frontend tự suy diễn thời gian.
 - `emailStatus`: `pending` (chưa gửi), `sent` (đã gửi), `failed` (gửi lỗi). `emailSentAt` chỉ khác null khi sent; `emailError` chỉ khác null khi failed. Mọi response có đủ ba field này, dùng null tường minh.
-- PA#3 chỉ mô phỏng trạng thái email; không cần dịch vụ email thật. GET không gửi email, không chuyển pending thành sent và không tính lại trạng thái theo đồng hồ máy. Fixture ngày 24/10/2026 vẫn đọc được khi chấm bài sau ngày đó.
-- T06 tạo reminder `N-GS-1024-REMINDER` cho `u-linh` sau ví dụ cọc thành công ở file 06; mặc định pending, title `Nhắc lịch chụp GS-1024`, message `Bạn có lịch make-up với Mai lúc 13:00, chụp với Tuấn lúc 14:00 tại Phòng B.`.
+- PA#3 mô phỏng trạng thái email; sang PA#4 (quy tắc **R9**), worker định kỳ (`npm run reminders`, `server/src/jobs/reminders.js`) so sánh cửa sổ nhắc lịch theo mốc thời gian cấu hình `APP_NOW` từ `config/env.js`, gửi email qua `nodemailer` (SMTP), cập nhật `emailStatus = "sent"` + `emailSentAt` khi thành công hoặc `"failed"` + `emailError` đã lọc sạch không lộ stack trace nếu lỗi, và giữ tính idempotent (không gửi lại reminder đã `sent`). `GET /api/notifications` vẫn chỉ đọc, không gửi email và không tự đổi `emailStatus`.
+- Trên database vừa chạy `npm run seed` cho PA#4, booking `GS-1023` (make-up `13:00–14:00` với Mai, chụp `14:00–16:00` với Tuấn tại `Phòng B` ngày `18/10/2026`) đã có sẵn reminder `N-GS-1023-REMINDER` cho `u-linh` ở trạng thái `pending` với nội dung `'Nhắc lịch GS-1023 ngày 18/10/2026: make-up 13:00–14:00 với Mai, chụp 14:00–16:00 với Tuấn tại Phòng B.'` để file này chạy độc lập.
 - Contract 08 có thể đổi số giờ nhắc trước trước khi file 09 chạy. Ví dụ response giữ đầy đủ schema nhưng để wildcard ở `remindAt` vì phải dùng cấu hình mới; công thức và giá trị mặc định trên vẫn bắt buộc. Không giả định file 08 giữ nguyên một con số.
 
 ## 1. `GET /api/notifications`
@@ -28,7 +28,7 @@ Base `/api`, Bearer token và error shape theo [README.md](README.md); không th
 |---|---|---|
 | `id`, `bookingId`, `customerId` | `string` | ID 1–40 ký tự theo quy tắc trên |
 | `title` | `string` | 1–120 ký tự |
-| `message` | `string` | 1–500 ký tự, có các mốc khách cần đến |
+| `message` | `string` | 1–500 ký tự, chứa ngày chụp (`DD/MM/YYYY`) cùng mốc giờ sớm nhất và các mốc khách cần đến (**PO #4 câu 1**) |
 | `milestoneAt` | `string` | ISO 8601 có timezone; mốc sớm nhất |
 | `remindAt` | `string` | ISO 8601 có timezone; thời điểm dự kiến nhắc |
 | `emailStatus` | `string` | `pending`, `sent`, `failed` |
@@ -47,10 +47,10 @@ Tất cả field đều bắt buộc; chỉ hai field được ghi `null` là nu
 
 404 và 409 không áp dụng cho endpoint danh sách chỉ đọc này. 500 theo error mode ở mục 2.
 
-### Thành công — nhắc lịch GS-1024 của Linh
+### Thành công — nhắc lịch `GS-1023` của Linh (chạy độc lập sau `npm run seed`)
 
 ```http
-GET /api/notifications?bookingId=GS-1024
+GET /api/notifications?bookingId=GS-1023
 Authorization: Bearer {{token:linh}}
 ```
 
@@ -61,18 +61,34 @@ Content-Type: application/json
 {
   "notifications": [
     {
-      "id": "N-GS-1024-REMINDER",
-      "bookingId": "GS-1024",
+      "id": "N-GS-1023-REMINDER",
+      "bookingId": "GS-1023",
       "customerId": "u-linh",
-      "title": "Nhắc lịch chụp GS-1024",
-      "message": "Bạn có lịch make-up với Mai lúc 13:00, chụp với Tuấn lúc 14:00 tại Phòng B.",
-      "milestoneAt": "2026-10-24T13:00:00+07:00",
+      "title": "Nhắc lịch chụp GS-1023",
+      "message": "Nhắc lịch GS-1023 ngày 18/10/2026: make-up 13:00–14:00 với Mai, chụp 14:00–16:00 với Tuấn tại Phòng B.",
+      "milestoneAt": "2026-10-18T13:00:00+07:00",
       "remindAt": "…",
       "emailStatus": "pending",
       "emailSentAt": null,
       "emailError": null
     }
   ]
+}
+```
+
+### Ranh giới sở hữu (S4) — `customer2` lọc `GS-1023` của Linh trả về rỗng
+
+```http
+GET /api/notifications?bookingId=GS-1023
+Authorization: Bearer {{token:customer2}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "notifications": []
 }
 ```
 
@@ -189,4 +205,8 @@ T06 cần test thêm đủ ba emailStatus và nullable tương ứng, công th�
 
 ## Changes
 
+- `2026-12-22`: Đồng bộ nội dung `message` của `N-GS-1023-REMINDER` trong mục 0 và ví dụ response thành `'Nhắc lịch GS-1023 ngày 18/10/2026: make-up 13:00–14:00 với Mai, chụp 14:00–16:00 với Tuấn tại Phòng B.'`.
+- `2026-12-22`: Làm rõ bảo toàn bản ghi reminder đã `sent` và tạo thêm bản ghi `pending` mới khi đổi lịch, cùng định dạng `message` chứa ngày chụp `DD/MM/YYYY` (PO #4 câu 1 & #7 câu 12).
+- `2026-12-19`: Đồng bộ quy tắc nhắc lịch với quyết định PO #7 câu 12 & câu 13 (đổi cấu hình số giờ nhắc chỉ áp dụng cho nhắc mới tạo/đổi lịch sau đó, giữ nguyên nhắc đã tạo) (Fix P02).
+- `2026-12-14`: Chuyển ví dụ sang fixture seed `GS-1023` (`N-GS-1023-REMINDER`) để chạy độc lập sau `npm run seed`, bổ sung kiểm thử S4 `customer2` và quy tắc R9 (`npm run reminders`, `APP_NOW`, SMTP `nodemailer`, idempotency) cho PA#4 (Task P02).
 - `2026-11-28`: Khởi tạo contract T05 cho danh sách nhắc lịch theo README T03 và G7; đặc tả quyền Customer, mốc sớm nhất trừ thời gian cấu hình (mặc định 24 giờ), schema email status/null và ví dụ checker không phụ thuộc đồng hồ hoặc cấu hình file 08.

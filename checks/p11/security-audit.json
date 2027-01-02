@@ -1,0 +1,948 @@
+{
+  "generatedAt": "2026-12-21T03:44:17.306Z",
+  "databaseTarget": "postgresql://***:***@127.0.0.1:5432/gradstudio_test",
+  "overallStatus": "PASS",
+  "summary": {
+    "total": 108,
+    "passed": 108,
+    "failed": 0,
+    "bySection": {
+      "S1": {
+        "total": 38,
+        "passed": 38,
+        "failed": 0
+      },
+      "S2": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0
+      },
+      "S3": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0
+      },
+      "S4": {
+        "total": 30,
+        "passed": 30,
+        "failed": 0
+      },
+      "S5": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0
+      },
+      "Auth-Validation": {
+        "total": 28,
+        "passed": 28,
+        "failed": 0
+      }
+    }
+  },
+  "failedChecks": [],
+  "checks": [
+    {
+      "section": "S1",
+      "id": "S1-auth-email_sql_tautology",
+      "name": "POST /api/auth/login rejects email_sql_tautology",
+      "status": "PASS",
+      "expected": "HTTP 400/401, no token, One Error Shape, no stack leak",
+      "actual": "HTTP 400, token=false, code=VALIDATION_ERROR"
+    },
+    {
+      "section": "S1",
+      "id": "S1-auth-email_sql_drop",
+      "name": "POST /api/auth/login rejects email_sql_drop",
+      "status": "PASS",
+      "expected": "HTTP 400/401, no token, One Error Shape, no stack leak",
+      "actual": "HTTP 400, token=false, code=VALIDATION_ERROR"
+    },
+    {
+      "section": "S1",
+      "id": "S1-auth-password_sql_tautology",
+      "name": "POST /api/auth/login rejects password_sql_tautology",
+      "status": "PASS",
+      "expected": "HTTP 400/401, no token, One Error Shape, no stack leak",
+      "actual": "HTTP 401, token=false, code=INVALID_CREDENTIALS"
+    },
+    {
+      "section": "S1",
+      "id": "S1-auth-email_and_password_nosql_obj",
+      "name": "POST /api/auth/login rejects email_and_password_nosql_obj",
+      "status": "PASS",
+      "expected": "HTTP 400/401, no token, One Error Shape, no stack leak",
+      "actual": "HTTP 400, token=false, code=VALIDATION_ERROR"
+    },
+    {
+      "section": "S1",
+      "id": "S1-auth-password_nosql_obj",
+      "name": "POST /api/auth/login rejects password_nosql_obj",
+      "status": "PASS",
+      "expected": "HTTP 400/401, no token, One Error Shape, no stack leak",
+      "actual": "HTTP 400, token=false, code=VALIDATION_ERROR"
+    },
+    {
+      "section": "S1",
+      "id": "S1-catalogue-allparams-sql_tautology",
+      "name": "GET /api/catalogue?serviceId&search&filter&sort resists sql_tautology",
+      "status": "PASS",
+      "expected": "HTTP != 500, no stack leak, valid error shape or no extra rows",
+      "actual": "HTTP 400, code=VALIDATION_ERROR"
+    },
+    {
+      "section": "S1",
+      "id": "S1-catalogue-sfs-sql_tautology",
+      "name": "GET /api/catalogue?search&filter&sort resists sql_tautology",
+      "status": "PASS",
+      "expected": "HTTP 200 (exact 3 services / 1 package) or 400 One Error Shape, never 500",
+      "actual": "HTTP 200, services=3, packages=1"
+    },
+    {
+      "section": "S1",
+      "id": "S1-catalogue-allparams-sql_drop",
+      "name": "GET /api/catalogue?serviceId&search&filter&sort resists sql_drop",
+      "status": "PASS",
+      "expected": "HTTP != 500, no stack leak, valid error shape or no extra rows",
+      "actual": "HTTP 400, code=VALIDATION_ERROR"
+    },
+    {
+      "section": "S1",
+      "id": "S1-catalogue-sfs-sql_drop",
+      "name": "GET /api/catalogue?search&filter&sort resists sql_drop",
+      "status": "PASS",
+      "expected": "HTTP 200 (exact 3 services / 1 package) or 400 One Error Shape, never 500",
+      "actual": "HTTP 200, services=3, packages=1"
+    },
+    {
+      "section": "S1",
+      "id": "S1-catalogue-allparams-nosql_str",
+      "name": "GET /api/catalogue?serviceId&search&filter&sort resists nosql_str",
+      "status": "PASS",
+      "expected": "HTTP != 500, no stack leak, valid error shape or no extra rows",
+      "actual": "HTTP 400, code=VALIDATION_ERROR"
+    },
+    {
+      "section": "S1",
+      "id": "S1-catalogue-sfs-nosql_str",
+      "name": "GET /api/catalogue?search&filter&sort resists nosql_str",
+      "status": "PASS",
+      "expected": "HTTP 200 (exact 3 services / 1 package) or 400 One Error Shape, never 500",
+      "actual": "HTTP 200, services=3, packages=1"
+    },
+    {
+      "section": "S1",
+      "id": "S1-packages-sql_tautology",
+      "name": "GET /api/packages/<sql_tautology> rejected safely",
+      "status": "PASS",
+      "expected": "HTTP 400/404, One Error Shape, no stack leak",
+      "actual": "HTTP 400, code=VALIDATION_ERROR"
+    },
+    {
+      "section": "S1",
+      "id": "S1-packages-sql_drop",
+      "name": "GET /api/packages/<sql_drop> rejected safely",
+      "status": "PASS",
+      "expected": "HTTP 400/404, One Error Shape, no stack leak",
+      "actual": "HTTP 400, code=VALIDATION_ERROR"
+    },
+    {
+      "section": "S1",
+      "id": "S1-packages-nosql_str",
+      "name": "GET /api/packages/<nosql_str> rejected safely",
+      "status": "PASS",
+      "expected": "HTTP 400/404, One Error Shape, no stack leak",
+      "actual": "HTTP 400, code=VALIDATION_ERROR"
+    },
+    {
+      "section": "S1",
+      "id": "S1-conversations-get-sql_tautology",
+      "name": "GET /api/conversations?status=<sql_tautology> rejected safely",
+      "status": "PASS",
+      "expected": "HTTP 400 One Error Shape, never 500",
+      "actual": "HTTP 400, code=VALIDATION_ERROR"
+    },
+    {
+      "section": "S1",
+      "id": "S1-conversations-get-sql_drop",
+      "name": "GET /api/conversations?status=<sql_drop> rejected safely",
+      "status": "PASS",
+      "expected": "HTTP 400 One Error Shape, never 500",
+      "actual": "HTTP 400, code=VALIDATION_ERROR"
+    },
+    {
+      "section": "S1",
+      "id": "S1-conversations-get-nosql_str",
+      "name": "GET /api/conversations?status=<nosql_str> rejected safely",
+      "status": "PASS",
+      "expected": "HTTP 400 One Error Shape, never 500",
+      "actual": "HTTP 400, code=VALIDATION_ERROR"
+    },
+    {
+      "section": "S1",
+      "id": "S1-conversations-post-nosql_obj",
+      "name": "POST /api/conversations rejects NoSQL object payload",
+      "status": "PASS",
+      "expected": "HTTP 400 One Error Shape",
+      "actual": "HTTP 400, code=VALIDATION_ERROR"
+    },
+    {
+      "section": "S1",
+      "id": "S1-schedule-resources-sql_tautology",
+      "name": "GET /api/schedule/resources?date=<sql_tautology> rejected safely",
+      "status": "PASS",
+      "expected": "HTTP 400 One Error Shape",
+      "actual": "HTTP 400, code=VALIDATION_ERROR"
+    },
+    {
+      "section": "S1",
+      "id": "S1-schedule-resources-sql_drop",
+      "name": "GET /api/schedule/resources?date=<sql_drop> rejected safely",
+      "status": "PASS",
+      "expected": "HTTP 400 One Error Shape",
+      "actual": "HTTP 400, code=VALIDATION_ERROR"
+    },
+    {
+      "section": "S1",
+      "id": "S1-schedule-resources-nosql_str",
+      "name": "GET /api/schedule/resources?date=<nosql_str> rejected safely",
+      "status": "PASS",
+      "expected": "HTTP 400 One Error Shape",
+      "actual": "HTTP 400, code=VALIDATION_ERROR"
+    },
+    {
+      "section": "S1",
+      "id": "S1-schedule-clash-nosql_obj",
+      "name": "POST /api/schedule/clash-check rejects NoSQL object payload",
+      "status": "PASS",
+      "expected": "HTTP 400 One Error Shape",
+      "actual": "HTTP 400, code=VALIDATION_ERROR"
+    },
+    {
+      "section": "S1",
+      "id": "S1-bookings-get-sql_tautology",
+      "name": "GET /api/bookings?status&search&sort resists sql_tautology",
+      "status": "PASS",
+      "expected": "HTTP 400 One Error Shape, never 500",
+      "actual": "HTTP 400, code=VALIDATION_ERROR"
+    },
+    {
+      "section": "S1",
+      "id": "S1-bookings-get-sql_drop",
+      "name": "GET /api/bookings?status&search&sort resists sql_drop",
+      "status": "PASS",
+      "expected": "HTTP 400 One Error Shape, never 500",
+      "actual": "HTTP 400, code=VALIDATION_ERROR"
+    },
+    {
+      "section": "S1",
+      "id": "S1-bookings-get-nosql_str",
+      "name": "GET /api/bookings?status&search&sort resists nosql_str",
+      "status": "PASS",
+      "expected": "HTTP 400 One Error Shape, never 500",
+      "actual": "HTTP 400, code=VALIDATION_ERROR"
+    },
+    {
+      "section": "S1",
+      "id": "S1-bookings-post-nosql_obj",
+      "name": "POST /api/bookings rejects NoSQL object payload",
+      "status": "PASS",
+      "expected": "HTTP 400 One Error Shape",
+      "actual": "HTTP 400, code=VALIDATION_ERROR"
+    },
+    {
+      "section": "S1",
+      "id": "S1-payments-get-sql_tautology",
+      "name": "GET /api/payments?bookingId=<sql_tautology> rejected safely",
+      "status": "PASS",
+      "expected": "HTTP 400 One Error Shape",
+      "actual": "HTTP 400, code=VALIDATION_ERROR"
+    },
+    {
+      "section": "S1",
+      "id": "S1-payments-get-sql_drop",
+      "name": "GET /api/payments?bookingId=<sql_drop> rejected safely",
+      "status": "PASS",
+      "expected": "HTTP 400 One Error Shape",
+      "actual": "HTTP 400, code=VALIDATION_ERROR"
+    },
+    {
+      "section": "S1",
+      "id": "S1-payments-get-nosql_str",
+      "name": "GET /api/payments?bookingId=<nosql_str> rejected safely",
+      "status": "PASS",
+      "expected": "HTTP 400 One Error Shape",
+      "actual": "HTTP 400, code=VALIDATION_ERROR"
+    },
+    {
+      "section": "S1",
+      "id": "S1-payments-post-nosql_obj",
+      "name": "POST /api/payments rejects NoSQL object payload",
+      "status": "PASS",
+      "expected": "HTTP 400 One Error Shape",
+      "actual": "HTTP 400, code=VALIDATION_ERROR"
+    },
+    {
+      "section": "S1",
+      "id": "S1-staff-jobs-get-sql_tautology",
+      "name": "GET /api/staff/jobs?date=<sql_tautology> rejected safely",
+      "status": "PASS",
+      "expected": "HTTP 400 One Error Shape",
+      "actual": "HTTP 400, code=VALIDATION_ERROR"
+    },
+    {
+      "section": "S1",
+      "id": "S1-staff-jobs-get-sql_drop",
+      "name": "GET /api/staff/jobs?date=<sql_drop> rejected safely",
+      "status": "PASS",
+      "expected": "HTTP 400 One Error Shape",
+      "actual": "HTTP 400, code=VALIDATION_ERROR"
+    },
+    {
+      "section": "S1",
+      "id": "S1-staff-jobs-get-nosql_str",
+      "name": "GET /api/staff/jobs?date=<nosql_str> rejected safely",
+      "status": "PASS",
+      "expected": "HTTP 400 One Error Shape",
+      "actual": "HTTP 400, code=VALIDATION_ERROR"
+    },
+    {
+      "section": "S1",
+      "id": "S1-staff-jobs-patch-nosql_obj",
+      "name": "PATCH /api/staff/jobs/:id rejects NoSQL object payload",
+      "status": "PASS",
+      "expected": "HTTP 400 One Error Shape",
+      "actual": "HTTP 400, code=VALIDATION_ERROR"
+    },
+    {
+      "section": "S1",
+      "id": "S1-notifications-get-sql_tautology",
+      "name": "GET /api/notifications?bookingId=<sql_tautology> rejected safely",
+      "status": "PASS",
+      "expected": "HTTP 400 One Error Shape",
+      "actual": "HTTP 400, code=VALIDATION_ERROR"
+    },
+    {
+      "section": "S1",
+      "id": "S1-notifications-get-sql_drop",
+      "name": "GET /api/notifications?bookingId=<sql_drop> rejected safely",
+      "status": "PASS",
+      "expected": "HTTP 400 One Error Shape",
+      "actual": "HTTP 400, code=VALIDATION_ERROR"
+    },
+    {
+      "section": "S1",
+      "id": "S1-notifications-get-nosql_str",
+      "name": "GET /api/notifications?bookingId=<nosql_str> rejected safely",
+      "status": "PASS",
+      "expected": "HTTP 400 One Error Shape",
+      "actual": "HTTP 400, code=VALIDATION_ERROR"
+    },
+    {
+      "section": "S1",
+      "id": "S1-users-table-intact",
+      "name": "users table remains intact with 7 seeded users after all injection payloads",
+      "status": "PASS",
+      "expected": "7 users",
+      "actual": "7 users"
+    },
+    {
+      "section": "S2",
+      "id": "S2-git-history-no-secrets-or-uploads",
+      "name": "git log --all contains no .env, marking.env, or uploads/ files",
+      "status": "PASS",
+      "expected": "0 forbidden files in git history",
+      "actual": "0 forbidden file(s)"
+    },
+    {
+      "section": "S2",
+      "id": "S2-process-env-centralized",
+      "name": "process.env appears ONLY in server/src/config/env.js",
+      "status": "PASS",
+      "expected": "0 occurrences outside server/src/config/env.js",
+      "actual": "0 unauthorized occurrence(s)"
+    },
+    {
+      "section": "S2",
+      "id": "S2-no-hardcoded-secret-fallbacks",
+      "name": "No hardcoded secret fallbacks in server/src/**/*.js",
+      "status": "PASS",
+      "expected": "0 hardcoded secret fallbacks",
+      "actual": "0 match(es)"
+    },
+    {
+      "section": "S2",
+      "id": "S2-missing-jwt-secret-exits-nonzero",
+      "name": "node server/src/index.js with JWT_SECRET=\"\" exits non-zero with clear stderr",
+      "status": "PASS",
+      "expected": "exitCode !== 0 and stderr mentioning JWT_SECRET",
+      "actual": "timedOut=false, exitCode=1, stderr=\"[env] Configuration error: JWT_SECRET is required and must not be empty.\\n[env] Configuration error: PORT must be a valid integer between 1 and 65535 (received \\\"0\\\").\""
+    },
+    {
+      "section": "S2",
+      "id": "S2-env-example-completeness",
+      "name": "Every env var read in server/src/config/env.js is documented in server/.env.example",
+      "status": "PASS",
+      "expected": "0 undocumented env vars",
+      "actual": "All documented",
+      "details": {
+        "varsReadInEnvJs": [
+          "APP_NOW",
+          "CORS_ORIGIN",
+          "DATABASE_URL",
+          "JWT_SECRET",
+          "MAIL_FROM",
+          "NODE_ENV",
+          "PORT",
+          "SMTP_HOST",
+          "SMTP_PASS",
+          "SMTP_PORT",
+          "SMTP_USER",
+          "UPLOAD_DIR",
+          "VNP_HASH_SECRET",
+          "VNP_RETURN_URL",
+          "VNP_TMN_CODE",
+          "VNP_URL"
+        ],
+        "varsInEnvExample": [
+          "APP_NOW",
+          "CORS_ORIGIN",
+          "DATABASE_URL",
+          "JWT_SECRET",
+          "MAIL_FROM",
+          "NODE_ENV",
+          "PORT",
+          "SMTP_HOST",
+          "SMTP_PASS",
+          "SMTP_PORT",
+          "SMTP_USER",
+          "UPLOAD_DIR",
+          "VNP_HASH_SECRET",
+          "VNP_RETURN_URL",
+          "VNP_TMN_CODE",
+          "VNP_URL"
+        ],
+        "missingInExample": []
+      }
+    },
+    {
+      "section": "S3",
+      "id": "S3-get-catalogue",
+      "name": "GET /api/catalogue with Origin: http://attacker.example does not emit * or echo origin",
+      "status": "PASS",
+      "expected": "Access-Control-Allow-Origin absent (neither * nor http://attacker.example)",
+      "actual": "HTTP 200, Access-Control-Allow-Origin=<absent>"
+    },
+    {
+      "section": "S3",
+      "id": "S3-options-catalogue",
+      "name": "OPTIONS /api/catalogue with Origin: http://attacker.example does not emit * or echo origin",
+      "status": "PASS",
+      "expected": "Access-Control-Allow-Origin absent (neither * nor http://attacker.example)",
+      "actual": "HTTP 200, Access-Control-Allow-Origin=<absent>"
+    },
+    {
+      "section": "S3",
+      "id": "S3-post-login",
+      "name": "POST /api/auth/login with Origin: http://attacker.example does not emit * or echo origin",
+      "status": "PASS",
+      "expected": "Access-Control-Allow-Origin absent (neither * nor http://attacker.example)",
+      "actual": "HTTP 200, Access-Control-Allow-Origin=<absent>"
+    },
+    {
+      "section": "S3",
+      "id": "S3-get-bookings",
+      "name": "GET /api/bookings with Origin: http://attacker.example does not emit * or echo origin",
+      "status": "PASS",
+      "expected": "Access-Control-Allow-Origin absent (neither * nor http://attacker.example)",
+      "actual": "HTTP 200, Access-Control-Allow-Origin=<absent>"
+    },
+    {
+      "section": "S4",
+      "id": "S4-setup-gs1024-flow",
+      "name": "Create GS-1024 via real API flow (proposal -> agree -> booking -> signed deposit -> jobs + reminder)",
+      "status": "PASS",
+      "expected": "GS-1024 Đã đặt lịch with JOB-1024-MAKEUP, JOB-1024-SHOOT, N-GS-1024-REMINDER",
+      "actual": "status=Đã đặt lịch, jobs=[\"JOB-1024-MAKEUP\",\"JOB-1024-SHOOT\"], reminders=[\"N-GS-1024-REMINDER\"]"
+    },
+    {
+      "section": "S4",
+      "id": "S4-01-customer2-get-booking",
+      "name": "customer2 GET /api/bookings/GS-1024 -> 403/404",
+      "status": "PASS",
+      "expected": "HTTP 403/404 with One Error Shape",
+      "actual": "HTTP 403, code=FORBIDDEN"
+    },
+    {
+      "section": "S4",
+      "id": "S4-02a-customer2-post-payment-deposit",
+      "name": "customer2 POST /api/payments (deposit) for GS-1024 -> 403/404",
+      "status": "PASS",
+      "expected": "HTTP 403/404 with One Error Shape",
+      "actual": "HTTP 403, code=FORBIDDEN"
+    },
+    {
+      "section": "S4",
+      "id": "S4-02b-customer2-post-payment-remaining",
+      "name": "customer2 POST /api/payments (remaining) for GS-1024 -> 403/404",
+      "status": "PASS",
+      "expected": "HTTP 403/404 with One Error Shape",
+      "actual": "HTTP 403, code=FORBIDDEN"
+    },
+    {
+      "section": "S4",
+      "id": "S4-03-customer2-put-gallery-selection",
+      "name": "customer2 PUT /api/bookings/GS-1024/gallery/selection -> 403/404",
+      "status": "PASS",
+      "expected": "HTTP 403/404 with One Error Shape",
+      "actual": "HTTP 403, code=FORBIDDEN"
+    },
+    {
+      "section": "S4",
+      "id": "S4-04-customer2-get-conversation",
+      "name": "customer2 GET /api/conversations/CONV-1024 -> 403/404",
+      "status": "PASS",
+      "expected": "HTTP 403/404 with One Error Shape",
+      "actual": "HTTP 403, code=FORBIDDEN"
+    },
+    {
+      "section": "S4",
+      "id": "S4-05-customer2-get-preview-file",
+      "name": "customer2 GET /api/bookings/GS-1024/previews/PREV-1024-01-c9b18a/file -> 403/404",
+      "status": "PASS",
+      "expected": "HTTP 403/404 with One Error Shape",
+      "actual": "HTTP 403, code=FORBIDDEN"
+    },
+    {
+      "section": "S4",
+      "id": "S4-06-staff3-patch-job",
+      "name": "staff3 PATCH /api/staff/jobs/JOB-1024-SHOOT -> 403/404",
+      "status": "PASS",
+      "expected": "HTTP 403/404 with One Error Shape",
+      "actual": "HTTP 403, code=FORBIDDEN"
+    },
+    {
+      "section": "S4",
+      "id": "S4-07-staff3-post-previews",
+      "name": "staff3 POST /api/bookings/GS-1024/previews -> 403/404",
+      "status": "PASS",
+      "expected": "HTTP 403/404 with One Error Shape",
+      "actual": "HTTP 403, code=FORBIDDEN"
+    },
+    {
+      "section": "S4",
+      "id": "S4-08a-staff3-get-booking",
+      "name": "staff3 GET /api/bookings/GS-1024 -> 403/404",
+      "status": "PASS",
+      "expected": "HTTP 403/404 with One Error Shape",
+      "actual": "HTTP 403, code=FORBIDDEN"
+    },
+    {
+      "section": "S4",
+      "id": "S4-08b-staff3-get-gallery",
+      "name": "staff3 GET /api/bookings/GS-1024/gallery -> 403/404",
+      "status": "PASS",
+      "expected": "HTTP 403/404 with One Error Shape",
+      "actual": "HTTP 403, code=FORBIDDEN"
+    },
+    {
+      "section": "S4",
+      "id": "S4-08c-staff3-get-preview-file",
+      "name": "staff3 GET /api/bookings/GS-1024/previews/PREV-1024-01-c9b18a/file -> 403/404",
+      "status": "PASS",
+      "expected": "HTTP 403/404 with One Error Shape",
+      "actual": "HTTP 403, code=FORBIDDEN"
+    },
+    {
+      "section": "S4",
+      "id": "S4-09-linh-post-bookings",
+      "name": "linh POST /api/bookings -> 403",
+      "status": "PASS",
+      "expected": "HTTP 403 with One Error Shape",
+      "actual": "HTTP 403, code=FORBIDDEN"
+    },
+    {
+      "section": "S4",
+      "id": "S4-10a-linh-patch-booking-reschedule",
+      "name": "linh PATCH /api/bookings/GS-1024 (reschedule) -> 403",
+      "status": "PASS",
+      "expected": "HTTP 403 with One Error Shape",
+      "actual": "HTTP 403, code=FORBIDDEN"
+    },
+    {
+      "section": "S4",
+      "id": "S4-10b-linh-patch-booking-cancel",
+      "name": "linh PATCH /api/bookings/GS-1024 (cancel) -> 403",
+      "status": "PASS",
+      "expected": "HTTP 403 with One Error Shape",
+      "actual": "HTTP 403, code=FORBIDDEN"
+    },
+    {
+      "section": "S4",
+      "id": "S4-11-linh-patch-final-link",
+      "name": "linh PATCH /api/bookings/GS-1024/final-link -> 403",
+      "status": "PASS",
+      "expected": "HTTP 403 with One Error Shape",
+      "actual": "HTTP 403, code=FORBIDDEN"
+    },
+    {
+      "section": "S4",
+      "id": "S4-12-thao-post-admin-accounts",
+      "name": "thao POST /api/admin/accounts -> 403",
+      "status": "PASS",
+      "expected": "HTTP 403 with One Error Shape",
+      "actual": "HTTP 403, code=FORBIDDEN"
+    },
+    {
+      "section": "S4",
+      "id": "S4-13-thao-put-admin-settings",
+      "name": "thao PUT /api/admin/settings -> 403",
+      "status": "PASS",
+      "expected": "HTTP 403 with One Error Shape",
+      "actual": "HTTP 403, code=FORBIDDEN"
+    },
+    {
+      "section": "S4",
+      "id": "S4-14-unauth-preview-file",
+      "name": "Unauthenticated GET /api/bookings/GS-1024/previews/PREV-1024-01-c9b18a/file -> 401",
+      "status": "PASS",
+      "expected": "HTTP 401 with One Error Shape",
+      "actual": "HTTP 401, code=UNAUTHORIZED"
+    },
+    {
+      "section": "S4",
+      "id": "S4-15a-unauth-booking",
+      "name": "Unauthenticated GET /api/bookings/GS-1024 -> 401",
+      "status": "PASS",
+      "expected": "HTTP 401 with One Error Shape",
+      "actual": "HTTP 401, code=UNAUTHORIZED"
+    },
+    {
+      "section": "S4",
+      "id": "S4-15b-unauth-conversations",
+      "name": "Unauthenticated GET /api/conversations -> 401",
+      "status": "PASS",
+      "expected": "HTTP 401 with One Error Shape",
+      "actual": "HTTP 401, code=UNAUTHORIZED"
+    },
+    {
+      "section": "S4",
+      "id": "S4-15c-unauth-staff-jobs",
+      "name": "Unauthenticated GET /api/staff/jobs -> 401",
+      "status": "PASS",
+      "expected": "HTTP 401 with One Error Shape",
+      "actual": "HTTP 401, code=UNAUTHORIZED"
+    },
+    {
+      "section": "S4",
+      "id": "S4-15d-unauth-notifications",
+      "name": "Unauthenticated GET /api/notifications -> 401",
+      "status": "PASS",
+      "expected": "HTTP 401 with One Error Shape",
+      "actual": "HTTP 401, code=UNAUTHORIZED"
+    },
+    {
+      "section": "S4",
+      "id": "S4-15e-unauth-admin-accounts",
+      "name": "Unauthenticated GET /api/admin/accounts -> 401",
+      "status": "PASS",
+      "expected": "HTTP 401 with One Error Shape",
+      "actual": "HTTP 401, code=UNAUTHORIZED"
+    },
+    {
+      "section": "S4",
+      "id": "S4-16a-customer2-list-bookings-scoped",
+      "name": "customer2 GET /api/bookings returns ONLY u-customer2 rows (never GS-1024)",
+      "status": "PASS",
+      "expected": "HTTP 200, only u-customer2 bookings",
+      "actual": "HTTP 200, ids=[\"GS-2001\"]"
+    },
+    {
+      "section": "S4",
+      "id": "S4-16b-customer2-list-conversations-scoped",
+      "name": "customer2 GET /api/conversations returns ONLY u-customer2 rows (never CONV-1024)",
+      "status": "PASS",
+      "expected": "HTTP 200, only u-customer2 conversations",
+      "actual": "HTTP 200, ids=[\"CONV-2001\"]"
+    },
+    {
+      "section": "S4",
+      "id": "S4-16c-customer2-list-payments-scoped",
+      "name": "customer2 GET /api/payments returns ONLY u-customer2 rows (never GS-1024)",
+      "status": "PASS",
+      "expected": "HTTP 200, only u-customer2 payments",
+      "actual": "HTTP 200, ids=[\"PAY-2001-DEP\"]"
+    },
+    {
+      "section": "S4",
+      "id": "S4-16d-customer2-list-notifications-scoped",
+      "name": "customer2 GET /api/notifications returns ONLY u-customer2 rows (never GS-1024)",
+      "status": "PASS",
+      "expected": "HTTP 200, only u-customer2 notifications",
+      "actual": "HTTP 200, ids=[\"N-GS-2001-REMINDER\"]"
+    },
+    {
+      "section": "S4",
+      "id": "S4-17-staff3-list-jobs-scoped",
+      "name": "staff3 GET /api/staff/jobs returns ONLY u-staff3 jobs (never JOB-1024-SHOOT)",
+      "status": "PASS",
+      "expected": "HTTP 200, only u-staff3 jobs",
+      "actual": "HTTP 200, ids=[\"JOB-2001-SHOOT\"]"
+    },
+    {
+      "section": "S4",
+      "id": "S4-zero-db-and-disk-mutations",
+      "name": "All S4 unauthorized attempts caused ZERO DB mutations and ZERO new files on disk",
+      "status": "PASS",
+      "expected": "DB snapshot and upload dir unchanged",
+      "actual": "dbUnchanged=true, uploadsUnchanged=true"
+    },
+    {
+      "section": "S5",
+      "id": "S5-01-oversized-png",
+      "name": "Oversized PNG (5,242,881 bytes) rejected with 400/413 One Error Shape and 0 files stored",
+      "status": "PASS",
+      "expected": "HTTP 400/413, One Error Shape, 0 new files in UPLOAD_DIR",
+      "actual": "HTTP 400, code=VALIDATION_ERROR, newFiles=0"
+    },
+    {
+      "section": "S5",
+      "id": "S5-02-spoofed-html-as-jpg",
+      "name": "Spoofed HTML named photo.jpg (image/jpeg) rejected with 400 One Error Shape and 0 files stored",
+      "status": "PASS",
+      "expected": "HTTP 400, One Error Shape, 0 new files in UPLOAD_DIR",
+      "actual": "HTTP 400, code=VALIDATION_ERROR, newFiles=0"
+    },
+    {
+      "section": "S5",
+      "id": "S5-03-jpeg-path-traversal-filename",
+      "name": "Real JPEG with filename=\"../../index.js\" -> 201, stored as UUID in UPLOAD_DIR, no traversal, served as image/jpeg",
+      "status": "PASS",
+      "expected": "HTTP 201, UUID.jpg inside UPLOAD_DIR, no ../../index.js created, GET /file 200 image/jpeg",
+      "actual": "uploadHTTP=201, storedFileName=6383e230-60ac-4e9b-8890-de8f4e85f694.jpg, traversalCreated=false, getHTTP=200, getContentType=image/jpeg"
+    },
+    {
+      "section": "Auth-Validation",
+      "id": "JWT-bookings-no_token",
+      "name": "GET /api/bookings rejects no_token with 401",
+      "status": "PASS",
+      "expected": "HTTP 401 One Error Shape",
+      "actual": "HTTP 401, code=UNAUTHORIZED"
+    },
+    {
+      "section": "Auth-Validation",
+      "id": "JWT-bookings-wrong_secret",
+      "name": "GET /api/bookings rejects wrong_secret with 401",
+      "status": "PASS",
+      "expected": "HTTP 401 One Error Shape",
+      "actual": "HTTP 401, code=UNAUTHORIZED"
+    },
+    {
+      "section": "Auth-Validation",
+      "id": "JWT-bookings-alg_none",
+      "name": "GET /api/bookings rejects alg_none with 401",
+      "status": "PASS",
+      "expected": "HTTP 401 One Error Shape",
+      "actual": "HTTP 401, code=UNAUTHORIZED"
+    },
+    {
+      "section": "Auth-Validation",
+      "id": "JWT-bookings-expired",
+      "name": "GET /api/bookings rejects expired with 401",
+      "status": "PASS",
+      "expected": "HTTP 401 One Error Shape",
+      "actual": "HTTP 401, code=UNAUTHORIZED"
+    },
+    {
+      "section": "Auth-Validation",
+      "id": "JWT-bookings-tampered_payload",
+      "name": "GET /api/bookings rejects tampered_payload with 401",
+      "status": "PASS",
+      "expected": "HTTP 401 One Error Shape",
+      "actual": "HTTP 401, code=UNAUTHORIZED"
+    },
+    {
+      "section": "Auth-Validation",
+      "id": "JWT-staff-jobs-no_token",
+      "name": "GET /api/staff/jobs rejects no_token with 401",
+      "status": "PASS",
+      "expected": "HTTP 401 One Error Shape",
+      "actual": "HTTP 401, code=UNAUTHORIZED"
+    },
+    {
+      "section": "Auth-Validation",
+      "id": "JWT-staff-jobs-wrong_secret",
+      "name": "GET /api/staff/jobs rejects wrong_secret with 401",
+      "status": "PASS",
+      "expected": "HTTP 401 One Error Shape",
+      "actual": "HTTP 401, code=UNAUTHORIZED"
+    },
+    {
+      "section": "Auth-Validation",
+      "id": "JWT-staff-jobs-alg_none",
+      "name": "GET /api/staff/jobs rejects alg_none with 401",
+      "status": "PASS",
+      "expected": "HTTP 401 One Error Shape",
+      "actual": "HTTP 401, code=UNAUTHORIZED"
+    },
+    {
+      "section": "Auth-Validation",
+      "id": "JWT-staff-jobs-expired",
+      "name": "GET /api/staff/jobs rejects expired with 401",
+      "status": "PASS",
+      "expected": "HTTP 401 One Error Shape",
+      "actual": "HTTP 401, code=UNAUTHORIZED"
+    },
+    {
+      "section": "Auth-Validation",
+      "id": "JWT-staff-jobs-tampered_payload",
+      "name": "GET /api/staff/jobs rejects tampered_payload with 401",
+      "status": "PASS",
+      "expected": "HTTP 401 One Error Shape",
+      "actual": "HTTP 401, code=UNAUTHORIZED"
+    },
+    {
+      "section": "Auth-Validation",
+      "id": "JWT-admin-accounts-no_token",
+      "name": "GET /api/admin/accounts rejects no_token with 401",
+      "status": "PASS",
+      "expected": "HTTP 401 One Error Shape",
+      "actual": "HTTP 401, code=UNAUTHORIZED"
+    },
+    {
+      "section": "Auth-Validation",
+      "id": "JWT-admin-accounts-wrong_secret",
+      "name": "GET /api/admin/accounts rejects wrong_secret with 401",
+      "status": "PASS",
+      "expected": "HTTP 401 One Error Shape",
+      "actual": "HTTP 401, code=UNAUTHORIZED"
+    },
+    {
+      "section": "Auth-Validation",
+      "id": "JWT-admin-accounts-alg_none",
+      "name": "GET /api/admin/accounts rejects alg_none with 401",
+      "status": "PASS",
+      "expected": "HTTP 401 One Error Shape",
+      "actual": "HTTP 401, code=UNAUTHORIZED"
+    },
+    {
+      "section": "Auth-Validation",
+      "id": "JWT-admin-accounts-expired",
+      "name": "GET /api/admin/accounts rejects expired with 401",
+      "status": "PASS",
+      "expected": "HTTP 401 One Error Shape",
+      "actual": "HTTP 401, code=UNAUTHORIZED"
+    },
+    {
+      "section": "Auth-Validation",
+      "id": "JWT-admin-accounts-tampered_payload",
+      "name": "GET /api/admin/accounts rejects tampered_payload with 401",
+      "status": "PASS",
+      "expected": "HTTP 401 One Error Shape",
+      "actual": "HTTP 401, code=UNAUTHORIZED"
+    },
+    {
+      "section": "Auth-Validation",
+      "id": "JWT-notifications-no_token",
+      "name": "GET /api/notifications rejects no_token with 401",
+      "status": "PASS",
+      "expected": "HTTP 401 One Error Shape",
+      "actual": "HTTP 401, code=UNAUTHORIZED"
+    },
+    {
+      "section": "Auth-Validation",
+      "id": "JWT-notifications-wrong_secret",
+      "name": "GET /api/notifications rejects wrong_secret with 401",
+      "status": "PASS",
+      "expected": "HTTP 401 One Error Shape",
+      "actual": "HTTP 401, code=UNAUTHORIZED"
+    },
+    {
+      "section": "Auth-Validation",
+      "id": "JWT-notifications-alg_none",
+      "name": "GET /api/notifications rejects alg_none with 401",
+      "status": "PASS",
+      "expected": "HTTP 401 One Error Shape",
+      "actual": "HTTP 401, code=UNAUTHORIZED"
+    },
+    {
+      "section": "Auth-Validation",
+      "id": "JWT-notifications-expired",
+      "name": "GET /api/notifications rejects expired with 401",
+      "status": "PASS",
+      "expected": "HTTP 401 One Error Shape",
+      "actual": "HTTP 401, code=UNAUTHORIZED"
+    },
+    {
+      "section": "Auth-Validation",
+      "id": "JWT-notifications-tampered_payload",
+      "name": "GET /api/notifications rejects tampered_payload with 401",
+      "status": "PASS",
+      "expected": "HTTP 401 One Error Shape",
+      "actual": "HTTP 401, code=UNAUTHORIZED"
+    },
+    {
+      "section": "Auth-Validation",
+      "id": "Auth-uniform-401-login-error",
+      "name": "Wrong password and unknown email return identical 401 error code & message",
+      "status": "PASS",
+      "expected": "Identical 401 code & message",
+      "actual": "wrongPw=(401, INVALID_CREDENTIALS, \"Email hoặc mật khẩu không chính xác.\"), unknownEmail=(401, INVALID_CREDENTIALS, \"Email hoặc mật khẩu không chính xác.\")"
+    },
+    {
+      "section": "Auth-Validation",
+      "id": "Val-broken-json",
+      "name": "Broken JSON `{broken` returns 400 One Error Shape, never 500, no stack",
+      "status": "PASS",
+      "expected": "HTTP 400 One Error Shape, no stack",
+      "actual": "HTTP 400, code=VALIDATION_ERROR"
+    },
+    {
+      "section": "Auth-Validation",
+      "id": "Val-404-booking",
+      "name": "GET /api/bookings/GS-9999 returns 404 One Error Shape",
+      "status": "PASS",
+      "expected": "HTTP 404 One Error Shape",
+      "actual": "HTTP 404, code=NOT_FOUND"
+    },
+    {
+      "section": "Auth-Validation",
+      "id": "Val-404-conversation",
+      "name": "GET /api/conversations/CONV-9999 returns 404 One Error Shape",
+      "status": "PASS",
+      "expected": "HTTP 404 One Error Shape",
+      "actual": "HTTP 404, code=NOT_FOUND"
+    },
+    {
+      "section": "Auth-Validation",
+      "id": "Val-404-payment",
+      "name": "GET /api/payments/PAY-9999 returns 404 One Error Shape",
+      "status": "PASS",
+      "expected": "HTTP 404 One Error Shape",
+      "actual": "HTTP 404, code=NOT_FOUND"
+    },
+    {
+      "section": "Auth-Validation",
+      "id": "Val-404-job",
+      "name": "PATCH /api/staff/jobs/JOB-9999 returns 404 One Error Shape",
+      "status": "PASS",
+      "expected": "HTTP 404 One Error Shape",
+      "actual": "HTTP 404, code=NOT_FOUND"
+    },
+    {
+      "section": "Auth-Validation",
+      "id": "Val-404-package",
+      "name": "GET /api/packages/pkg-9999 returns 404 One Error Shape",
+      "status": "PASS",
+      "expected": "HTTP 404 One Error Shape",
+      "actual": "HTTP 404, code=NOT_FOUND"
+    },
+    {
+      "section": "Auth-Validation",
+      "id": "Auth-no-plaintext-passwords-in-db",
+      "name": "All 7 users in DB have bcrypt password hashes and no plaintext demo passwords",
+      "status": "PASS",
+      "expected": "7 bcrypt hashes, 0 plaintext passwords",
+      "actual": "rows=7, invalidHashes=0"
+    }
+  ]
+}

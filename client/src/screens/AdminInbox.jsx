@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { ApiError } from '../api/client.js';
+import { ApiError, formatApiErrorMessage } from '../api/client.js';
 import { createBookingApi, getBookingDetailApi } from '../api/bookings.js';
+import { getScheduleResourcesApi } from '../api/schedule.js';
 import {
   getConversationDetailApi,
   listConversationsApi,
@@ -61,9 +62,7 @@ function computeInitialScheduleForConversation(conversation) {
 
   const wantsMakeup =
     Array.isArray(conversation.extraIds) && conversation.extraIds.includes('ext-makeup');
-  const rawTime = isValidTime24h(conversation.preferredTime)
-    ? conversation.preferredTime
-    : '09:00';
+  const rawTime = isValidTime24h(conversation.preferredTime) ? conversation.preferredTime : '09:00';
 
   let makeupStart = '08:00';
   let makeupEnd = '09:00';
@@ -110,6 +109,9 @@ function getCreateBookingDisabledReason(conversation) {
   if (conversation.proposal.status === 'pending') {
     return 'Chưa thể tạo booking: Đang chờ khách hàng đồng ý khung giờ đề xuất trong hội thoại.';
   }
+  if (conversation.proposal.invalidationReason === 'customer_changed_schedule') {
+    return 'Khách đã gửi yêu cầu đổi giờ — nút Tạo booking tạm khóa cho đến khi khách đồng ý giờ mới.';
+  }
   if (conversation.proposal.status === 'rejected') {
     return 'Chưa thể tạo booking: Khách hàng đã từ chối khung giờ đề xuất trước đó. Vui lòng gửi đề xuất mới và chờ khách đồng ý.';
   }
@@ -125,6 +127,9 @@ function AdminBookingActionCard({
   isCreating,
   createError,
   onCreateBooking,
+  editStaffOptions = [],
+  selectedEditStaffId = '',
+  onSelectEditStaff,
 }) {
   const alertRef = useRef(null);
   const disabledReason = getCreateBookingDisabledReason(conversation);
@@ -207,6 +212,30 @@ function AdminBookingActionCard({
         </p>
       )}
 
+      {!linkedBooking && conversation.proposal?.status === 'accepted' && (
+        <div className="form-field">
+          <label htmlFor="create-booking-edit-staff">
+            <strong>Nhân sự chỉnh ảnh (tùy chọn)</strong>
+          </label>
+          <select
+            id="create-booking-edit-staff"
+            className="form-input"
+            value={selectedEditStaffId}
+            onChange={(event) => onSelectEditStaff?.(event.target.value)}
+            disabled={isCreating || Boolean(disabledReason)}
+          >
+            <option value="">
+              {`Mặc định theo thợ chụp (${conversation.proposal.photographerName || 'đã phân công'})`}
+            </option>
+            {editStaffOptions.map((staff) => (
+              <option key={staff.id} value={staff.id}>
+                {staff.specialty ? `${staff.name} (${staff.specialty})` : staff.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+
       {disabledReason && (
         <div className="chat-info-box" role="status">
           <p>{disabledReason}</p>
@@ -214,17 +243,15 @@ function AdminBookingActionCard({
       )}
 
       <div className="chat-form-actions">
-        <button
-          type="button"
-          className="button"
-          disabled={!canCreate}
-          onClick={onCreateBooking}
-        >
+        <button type="button" className="button" disabled={!canCreate} onClick={onCreateBooking}>
           {isCreating ? 'Đang tạo booking…' : 'Tạo booking'}
         </button>
 
         {conversation.bookingId && (
-          <Link className="button button-secondary" to="/admin">
+          <Link
+            className="button button-secondary"
+            to={`/admin/${encodeURIComponent(conversation.bookingId)}`}
+          >
             Mở danh sách Booking
           </Link>
         )}
@@ -254,10 +281,14 @@ export default function AdminInbox() {
   const [isCreatingBooking, setIsCreatingBooking] = useState(false);
   const [createBookingError, setCreateBookingError] = useState('');
   const [statusAnnouncement, setStatusAnnouncement] = useState('');
+  const [editStaffOptions, setEditStaffOptions] = useState([]);
+  const [selectedEditStaffId, setSelectedEditStaffId] = useState('');
 
   const listReqIdRef = useRef(0);
   const detailReqIdRef = useRef(0);
   const createBookingInFlightRef = useRef(false);
+  const activeConvIdRef = useRef('');
+  activeConvIdRef.current = activeConversation?.id || '';
 
   const loadConversations = useCallback(
     async ({ isRetry = false, signal } = {}) => {
@@ -275,12 +306,7 @@ export default function AdminInbox() {
         setConversations(Array.isArray(data?.conversations) ? data.conversations : []);
       } catch (err) {
         if (err?.name === 'AbortError' || reqId !== listReqIdRef.current) return;
-        if (err instanceof ApiError) {
-          const fieldMsg = err.fields?.status ? ` ${err.fields.status}` : '';
-          setListError(`${err.message}${fieldMsg}`);
-        } else {
-          setListError(NETWORK_ERROR_MESSAGE);
-        }
+        setListError(formatApiErrorMessage(err, NETWORK_ERROR_MESSAGE));
       } finally {
         if (reqId === listReqIdRef.current) {
           setIsListLoading(false);
@@ -346,9 +372,9 @@ export default function AdminInbox() {
         setActiveMessages([]);
         setLinkedBooking(null);
         setDetailNotFound(true);
-        setDetailError(err.message);
+        setDetailError(formatApiErrorMessage(err, NETWORK_ERROR_MESSAGE));
       } else {
-        setDetailError(err instanceof ApiError ? err.message : NETWORK_ERROR_MESSAGE);
+        setDetailError(formatApiErrorMessage(err, NETWORK_ERROR_MESSAGE));
       }
     } finally {
       if (reqId === detailReqIdRef.current) {
@@ -364,6 +390,35 @@ export default function AdminInbox() {
     loadDetail(targetConversationId, { isRetry: false, signal: controller.signal });
     return () => controller.abort();
   }, [targetConversationId, routeConversationId, isListLoading, loadDetail]);
+
+  const acceptedProposalDate =
+    !activeConversation?.bookingId && activeConversation?.proposal?.status === 'accepted'
+      ? activeConversation.proposal.date
+      : null;
+  const activeProposalId = activeConversation?.proposal?.id || null;
+
+  useEffect(() => {
+    setSelectedEditStaffId('');
+  }, [activeConversation?.id, activeProposalId]);
+
+  useEffect(() => {
+    if (!acceptedProposalDate) {
+      setEditStaffOptions([]);
+      return undefined;
+    }
+    const controller = new AbortController();
+    getScheduleResourcesApi(acceptedProposalDate, { signal: controller.signal })
+      .then((data) => {
+        if (controller.signal.aborted) return;
+        setEditStaffOptions(Array.isArray(data?.staff) ? data.staff : []);
+      })
+      .catch((err) => {
+        if (err?.name !== 'AbortError') {
+          setEditStaffOptions([]);
+        }
+      });
+    return () => controller.abort();
+  }, [acceptedProposalDate]);
 
   const initialSchedule = useMemo(
     () => computeInitialScheduleForConversation(activeConversation),
@@ -385,7 +440,9 @@ export default function AdminInbox() {
       setConversations((prev) =>
         prev.map((item) => (item.id === summary.id ? { ...item, ...summary } : item)),
       );
-      setStatusAnnouncement(`Đã gửi phản hồi cho ${activeConversation.customerName} (${summary.status}).`);
+      setStatusAnnouncement(
+        `Đã gửi phản hồi cho ${activeConversation.customerName} (${summary.status}).`,
+      );
     }
   };
 
@@ -433,32 +490,53 @@ export default function AdminInbox() {
 
   const handleCreateBooking = async () => {
     if (!activeConversation || createBookingInFlightRef.current) return;
+    const targetConvId = activeConversation.id;
     createBookingInFlightRef.current = true;
     setIsCreatingBooking(true);
     setCreateBookingError('');
     setStatusAnnouncement('');
 
     try {
-      const data = await createBookingApi({ conversationId: activeConversation.id });
+      const data = await createBookingApi({
+        conversationId: activeConversation.id,
+        editStaffId: selectedEditStaffId || undefined,
+      });
       const created = data?.booking;
       if (created) {
-        setLinkedBooking(created);
-        setActiveConversation((prev) =>
-          prev ? { ...prev, bookingId: created.id, updatedAt: created.updatedAt } : prev,
-        );
         setConversations((prev) =>
           prev.map((item) =>
-            item.id === activeConversation.id
-              ? { ...item, bookingId: created.id, updatedAt: created.updatedAt }
+            item.id === targetConvId
+              ? {
+                  ...item,
+                  bookingId: created.id,
+                  bookingStatus: created.status,
+                  updatedAt: created.updatedAt,
+                }
               : item,
           ),
         );
-        setStatusAnnouncement(
-          `Đã khởi tạo booking ${created.id} ở trạng thái ${created.status} (cọc 30%: ${formatCurrencyVnd(created.depositAmount)}).`,
-        );
+        if (activeConvIdRef.current === targetConvId) {
+          setLinkedBooking(created);
+          setSelectedEditStaffId('');
+          setActiveConversation((prev) =>
+            prev && prev.id === targetConvId
+              ? {
+                  ...prev,
+                  bookingId: created.id,
+                  bookingStatus: created.status,
+                  updatedAt: created.updatedAt,
+                }
+              : prev,
+          );
+          setStatusAnnouncement(
+            `Đã khởi tạo booking ${created.id} ở trạng thái ${created.status} (cọc 30%: ${formatCurrencyVnd(created.depositAmount)}).`,
+          );
+        }
       }
     } catch (err) {
-      setCreateBookingError(err instanceof ApiError ? err.message : NETWORK_ERROR_MESSAGE);
+      if (activeConvIdRef.current === targetConvId) {
+        setCreateBookingError(formatApiErrorMessage(err, NETWORK_ERROR_MESSAGE));
+      }
     } finally {
       setIsCreatingBooking(false);
       createBookingInFlightRef.current = false;
@@ -525,9 +603,7 @@ export default function AdminInbox() {
               <Loading
                 headingLevel={3}
                 message={
-                  isListRetrying
-                    ? 'Đang thử lại danh sách hộp thư…'
-                    : 'Đang tải danh sách hộp thư…'
+                  isListRetrying ? 'Đang thử lại danh sách hộp thư…' : 'Đang tải danh sách hộp thư…'
                 }
               />
             )}
@@ -631,6 +707,7 @@ export default function AdminInbox() {
                 viewerRole="admin"
                 onSendMessage={handleSendMessage}
                 statusAnnouncement={statusAnnouncement}
+                bookingStatus={linkedBooking?.status}
                 adminActionsSlot={
                   activeConversation ? (
                     <AdminBookingActionCard
@@ -639,6 +716,9 @@ export default function AdminInbox() {
                       isCreating={isCreatingBooking}
                       createError={createBookingError}
                       onCreateBooking={handleCreateBooking}
+                      editStaffOptions={editStaffOptions}
+                      selectedEditStaffId={selectedEditStaffId}
+                      onSelectEditStaff={setSelectedEditStaffId}
                     />
                   ) : null
                 }

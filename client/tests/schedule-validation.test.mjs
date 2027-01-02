@@ -57,7 +57,10 @@ test('validateSchedulePayload enforces opening hours, start < end, and makeupEnd
 });
 
 test('buildSchedulePayload omits makeup fields as null when includeMakeup is false', () => {
-  assert.equal(validateScheduleDate('', true), 'Vui lòng nhập ngày hợp lệ theo định dạng YYYY-MM-DD.');
+  assert.equal(
+    validateScheduleDate('', true),
+    'Vui lòng nhập ngày hợp lệ theo định dạng YYYY-MM-DD.',
+  );
   const payload = buildSchedulePayload(
     {
       date: '2026-10-29',

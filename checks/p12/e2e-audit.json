@@ -1,0 +1,200 @@
+{
+  "suite": "P12-E2E-QA",
+  "branch": "fix/truong-pa4-e2e-qa",
+  "startedAt": "2026-12-22T16:19:39.209Z",
+  "finishedAt": "2026-12-22T16:19:53.639Z",
+  "overallStatus": "PASS",
+  "summary": {
+    "totalChecks": 15,
+    "passed": 15,
+    "failed": 0,
+    "unexpectedConsoleErrors": 0,
+    "unexpectedPageErrors": 0,
+    "favicon404Count": 2,
+    "expectedNegativeEventsCaptured": 2,
+    "smtpMessagesCaptured": 1,
+    "interceptedVnpayRedirects": 2
+  },
+  "environment": {
+    "uiBase": "http://127.0.0.1:4173",
+    "apiBase": "http://127.0.0.1:3001",
+    "databaseName": "gradstudio_test",
+    "appNow": "2026-10-23T14:00",
+    "smtpMode": "local node:net ephemeral sink",
+    "vnpayMode": "HMAC-SHA512 signed sandbox return URL (external redirect intercepted)",
+    "cleanupStatus": "clean"
+  },
+  "checks": [
+    {
+      "group": "Setup",
+      "name": "Seed fresh gradstudio_test database",
+      "status": "PASS",
+      "detail": {
+        "exitCode": 0
+      }
+    },
+    {
+      "group": "G1",
+      "name": "Trang chủ hiển thị 3 dịch vụ, 3 gói, ảnh studio.webp, extras không tính thêm phí",
+      "status": "PASS",
+      "detail": {
+        "serviceCount": 3,
+        "packageCount": 3,
+        "studioPhotoNaturalWidth": 1440,
+        "studioPhotoNaturalHeight": 960
+      }
+    },
+    {
+      "group": "G2",
+      "name": "Sai mật khẩu trả 401 tiếng Việt, không crash; đăng nhập đúng lưu token",
+      "status": "PASS",
+      "detail": {
+        "wrongPwStatus": 401,
+        "wrongPwAlert": "Email hoặc mật khẩu không chính xác.",
+        "redirectPath": "/my-bookings"
+      }
+    },
+    {
+      "group": "G3",
+      "name": "CONV-1024 hiển thị ext-makeup & ghi chú miễn phí; CONV-1023 khóa composer",
+      "status": "PASS",
+      "detail": {
+        "extLabel": "Make-up chuyên nghiệp (không cộng thêm vào giá gói)",
+        "conv1023Notice": "Hội thoại này đã hoàn thành. Vui lòng gửi yêu cầu đặt lịch mới để mở hội thoại mới.Mở hội thoại mới"
+      }
+    },
+    {
+      "group": "G4",
+      "name": "Admin Thảo phản hồi CONV-1024 chuyển trạng thái Đang tư vấn",
+      "status": "PASS",
+      "detail": {
+        "conversationId": "CONV-1024",
+        "statusAfterReply": "Đang tư vấn"
+      }
+    },
+    {
+      "group": "G5",
+      "name": "Phát hiện trùng lịch Mai (08:00–12:00), chặn Thứ Bảy ngoài giờ (19:00–21:00), đề xuất khung giờ trống 13:00–16:00",
+      "status": "PASS",
+      "detail": {
+        "clashContainsMai": true,
+        "clashContains08to12": true,
+        "suggestionCount": 3,
+        "outOfHoursMessage": "Kết quả kiểm tra: PHÁT HIỆN TRÙNG LỊCHKhung giờ nằm ngoài giờ mở cửa (Thứ Bảy studio mở cửa 08:00–20:00) ngày 2026-10-24.Chi tiết tài nguyên bị trùng:Khung giờ nằm ngoài giờ mở cửa (Thứ Bảy studio mở cửa 08:00–20:00).Gợi ý khung giờ trống thay thế trong ngày:Chụp 13:00–15:00 với Tuấn tại Phòng BChọn khung giờ gợi ýChụp 08:00–10:00 với Tuấn tại Phòng BChọn khung giờ gợi ýChụp 09:00–11:00 với Tuấn tại Phòng BChọn khung giờ gợi ý",
+        "proposalSent": true
+      }
+    },
+    {
+      "group": "G6",
+      "name": "Linh đồng ý đề xuất (Đã chốt lịch), Thảo chọn editStaffId=u-staff3 và tạo GS-1024",
+      "status": "PASS",
+      "detail": {
+        "bookingId": "GS-1024",
+        "status": "Chờ cọc 30%",
+        "price": 1800000,
+        "depositAmount": 540000,
+        "editStaffId": "u-staff3"
+      }
+    },
+    {
+      "group": "G7",
+      "name": "Từ chối return URL không chữ ký, cọc 30% VNPay HMAC-SHA512, gửi SMTP nhắc lịch & chạy lần 2 idempotent",
+      "status": "PASS",
+      "detail": {
+        "unsignedRejected": true,
+        "depositTxnRef": "PAY-GS1024-DEP-001-0051",
+        "depositVnpAmount": "54000000",
+        "smtpPort": 39897,
+        "emailsRun1": 1,
+        "emailsRun2": 0,
+        "notificationEmailStatus": "sent"
+      }
+    },
+    {
+      "group": "G8",
+      "name": "Mai hoàn tất JOB-1024-MAKEUP (dropdown linh hoạt 3 lựa chọn), Tuấn hoàn tất SHOOT & upload PNG preview qua blob:",
+      "status": "PASS",
+      "detail": {
+        "makeupOptionsAfter": 3,
+        "blobImgs": 1,
+        "rawApiImgs": 0,
+        "naturalWidth": 8
+      }
+    },
+    {
+      "group": "G9",
+      "name": "Linh xem preview blob:, lưu 1 ảnh, thu hồi blob khi rời /gallery, trả 70% HMAC-SHA512 & chặn Tuấn lùi SHOOT (409)",
+      "status": "PASS",
+      "detail": {
+        "blobCreatedOnGallery": 1,
+        "blobLeakedAfterUnmount": 0,
+        "remainingTxnRef": "PAY-GS1024-REM-002-A88D",
+        "remainingVnpAmount": "126000000",
+        "reverseShootAfterPaidStatus": 409
+      }
+    },
+    {
+      "group": "G10",
+      "name": "Hùng hoàn tất edit, Thảo gắn finalLink, Linh Nhận ảnh -> Hoàn thành, hủy GS-1021 -> Tuấn thấy badge Booking đã hủy",
+      "status": "PASS",
+      "detail": {
+        "finalLinkAttached": true,
+        "conv1024Status": "Hoàn thành",
+        "conv1024ComposerHidden": true,
+        "gs1021CancelledBadge": "Booking đã hủy",
+        "gs1021FieldsetsDisabled": 2
+      }
+    },
+    {
+      "group": "G11",
+      "name": "Superadmin hiển thị lưu ý áp dụng về sau, tạo e2e-admin & cập nhật openingHours 07:30–21:00",
+      "status": "PASS",
+      "detail": {
+        "newAdminEmail": "e2e-admin@gradstudio.test",
+        "openingHours": "07:30–21:00"
+      }
+    },
+    {
+      "group": "Persistence",
+      "name": "Khởi động lại Express không re-seed (cùng JWT_SECRET) giữ nguyên toàn bộ dữ liệu PG17",
+      "status": "PASS",
+      "detail": {
+        "gs1024Status": "Hoàn thành",
+        "gs1021Status": "Đã hủy",
+        "e2eAdminLoginStatus": 200,
+        "openingHours": "07:30–21:00"
+      }
+    },
+    {
+      "group": "JWT_Rotation",
+      "name": "Khởi động lại Express với JWT_SECRET mới -> Chrome nhận 401, xóa token, redirect /login & hiện thông báo hết hạn",
+      "status": "PASS",
+      "detail": {
+        "redirectedTo": "/login",
+        "tokenCleared": true,
+        "notice": "Phiên đăng nhập không hợp lệ hoặc đã hết hạn. Vui lòng đăng nhập lại."
+      }
+    },
+    {
+      "group": "Runtime_Health",
+      "name": "Không có console.error hoặc pageerror ngoài ý muốn trong toàn bộ phiên E2E",
+      "status": "PASS",
+      "detail": {
+        "unexpectedConsoleErrors": 0,
+        "unexpectedPageErrors": 0,
+        "expectedNegativeEventsCaptured": 2
+      }
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "knownMinorIssues": [
+    "HTTP 404 http://127.0.0.1:4173/favicon.ico",
+    "network: Failed to load resource: the server responded with a status of 404 (Not Found) (http://127.0.0.1:4173/favicon.ico)"
+  ],
+  "expectedNegativeLogs": [
+    "network: Failed to load resource: the server responded with a status of 401 (Unauthorized) (http://127.0.0.1:4173/api/auth/login)",
+    "network: Failed to load resource: the server responded with a status of 401 (Unauthorized) (http://127.0.0.1:4173/api/auth/me)"
+  ],
+  "fatalError": null
+}

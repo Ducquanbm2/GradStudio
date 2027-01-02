@@ -1,0 +1,86 @@
+name: GradStudio CI
+
+on:
+  # Run the CI jobs below on every push. HARNESS.md also lists local checks.
+  push:
+  pull_request:
+    branches: [main, PA05]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  TZ: UTC
+
+jobs:
+  client:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - run: npm run format:check
+      - run: npm run lint
+      # H02 includes src/utils/authRouting.test.js in the test script.
+      - run: npm test
+      - run: npm run build
+
+  server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: server
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: gradstudio_test
+          POSTGRES_PASSWORD: ${{ github.run_id }}
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d gradstudio_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:${{ github.run_id }}@127.0.0.1:5432/gradstudio_test
+      APP_NOW: '2026-10-23T14:00'
+      VNP_TMN_CODE: DEMO_TMN_CODE
+      VNP_URL: https://sandbox.vnpayment.vn/paymentv2/vpcpay.html
+      VNP_RETURN_URL: http://localhost:4173/thanh-toan/ket-qua
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - name: Generate disposable test keys
+        run: |
+          JWT_SECRET="$(openssl rand -hex 32)"
+          VNP_HASH_SECRET="$(openssl rand -hex 32)"
+          echo "::add-mask::${JWT_SECRET}"
+          echo "::add-mask::${VNP_HASH_SECRET}"
+          echo "JWT_SECRET=${JWT_SECRET}" >> "$GITHUB_ENV"
+          echo "VNP_HASH_SECRET=${VNP_HASH_SECRET}" >> "$GITHUB_ENV"
+      - run: npm run format:check
+      - run: npm run lint
+      - name: Verify idempotent database seed
+        run: npm run seed && npm run seed
+      - run: npm test
+      - name: Verify startup fails specifically for a missing JWT secret (S2)
+        run: |
+          status=0
+          output=$(JWT_SECRET='' timeout 10s node src/index.js 2>&1) || status=$?
+          echo "$output"
+          test "$status" -eq 1
+          grep -Fq 'JWT_SECRET is required' <<< "$output"

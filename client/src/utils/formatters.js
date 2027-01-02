@@ -14,6 +14,12 @@ const viDateTimeFormatter = new Intl.DateTimeFormat('vi-VN', {
   hour12: false,
   timeZone: 'Asia/Ho_Chi_Minh',
 });
+const viTimeFormatter = new Intl.DateTimeFormat('vi-VN', {
+  hour: '2-digit',
+  minute: '2-digit',
+  hour12: false,
+  timeZone: 'Asia/Ho_Chi_Minh',
+});
 
 export function formatCurrencyVnd(amount) {
   const numericAmount = Number(amount);
@@ -45,4 +51,11 @@ export function formatDateTimeVi(isoString) {
   const parsed = new Date(isoString.trim());
   if (Number.isNaN(parsed.getTime())) return isoString.trim();
   return viDateTimeFormatter.format(parsed);
+}
+
+export function formatTimeVi(isoString) {
+  if (typeof isoString !== 'string' || !isoString.trim()) return '';
+  const parsed = new Date(isoString.trim());
+  if (Number.isNaN(parsed.getTime())) return '';
+  return viTimeFormatter.format(parsed);
 }

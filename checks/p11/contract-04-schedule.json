@@ -1,0 +1,126 @@
+{
+ "base": "http://127.0.0.1:3095",
+ "examples": [
+  {
+   "where": "04-schedule.md:40",
+   "request": "GET /api/schedule/resources?date=2026-10-24",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "04-schedule.md:94",
+   "request": "GET /api/schedule/resources?date=2026-02-30",
+   "expected": 400,
+   "status": 400,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "04-schedule.md:116",
+   "request": "GET /api/schedule/resources?date=2026-10-24",
+   "expected": 401,
+   "status": 401,
+   "ok": true,
+   "problems": [],
+   "notes": [
+    "$.error.message: example \"Bạn cần đăng nhập để xem lịch nhân sự và phòng.\", answer \"Phiên đăng nhập không hợp lệ hoặc đã hết hạn.\""
+   ]
+  },
+  {
+   "where": "04-schedule.md:135",
+   "request": "GET /api/schedule/resources?date=2026-10-24",
+   "expected": 403,
+   "status": 403,
+   "ok": true,
+   "problems": [],
+   "notes": [
+    "$.error.message: example \"Chỉ Admin mới được xem lịch phân bổ nhân sự và phòng.\", answer \"Bạn không có quyền thực hiện thao tác này.\""
+   ]
+  },
+  {
+   "where": "04-schedule.md:176",
+   "request": "POST /api/schedule/clash-check",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": [
+    "$.summary: example \"Trùng lịch: Mai bận 08:00–12:00 ngày 2026-10-24 (Lịch make-, answer \"Trùng lịch ngày 2026-10-24: Mai bận 08:00–12:00 (Lịch make-"
+   ]
+  },
+  {
+   "where": "04-schedule.md:226",
+   "request": "POST /api/schedule/clash-check",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "04-schedule.md:257",
+   "request": "POST /api/schedule/clash-check",
+   "expected": 400,
+   "status": 400,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "04-schedule.md:290",
+   "request": "POST /api/schedule/clash-check",
+   "expected": 403,
+   "status": 403,
+   "ok": true,
+   "problems": [],
+   "notes": [
+    "$.error.message: example \"Chỉ Admin mới được thực hiện kiểm tra trùng lịch.\", answer \"Bạn không có quyền thực hiện thao tác này.\""
+   ]
+  }
+ ],
+ "endpoints": [
+  "POST /api/auth/login",
+  "GET /api/auth/me",
+  "POST /api/auth/logout",
+  "GET /api/catalogue",
+  "GET /api/packages/:id",
+  "GET /api/conversations",
+  "POST /api/conversations",
+  "GET /api/conversations/:id",
+  "POST /api/conversations/:id/messages",
+  "POST /api/conversations/:id/proposal",
+  "POST /api/conversations/:id/proposal/respond",
+  "GET /api/schedule/resources",
+  "POST /api/schedule/clash-check",
+  "GET /api/bookings",
+  "POST /api/bookings",
+  "GET /api/bookings/:id",
+  "PATCH /api/bookings/:id",
+  "GET /api/bookings/:id/gallery",
+  "PUT /api/bookings/:id/gallery/selection",
+  "PATCH /api/bookings/:id/final-link",
+  "POST /api/bookings/:id/receive",
+  "GET /api/payments",
+  "POST /api/payments",
+  "GET /api/payments/:id",
+  "POST /api/payments/:id/confirm",
+  "GET /api/staff/jobs",
+  "PATCH /api/staff/jobs/:id",
+  "POST /api/bookings/:id/previews",
+  "GET /api/bookings/:id/previews/:previewId/file",
+  "GET /api/admin/accounts",
+  "POST /api/admin/accounts",
+  "GET /api/admin/settings",
+  "PUT /api/admin/settings",
+  "GET /api/notifications"
+ ],
+ "covered": [
+  "GET /api/schedule/resources",
+  "POST /api/schedule/clash-check"
+ ],
+ "fails": 0
+}

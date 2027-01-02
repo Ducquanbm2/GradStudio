@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
-import { ApiError } from '../api/client.js';
+import { ApiError, applyApiErrorToForm, formatApiErrorMessage } from '../api/client.js';
 import {
   createConversationApi,
   getConversationDetailApi,
@@ -46,7 +46,10 @@ export default function CustomerChat() {
     error: catalogueError,
     retry: retryCatalogue,
   } = useCatalogue();
-  const packages = Array.isArray(catalogue?.packages) ? catalogue.packages : [];
+  const packages = useMemo(
+    () => (Array.isArray(catalogue?.packages) ? catalogue.packages : []),
+    [catalogue?.packages],
+  );
   const extras = Array.isArray(catalogue?.extras) ? catalogue.extras : [];
 
   const [conversations, setConversations] = useState([]);
@@ -123,7 +126,7 @@ export default function CustomerChat() {
       setConversations(items);
     } catch (err) {
       if (err?.name === 'AbortError' || reqId !== listRequestIdRef.current) return;
-      setListError(err instanceof ApiError ? err.message : NETWORK_ERROR_MESSAGE);
+      setListError(formatApiErrorMessage(err, NETWORK_ERROR_MESSAGE));
     } finally {
       if (reqId === listRequestIdRef.current) {
         setIsListLoading(false);
@@ -144,66 +147,63 @@ export default function CustomerChat() {
 
   const targetConversationId = routeConversationId || conversations[0]?.id || '';
 
-  const loadConversationDetail = useCallback(
-    async (convId, { isRetry = false, signal } = {}) => {
-      if (!convId) {
-        setActiveConversation(null);
-        setActiveMessages([]);
-        setDetailError(null);
-        setDetailNotFound(false);
-        setIsDetailLoading(false);
-        setIsDetailRetrying(false);
-        return;
-      }
-
-      if (seededDetailCacheRef.current?.conversation?.id === convId) {
-        const cached = seededDetailCacheRef.current;
-        seededDetailCacheRef.current = null;
-        setActiveConversation(cached.conversation);
-        setActiveMessages(cached.messages);
-        setDetailError(null);
-        setDetailNotFound(false);
-        setIsDetailLoading(false);
-        setIsDetailRetrying(false);
-        return;
-      }
-
-      if (detailInFlightIdRef.current === convId) return;
-      detailInFlightIdRef.current = convId;
-      const reqId = ++detailRequestIdRef.current;
-
+  const loadConversationDetail = useCallback(async (convId, { isRetry = false, signal } = {}) => {
+    if (!convId) {
+      setActiveConversation(null);
+      setActiveMessages([]);
       setDetailError(null);
       setDetailNotFound(false);
-      setIsDetailLoading(true);
-      setIsDetailRetrying(isRetry);
+      setIsDetailLoading(false);
+      setIsDetailRetrying(false);
+      return;
+    }
 
-      try {
-        const data = await getConversationDetailApi(convId, { signal });
-        if (reqId !== detailRequestIdRef.current) return;
-        setActiveConversation(data?.conversation || null);
-        setActiveMessages(Array.isArray(data?.messages) ? data.messages : []);
-      } catch (err) {
-        if (err?.name === 'AbortError' || reqId !== detailRequestIdRef.current) return;
-        if (err instanceof ApiError && err.status === 404) {
-          setActiveConversation(null);
-          setActiveMessages([]);
-          setDetailNotFound(true);
-          setDetailError(err.message);
-        } else {
-          setDetailError(err instanceof ApiError ? err.message : NETWORK_ERROR_MESSAGE);
-        }
-      } finally {
-        if (reqId === detailRequestIdRef.current) {
-          setIsDetailLoading(false);
-          setIsDetailRetrying(false);
-        }
-        if (detailInFlightIdRef.current === convId) {
-          detailInFlightIdRef.current = null;
-        }
+    if (seededDetailCacheRef.current?.conversation?.id === convId) {
+      const cached = seededDetailCacheRef.current;
+      seededDetailCacheRef.current = null;
+      setActiveConversation(cached.conversation);
+      setActiveMessages(cached.messages);
+      setDetailError(null);
+      setDetailNotFound(false);
+      setIsDetailLoading(false);
+      setIsDetailRetrying(false);
+      return;
+    }
+
+    if (detailInFlightIdRef.current === convId) return;
+    detailInFlightIdRef.current = convId;
+    const reqId = ++detailRequestIdRef.current;
+
+    setDetailError(null);
+    setDetailNotFound(false);
+    setIsDetailLoading(true);
+    setIsDetailRetrying(isRetry);
+
+    try {
+      const data = await getConversationDetailApi(convId, { signal });
+      if (reqId !== detailRequestIdRef.current) return;
+      setActiveConversation(data?.conversation || null);
+      setActiveMessages(Array.isArray(data?.messages) ? data.messages : []);
+    } catch (err) {
+      if (err?.name === 'AbortError' || reqId !== detailRequestIdRef.current) return;
+      if (err instanceof ApiError && err.status === 404) {
+        setActiveConversation(null);
+        setActiveMessages([]);
+        setDetailNotFound(true);
+        setDetailError(formatApiErrorMessage(err, NETWORK_ERROR_MESSAGE));
+      } else {
+        setDetailError(formatApiErrorMessage(err, NETWORK_ERROR_MESSAGE));
       }
-    },
-    [],
-  );
+    } finally {
+      if (reqId === detailRequestIdRef.current) {
+        setIsDetailLoading(false);
+        setIsDetailRetrying(false);
+      }
+      if (detailInFlightIdRef.current === convId) {
+        detailInFlightIdRef.current = null;
+      }
+    }
+  }, []);
 
   useEffect(() => {
     if (!routeConversationId && isListLoading) return undefined;
@@ -279,30 +279,13 @@ export default function CustomerChat() {
         navigate(`/chat/${createdConv.id}`);
       }
     } catch (err) {
-      if (err instanceof ApiError) {
-        let firstField = null;
-        const extraMessages = [];
-        Object.entries(err.fields || {}).forEach(([field, msg]) => {
-          if (BOOKING_REQUEST_FIELDS.has(field)) {
-            setError(field, { type: 'server', message: msg });
-            if (!firstField) firstField = field;
-          } else if (msg) {
-            extraMessages.push(msg);
-          }
-        });
-        setError('root.server', {
-          type: 'server',
-          message: [err.message, ...extraMessages].filter(Boolean).join(' '),
-        });
-        if (firstField) {
-          setFocus(firstField);
-        } else {
-          setTimeout(() => requestAlertRef.current?.focus(), 0);
-        }
-      } else {
-        setError('root.server', { type: 'network', message: NETWORK_ERROR_MESSAGE });
-        setTimeout(() => requestAlertRef.current?.focus(), 0);
-      }
+      applyApiErrorToForm(err, {
+        setError,
+        setFocus,
+        supportedFields: BOOKING_REQUEST_FIELDS,
+        alertRef: requestAlertRef,
+        fallbackMessage: NETWORK_ERROR_MESSAGE,
+      });
     } finally {
       requestFormInFlightRef.current = false;
     }
@@ -600,10 +583,7 @@ export default function CustomerChat() {
                             value={extra.id}
                             {...register('extraIds')}
                           />
-                          <span>
-                            {extra.name} (+{formatCurrencyVnd(extra.price)}
-                            {extra.unit || ''})
-                          </span>
+                          <span>{extra.name} (không cộng thêm vào giá gói)</span>
                         </label>
                       ))}
                     </div>
@@ -678,6 +658,7 @@ export default function CustomerChat() {
               onSendMessage={handleSendMessage}
               onRespondProposal={handleRespondProposal}
               statusAnnouncement={statusAnnouncement}
+              bookingStatus={activeConversation?.bookingStatus}
             />
           )}
         </div>

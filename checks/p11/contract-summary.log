@@ -1,0 +1,243 @@
+--- Fresh seed + start + contract-check --only 01-auth.md ---
+contract-check — 145 example(s) in 10 file(s) of docs/api, sent to http://127.0.0.1:3095
+sign-in example: POST /api/auth/login (01-auth.md:49)
+
+PASS  01-auth.md:49  POST /api/auth/login → 200 (196 ms)
+PASS  01-auth.md:74  POST /api/auth/login → 400 (7 ms)
+PASS  01-auth.md:99  POST /api/auth/login → 401 (70 ms)
+PASS  01-auth.md:134  GET /api/auth/me → 200 (6 ms)
+PASS  01-auth.md:156  GET /api/auth/me → 401 (2 ms)
+PASS  01-auth.md:189  POST /api/auth/logout → 200 (4 ms)
+PASS  01-auth.md:209  POST /api/auth/logout → 401 (3 ms)
+        note : $.error.message: example "Bạn cần đăng nhập để thực hiện thao tác này.", answer "Phiên đăng nhập không hợp lệ hoặc đã hết hạn."
+
+
+7/7 examples answered as written; 0 FAIL line(s)
+--- Fresh seed + start + contract-check --only 02-catalogue.md ---
+contract-check — 145 example(s) in 10 file(s) of docs/api, sent to http://127.0.0.1:3095
+sign-in example: POST /api/auth/login (01-auth.md:49)
+
+PASS  02-catalogue.md:32  GET /api/catalogue → 200 (111 ms)
+PASS  02-catalogue.md:111  GET /api/catalogue?serviceId=invalid_service_id! → 400 (6 ms)
+PASS  02-catalogue.md:145  GET /api/packages/pkg-grad-premium → 200 (5 ms)
+PASS  02-catalogue.md:173  GET /api/packages/pkg-khong-ton-tai → 404 (4 ms)
+
+
+4/4 examples answered as written; 0 FAIL line(s)
+--- Fresh seed + start + contract-check --only 03-chat.md ---
+contract-check — 145 example(s) in 10 file(s) of docs/api, sent to http://127.0.0.1:3095
+sign-in example: POST /api/auth/login (01-auth.md:49)
+
+PASS  03-chat.md:94  GET /api/conversations → 200 (18 ms)
+PASS  03-chat.md:127  GET /api/conversations?status=Ch%C6%B0a%20tr%E1%BA%A3%20l%E1%BB%9Di → 200 (8 ms)
+PASS  03-chat.md:159  GET /api/conversations?status=invalid → 400 (4 ms)
+PASS  03-chat.md:181  GET /api/conversations → 401 (2 ms)
+        note : $.error.message: example "Bạn cần đăng nhập để xem danh sách hội thoại.", answer "Phiên đăng nhập không hợp lệ hoặc đã hết hạn."
+PASS  03-chat.md:200  GET /api/conversations → 403 (5 ms)
+        note : $.error.message: example "Tài khoản nhân sự không có quyền truy cập hộp thư tư vấn.", answer "Bạn không có quyền thực hiện thao tác này."
+PASS  03-chat.md:238  POST /api/conversations → 201 (20 ms)
+PASS  03-chat.md:288  POST /api/conversations → 400 (3 ms)
+PASS  03-chat.md:321  POST /api/conversations → 403 (3 ms)
+        note : $.error.message: example "Chỉ khách hàng mới được gửi Booking Request mới.", answer "Bạn không có quyền thực hiện thao tác này."
+PASS  03-chat.md:362  GET /api/conversations/CONV-1024 → 200 (5 ms)
+PASS  03-chat.md:404  GET /api/conversations/CONV-1024 → 403 (4 ms)
+PASS  03-chat.md:424  GET /api/conversations/CONV-KHONG-TON-TAI → 404 (4 ms)
+PASS  03-chat.md:457  POST /api/conversations/CONV-1024/messages → 201 (7 ms)
+PASS  03-chat.md:492  POST /api/conversations/CONV-1024/messages → 400 (3 ms)
+PASS  03-chat.md:543  POST /api/conversations/CONV-1024/proposal → 409 (10 ms)
+        note : $.error.message: example "Khung giờ đề xuất bị trùng lịch: Mai bận 08:00–12:00 ngày 2, answer "Khung giờ đề xuất bị trùng lịch: Trùng lịch ngày 2026-10-24
+PASS  03-chat.md:576  POST /api/conversations/CONV-1024/proposal → 200 (11 ms)
+PASS  03-chat.md:637  POST /api/conversations/CONV-1024/proposal → 403 (2 ms)
+        note : $.error.message: example "Chỉ Admin mới được gửi đề xuất khung giờ.", answer "Bạn không có quyền thực hiện thao tác này."
+PASS  03-chat.md:682  POST /api/conversations/CONV-1024/proposal/respond → 200 (9 ms)
+PASS  03-chat.md:736  POST /api/conversations/CONV-1024/proposal/respond → 400 (2 ms)
+PASS  03-chat.md:763  POST /api/conversations/CONV-1024/proposal/respond → 409 (4 ms)
+
+
+19/19 examples answered as written; 0 FAIL line(s)
+--- Fresh seed + start + contract-check --only 04-schedule.md ---
+contract-check — 145 example(s) in 10 file(s) of docs/api, sent to http://127.0.0.1:3095
+sign-in example: POST /api/auth/login (01-auth.md:49)
+
+PASS  04-schedule.md:40  GET /api/schedule/resources?date=2026-10-24 → 200 (16 ms)
+PASS  04-schedule.md:94  GET /api/schedule/resources?date=2026-02-30 → 400 (6 ms)
+PASS  04-schedule.md:116  GET /api/schedule/resources?date=2026-10-24 → 401 (3 ms)
+        note : $.error.message: example "Bạn cần đăng nhập để xem lịch nhân sự và phòng.", answer "Phiên đăng nhập không hợp lệ hoặc đã hết hạn."
+PASS  04-schedule.md:135  GET /api/schedule/resources?date=2026-10-24 → 403 (3 ms)
+        note : $.error.message: example "Chỉ Admin mới được xem lịch phân bổ nhân sự và phòng.", answer "Bạn không có quyền thực hiện thao tác này."
+PASS  04-schedule.md:176  POST /api/schedule/clash-check → 200 (10 ms)
+        note : $.summary: example "Trùng lịch: Mai bận 08:00–12:00 ngày 2026-10-24 (Lịch make-, answer "Trùng lịch ngày 2026-10-24: Mai bận 08:00–12:00 (Lịch make-
+PASS  04-schedule.md:226  POST /api/schedule/clash-check → 200 (8 ms)
+PASS  04-schedule.md:257  POST /api/schedule/clash-check → 400 (6 ms)
+PASS  04-schedule.md:290  POST /api/schedule/clash-check → 403 (3 ms)
+        note : $.error.message: example "Chỉ Admin mới được thực hiện kiểm tra trùng lịch.", answer "Bạn không có quyền thực hiện thao tác này."
+
+
+8/8 examples answered as written; 0 FAIL line(s)
+--- Fresh seed + start + contract-check --only 05-bookings.md ---
+contract-check — 145 example(s) in 10 file(s) of docs/api, sent to http://127.0.0.1:3095
+sign-in example: POST /api/auth/login (01-auth.md:49)
+
+PASS  05-bookings.md:86  POST /api/bookings → 409 (15 ms)
+PASS  05-bookings.md:111  POST /api/conversations/CONV-1024/proposal → 200 (41 ms)
+PASS  05-bookings.md:143  POST /api/conversations/CONV-1024/proposal/respond → 200 (11 ms)
+PASS  05-bookings.md:170  POST /api/bookings → 201 (14 ms)
+PASS  05-bookings.md:223  POST /api/bookings → 400 (5 ms)
+PASS  05-bookings.md:250  POST /api/bookings → 403 (4 ms)
+        note : $.error.message: example "Chỉ Admin mới được tạo booking từ hội thoại.", answer "Bạn không có quyền thực hiện thao tác này."
+PASS  05-bookings.md:275  POST /api/bookings → 409 (8 ms)
+PASS  05-bookings.md:313  GET /api/bookings → 200 (6 ms)
+PASS  05-bookings.md:364  GET /api/bookings?status=pending → 400 (4 ms)
+PASS  05-bookings.md:386  GET /api/bookings → 401 (2 ms)
+        note : $.error.message: example "Bạn cần đăng nhập để xem danh sách booking.", answer "Phiên đăng nhập không hợp lệ hoặc đã hết hạn."
+PASS  05-bookings.md:412  GET /api/bookings/GS-1024 → 200 (6 ms)
+PASS  05-bookings.md:460  GET /api/bookings/GS-1024 → 403 (9 ms)
+PASS  05-bookings.md:480  GET /api/bookings/GS-9999 → 404 (4 ms)
+PASS  05-bookings.md:529  PATCH /api/bookings/GS-1021 → 409 (9 ms)
+        note : $.error.message: example "Không thể đổi lịch vì trùng tài nguyên: Mai bận 08:00–12:00, answer "Không thể đổi lịch vì trùng tài nguyên: Trùng lịch ngày 202
+PASS  05-bookings.md:562  PATCH /api/bookings/GS-1021 → 200 (15 ms)
+PASS  05-bookings.md:623  PATCH /api/bookings/GS-1021 → 200 (8 ms)
+PASS  05-bookings.md:677  PATCH /api/bookings/GS-1024 → 400 (2 ms)
+PASS  05-bookings.md:712  GET /api/bookings/GS-1023/gallery → 200 (9 ms)
+PASS  05-bookings.md:747  GET /api/bookings/GS-9999/gallery → 404 (5 ms)
+PASS  05-bookings.md:781  PUT /api/bookings/GS-1023/gallery/selection → 200 (7 ms)
+PASS  05-bookings.md:805  PUT /api/bookings/GS-1023/gallery/selection → 400 (2 ms)
+PASS  05-bookings.md:832  PUT /api/bookings/GS-1023/gallery/selection → 403 (2 ms)
+        note : $.error.message: example "Chỉ khách hàng sở hữu booking mới được chọn ảnh chỉnh sửa.", answer "Bạn không có quyền thực hiện thao tác này."
+PASS  05-bookings.md:859  PUT /api/bookings/GS-1023/gallery/selection → 403 (4 ms)
+PASS  05-bookings.md:896  PATCH /api/bookings/GS-1022/final-link → 200 (5 ms)
+PASS  05-bookings.md:923  PATCH /api/bookings/GS-1022/final-link → 400 (2 ms)
+PASS  05-bookings.md:950  PATCH /api/bookings/GS-1022/final-link → 403 (2 ms)
+        note : $.error.message: example "Chỉ Admin mới được gắn link file ảnh hoàn chỉnh.", answer "Bạn không có quyền thực hiện thao tác này."
+PASS  05-bookings.md:983  POST /api/bookings/GS-1023/receive → 409 (5 ms)
+PASS  05-bookings.md:1006  POST /api/bookings/GS-1022/receive → 200 (4 ms)
+PASS  05-bookings.md:1031  POST /api/bookings/GS-1022/receive → 403 (2 ms)
+        note : $.error.message: example "Chỉ khách hàng sở hữu booking mới được xác nhận nhận ảnh.", answer "Bạn không có quyền thực hiện thao tác này."
+
+
+29/29 examples answered as written; 0 FAIL line(s)
+--- Fresh seed + start + contract-check --only 06-payments.md ---
+contract-check — 145 example(s) in 10 file(s) of docs/api, sent to http://127.0.0.1:3095
+sign-in example: POST /api/auth/login (01-auth.md:49)
+
+PASS  06-payments.md:26  GET /api/payments → 200 (12 ms)
+PASS  06-payments.md:60  GET /api/payments?status=unknown → 400 (6 ms)
+PASS  06-payments.md:82  GET /api/payments → 401 (3 ms)
+        note : $.error.message: example "Bạn cần đăng nhập để xem lịch sử thanh toán.", answer "Phiên đăng nhập không hợp lệ hoặc đã hết hạn."
+PASS  06-payments.md:101  GET /api/payments → 403 (3 ms)
+        note : $.error.message: example "Tài khoản nhân sự không có quyền truy cập danh sách thanh t, answer "Bạn không có quyền thực hiện thao tác này."
+PASS  06-payments.md:152  POST /api/payments → 409 (12 ms)
+PASS  06-payments.md:175  POST /api/payments → 409 (9 ms)
+PASS  06-payments.md:198  PUT /api/bookings/GS-1023/gallery/selection → 200 (10 ms)
+PASS  06-payments.md:220  POST /api/payments → 201 (12 ms)
+PASS  06-payments.md:254  POST /api/conversations/CONV-1024/proposal → 200 (19 ms)
+PASS  06-payments.md:286  POST /api/conversations/CONV-1024/proposal/respond → 200 (11 ms)
+PASS  06-payments.md:310  POST /api/bookings → 201 (13 ms)
+PASS  06-payments.md:334  POST /api/payments → 201 (7 ms)
+PASS  06-payments.md:368  POST /api/payments → 409 (6 ms)
+PASS  06-payments.md:391  POST /api/payments → 400 (3 ms)
+PASS  06-payments.md:416  POST /api/payments → 400 (3 ms)
+PASS  06-payments.md:442  POST /api/payments → 403 (3 ms)
+        note : $.error.message: example "Chỉ khách hàng mới được khởi tạo giao dịch thanh toán.", answer "Bạn không có quyền thực hiện thao tác này."
+PASS  06-payments.md:465  POST /api/payments → 403 (5 ms)
+PASS  06-payments.md:488  POST /api/payments → 404 (5 ms)
+PASS  06-payments.md:524  GET /api/payments/PAY-1023-DEP → 200 (4 ms)
+PASS  06-payments.md:565  GET /api/payments/PAY-1023-DEP → 403 (3 ms)
+PASS  06-payments.md:585  GET /api/payments/PAY-KHONG-TON-TAI → 404 (2 ms)
+PASS  06-payments.md:737  POST /api/payments/PAY-1023-DEP/confirm → 400 (2 ms)
+PASS  06-payments.md:762  POST /api/payments/PAY-1023-DEP/confirm → 400 (4 ms)
+PASS  06-payments.md:795  POST /api/payments/PAY-1023-DEP/confirm → 401 (2 ms)
+        note : $.error.message: example "Bạn cần đăng nhập để xác nhận thanh toán.", answer "Phiên đăng nhập không hợp lệ hoặc đã hết hạn."
+PASS  06-payments.md:817  POST /api/payments/PAY-1023-DEP/confirm → 403 (3 ms)
+PASS  06-payments.md:848  POST /api/payments/PAY-KHONG-TON-TAI/confirm → 404 (3 ms)
+PASS  06-payments.md:879  POST /api/payments → 409 (5 ms)
+
+
+27/27 examples answered as written; 0 FAIL line(s)
+--- Fresh seed + start + contract-check --only 07-staff.md ---
+contract-check — 145 example(s) in 10 file(s) of docs/api, sent to http://127.0.0.1:3095
+sign-in example: POST /api/auth/login (01-auth.md:49)
+
+PASS  07-staff.md:46  GET /api/staff/jobs?date=2026-10-28 → 200 (11 ms)
+PASS  07-staff.md:77  GET /api/staff/jobs?date=2026-10-18 → 200 (14 ms)
+PASS  07-staff.md:108  GET /api/staff/jobs?date=2026-10-18 → 200 (5 ms)
+PASS  07-staff.md:153  GET /api/staff/jobs?date=2099-01-01 → 200 (5 ms)
+PASS  07-staff.md:169  GET /api/staff/jobs?date=2026-02-30 → 400 (7 ms)
+PASS  07-staff.md:191  GET /api/staff/jobs → 401 (4 ms)
+        note : $.error.message: example "Bạn cần đăng nhập để xem công việc.", answer "Phiên đăng nhập không hợp lệ hoặc đã hết hạn."
+PASS  07-staff.md:210  GET /api/staff/jobs → 403 (3 ms)
+        note : $.error.message: example "Chỉ nhân sự và Admin được xem công việc.", answer "Bạn không có quyền thực hiện thao tác này."
+PASS  07-staff.md:247  PATCH /api/staff/jobs/JOB-1021-SHOOT → 200 (14 ms)
+PASS  07-staff.md:281  PATCH /api/staff/jobs/JOB-1021-SHOOT → 200 (6 ms)
+PASS  07-staff.md:315  PATCH /api/staff/jobs/JOB-1021-SHOOT → 400 (3 ms)
+PASS  07-staff.md:342  PATCH /api/staff/jobs/JOB-1021-SHOOT → 403 (4 ms)
+PASS  07-staff.md:367  PATCH /api/staff/jobs/JOB-KHONG-TON-TAI → 404 (5 ms)
+PASS  07-staff.md:392  PATCH /api/staff/jobs/JOB-1021-SHOOT → 409 (5 ms)
+PASS  07-staff.md:417  POST /api/bookings/GS-1021/previews → 409 (6 ms)
+PASS  07-staff.md:438  PATCH /api/staff/jobs/JOB-1021-SHOOT → 401 (3 ms)
+        note : $.error.message: example "Bạn cần đăng nhập để cập nhật công việc.", answer "Phiên đăng nhập không hợp lệ hoặc đã hết hạn."
+PASS  07-staff.md:462  PATCH /api/staff/jobs/JOB-1021-SHOOT → 200 (5 ms)
+PASS  07-staff.md:543  POST /api/bookings/GS-1021/previews → 401 (2 ms)
+        note : $.error.message: example "Bạn cần đăng nhập để upload ảnh preview.", answer "Phiên đăng nhập không hợp lệ hoặc đã hết hạn."
+PASS  07-staff.md:562  POST /api/bookings/GS-1021/previews → 201 (23 ms)
+PASS  07-staff.md:588  POST /api/bookings/GS-1021/previews → 201 (33 ms)
+PASS  07-staff.md:614  POST /api/bookings/GS-1021/previews → 400 (29 ms)
+PASS  07-staff.md:637  POST /api/bookings/GS-1021/previews → 400 (6 ms)
+PASS  07-staff.md:660  POST /api/bookings/GS-1021/previews → 400 (5 ms)
+PASS  07-staff.md:683  POST /api/bookings/GS-1021/previews → 400 (4 ms)
+PASS  07-staff.md:706  POST /api/bookings/GS-1021/previews → 400 (5 ms)
+PASS  07-staff.md:729  POST /api/bookings/GS-1021/previews → 403 (2 ms)
+        note : $.error.message: example "Chỉ nhân sự và Admin được upload ảnh preview.", answer "Bạn không có quyền thực hiện thao tác này."
+PASS  07-staff.md:750  POST /api/bookings/GS-1021/previews → 403 (4 ms)
+PASS  07-staff.md:771  POST /api/bookings/GS-9999/previews → 404 (3 ms)
+PASS  07-staff.md:797  GET /api/bookings/GS-1023/previews/PREV-1023-01/file → 200 (4 ms)
+        note : the example shows no body, the answer has ���� JFIF      �� C     $.' ",
+PASS  07-staff.md:809  GET /api/bookings/GS-1023/previews/PREV-1023-01/file → 401 (2 ms)
+        note : $.error.message: example "Bạn cần đăng nhập để xem ảnh preview.", answer "Phiên đăng nhập không hợp lệ hoặc đã hết hạn."
+PASS  07-staff.md:828  GET /api/bookings/GS-1023/previews/PREV-1023-01/file → 403 (3 ms)
+PASS  07-staff.md:848  GET /api/bookings/GS-1023/previews/PREV-1023-01/file → 403 (3 ms)
+PASS  07-staff.md:868  GET /api/bookings/GS-1023/previews/PREV-KHONG-TON-TAI/file → 404 (3 ms)
+
+
+32/32 examples answered as written; 0 FAIL line(s)
+--- Fresh seed + start + contract-check --only 08-admin.md ---
+contract-check — 145 example(s) in 10 file(s) of docs/api, sent to http://127.0.0.1:3095
+sign-in example: POST /api/auth/login (01-auth.md:49)
+
+PASS  08-admin.md:30  GET /api/admin/accounts → 200 (9 ms)
+PASS  08-admin.md:55  GET /api/admin/accounts → 401 (4 ms)
+        note : $.error.message: example "Bạn cần đăng nhập để xem danh sách tài khoản Admin.", answer "Phiên đăng nhập không hợp lệ hoặc đã hết hạn."
+PASS  08-admin.md:74  GET /api/admin/accounts → 403 (3 ms)
+        note : $.error.message: example "Chỉ Superadmin mới có quyền quản lý tài khoản Admin.", answer "Bạn không có quyền thực hiện thao tác này."
+PASS  08-admin.md:109  POST /api/admin/accounts → 201 (87 ms)
+PASS  08-admin.md:138  POST /api/admin/accounts → 400 (4 ms)
+PASS  08-admin.md:169  POST /api/admin/accounts → 409 (5 ms)
+PASS  08-admin.md:196  POST /api/admin/accounts → 403 (5 ms)
+        note : $.error.message: example "Chỉ Superadmin mới được tạo tài khoản Admin mới.", answer "Bạn không có quyền thực hiện thao tác này."
+PASS  08-admin.md:230  GET /api/admin/settings → 200 (4 ms)
+PASS  08-admin.md:253  GET /api/admin/settings → 403 (2 ms)
+        note : $.error.message: example "Chỉ Admin hoặc Superadmin mới được xem cấu hình hệ thống.", answer "Bạn không có quyền thực hiện thao tác này."
+PASS  08-admin.md:287  PUT /api/admin/settings → 200 (5 ms)
+PASS  08-admin.md:319  PUT /api/admin/settings → 400 (4 ms)
+PASS  08-admin.md:351  PUT /api/admin/settings → 403 (3 ms)
+        note : $.error.message: example "Chỉ Superadmin mới được thay đổi cấu hình hệ thống.", answer "Bạn không có quyền thực hiện thao tác này."
+
+
+12/12 examples answered as written; 0 FAIL line(s)
+--- Fresh seed + start + contract-check --only 09-notifications.md ---
+contract-check — 145 example(s) in 10 file(s) of docs/api, sent to http://127.0.0.1:3095
+sign-in example: POST /api/auth/login (01-auth.md:49)
+
+PASS  09-notifications.md:52  GET /api/notifications?bookingId=GS-1023 → 200 (12 ms)
+PASS  09-notifications.md:81  GET /api/notifications?bookingId=GS-1023 → 200 (5 ms)
+PASS  09-notifications.md:97  GET /api/notifications?bookingId=GS-9999 → 200 (4 ms)
+PASS  09-notifications.md:113  GET /api/notifications?bookingId= → 400 (4 ms)
+PASS  09-notifications.md:135  GET /api/notifications → 401 (4 ms)
+        note : $.error.message: example "Bạn cần đăng nhập để xem nhắc lịch.", answer "Phiên đăng nhập không hợp lệ hoặc đã hết hạn."
+PASS  09-notifications.md:154  GET /api/notifications → 403 (6 ms)
+        note : $.error.message: example "Chỉ khách hàng được xem nhắc lịch trong tài khoản.", answer "Bạn không có quyền thực hiện thao tác này."
+PASS  09-notifications.md:174  GET /api/notifications → 403 (2 ms)
+        note : $.error.message: example "Chỉ khách hàng được xem nhắc lịch trong tài khoản.", answer "Bạn không có quyền thực hiện thao tác này."
+
+
+7/7 examples answered as written; 0 FAIL line(s)

@@ -1,0 +1,166 @@
+{
+ "base": "http://127.0.0.1:3095",
+ "examples": [
+  {
+   "where": "08-admin.md:30",
+   "request": "GET /api/admin/accounts",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "08-admin.md:55",
+   "request": "GET /api/admin/accounts",
+   "expected": 401,
+   "status": 401,
+   "ok": true,
+   "problems": [],
+   "notes": [
+    "$.error.message: example \"Bạn cần đăng nhập để xem danh sách tài khoản Admin.\", answer \"Phiên đăng nhập không hợp lệ hoặc đã hết hạn.\""
+   ]
+  },
+  {
+   "where": "08-admin.md:74",
+   "request": "GET /api/admin/accounts",
+   "expected": 403,
+   "status": 403,
+   "ok": true,
+   "problems": [],
+   "notes": [
+    "$.error.message: example \"Chỉ Superadmin mới có quyền quản lý tài khoản Admin.\", answer \"Bạn không có quyền thực hiện thao tác này.\""
+   ]
+  },
+  {
+   "where": "08-admin.md:109",
+   "request": "POST /api/admin/accounts",
+   "expected": 201,
+   "status": 201,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "08-admin.md:138",
+   "request": "POST /api/admin/accounts",
+   "expected": 400,
+   "status": 400,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "08-admin.md:169",
+   "request": "POST /api/admin/accounts",
+   "expected": 409,
+   "status": 409,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "08-admin.md:196",
+   "request": "POST /api/admin/accounts",
+   "expected": 403,
+   "status": 403,
+   "ok": true,
+   "problems": [],
+   "notes": [
+    "$.error.message: example \"Chỉ Superadmin mới được tạo tài khoản Admin mới.\", answer \"Bạn không có quyền thực hiện thao tác này.\""
+   ]
+  },
+  {
+   "where": "08-admin.md:230",
+   "request": "GET /api/admin/settings",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "08-admin.md:253",
+   "request": "GET /api/admin/settings",
+   "expected": 403,
+   "status": 403,
+   "ok": true,
+   "problems": [],
+   "notes": [
+    "$.error.message: example \"Chỉ Admin hoặc Superadmin mới được xem cấu hình hệ thống.\", answer \"Bạn không có quyền thực hiện thao tác này.\""
+   ]
+  },
+  {
+   "where": "08-admin.md:287",
+   "request": "PUT /api/admin/settings",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "08-admin.md:319",
+   "request": "PUT /api/admin/settings",
+   "expected": 400,
+   "status": 400,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "08-admin.md:351",
+   "request": "PUT /api/admin/settings",
+   "expected": 403,
+   "status": 403,
+   "ok": true,
+   "problems": [],
+   "notes": [
+    "$.error.message: example \"Chỉ Superadmin mới được thay đổi cấu hình hệ thống.\", answer \"Bạn không có quyền thực hiện thao tác này.\""
+   ]
+  }
+ ],
+ "endpoints": [
+  "POST /api/auth/login",
+  "GET /api/auth/me",
+  "POST /api/auth/logout",
+  "GET /api/catalogue",
+  "GET /api/packages/:id",
+  "GET /api/conversations",
+  "POST /api/conversations",
+  "GET /api/conversations/:id",
+  "POST /api/conversations/:id/messages",
+  "POST /api/conversations/:id/proposal",
+  "POST /api/conversations/:id/proposal/respond",
+  "GET /api/schedule/resources",
+  "POST /api/schedule/clash-check",
+  "GET /api/bookings",
+  "POST /api/bookings",
+  "GET /api/bookings/:id",
+  "PATCH /api/bookings/:id",
+  "GET /api/bookings/:id/gallery",
+  "PUT /api/bookings/:id/gallery/selection",
+  "PATCH /api/bookings/:id/final-link",
+  "POST /api/bookings/:id/receive",
+  "GET /api/payments",
+  "POST /api/payments",
+  "GET /api/payments/:id",
+  "POST /api/payments/:id/confirm",
+  "GET /api/staff/jobs",
+  "PATCH /api/staff/jobs/:id",
+  "POST /api/bookings/:id/previews",
+  "GET /api/bookings/:id/previews/:previewId/file",
+  "GET /api/admin/accounts",
+  "POST /api/admin/accounts",
+  "GET /api/admin/settings",
+  "PUT /api/admin/settings",
+  "GET /api/notifications"
+ ],
+ "covered": [
+  "GET /api/admin/accounts",
+  "POST /api/admin/accounts",
+  "GET /api/admin/settings",
+  "PUT /api/admin/settings"
+ ],
+ "fails": 0
+}

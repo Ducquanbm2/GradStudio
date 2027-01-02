@@ -1,0 +1,327 @@
+{
+ "base": "http://127.0.0.1:3095",
+ "examples": [
+  {
+   "where": "05-bookings.md:86",
+   "request": "POST /api/bookings",
+   "expected": 409,
+   "status": 409,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "05-bookings.md:111",
+   "request": "POST /api/conversations/CONV-1024/proposal",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "05-bookings.md:143",
+   "request": "POST /api/conversations/CONV-1024/proposal/respond",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "05-bookings.md:170",
+   "request": "POST /api/bookings",
+   "expected": 201,
+   "status": 201,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "05-bookings.md:223",
+   "request": "POST /api/bookings",
+   "expected": 400,
+   "status": 400,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "05-bookings.md:250",
+   "request": "POST /api/bookings",
+   "expected": 403,
+   "status": 403,
+   "ok": true,
+   "problems": [],
+   "notes": [
+    "$.error.message: example \"Chỉ Admin mới được tạo booking từ hội thoại.\", answer \"Bạn không có quyền thực hiện thao tác này.\""
+   ]
+  },
+  {
+   "where": "05-bookings.md:275",
+   "request": "POST /api/bookings",
+   "expected": 409,
+   "status": 409,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "05-bookings.md:313",
+   "request": "GET /api/bookings",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "05-bookings.md:364",
+   "request": "GET /api/bookings?status=pending",
+   "expected": 400,
+   "status": 400,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "05-bookings.md:386",
+   "request": "GET /api/bookings",
+   "expected": 401,
+   "status": 401,
+   "ok": true,
+   "problems": [],
+   "notes": [
+    "$.error.message: example \"Bạn cần đăng nhập để xem danh sách booking.\", answer \"Phiên đăng nhập không hợp lệ hoặc đã hết hạn.\""
+   ]
+  },
+  {
+   "where": "05-bookings.md:412",
+   "request": "GET /api/bookings/GS-1024",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "05-bookings.md:460",
+   "request": "GET /api/bookings/GS-1024",
+   "expected": 403,
+   "status": 403,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "05-bookings.md:480",
+   "request": "GET /api/bookings/GS-9999",
+   "expected": 404,
+   "status": 404,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "05-bookings.md:529",
+   "request": "PATCH /api/bookings/GS-1021",
+   "expected": 409,
+   "status": 409,
+   "ok": true,
+   "problems": [],
+   "notes": [
+    "$.error.message: example \"Không thể đổi lịch vì trùng tài nguyên: Mai bận 08:00–12:00, answer \"Không thể đổi lịch vì trùng tài nguyên: Trùng lịch ngày 202"
+   ]
+  },
+  {
+   "where": "05-bookings.md:562",
+   "request": "PATCH /api/bookings/GS-1021",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "05-bookings.md:623",
+   "request": "PATCH /api/bookings/GS-1021",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "05-bookings.md:677",
+   "request": "PATCH /api/bookings/GS-1024",
+   "expected": 400,
+   "status": 400,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "05-bookings.md:712",
+   "request": "GET /api/bookings/GS-1023/gallery",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "05-bookings.md:747",
+   "request": "GET /api/bookings/GS-9999/gallery",
+   "expected": 404,
+   "status": 404,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "05-bookings.md:781",
+   "request": "PUT /api/bookings/GS-1023/gallery/selection",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "05-bookings.md:805",
+   "request": "PUT /api/bookings/GS-1023/gallery/selection",
+   "expected": 400,
+   "status": 400,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "05-bookings.md:832",
+   "request": "PUT /api/bookings/GS-1023/gallery/selection",
+   "expected": 403,
+   "status": 403,
+   "ok": true,
+   "problems": [],
+   "notes": [
+    "$.error.message: example \"Chỉ khách hàng sở hữu booking mới được chọn ảnh chỉnh sửa.\", answer \"Bạn không có quyền thực hiện thao tác này.\""
+   ]
+  },
+  {
+   "where": "05-bookings.md:859",
+   "request": "PUT /api/bookings/GS-1023/gallery/selection",
+   "expected": 403,
+   "status": 403,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "05-bookings.md:896",
+   "request": "PATCH /api/bookings/GS-1022/final-link",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "05-bookings.md:923",
+   "request": "PATCH /api/bookings/GS-1022/final-link",
+   "expected": 400,
+   "status": 400,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "05-bookings.md:950",
+   "request": "PATCH /api/bookings/GS-1022/final-link",
+   "expected": 403,
+   "status": 403,
+   "ok": true,
+   "problems": [],
+   "notes": [
+    "$.error.message: example \"Chỉ Admin mới được gắn link file ảnh hoàn chỉnh.\", answer \"Bạn không có quyền thực hiện thao tác này.\""
+   ]
+  },
+  {
+   "where": "05-bookings.md:983",
+   "request": "POST /api/bookings/GS-1023/receive",
+   "expected": 409,
+   "status": 409,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "05-bookings.md:1006",
+   "request": "POST /api/bookings/GS-1022/receive",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "05-bookings.md:1031",
+   "request": "POST /api/bookings/GS-1022/receive",
+   "expected": 403,
+   "status": 403,
+   "ok": true,
+   "problems": [],
+   "notes": [
+    "$.error.message: example \"Chỉ khách hàng sở hữu booking mới được xác nhận nhận ảnh.\", answer \"Bạn không có quyền thực hiện thao tác này.\""
+   ]
+  }
+ ],
+ "endpoints": [
+  "POST /api/auth/login",
+  "GET /api/auth/me",
+  "POST /api/auth/logout",
+  "GET /api/catalogue",
+  "GET /api/packages/:id",
+  "GET /api/conversations",
+  "POST /api/conversations",
+  "GET /api/conversations/:id",
+  "POST /api/conversations/:id/messages",
+  "POST /api/conversations/:id/proposal",
+  "POST /api/conversations/:id/proposal/respond",
+  "GET /api/schedule/resources",
+  "POST /api/schedule/clash-check",
+  "GET /api/bookings",
+  "POST /api/bookings",
+  "GET /api/bookings/:id",
+  "PATCH /api/bookings/:id",
+  "GET /api/bookings/:id/gallery",
+  "PUT /api/bookings/:id/gallery/selection",
+  "PATCH /api/bookings/:id/final-link",
+  "POST /api/bookings/:id/receive",
+  "GET /api/payments",
+  "POST /api/payments",
+  "GET /api/payments/:id",
+  "POST /api/payments/:id/confirm",
+  "GET /api/staff/jobs",
+  "PATCH /api/staff/jobs/:id",
+  "POST /api/bookings/:id/previews",
+  "GET /api/bookings/:id/previews/:previewId/file",
+  "GET /api/admin/accounts",
+  "POST /api/admin/accounts",
+  "GET /api/admin/settings",
+  "PUT /api/admin/settings",
+  "GET /api/notifications"
+ ],
+ "covered": [
+  "POST /api/bookings",
+  "POST /api/conversations/:id/proposal",
+  "POST /api/conversations/:id/proposal/respond",
+  "GET /api/bookings",
+  "GET /api/bookings/:id",
+  "PATCH /api/bookings/:id",
+  "GET /api/bookings/:id/gallery",
+  "PUT /api/bookings/:id/gallery/selection",
+  "PATCH /api/bookings/:id/final-link",
+  "POST /api/bookings/:id/receive"
+ ],
+ "fails": 0
+}
